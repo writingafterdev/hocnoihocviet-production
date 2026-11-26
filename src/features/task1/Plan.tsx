@@ -1,6 +1,7 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useFlip, usePointerDrag } from './drag';
 import type { T1Prompt } from '@/content/task1';
 import { CL } from '../chainlab/constants';
@@ -19,6 +20,9 @@ export const indexesIn = (s: PlanState, key: string) => (key === 'overview' ? s.
 /** Tổng quan, Đoạn 1 and Đoạn 2 each hold at least one finding. */
 export const planReady = (s: PlanState) => s.ov.length > 0 && ['b1', 'b2'].every((k) => indexesIn(s, k).length > 0);
 
+/** Where ② puts its findings: a slot under the chart in the left panel (Task1Workspace renders it). */
+export const POOL_SLOT = 't1-plan-pool';
+
 /** ② Chia đoạn: findings go into Tổng quan (as copies, without numbers, big picture only) and the body paragraphs. */
 export function PlanPanel({ prompt, state, set }: { prompt: T1Prompt; state: PlanState; set: (patch: Partial<PlanState>) => void }) {
   const [msg, setMsg] = useState('');
@@ -36,11 +40,16 @@ export function PlanPanel({ prompt, state, set }: { prompt: T1Prompt; state: Pla
   const move = (k: string, to: number) => { const o = order.filter((x) => x !== k); o.splice(Math.max(0, Math.min(o.length, to)), 0, k); set({ order: o }); };
   type Payload = { kind: 'row'; i: number; fromOv?: boolean } | { kind: 'box'; key: string };
   const rootRef = useRef<HTMLDivElement>(null);
+  const poolRef = useRef<HTMLDivElement>(null);
+  // The findings sit under the chart (left panel); the paragraphs stay here. Both are drop zones for the same drag.
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => { setSlot(document.getElementById(POOL_SLOT)); }, []);
   // While dragging: the paragraph (or the pool) under the cursor, or where a dragged paragraph would go.
   const [over, setOver] = useState<string | null>(null);
   const [boxAt, setBoxAt] = useState<number | null>(null);
   const dropAt = (x: number, y: number) => {
-    for (const el of Array.from(rootRef.current?.querySelectorAll<HTMLElement>('[data-drop]') || [])) { const r = el.getBoundingClientRect(); if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return el.dataset.drop!; }
+    const zones = [...Array.from(poolRef.current ? [poolRef.current] : []), ...Array.from(rootRef.current?.querySelectorAll<HTMLElement>('[data-drop]') || [])];
+    for (const el of zones) { const r = el.getBoundingClientRect(); if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return el.dataset.drop!; }
     return null;
   };
   const slotAt = (key: string, y: number) => {
@@ -59,6 +68,7 @@ export function PlanPanel({ prompt, state, set }: { prompt: T1Prompt; state: Pla
     onEnd: () => { setOver(null); setBoxAt(null); },
   });
   useFlip(rootRef, true);
+  useFlip(poolRef, true);
   const dragRow = drag && drag.p.kind === 'row' ? drag.p : null, dragBox = drag && drag.p.kind === 'box' ? drag.p.key : null;
   // A dragged paragraph takes its new place in the list as it moves.
   const shownOrder = dragBox && boxAt !== null ? (() => { const o = order.filter((k) => k !== dragBox); o.splice(boxAt, 0, dragBox); return o; })() : order;
@@ -69,27 +79,35 @@ export function PlanPanel({ prompt, state, set }: { prompt: T1Prompt; state: Pla
   const pool = state.found.map((f, i) => ({ f, i })).filter((x) => !state.place[x.i]);
   const ready = planReady(state);
 
+  const poolPanel = (
+    // A portal still bubbles through React, so the panel's click guard after a drag covers it too.
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <span style={{ fontSize: 13, fontWeight: 600, color: CL.ink }}>Điểm nổi bật</span>
+      <div ref={poolRef} data-drop="pool"
+        style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: 2, borderRadius: 12, outline: dragRow && over === 'pool' && state.place[dragRow.i] ? '2px dashed #77A1DD' : 'none', outlineOffset: 2 }}>
+        {pool.map(({ f, i }) => (
+          <div key={i} data-flip={'p' + i} onPointerDown={(e) => start(e, { kind: 'row', i })} title="Kéo vào một đoạn" style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '7px 8px', borderRadius: 10, background: '#F5F5F5', cursor: drag ? 'grabbing' : 'grab', touchAction: 'none', opacity: srcOf(i, false) ? 0.35 : 1 }}>
+            <MiniChips prompt={prompt} row={f.row} white />
+            <span style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+              {boxes.map((b) => { const on = b.key === 'overview' && state.ov.includes(i); return (
+                <button key={b.key} type="button" className="cl-btn" onClick={() => put(i, b.key)} style={{ height: 26, borderRadius: 7, border: '1px solid ' + (on ? '#DCE7F7' : 'rgba(0,0,0,.12)'), background: on ? '#EEF3FC' : '#fff', padding: '0 9px', fontSize: 12, fontWeight: 500, color: on ? '#2F62C4' : CL.ink7, cursor: 'pointer' }}>{b.name}</button>
+              ); })}
+            </span>
+          </div>
+        ))}
+        {!pool.length && <span style={{ fontSize: 12.5, color: CL.ink4 }}>Đã xếp hết.</span>}
+      </div>
+      {msg && <span role="status" style={{ fontSize: 12.5, lineHeight: 1.5, color: CL.redText }}>{msg}</span>}
+    </div>
+  );
+
   return (
     <aside onClickCapture={swallowClick} style={{ minHeight: 0, overflowY: 'auto', borderRadius: 12, border: '1px solid ' + CL.border, background: '#fff' }}>
       <div style={{ display: 'flex', alignItems: 'center', minHeight: 50, padding: '0 20px', borderBottom: '1px solid ' + CL.ink1 }}>
         <span style={{ fontSize: 14.5, fontWeight: 600 }}>Chia đoạn</span><span style={{ marginLeft: 'auto', fontSize: 12, color: CL.ink5 }}>Kéo từng điểm vào một đoạn. Tổng quan chỉ nhận ý bao quát.</span>
       </div>
       <div ref={rootRef} style={{ position: 'relative', padding: '14px 16px 16px', display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <div data-drop="pool"
-          style={{ maxHeight: 280, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 6, padding: 2, borderRadius: 12, outline: dragRow && over === 'pool' && state.place[dragRow.i] ? '2px dashed #77A1DD' : 'none', outlineOffset: 2 }}>
-          {pool.map(({ f, i }) => (
-            <div key={i} data-flip={'p' + i} onPointerDown={(e) => start(e, { kind: 'row', i })} title="Kéo vào một đoạn" style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '7px 8px', borderRadius: 10, background: '#F5F5F5', cursor: drag ? 'grabbing' : 'grab', touchAction: 'none', opacity: srcOf(i, false) ? 0.35 : 1 }}>
-              <MiniChips prompt={prompt} row={f.row} white />
-              <span style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                {boxes.map((b) => { const on = b.key === 'overview' && state.ov.includes(i); return (
-                  <button key={b.key} type="button" className="cl-btn" onClick={() => put(i, b.key)} style={{ height: 26, borderRadius: 7, border: '1px solid ' + (on ? '#DCE7F7' : 'rgba(0,0,0,.12)'), background: on ? '#EEF3FC' : '#fff', padding: '0 9px', fontSize: 12, fontWeight: 500, color: on ? '#2F62C4' : CL.ink7, cursor: 'pointer' }}>{b.name}</button>
-                ); })}
-              </span>
-            </div>
-          ))}
-          {!pool.length && <span style={{ fontSize: 12.5, color: CL.ink4 }}>Đã xếp hết.</span>}
-        </div>
-        {msg && <span role="status" style={{ fontSize: 12.5, lineHeight: 1.5, color: CL.redText }}>{msg}</span>}
+        {slot ? createPortal(poolPanel, slot) : poolPanel}
         {boxes.map((b, k) => {
           const isOv = b.key === 'overview', idx = indexesIn(state, b.key), rows = idx.map((i) => state.found[i].row), why = isOv ? null : reasonOf(prompt, rows);
           const items = Array.from(new Set(rows.flatMap((r) => rowItems(prompt, r))));

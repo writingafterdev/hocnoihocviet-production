@@ -13,7 +13,7 @@ import { backLinkStyle, ClIcon } from '../chainlab/ui/primitives';
 import { Charts } from './Chart';
 import { ComparePanel } from './Compare';
 import { cellById, groupPart, partOfRow, type Hint, type Row } from './engine';
-import { PlanPanel, planReady, type PlanState } from './Plan';
+import { PlanPanel, planReady, POOL_SLOT, type PlanState } from './Plan';
 import { normalizeTask1, task1Store, type Task1Attempt, type Task1Review, type Task1Step } from './store';
 import { FreeColumn, FreeNotes, GuidedColumn, labelsOf, paragraphsOf, sectionsOf, SideColumn } from './Write';
 import { GradedEssay, GradedOutline, ReadingEssay, ReviewPanel, type Fixer } from './Review';
@@ -247,6 +247,7 @@ export function Task1Workspace({ attemptId }: { attemptId: string }) {
           <section style={{ minHeight: 0, overflowY: 'auto', borderRadius: 12, border: '1px solid ' + CL.border, background: '#fff', padding: writing ? '16px' : '18px 20px 24px', display: 'flex', flexDirection: 'column', gap: writing ? 16 : 28 }}>
             <div style={{ border: '1px solid ' + CL.ink3, padding: '10px 13px' }}><p style={{ margin: 0, fontSize: 12.5, fontWeight: 600, fontStyle: 'italic', lineHeight: 1.55, color: '#20252D' }}>{prompt.text}</p></div>
             <Charts prompt={prompt} act={act} compact={writing} />
+            {a.step === 'plan' && <div id={POOL_SLOT} />}
             {writing && free && !graded && <FreeNotes essay={a.essay} setEssay={setEssay} />}
             {writing && graded && <GradedOutline review={graded} labels={labels} />}
           </section>
