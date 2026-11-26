@@ -86,13 +86,8 @@ export function PlanPanel({ prompt, state, set }: { prompt: T1Prompt; state: Pla
       <div ref={poolRef} data-drop="pool"
         style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: 2, borderRadius: 12, outline: dragRow && over === 'pool' && state.place[dragRow.i] ? '2px dashed #77A1DD' : 'none', outlineOffset: 2 }}>
         {pool.map(({ f, i }) => (
-          <div key={i} data-flip={'p' + i} onPointerDown={(e) => start(e, { kind: 'row', i })} title="Kéo vào một đoạn" style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '7px 8px', borderRadius: 10, background: '#F5F5F5', cursor: drag ? 'grabbing' : 'grab', touchAction: 'none', opacity: srcOf(i, false) ? 0.35 : 1 }}>
+          <div key={i} data-flip={'p' + i} onPointerDown={(e) => start(e, { kind: 'row', i })} title="Kéo vào một đoạn" style={{ display: 'flex', padding: '7px 8px', borderRadius: 10, background: '#F5F5F5', cursor: drag ? 'grabbing' : 'grab', touchAction: 'none', opacity: srcOf(i, false) ? 0.35 : 1 }}>
             <MiniChips prompt={prompt} row={f.row} white />
-            <span style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-              {boxes.map((b) => { const on = b.key === 'overview' && state.ov.includes(i); return (
-                <button key={b.key} type="button" className="cl-btn" onClick={() => put(i, b.key)} style={{ height: 26, borderRadius: 7, border: '1px solid ' + (on ? '#DCE7F7' : 'rgba(0,0,0,.12)'), background: on ? '#EEF3FC' : '#fff', padding: '0 9px', fontSize: 12, fontWeight: 500, color: on ? '#2F62C4' : CL.ink7, cursor: 'pointer' }}>{b.name}</button>
-              ); })}
-            </span>
           </div>
         ))}
         {!pool.length && <span style={{ fontSize: 12.5, color: CL.ink4 }}>Đã xếp hết.</span>}
