@@ -482,6 +482,11 @@ function judgeChain(pr: T1Prompt, p: T1Part, row: Row): Verdict {
 }
 
 /** Gợi ý, from the top down for each part: true for all, then who stands out, then one split, then single facts. Each is also a key feature. */
+/** A key feature the student already has: one of their findings uses the same comparison on the same items (a whole-chart feature: on the whole chart). */
+export function hintFound(pr: T1Prompt, h: Hint, found: Row[]): boolean {
+  return found.some(function (r) { return r.some(function (e) { return e.k === 'tip' && e.id === h.feat.tip; }) && h.feat.items.every(function (n) { return rowItems(pr, r).indexOf(n) >= 0; }) && (h.feat.items.length > 0 || r.some(function (e) { return e.k === 'group' && e.id.indexOf('>') < 0; })); });
+}
+
 export function hintsOf(pr: T1Prompt): Hint[] {
   var out: Hint[] = [];
   pr.parts.forEach(function (p) {

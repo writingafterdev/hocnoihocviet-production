@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { T1Prompt } from '@/content/task1';
 import { CL } from '../chainlab/constants';
-import { cellById, expandRow, groupLabel, groupType, hintsOf, judge, partById, partOfRow, POINT, RATIO, rowKey, TREND, uv, type Entry, type Hint, type Row, type Verdict } from './engine';
+import { cellById, expandRow, groupLabel, groupType, hintFound, hintsOf, judge, partById, partOfRow, POINT, RATIO, rowKey, TREND, uv, type Entry, type Hint, type Row, type Verdict } from './engine';
 import { familyOf, GLYPH, panelOf, TIP_HINT, tipsFor } from './tips';
 import { Glyph } from './Chart';
 import { postAi } from '../ai/request';
@@ -138,6 +138,10 @@ export function ComparePanel({ prompt, row, setRow, found, setFound, hint, setHi
   const rowPart = partOfRow(row);
   const { avail, boxes } = panelOf(tipsFor(rowPart ? [partById(prompt, rowPart)] : prompt.parts, single));
   const hints = hintsOf(prompt);
+  /** The key features not found yet: Gợi ý never points at one the student already has. */
+  const open = hints.filter((h) => !hintFound(prompt, h, found.map((f) => f.row)));
+  /** Every key feature found: Gợi ý says so instead of asking again. */
+  const [allFound, setAllFound] = useState(false);
 
   const put = (r: Row) => { setRow(r); setMsg(null); closeMenu(); };
   const addTip = (t: string) => {
@@ -276,6 +280,7 @@ export function ComparePanel({ prompt, row, setRow, found, setFound, hint, setHi
           {thinking && <span style={{ alignSelf: 'flex-start' }}><ThinkingLoader phases={['Đang nhìn biểu đồ', 'Đang xem bạn đã tìm gì', 'Đang nghĩ câu hỏi']} interval={1800} /></span>}
           {ai && !thinking && !ai.shown && <span style={{ fontSize: 13, lineHeight: 1.5, color: '#8A5A00' }}>{ai.question}</span>}
           {ai && !thinking && ai.shown && <span style={{ display: 'flex', flexDirection: 'column', gap: 3 }}><span style={{ fontSize: 13, lineHeight: 1.5, color: '#8A5A00' }}>Gợi ý: {ai.answer}</span>{ai.next && <span style={{ fontSize: 12.5, lineHeight: 1.5, color: CL.ink5 }}>Lần sau: {ai.next.replace(/\.$/, '')}.</span>}</span>}
+          {allFound && !ai && !ask && !hint && <span style={{ fontSize: 13, lineHeight: 1.5, color: CL.greenText }}>Bạn đã tìm đủ các điểm chính của biểu đồ. Tìm thêm nếu muốn, hoặc sang ② Chia đoạn.</span>}
           {!ai && ask && !hint && <span style={{ fontSize: 13, lineHeight: 1.5, color: '#8A5A00' }}>{askOf(ask)}</span>}
           {!ai && hint && <span style={{ display: 'flex', flexDirection: 'column', gap: 3 }}><span style={{ fontSize: 13, lineHeight: 1.5, color: '#8A5A00' }}>Gợi ý: {hint.text}.</span><span style={{ fontSize: 12.5, lineHeight: 1.5, color: CL.ink5 }}>Lần sau: {hint.next}.</span></span>}
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -285,14 +290,17 @@ export function ComparePanel({ prompt, row, setRow, found, setFound, hint, setHi
               // Second press: the answer, and the cells it is about light up on the chart.
               if (ai && !ai.shown) { setAi({ ...ai, shown: true }); setHint(ai.hint); return; }
               if (!ai && ask && !hint) { setHint(ask); return; }
-              setHint(null); setAsk(null); setAi(null); setThinking(true);
+              setHint(null); setAsk(null); setAi(null); setAllFound(false);
+              // Nothing left to find: no AI call, just say so.
+              if (!open.length) { setAllFound(true); return; }
+              setThinking(true);
               try {
                 const r = await postAi<{ hint: { question: string; answer: string; next: string; pick: number } }>('task1-hint', { promptId: prompt.id, found: found.map((f) => f.row), row });
                 if (!r.hint?.question) throw new Error('empty');
                 setAi({ question: r.hint.question, answer: r.hint.answer, next: r.hint.next, hint: r.hint.pick >= 0 ? hints[r.hint.pick] || null : null, shown: false });
               } catch {
-                // The AI is busy or out of uses: the question from the checks instead.
-                if (hints.length) { setAsk(hints[hintN % hints.length]); setHintN(hintN + 1); }
+                // The AI is busy or out of uses: the question from the checks instead (only ones not found yet).
+                if (open.length) { setAsk(open[hintN % open.length]); setHintN(hintN + 1); }
               }
               setThinking(false);
             }} style={{ ...btn, border: 'none', color: '#fff', opacity: thinking ? 0.7 : 1 }}>{(ai && !ai.shown) || (!ai && ask && !hint) ? 'Xem gợi ý' : 'Gợi ý'}</button></span>

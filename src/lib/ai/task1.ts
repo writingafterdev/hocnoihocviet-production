@@ -4,7 +4,7 @@
  * a chart itself: it writes from facts the code has already verified.
  */
 import type { T1Prompt } from '@/content/task1';
-import { cellById, groupLabel, hintsOf, judge, rowItems, type Hint, type Row } from '@/features/task1/engine';
+import { cellById, groupLabel, hintFound, hintsOf, judge, rowItems, type Hint, type Row } from '@/features/task1/engine';
 import type { Task1Review } from '@/features/task1/store';
 import { ask } from './claude';
 import type { GuidedSentence } from './guided-essay';
@@ -218,12 +218,12 @@ export async function aiTask1Rescore(userId: string, pr: T1Prompt, prev: T1Score
 const HINT_TASK = `# VIỆC CỦA BẠN: GỢI Ý TRONG BƯỚC ① SO SÁNH (TASK 1)
 Học sinh đang tìm các điểm nổi bật trên biểu đồ (mỗi điểm là một so sánh, bấm trên biểu đồ rồi chọn một ý như tăng, cao nhất, cao hơn). Bạn là người đi trước một chút: giúp học sinh TỰ NHÌN RA một điểm nổi bật, không làm thay.
 
-Bạn nhận: đề và số liệu; các điểm học sinh đã tìm (đúng); thứ đang có trong ô so sánh và kết quả kiểm tra của nó; danh sách ĐIỂM NỔI BẬT ĐÃ KIỂM TRA, đánh số, điểm nào học sinh đã có thì ghi (đã tìm).
+Bạn nhận: đề và số liệu; các điểm học sinh đã tìm (đúng); thứ đang có trong ô so sánh và kết quả kiểm tra của nó; danh sách ĐIỂM NỔI BẬT ĐÃ KIỂM TRA mà học sinh CHƯA tìm, đánh số. Không bao giờ gợi ý lại điều học sinh đã tìm (xem ĐÃ TÌM).
 
 Cách chọn:
 - Ô so sánh đang có thứ gì: nếu nó đang dẫn tới một điểm trong danh sách, giúp học sinh đi tiếp với chính nó (pick = số của điểm đó). Nếu ô đang sai, câu hỏi giúp họ thấy chỗ sai, dựa đúng vào kết quả kiểm tra (pick = số của điểm gần nhất với thứ họ đang làm, hoặc -1).
 - Ô trống: chọn MỘT điểm chưa tìm, ưu tiên điểm lớn trước (cả biểu đồ, cao nhất hay thấp nhất suốt giai đoạn, cái đi ngược số đông) rồi mới tới chi tiết. pick = số của nó.
-- Đã tìm hết danh sách: pick = -1; question gợi họ tự so thêm hai mục hoặc hai mốc; answer nói các điểm chính đã đủ để viết.
+- Danh sách trống (đã tìm hết): pick = -1; question gợi họ tự so thêm hai mục hoặc hai mốc; answer nói các điểm chính đã đủ để viết.
 
 Viết:
 - question: MỘT câu HỎI thật, kết thúc bằng dấu "?", tối đa 22 chữ, giọng nói chuyện (ví dụ: "Có đường nào lúc nào cũng nằm dưới cùng không?", "Từ 1958 đến 2008, phần nào teo lại nhiều nhất?"). Không ra lệnh ("hãy nhìn…"), không nói đáp án, không nêu số, không nói tên ý cần chọn.
@@ -246,7 +246,6 @@ function rowText(pr: T1Prompt, row: Row) {
   }).join(' · ');
 }
 /** A key feature the student already has: same comparison word, same names. */
-const alreadyFound = (pr: T1Prompt, h: Hint, found: Row[]) => found.some((r) => r.some((e) => e.k === 'tip' && e.id === h.feat.tip) && h.feat.items.every((n) => rowItems(pr, r).includes(n)) && (h.feat.items.length > 0 || r.some((e) => e.k === 'group' && !e.id.includes('>'))));
 
 export interface Task1Hint { question: string; answer: string; next: string; pick: number }
 
@@ -255,8 +254,10 @@ export async function aiTask1Hint(userId: string, pr: T1Prompt, found: Row[], ro
   const hints = hintsOf(pr);
   const lines = [describeTask1(pr), '', 'ĐÃ TÌM:', ...(found.length ? verified(pr, found).map((t) => '  - ' + t) : ['  (chưa có)'])];
   lines.push('', 'Ô SO SÁNH: ' + (row.length ? rowText(pr, row) + '\n  Kiểm tra: ' + judge(pr, row).text : '(trống)'));
-  lines.push('', 'ĐIỂM NỔI BẬT ĐÃ KIỂM TRA:', ...hints.map((h, i) => `  ${i}. ${h.feat.label}${alreadyFound(pr, h, found) ? ' (đã tìm)' : ''}: ${h.text}.`));
+  // Only the key features the student has not found yet are offered, so a hint never repeats what they already have.
+  const open = hints.map((h, i) => ({ h, i })).filter(({ h }) => !hintFound(pr, h, found));
+  lines.push('', 'ĐIỂM NỔI BẬT ĐÃ KIỂM TRA, CHƯA TÌM:', ...(open.length ? open.map(({ h, i }) => `  ${i}. ${h.feat.label}: ${h.text}.`) : ['  (học sinh đã tìm hết các điểm trong danh sách)']));
   const out = await ask<Task1Hint>({ userId, kind: 'hint', task: HINT_TASK, schema: HINT_SCHEMA, effort: 'low', maxTokens: 1500, grounded: false, input: lines.join('\n') });
-  const pick = Number.isInteger(out.pick) && out.pick >= 0 && out.pick < hints.length ? out.pick : -1;
+  const pick = Number.isInteger(out.pick) && open.some((x) => x.i === out.pick) ? out.pick : -1;
   return { question: String(out.question || '').trim(), answer: String(out.answer || '').trim(), next: String(out.next || '').trim(), pick };
 }

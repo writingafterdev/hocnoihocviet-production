@@ -120,7 +120,9 @@ export function Task1Workspace({ attemptId }: { attemptId: string }) {
   const setEssay = (fn: (e: EssayState) => EssayState) => setA((x) => (x ? { ...x, essay: fn(x.essay), updatedAt: Date.now() } : x));
   const plan: PlanState = { found: a.found, place: a.place, ov: a.ov, order: a.order };
   const canPlan = a.found.length >= 2, ready = planReady(plan);
-  const go = (step: Task1Step) => { if (step !== 'compare' && !canPlan) return; upd({ step }); setRow([]); setHint(null); };
+  /** Each step opens only once the one before it is done: ② needs 2 findings, ③ needs Tổng quan, Đoạn 1 and Đoạn 2 filled. Going back is always open. */
+  const blocked = (step: Task1Step) => (step === 'plan' && !canPlan ? 'Tìm ít nhất 2 điểm nổi bật trước.' : step === 'write' && !(canPlan && ready) ? (canPlan ? 'Xếp điểm vào Tổng quan, Đoạn 1 và Đoạn 2 trước.' : 'Tìm ít nhất 2 điểm nổi bật, rồi chia đoạn trước.') : '');
+  const go = (step: Task1Step) => { if (blocked(step)) return; upd({ step }); setRow([]); setHint(null); };
   const stage = tour ? tourStage(tour.plan, row, a.found.length, tour.start) : 0;
   const guiding = !!tour && a.step === 'compare' && stage > 0 && stage < 5;
   /** The number the walkthrough asks for next (pair: one bar, then the other): ringed on the chart, the only cell that takes a click. */
@@ -215,11 +217,11 @@ export function Task1Workspace({ attemptId }: { attemptId: string }) {
             <Link href="/task1" className="cl-link" style={backLinkStyle}><ClIcon name="left" size={14} />Thư viện đề</Link>
             {!free && <nav aria-label="Các bước" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               {STEPS.map(([s, label], i) => {
-                const on = a.step === s, off = s !== 'compare' && !canPlan;
+                const on = a.step === s, why = on ? '' : blocked(s), off = !!why;
                 return (
                   <span key={s} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     {i > 0 && <span aria-hidden="true" style={{ width: 14, height: 1, background: CL.ink2 }} />}
-                    <button type="button" className="cl-btn" aria-current={on ? 'step' : undefined} disabled={off} title={off ? 'Tìm ít nhất 2 điểm nổi bật trước.' : ''} onClick={() => go(s)}
+                    <button type="button" className="cl-btn" aria-current={on ? 'step' : undefined} disabled={off} title={why} onClick={() => go(s)}
                       style={{ minHeight: 30, borderRadius: 8, padding: '0 12px', fontSize: 12, fontWeight: 600, border: 'none', cursor: off ? 'not-allowed' : 'pointer', background: on ? '#EEF3FC' : '#fff', color: on ? '#2F62C4' : CL.ink6, boxShadow: on ? 'none' : '0 0 0 1px rgba(0,0,0,.1)', opacity: off ? 0.45 : 1 }}>{label}</button>
                   </span>
                 );
