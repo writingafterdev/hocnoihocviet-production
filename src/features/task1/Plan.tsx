@@ -7,6 +7,9 @@ import type { T1Prompt } from '@/content/task1';
 import { CL } from '../chainlab/constants';
 import { bigPicture, reasonOf, rowItems, type Row } from './engine';
 import { MiniChips } from './Compare';
+import { postAi } from '../ai/request';
+import { ThinkingLoader } from '@/components/ui/thinking-loader';
+import { ruleArrangement, WAY_ORDER, WAYS, wayOfPlan, type Arrangement } from './arrange';
 
 export interface PlanState { found: { row: Row }[]; place: Record<number, string>; ov: number[]; order: string[] | null }
 export const DEFAULT_ORDER = ['overview', 'b1', 'b2', 'b3'];
@@ -25,7 +28,13 @@ export const POOL_SLOT = 't1-plan-pool';
 
 /** ② Chia đoạn: findings go into Tổng quan (as copies, without numbers, big picture only) and the body paragraphs. */
 export function PlanPanel({ prompt, state, set }: { prompt: T1Prompt; state: PlanState; set: (patch: Partial<PlanState>) => void }) {
+  const rowsAll = state.found.map((f) => f.row);
   const [msg, setMsg] = useState('');
+  /** Gợi ý: a way to divide, applied to this chart; the second press shows its plan as dashed chips in the paragraphs. */
+  const [arr, setArr] = useState<Arrangement | null>(null);
+  const [arrShown, setArrShown] = useState(false);
+  const [thinking, setThinking] = useState(false);
+  const [waysOpen, setWaysOpen] = useState(false);
   const order = state.order || DEFAULT_ORDER;
 
   const put = (i: number, key: string | null) => {
@@ -78,6 +87,28 @@ export function PlanPanel({ prompt, state, set }: { prompt: T1Prompt; state: Pla
   const srcOf = (i: number, fromOv: boolean) => !!dragRow && dragRow.i === i && !!dragRow.fromOv === fromOv;
   const pool = state.found.map((f, i) => ({ f, i })).filter((x) => !state.place[x.i]);
   const ready = planReady(state);
+  const askArrange = async () => {
+    if (thinking) return;
+    if (arr && !arrShown) { setArrShown(true); return; }
+    setArr(null); setArrShown(false); setThinking(true);
+    const current = { overview: state.ov, bodies: Object.fromEntries(['b1', 'b2', 'b3'].map((k) => [k, indexesIn(state, k)])) };
+    let a: Arrangement | null = null;
+    try { a = (await postAi<{ arrangement: Arrangement | null }>('task1-arrange', { promptId: prompt.id, found: rowsAll, current })).arrangement; } catch { /* busy or out of uses: the rule below */ }
+    setArr(a || ruleArrangement(prompt, rowsAll)); setThinking(false);
+  };
+  const applyArrange = () => {
+    if (!arr) return;
+    set({ ov: arr.overview, place: Object.fromEntries(arr.bodies.flatMap((b) => b.idx.map((i) => [i, b.key]))) });
+    setArr(null); setArrShown(false); setMsg('');
+  };
+  /** The suggested findings a paragraph does not hold yet: shown dashed while the plan is on screen. */
+  const ghostsOf = (key: string) => {
+    if (!arr || !arrShown) return [];
+    const want = key === 'overview' ? arr.overview : arr.bodies.find((b) => b.key === key)?.idx || [];
+    const have = indexesIn(state, key);
+    return want.filter((i) => !have.includes(i));
+  };
+  const own = ready && !arr ? wayOfPlan(prompt, rowsAll, indexesIn(state, 'b1'), indexesIn(state, 'b2')) : null;
 
   const poolPanel = (
     // A portal still bubbles through React, so the panel's click guard after a drag covers it too.
@@ -99,8 +130,20 @@ export function PlanPanel({ prompt, state, set }: { prompt: T1Prompt; state: Pla
   return (
     <aside onClickCapture={swallowClick} style={{ minHeight: 0, overflowY: 'auto', borderRadius: 12, border: '1px solid ' + CL.border, background: '#fff' }}>
       <div style={{ display: 'flex', alignItems: 'center', minHeight: 50, padding: '0 20px', borderBottom: '1px solid ' + CL.ink1 }}>
-        <span style={{ fontSize: 14.5, fontWeight: 600 }}>Chia đoạn</span><span style={{ marginLeft: 'auto', fontSize: 12, color: CL.ink5 }}>Kéo từng điểm vào một đoạn. Tổng quan chỉ nhận ý bao quát.</span>
+        <span style={{ fontSize: 14.5, fontWeight: 600 }}>Chia đoạn</span><span className="pro-fill" style={{ marginLeft: 'auto' }}><button type="button" className="cl-btn" disabled={thinking} onClick={askArrange} style={{ height: 32, borderRadius: 8, border: 'none', color: '#fff', fontSize: 13, fontWeight: 500, padding: '0 12px', cursor: 'pointer', opacity: thinking ? 0.7 : 1 }}>{arr && !arrShown ? 'Xem cách xếp' : 'Gợi ý'}</button></span>
       </div>
+      {(thinking || arr) && (
+        <div style={{ margin: '12px 16px 0', borderRadius: 10, background: '#F7F9FD', border: '1px solid #DCE7F7', padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 6 }}>
+          {thinking ? <span style={{ alignSelf: 'flex-start' }}><ThinkingLoader size="sm" phases={['Đang xem các điểm của bạn', 'Đang tìm cách chia', 'Đang viết gợi ý']} interval={1800} /></span> : arr && <>
+            <span style={{ fontSize: 13.5, fontWeight: 600, color: CL.ink }}>Cách chia: {WAYS[arr.way].name}</span>
+            <span style={{ fontSize: 13, lineHeight: 1.55, color: CL.ink7 }}>{arr.hint}</span>
+            <span style={{ fontSize: 12.5, lineHeight: 1.5, color: CL.ink5 }}>Lần sau: {WAYS[arr.way].next}</span>
+            {arrShown && <span style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 2 }}>
+              <button type="button" className="cl-btn cl-primary" onClick={applyArrange} style={{ marginLeft: 'auto', height: 30, borderRadius: 8, border: 'none', color: '#fff', fontSize: 12.5, fontWeight: 500, padding: '0 12px', cursor: 'pointer' }}>Xếp theo gợi ý</button>
+            </span>}
+          </>}
+        </div>
+      )}
       <div ref={rootRef} style={{ position: 'relative', padding: '14px 16px 16px', display: 'flex', flexDirection: 'column', gap: 12 }}>
         {slot ? createPortal(poolPanel, slot) : poolPanel}
         {boxes.map((b, k) => {
@@ -123,14 +166,34 @@ export function PlanPanel({ prompt, state, set }: { prompt: T1Prompt; state: Pla
                     <MiniChips prompt={prompt} row={state.found[i].row} noNums={isOv} white />
                   </button>
                 ))}
+                {ghostsOf(b.key).map((i) => (
+                  <div key={'g' + i} title="Gợi ý: điểm này hợp với đoạn này" style={{ display: 'flex', padding: 5, borderRadius: 8, border: '1.5px dashed #77A1DD', background: '#F7F9FD', opacity: 0.75 }}>
+                    <MiniChips prompt={prompt} row={state.found[i].row} noNums={isOv} white />
+                  </div>
+                ))}
+                {arrShown && arr && !isOv && arr.bodies.find((x) => x.key === b.key)?.why && <span style={{ fontSize: 12, color: '#2F62C4', padding: '0 4px' }}>{arr.bodies.find((x) => x.key === b.key)!.why}</span>}
                 {hot && ok && <div style={{ height: Math.min(drag!.h, 44), borderRadius: 8, border: '1.5px dashed #77A1DD', background: '#F7F9FD' }} />}
-                {!idx.length && !(hot && ok) && <span style={{ fontSize: 12.5, color: CL.ink4, padding: '4px 6px' }}>{b.empty}</span>}
+                {!idx.length && !ghostsOf(b.key).length && !(hot && ok) && <span style={{ fontSize: 12.5, color: CL.ink4, padding: '4px 6px' }}>{b.empty}</span>}
               </div>
               {why && <span style={{ fontSize: 12.5, lineHeight: 1.5, color: why.warn ? CL.redText : CL.greenText }}>{why.text}</span>}
             </div>
           );
         })}
-        <span style={{ fontSize: 12.5, lineHeight: 1.5, color: ready ? CL.greenText : CL.ink5 }}>{ready ? 'Dàn ý xong: có tổng quan, và mỗi đoạn có so sánh của nó.' : 'Cần ít nhất một ý trong Tổng quan, Đoạn 1 và Đoạn 2.'}</span>
+        <span style={{ fontSize: 12.5, lineHeight: 1.5, color: ready ? CL.greenText : CL.ink5 }}>{ready ? 'Dàn ý xong: có tổng quan, và mỗi đoạn có so sánh của nó.' + (own ? ' Bạn đã chia ' + WAYS[own].name.toLowerCase() + '.' : '') : 'Cần ít nhất một ý trong Tổng quan, Đoạn 1 và Đoạn 2.'}</span>
+        {/* The ways to divide, the same on every prompt: folded until opened. */}
+        <div style={{ borderRadius: 10, border: '1px solid ' + CL.border, overflow: 'hidden' }}>
+          <button type="button" className="cl-btn" aria-expanded={waysOpen} onClick={() => setWaysOpen(!waysOpen)} style={{ width: '100%', display: 'flex', alignItems: 'center', padding: '10px 12px', border: 'none', background: '#fff', fontSize: 13, fontWeight: 600, color: CL.ink, cursor: 'pointer', textAlign: 'left' }}>
+            Cách chia đoạn<span aria-hidden="true" style={{ marginLeft: 'auto', color: CL.ink5, transform: waysOpen ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }}>⌄</span>
+          </button>
+          {waysOpen && <div style={{ padding: '0 12px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {WAY_ORDER.map((k) => (
+              <span key={k} style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                <span style={{ fontSize: 13, fontWeight: 600, color: arr?.way === k || own === k ? '#2F62C4' : CL.ink }}>{WAYS[k].name}</span>
+                <span style={{ fontSize: 12.5, lineHeight: 1.5, color: CL.ink6 }}>{WAYS[k].ask}</span>
+              </span>
+            ))}
+          </div>}
+        </div>
       </div>
       {drag && (
         <div aria-hidden="true" style={{ position: 'fixed', left: drag.x - drag.offX, top: drag.y - drag.offY, width: drag.w, zIndex: 60, pointerEvents: 'none', transform: 'rotate(-1.2deg)' }}>
