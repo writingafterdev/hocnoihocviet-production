@@ -9,19 +9,23 @@ import { TranslatorChat } from '../coach/TranslatorChat';
 import type { EssaySection } from '../desk/scoring';
 import { GuidedHeader, GuidedWriter } from '../essay/GuidedWriter';
 import type { GuidedSentence } from '@/lib/ai/guided-essay';
-import { boxesOf, indexesIn, type PlanState } from './Plan';
 
 const words = (t: string) => (t.trim() ? t.trim().split(/\s+/).length : 0);
 const card: React.CSSProperties = { borderRadius: 12, border: '1px solid ' + CL.border, background: '#fff', minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' };
 
-/** The sections of a Task 1 report: Mở bài, Tổng quan, then the body paragraphs that hold findings, in the student's order. */
-export function sectionsOf(plan: PlanState): EssaySection[] {
-  const bodies = boxesOf(plan.order).filter((b) => b.key !== 'overview' && indexesIn(plan, b.key).length);
+/** The sections of a Task 1 report: Mở bài, Tổng quan, then the body paragraphs (b1, b2…) in order. */
+export function sectionsOf(bodyKeys: string[]): EssaySection[] {
   return [
     { id: 'intro', label: 'Mở bài', guide: '1 câu', placeholder: '' },
     { id: 'overview', label: 'Tổng quan', guide: '1–2 câu', placeholder: '' },
-    ...bodies.map((b, i) => ({ id: b.key, label: 'Đoạn ' + (i + 1), guide: '', placeholder: '' })),
+    ...bodyKeys.map((k, i) => ({ id: k, label: 'Đoạn ' + (i + 1), guide: '', placeholder: '' })),
   ];
+}
+
+/** Attempts from the old chip flow: their body paragraphs are the keys that held findings, in the order the student chose. */
+export function legacyBodyKeys(place: Record<number, string>, order: string[] | null) {
+  const used = new Set(Object.values(place));
+  return (order || ['overview', 'b1', 'b2', 'b3']).filter((k) => k !== 'overview' && used.has(k));
 }
 
 /** The report as paragraphs, for grading and word count. */
@@ -30,18 +34,17 @@ export function paragraphsOf(mode: 'guided' | 'free', essay: EssayState, section
   return sections.map((s) => (essay.drafts[s.id] || '').trim()).filter(Boolean);
 }
 
-/** Viết có hướng dẫn: the sentences come from the AI once per plan, then GuidedWriter takes over (same as Task 2). */
-export function GuidedColumn({ prompt, plan, essay, setEssay, found }: { prompt: T1Prompt; plan: PlanState; essay: EssayState; setEssay: (fn: (e: EssayState) => EssayState) => void; found: PlanState['found'] }) {
+/** Viết có hướng dẫn: the sentences come from the AI once per plan, then GuidedWriter takes over (same as Task 2).
+ * `request` is what task1-plan reads: the outline from Chia đoạn (option ids), or an old attempt's findings. */
+export function GuidedColumn({ prompt, request, sections, essay, setEssay }: { prompt: T1Prompt; request: Record<string, unknown>; sections: EssaySection[]; essay: EssayState; setEssay: (fn: (e: EssayState) => EssayState) => void }) {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const sections = sectionsOf(plan);
   const g = essay.guided;
   const load = async () => {
     if (loading) return;
     setLoading(true); setError('');
     try {
-      const body = { promptId: prompt.id, plan: { overview: plan.ov.map((i) => found[i].row), bodies: sections.filter((s) => s.id.startsWith('b')).map((s) => ({ key: s.id, rows: indexesIn(plan, s.id).map((i) => found[i].row) })) } };
-      const r = await postAi<{ sentences: GuidedSentence[] }>('task1-plan', body);
+      const r = await postAi<{ sentences: GuidedSentence[] }>('task1-plan', { promptId: prompt.id, ...request });
       if (!r.sentences?.length) throw new AiRequestError('bad_output');
       setEssay((e) => (e.guided ? { ...e, guided: { ...e.guided, plan: r.sentences, at: 0 } } : e));
     } catch (e) {

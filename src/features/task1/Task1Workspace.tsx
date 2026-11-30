@@ -12,21 +12,20 @@ import { AI_ERROR_TEXT, AiRequestError, postAi } from '../ai/request';
 import { CL } from '../chainlab/constants';
 import { backLinkStyle, ClIcon } from '../chainlab/ui/primitives';
 import { Charts } from './Chart';
-import { ComparePanel } from './Compare';
-import { cellById, groupPart, partOfRow, type Hint, type Row } from './engine';
-import { PlanPanel, planReady, POOL_SLOT, type PlanState } from './Plan';
-import { normalizeTask1, task1Store, type Task1Attempt, type Task1Review, type Task1Step } from './store';
-import { FreeColumn, FreeNotes, GuidedColumn, labelsOf, paragraphsOf, sectionsOf, SideColumn } from './Write';
+import { chooseOf } from '@/content/task1-choose';
+import { deriveChoose, EMPTY_CHOOSE, type ChooseState } from './choose';
+import { ChoosePanel, type ChooseStep } from './ChoosePanel';
+import { isLegacyWrite, normalizeTask1, task1Store, type Task1Attempt, type Task1Review, type Task1Step } from './store';
+import { FreeColumn, FreeNotes, GuidedColumn, labelsOf, legacyBodyKeys, paragraphsOf, sectionsOf, SideColumn } from './Write';
 import { GradedEssay, GradedOutline, ReadingEssay, ReviewPanel, type Fixer } from './Review';
 import { ReviewBone } from '../essay/WriteScreen';
 import type { FixTask } from '../essay/FixFlow';
 import { applyEdits, matchesFix } from '../essay/InlineFix';
 import type { Task1Comment, Task1Crit } from './store';
-import { markTourSeen, TourLayer, tourPlanOf, tourSeen, tourStage, type TourPlan, type TourStage } from './Tour';
 
 type Status = 'loading' | 'ready' | 'missing' | 'error';
 const SAVE_DELAY = 1500;
-const contentKey = (a: Task1Attempt) => JSON.stringify([a.step, a.found, a.place, a.ov, a.order, a.mode, a.essay.drafts, a.essay.guided, a.essay.notes, a.review, a.fix, a.prevScores]);
+const contentKey = (a: Task1Attempt) => JSON.stringify([a.step, a.choose, a.mode, a.essay.drafts, a.essay.guided, a.essay.notes, a.review, a.fix, a.prevScores]);
 
 /** The paragraphs after Sửa bài go back where the student writes: one free text, or the plan's sections that had words, in order. */
 function writeBack(mode: 'guided' | 'free', essay: EssayState, ids: string[], paras: string[]): EssayState {
@@ -36,17 +35,18 @@ function writeBack(mode: 'guided' | 'free', essay: EssayState, ids: string[], pa
   filled.forEach((id, i) => { if (paras[i] !== undefined) drafts[id] = paras[i]; });
   return { ...essay, drafts };
 }
-const STEPS: [Task1Step, string][] = [['compare', '① So sánh'], ['plan', '② Chia đoạn'], ['write', '③ Viết bài']];
+const NUM = ['①', '②', '③', '④', '⑤'];
 const primary: React.CSSProperties = { height: 36, borderRadius: 10, border: 'none', color: '#fff', fontSize: 14, fontWeight: 500, padding: '0 14px', cursor: 'pointer' };
 
-/** One Task 1 attempt, autosaved. Viết có hướng dẫn: ① So sánh → ② Chia đoạn → ③ Viết bài on one page. Tự viết: straight to writing, the chart and notes on the left. */
+/** One Task 1 attempt, autosaved. Viết có hướng dẫn: Tổng quan → Mục chính → Đi từng mục → Chia đoạn → Viết bài on one page. Tự viết: straight to writing, the chart and notes on the left. */
 export function Task1Workspace({ attemptId }: { attemptId: string }) {
   const router = useRouter();
   const [a, setA] = useState<Task1Attempt | null>(null);
   const [status, setStatus] = useState<Status>('loading');
   const [save, setSave] = useState<'saved' | 'saving' | 'failed'>('saved');
-  const [row, setRow] = useState<Row>([]);
-  const [hint, setHint] = useState<Hint | null>(null);
+  /** Đi từng mục: the item or group open; and the option last picked, lit on the chart. */
+  const [item, setItem] = useState<string | null>(null);
+  const [focus, setFocus] = useState<string | null>(null);
   const [grading, setGrading] = useState(false);
   const [gradeError, setGradeError] = useState('');
   /** The paragraphs being graded (Nộp bài, or Viết lại after Sửa bài): read in the middle while the feedback panel is grey. */
@@ -62,9 +62,6 @@ export function Task1Workspace({ attemptId }: { attemptId: string }) {
   const [openFix, setOpenFix] = useState<string | null>(null);
   const [checkingFix, setCheckingFix] = useState<string | null>(null);
   const [fixError, setFixError] = useState('');
-  /** The first-visit walkthrough in ① (one finding done together); `start` = findings before it began. */
-  const [tour, setTour] = useState<{ start: number; plan: TourPlan } | null>(null);
-  const tourChecked = useRef(false);
   const savedKey = useRef<string | null>(null);
   const latest = useRef<Task1Attempt | null>(null);
   latest.current = a;
@@ -93,13 +90,6 @@ export function Task1Workspace({ attemptId }: { attemptId: string }) {
     return () => { flush(); window.removeEventListener('pagehide', flush); document.removeEventListener('visibilitychange', onHide); };
   }, []);
 
-  useEffect(() => {
-    if (tourChecked.current || status !== 'ready' || !a) return;
-    tourChecked.current = true;
-    const p = findTask1Prompt(a.promptId);
-    if (p && a.mode !== 'free' && a.step === 'compare' && !a.found.length && !tourSeen()) { const plan = tourPlanOf(p, a.found); if (plan) setTour({ start: 0, plan }); }
-  }, [status, a]);
-
   if (status !== 'ready' || !a) {
     return (
       <div style={{ height: '100%', background: '#fff', display: 'flex', flexDirection: 'column' }}>
@@ -119,29 +109,52 @@ export function Task1Workspace({ attemptId }: { attemptId: string }) {
   const prompt = findTask1Prompt(a.promptId)!;
   const upd = (patch: Partial<Task1Attempt>) => setA((x) => (x ? { ...x, ...patch, updatedAt: Date.now() } : x));
   const setEssay = (fn: (e: EssayState) => EssayState) => setA((x) => (x ? { ...x, essay: fn(x.essay), updatedAt: Date.now() } : x));
-  const plan: PlanState = { found: a.found, place: a.place, ov: a.ov, order: a.order };
-  const canPlan = a.found.length >= 2, ready = planReady(plan);
-  /** Each step opens only once the one before it is done: ② needs 2 findings, ③ needs Tổng quan, Đoạn 1 and Đoạn 2 filled. Going back is always open. */
-  const blocked = (step: Task1Step) => (step === 'plan' && !canPlan ? 'Tìm ít nhất 2 điểm nổi bật trước.' : step === 'write' && !(canPlan && ready) ? (canPlan ? 'Xếp điểm vào Tổng quan, Đoạn 1 và Đoạn 2 trước.' : 'Tìm ít nhất 2 điểm nổi bật, rồi chia đoạn trước.') : '');
-  const go = (step: Task1Step) => { if (blocked(step)) return; upd({ step }); setRow([]); setHint(null); };
-  const stage = tour ? tourStage(tour.plan, row, a.found.length, tour.start) : 0;
-  const guiding = !!tour && a.step === 'compare' && stage > 0 && stage < 5;
-  /** The number the walkthrough asks for next (pair: one bar, then the other): ringed on the chart, the only cell that takes a click. */
-  const tourCell = guiding && tour!.plan.first.kind === 'pair' ? (stage === 1 ? tour!.plan.first.a : stage === 3 ? tour!.plan.first.b : null) : null;
-  const endTour = () => { markTourSeen(); setTour(null); };
-  const replay = () => { const plan = tourPlanOf(prompt, a.found); if (!plan) return; setRow([]); setHint(null); setTour({ start: a.found.length, plan }); };
-  const rowPart = partOfRow(row);
-  const isIn = (id: string) => row.some((e) => e.k === 'val' && e.id === id);
-  const act = {
-    interactive: a.step === 'compare',
-    isIn, isHinted: (id: string) => id === tourCell || (!!hint && hint.ids.includes(id) && !isIn(id)) || (!!a.review && !!active?.marks?.includes(id)),
-    spot: a.review && active?.marks?.length ? active.marks : undefined,
-    // While the walkthrough shows, the chart only takes its one click (the line's name in step 1).
-    focus: tour && a.step === 'compare' && stage <= 2 && tour.plan.first.kind === 'item' ? tour.plan.first.id : undefined,
-    onCell: (id: string) => { if (guiding && id !== tourCell) return; if (rowPart && rowPart !== cellById(prompt, id).part) return; setRow([...row, { k: 'val', id }]); },
-    onGroup: (g: string) => { if (guiding && !(tour!.plan.first.kind !== 'pair' && stage === 1 && g === tour!.plan.first.group)) return; if (rowPart && rowPart !== groupPart(g)) return; setRow([...row, { k: 'group', id: g }]); },
+  const set = chooseOf(prompt);
+  const legacy = isLegacyWrite(a);
+  const st: ChooseState = a.choose || EMPTY_CHOOSE;
+  const d = set ? deriveChoose(prompt, set, st) : null;
+  const updChoose = (patch: Partial<ChooseState>) => setA((x) => (x ? { ...x, choose: { ...(x.choose || EMPTY_CHOOSE), ...patch }, updatedAt: Date.now() } : x));
+  const steps: [Task1Step, string][] = [
+    ['overview', 'Tổng quan'], ...(d?.hasMain ? [['main', 'Mục chính'] as [Task1Step, string]] : []), ['items', set?.walkLabel || 'Đi từng mục'], ['plan', 'Chia đoạn'], ['write', 'Viết bài'],
+  ].map(([k, l], i) => [k as Task1Step, NUM[i] + ' ' + l]);
+  /** Each step opens once the one before it is done; going back is always open. An old attempt already writing keeps its plan. */
+  const blocked = (step: Task1Step) => {
+    if (legacy || !d) return step === 'write' ? '' : 'Bài này viết theo cách cũ.';
+    if (step === 'main' && !d.ovDone) return 'Chọn một điều đúng ở mỗi nhóm của Tổng quan trước.';
+    if (step === 'items' && !(d.ovDone && d.mainOk)) return d.ovDone ? 'Chọn và kiểm tra Mục chính trước.' : 'Làm xong Tổng quan trước.';
+    if (step === 'plan' && !d.allDone) return 'Mục và nhóm nào cũng cần một điều đúng trước.';
+    if (step === 'write' && !(d.allDone && d.planOk)) return 'Chia các mục vào ít nhất hai đoạn trước.';
+    return '';
   };
-  const sections = sectionsOf(plan);
+  const go = (step: Task1Step) => { if (blocked(step)) return; upd({ step }); setFocus(null); if (step === 'items' && d && !item) setItem(d.walkKeys[0]); };
+  const chooseStep = (['overview', 'main', 'items', 'plan'] as const).find((x) => x === a.step) as ChooseStep | undefined;
+  const curItem = d && item && d.walkKeys.includes(item) ? item : d?.walkKeys[0] || '';
+  // The chart lights what the picked option points at; with nothing picked, the item being walked or the units chosen in Mục chính.
+  const focused = focus && set ? set.opt(focus) : undefined;
+  const spotOf = (): string[] | undefined => {
+    if (!set || !d) return undefined;
+    if (focused) return focused.spot.length ? focused.spot : focused.ring.length ? focused.ring : focused.who.flatMap((w) => d.unit(w)?.cells || []);
+    if (a.step === 'items') return d.walkCells(curItem);
+    if (a.step === 'main' && st.mainSel.length) return st.mainSel.flatMap((k) => d.unit(k)?.cells || []);
+    return undefined;
+  };
+  const ring = focused?.ring || [];
+  const act = {
+    interactive: false, isIn: () => false, onCell: () => {}, onGroup: () => {},
+    isHinted: (id: string) => (chooseStep ? ring.includes(id) : !!a.review && !!active?.marks?.includes(id)),
+    spot: chooseStep ? spotOf() : a.review && active?.marks?.length ? active.marks : undefined,
+  };
+  /** The next step's button, and Mục tiếp while items are left in ③. */
+  const nextStep: { label: string; ok: boolean; run: () => void } | null = !d || !chooseStep ? null
+    : a.step === 'overview' ? { label: (d.hasMain ? 'Mục chính' : set!.walkLabel) + ' →', ok: d.ovDone, run: () => go(d.hasMain ? 'main' : 'items') }
+    : a.step === 'main' ? { label: set!.walkLabel + ' →', ok: d.mainOk, run: () => go('items') }
+    : a.step === 'items' ? (d.allDone ? { label: 'Chia đoạn →', ok: true, run: () => go('plan') } : { label: 'Mục tiếp →', ok: true, run: () => { const rest = d.walkKeys.filter((k) => !d.itemDone(k) && k !== curItem); if (rest.length) { setItem(rest[0]); setFocus(null); } } })
+    : { label: 'Viết bài →', ok: d.planOk, run: () => go('write') };
+  const bodyKeys = legacy ? legacyBodyKeys(a.place, a.order) : d ? d.outline.bodies.map((b) => b.key) : [];
+  const planRequest: Record<string, unknown> = legacy
+    ? { plan: { overview: a.ov.map((i) => a.found[i].row), bodies: bodyKeys.map((k) => ({ key: k, rows: a.found.map((f, i) => (a.place[i] === k ? f.row : null)).filter(Boolean) })) } }
+    : { outline: d?.outline || { overview: [], bodies: [] } };
+  const sections = sectionsOf(bodyKeys);
   const mode = a.mode || 'guided', free = mode === 'free';
   const submit = async () => {
     const paras = paragraphsOf(mode, a.essay, sections);
@@ -217,7 +230,7 @@ export function Task1Workspace({ attemptId }: { attemptId: string }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
             <Link href="/task1" className="cl-link" style={backLinkStyle}><ClIcon name="left" size={14} />Thư viện đề</Link>
             {!free && <nav aria-label="Các bước" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              {STEPS.map(([s, label], i) => {
+              {steps.map(([s, label], i) => {
                 const on = a.step === s, why = on ? '' : blocked(s), off = !!why;
                 return (
                   <span key={s} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -228,12 +241,10 @@ export function Task1Workspace({ attemptId }: { attemptId: string }) {
                 );
               })}
             </nav>}
-            {!free && a.step === 'compare' && <button type="button" className="cl-btn" onClick={replay} aria-label="Xem lại cách làm" title="Xem lại cách làm" style={{ width: 30, height: 30, borderRadius: 8, border: 'none', boxShadow: '0 0 0 1px rgba(0,0,0,.1)', background: '#fff', color: CL.ink6, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>?</button>}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             {gradeError && <span role="alert" style={{ fontSize: 12.5, color: CL.redText }}>{gradeError}</span>}
-            {a.step === 'compare' && <button type="button" className="cl-btn cl-primary" disabled={!canPlan} onClick={() => go('plan')} style={{ ...primary, opacity: canPlan ? 1 : 0.4 }}>Chia đoạn →</button>}
-            {a.step === 'plan' && <button type="button" className="cl-btn cl-primary" disabled={!ready} title={ready ? '' : 'Cần ít nhất một ý trong Tổng quan, Đoạn 1 và Đoạn 2.'} onClick={() => go('write')} style={{ ...primary, opacity: ready ? 1 : 0.4 }}>Viết bài →</button>}
+            {nextStep && <button type="button" className="cl-btn cl-primary" disabled={!nextStep.ok} onClick={nextStep.run} style={{ ...primary, cursor: nextStep.ok ? 'pointer' : 'default' }}>{nextStep.label}</button>}
             {writing && !a.review && (grading ? <span role="status" style={{ fontSize: 13, fontWeight: 500, color: CL.ink5 }}>Đang chấm bài…</span> : <span className="pro-fill"><button type="button" className="cl-btn" onClick={submit} style={primary}>Nộp bài</button></span>)}
             {writing && a.review && grading && <span role="status" style={{ fontSize: 13, fontWeight: 500, color: CL.ink5 }}>Đang chấm lại…</span>}
             {writing && a.review && !grading && (fixer ? <>
@@ -248,20 +259,15 @@ export function Task1Workspace({ attemptId }: { attemptId: string }) {
           <section style={{ minHeight: 0, overflowY: 'auto', borderRadius: 12, border: '1px solid ' + CL.border, background: '#fff', padding: writing ? '16px' : '18px 20px 24px', display: 'flex', flexDirection: 'column', gap: writing ? 16 : 28 }}>
             <div style={{ border: '1px solid ' + CL.ink3, padding: '10px 13px' }}><p style={{ margin: 0, fontSize: 12.5, fontWeight: 600, fontStyle: 'italic', lineHeight: 1.55, color: '#20252D' }}>{prompt.text}</p></div>
             <Charts prompt={prompt} act={act} compact={writing} />
-            {a.step === 'plan' && <div id={POOL_SLOT} />}
             {writing && free && !graded && <FreeNotes essay={a.essay} setEssay={setEssay} />}
             {writing && graded && <GradedOutline review={graded} labels={labels} />}
           </section>
 
-          {a.step === 'compare' && (
-            <ComparePanel prompt={prompt} row={row} setRow={setRow} hint={hint} setHint={setHint} found={a.found}
-              setFound={(f) => upd(f.length < a.found.length ? { found: f, place: {}, ov: [] } : { found: f })} />
-          )}
-          {a.step === 'compare' && tour && stage > 0 && <Walkthrough plan={tour.plan} stage={stage as TourStage} onEnd={endTour} />}
-          {a.step === 'plan' && <PlanPanel prompt={prompt} state={plan} set={(p) => upd(p)} />}
+          {chooseStep && set && d && <ChoosePanel prompt={prompt} set={set} d={d} st={st} update={updChoose} step={chooseStep} item={curItem} setItem={setItem} focus={focus} setFocus={setFocus} />}
+          {chooseStep && !set && <aside style={{ borderRadius: 12, border: '1px solid ' + CL.border, padding: 18, fontSize: 13.5, color: CL.ink6 }}>Đề này chưa có câu hỏi cho phần hướng dẫn. Bạn có thể chọn Tự viết ở thư viện đề.</aside>}
           {writing && reading && <ReadingEssay paragraphs={reading} labels={labelsOf(mode, a.essay, sections, reading.length)} />}
           {writing && graded && !reading && <GradedEssay review={graded} labels={labels} active={active} setActive={setActive} tab={tab} fixer={fixer} reading={grading} />}
-          {writing && !graded && !reading && !free && <GuidedColumn prompt={prompt} plan={plan} essay={a.essay} setEssay={setEssay} found={a.found} />}
+          {writing && !graded && !reading && !free && <GuidedColumn prompt={prompt} request={planRequest} sections={sections} essay={a.essay} setEssay={setEssay} />}
           {writing && !graded && !reading && free && <FreeColumn essay={a.essay} setEssay={setEssay} />}
           {writing && graded && !reading && <ReviewPanel review={graded} labels={labels} active={active} setActive={setActive} tab={tab} setTab={setTab} fixer={fixer} prev={a.prevScores || null} />}
           {writing && reading && <aside className="cl-scroll" style={{ minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 14, padding: '2px 2px 4px' }}><ReviewBone phases={graded ? ['Đang đọc bài đã sửa', 'Đang so với lần chấm trước', 'Đang chấm lại'] : ['Đang đọc bài', 'Đang đối chiếu số liệu', 'Đang chấm từng tiêu chí', 'Đang viết nhận xét']} /></aside>}
@@ -269,29 +275,5 @@ export function Task1Workspace({ attemptId }: { attemptId: string }) {
         </main>
       </div>
     </div>
-  );
-}
-
-const skipStyle: React.CSSProperties = { alignSelf: 'flex-start', border: 'none', background: 'none', padding: 0, fontSize: 12.5, fontWeight: 500, color: CL.ink5, cursor: 'pointer' };
-
-/** The four cards of the walkthrough: the first thing, the comparison, Kiểm tra, then Gợi ý for the rest. */
-function Walkthrough({ plan, stage, onEnd }: { plan: TourPlan; stage: TourStage; onEnd: () => void }) {
-  const first = plan.first, skip = <button type="button" onClick={onEnd} style={skipStyle}>Bỏ qua, mình tự làm</button>;
-  if (first.kind === 'pair') {
-    const chart = 'part:' + first.group, bar = first.shape === 'bars' ? 'cột' : first.shape === 'pies' ? 'phần' : first.shape === 'table' ? 'ô' : 'điểm';
-    if (stage === 1) return <TourLayer step={1} dim holes={[chart]} anchor={chart} side="below" title="Mình làm thử một ý nhé" action={skip}>Mỗi điểm nổi bật bắt đầu từ biểu đồ. Bấm {bar} <b>{first.nameA}</b>{first.at ? <> ở <b>{first.at}</b></> : null} (có viền vàng): con số đó sẽ vào ô so sánh.</TourLayer>;
-    if (stage === 2) return <TourLayer step={2} dim holes={[chart, 'row', 'tip:' + plan.tip]} anchor={'tip:' + plan.tip} side="below" title="Giờ nói điều bạn thấy" action={skip}>{plan.why} Chọn <b>{plan.tip}</b>.</TourLayer>;
-    if (stage === 3) return <TourLayer step={3} dim holes={[chart, 'row']} anchor={chart} side="below" title="So với cái gì?" action={skip}>Bấm {bar} <b>{first.nameB}</b>{first.at ? <> ở <b>{first.at}</b></> : null} (có viền vàng) để có đủ hai con số.</TourLayer>;
-  }
-  if (stage === 1 && first.kind !== 'pair') return first.kind === 'item'
-    ? <TourLayer step={1} dim holes={['part:' + first.group.split('>')[0], 'item:' + first.id]} anchor={'item:' + first.id} side="below" title="Mình làm thử một ý nhé" action={skip}>Mỗi điểm nổi bật bắt đầu từ biểu đồ. Bấm tên <b>{first.name}</b>: {first.shape === 'table' ? 'mọi số của ' + first.name : first.shape === 'bars' ? 'mọi cột ' + first.name : first.shape === 'pies' ? 'phần ' + first.name + ' ở mọi biểu đồ' : 'cả đường đó'} sẽ vào ô so sánh.</TourLayer>
-    : <TourLayer step={1} dim holes={['tip:Tất cả']} anchor="tip:Tất cả" side="below" title="Mình làm thử một ý nhé" action={skip}>Có một điều đúng với cả biểu đồ. Bấm <b>Tất cả</b>: cả biểu đồ cùng vào ô so sánh.</TourLayer>;
-  if (stage === 2 && first.kind !== 'pair') return <TourLayer step={2} dim holes={first.kind === 'item' ? ['part:' + first.group.split('>')[0], 'row', 'tip:' + plan.tip] : ['row', 'tip:' + plan.tip]} anchor={'tip:' + plan.tip} side="below" title="Giờ nói điều bạn thấy" action={skip}>{plan.why} Chọn <b>{plan.tip}</b>.</TourLayer>;
-  if (stage === 4) return <TourLayer step={4} dim holes={['row', 'check']} anchor="check" side="above" title="Để mình đối chiếu số liệu" action={skip}>Bấm <b>Kiểm tra</b>. Ý nào đúng với biểu đồ mới được giữ lại.</TourLayer>;
-  return (
-    <TourLayer step={5} dim={false} holes={[]} anchor="hint" side="above" title="Xong một ý rồi đó"
-      action={<button type="button" className="cl-btn cl-primary" onClick={onEnd} style={{ alignSelf: 'flex-start', height: 34, borderRadius: 8, border: 'none', color: '#fff', fontSize: 13, fontWeight: 500, padding: '0 14px', cursor: 'pointer' }}>Mình tự tìm tiếp</button>}>
-      Giờ bạn tự tìm thêm, cứ thế: bấm trên biểu đồ, chọn ý, rồi Kiểm tra. Bí thì bấm <b>Gợi ý</b>, mình hỏi một câu để bạn tự nhìn ra.
-    </TourLayer>
   );
 }

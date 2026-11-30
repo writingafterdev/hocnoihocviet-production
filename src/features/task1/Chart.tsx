@@ -5,7 +5,8 @@ import type { T1Part, T1Prompt } from '@/content/task1';
 import { CL } from '../chainlab/constants';
 import { fmt, uv } from './engine';
 
-/** A chart is clickable in ① So sánh: a point adds that number, a line's name or a year adds the whole line or the whole year. */
+/** How a chart lights up: `spot` keeps those cells bright and fades the rest, `isHinted` rings a cell (and shows its number).
+ * The click handlers are from the old chip flow; the choose flow draws the chart read-only. */
 export interface ChartActions { interactive: boolean; isIn: (id: string) => boolean; isHinted: (id: string) => boolean; onCell: (id: string) => void; onGroup: (g: string) => void; /** The walkthrough's line: drawn thicker, the others faded. */ focus?: string; /** A picked comment's numbers after grading: kept bright, the rest faded. */ spot?: string[] }
 
 const L = 44, R = 12, TOP = 12, BOTTOM = 30;
@@ -60,6 +61,7 @@ export function LineChart({ part: p, act, compact }: { part: T1Part; act: ChartA
                 <title>{d.it.name + ', ' + p.axis.labels[d.ai] + ': ' + uv(p, d.v)}</title>
                 {(on || hint) && <circle cx={d.cx} cy={d.cy} r={9} fill="none" stroke={on ? d.it.color : '#FFC73C'} strokeWidth={2.5} />}
                 <circle cx={d.cx} cy={d.cy} r={5} fill={d.it.color} stroke="#fff" strokeWidth={2} />
+                {hint && <text x={d.cx} y={d.cy - 14} fontSize={fs + 1} fontWeight={700} fill={CL.ink} textAnchor="middle" style={{ pointerEvents: 'none' }}>{fmt(d.v)}</text>}
                 <circle cx={d.cx} cy={d.cy} r={11} fill="transparent" />
               </g>
             );
@@ -134,6 +136,7 @@ export function BarChart({ part: p, act, compact }: { part: T1Part; act: ChartAc
                       <title>{it.name + ', ' + lab + ': ' + uv(p, v)}</title>
                       {(on || hint) && <rect x={x - 2.5} y={y - 3} width={bw + 3} height={h + 3} rx={4} fill="none" stroke={on ? it.color : '#FFC73C'} strokeWidth={2.5} />}
                       <rect x={x} y={y} width={bw - 2} height={h} rx={2} fill={it.color} />
+                      {hint && <text x={x + (bw - 2) / 2} y={y - 8} fontSize={fs} fontWeight={700} fill={CL.ink} textAnchor="middle" style={{ pointerEvents: 'none' }}>{fmt(v)}</text>}
                     </g>
                   );
                 })}

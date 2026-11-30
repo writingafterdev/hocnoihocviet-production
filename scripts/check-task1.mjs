@@ -1,4 +1,5 @@
 // Task 1 checks on the real prompts: every prompt has hints, each hint's finding passes, and known findings pass or fail as they should.
+// Then the hand-written question sets (content/task1-choose): structure, chart references, and every number against the data.
 // Run: node scripts/check-task1.mjs
 import { build } from 'esbuild';
 import { mkdtempSync, writeFileSync } from 'node:fs';
@@ -6,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const entry = `export * from './src/features/task1/engine'; export { TASK1_PROMPTS, findTask1Prompt } from './src/content/task1';`;
+const entry = `export * from './src/features/task1/engine'; export { TASK1_PROMPTS, findTask1Prompt } from './src/content/task1'; export { CHOOSE, chooseOf, expandCells } from './src/content/task1-choose';`;
 const dir = mkdtempSync(join(tmpdir(), 'task1-'));
 const out = join(dir, 'engine.mjs');
 await build({ stdin: { contents: entry, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, format: 'esm', platform: 'node', outfile: out, logLevel: 'error' });
@@ -95,6 +96,62 @@ for (const pr of E.TASK1_PROMPTS) for (const h of E.hintsOf(pr)) {
   else if (h.feat.tip === 'vượt qua' || h.feat.tip === 'ngược chiều') row = [G(p.id + '>item:' + item(h.feat.items[0]).id), T(h.feat.tip), G(p.id + '>item:' + item(h.feat.items[1]).id)];
   else if (h.feat.tip === 'đạt đỉnh') row = [V(h.ids[0]), T('đạt đỉnh')];
   if (row) expect(pr.id, row, true, 'hint: ' + h.feat.label);
+}
+
+// ---------- The question sets ----------
+const bad = (pid, msg) => { fails++; console.log('FAIL', pid, msg); };
+const viNums = (t) => (t.match(/\d{1,3}(?:\.\d{3})+|\d+(?:,\d+)?/g) || []).map((x) => (/^\d{1,3}(\.\d{3})+$/.test(x) ? +x.replace(/\./g, '') : +x.replace(',', '.')));
+const enNums = (t) => (t.match(/\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?/g) || []).map((x) => +x.replace(/,/g, ''));
+const r1 = (v) => Math.round(v * 10) / 10;
+for (const pr of E.TASK1_PROMPTS) {
+  const raw = E.CHOOSE[pr.id];
+  if (!raw) { bad(pr.id, 'no question set'); continue; }
+  const set = E.chooseOf(pr);
+  // Numbers the texts may use: the data, labels and names, sums and gaps within a part, small counts, and the set's own extras.
+  const ok = new Set([...(raw.nums || []), 100, ...Array.from({ length: 11 }, (_, i) => i)]);
+  const addText = (t) => (t.match(/\d+/g) || []).forEach((x) => ok.add(+x));
+  pr.parts.forEach((p) => {
+    addText(p.title); p.axis.labels.forEach(addText); p.items.forEach((it) => addText(it.name));
+    const yrs = p.axis.labels.map(Number).filter((x) => x > 1000); yrs.forEach((x) => yrs.forEach((y) => ok.add(Math.abs(x - y))));
+    const vals = Object.values(p.data).flat().filter((v) => v !== null);
+    vals.forEach((v) => { ok.add(r1(v)); vals.forEach((w) => { ok.add(r1(Math.abs(v - w))); ok.add(r1(v + w)); }); });
+  });
+  const units = new Set(set.units.map((u) => u.key));
+  const items = new Set(pr.parts.flatMap((p) => p.items.map((it) => p.id + '.' + it.id)));
+  const ids = new Set();
+  const checkNums = (where, t, parse) => parse(t).forEach((n) => { if (!ok.has(r1(n))) bad(pr.id, `${where}: ${n} is not in the chart ("${t.slice(0, 70)}")`); });
+  const checkQ = (where, q) => {
+    if (!q.opts.some((o) => o.ok)) bad(pr.id, where + ' "' + q.q + '": no right option');
+    q.opts.forEach((o) => {
+      if (ids.has(o.id)) bad(pr.id, 'duplicate option id ' + o.id); ids.add(o.id);
+      if (o.ok && (!o.en || !o.vi)) bad(pr.id, o.id + ': a right option needs en and vi');
+      if (!o.ok && !o.why) bad(pr.id, o.id + ': a wrong option needs why');
+      o.who.forEach((w) => { if (!units.has(w) && !items.has(w)) bad(pr.id, o.id + ': unknown chip ' + w); });
+      [...o.spot, ...o.ring].forEach((pat) => { if (!E.expandCells(pr, [pat]).length) bad(pr.id, o.id + ': no cell for ' + pat); });
+      checkNums(o.id, o.text, viNums); checkNums(o.id + ' why', o.why, viNums); checkNums(o.id + ' vi', o.vi, viNums); checkNums(o.id + ' en', o.en, enNums);
+    });
+  };
+  raw.overview.forEach((q) => checkQ('overview', q));
+  set.units.forEach((u) => { if (!u.cells.length) bad(pr.id, 'unit ' + u.key + ' has no cells'); });
+  let walkKeys = Object.keys(raw.walk);
+  if (raw.main) {
+    const grouped = raw.main.groups.flatMap((g) => g.members), all = [...raw.main.correct, ...grouped];
+    if (all.length !== units.size || !all.every((k) => units.has(k)) || new Set(all).size !== all.length) bad(pr.id, 'Mục chính: correct + group members must cover every unit once');
+    set.units.forEach((u) => { if (!raw.main.why[u.key]) bad(pr.id, 'Mục chính: no why for ' + u.key); else if (raw.main.why[u.key][0] !== raw.main.correct.includes(u.key)) bad(pr.id, 'Mục chính: why disagrees for ' + u.key); });
+    raw.main.groups.forEach((g) => checkNums('group ' + g.key, g.preview, viNums));
+    Object.values(raw.main.why).forEach(([, t]) => checkNums('main why', t, viNums));
+    walkKeys = [...raw.main.correct, ...raw.main.groups.map((g) => g.key)];
+    if (Object.keys(raw.walk).sort().join() !== [...walkKeys].sort().join()) bad(pr.id, 'walk keys ' + Object.keys(raw.walk) + ' ≠ ' + walkKeys);
+  } else if (walkKeys.some((k) => !units.has(k))) bad(pr.id, 'walk keys must be units without Mục chính');
+  Object.entries(raw.walk).forEach(([k, qs]) => { if (!qs.length) bad(pr.id, 'no questions for ' + k); qs.forEach((q) => checkQ('walk ' + k, q)); });
+  raw.ways.forEach((w) => {
+    const all = [...w.d1, ...w.d2];
+    if (all.length !== walkKeys.length || !walkKeys.every((k) => all.includes(k))) bad(pr.id, 'way ' + w.way + ' must place every item or group once');
+    if (raw.chartOf) [w.d1, w.d2].forEach((d) => { if (new Set(d.map((k) => raw.chartOf[k])).size > 1) bad(pr.id, 'way ' + w.way + ' mixes charts'); });
+    checkNums('way', w.s1 + ' ' + w.s2, viNums);
+  });
+  if (raw.chartOf && walkKeys.some((k) => !raw.chartOf[k])) bad(pr.id, 'chartOf misses a walk key');
+  console.log(pr.id, '·', raw.overview.length, 'overview groups ·', walkKeys.length, 'items ·', Object.values(raw.walk).flat().length, 'walk groups ·', raw.ways.length, 'ways');
 }
 
 console.log(fails ? fails + ' failed' : 'all Task 1 checks passed');

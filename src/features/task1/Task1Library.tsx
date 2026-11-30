@@ -13,10 +13,10 @@ import { CATEGORIES_TASK1 } from '@/content/prompts';
 import { startTask1, task1Store, type Task1Attempt } from './store';
 import { Thumb } from './Thumb';
 
-const STEP_LABEL = { compare: '① So sánh', plan: '② Chia đoạn', write: '③ Viết bài' } as const;
+const STEP_LABEL = { overview: 'Tổng quan', main: 'Mục chính', items: 'Đi từng mục', compare: 'Tổng quan', plan: 'Chia đoạn', write: 'Viết bài' } as const;
 const shortText = (pr: T1Prompt) => pr.text.replace(/ (Summari[sz]e|Provide an overview) .*$/, '');
 
-/** Viết có hướng dẫn in Task 1: find the key features on the chart, group them into paragraphs, write sentence by sentence. */
+/** Viết có hướng dẫn in Task 1: choose what the chart says, divide it into paragraphs, write sentence by sentence. */
 const SketchGuided1 = (
   <span aria-hidden="true" style={{ height: 88, boxSizing: 'border-box', borderRadius: 10, border: '1px solid #E5E5E5', background: '#FAFAFA', padding: '10px 12px', display: 'flex', alignItems: 'center', gap: 6 }}>
     <span style={{ flex: 1, height: 60, boxSizing: 'border-box', borderRadius: 6, background: '#fff', border: '1px solid #DCE7F7', padding: 6, display: 'flex' }}>

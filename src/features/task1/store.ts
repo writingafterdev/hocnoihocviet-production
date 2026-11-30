@@ -1,12 +1,14 @@
 /**
- * Task 1 attempts: one student's work on one chart prompt — the findings (① So sánh), where they go (② Chia đoạn) and the
- * essay (③ Viết bài). Saved per signed-in user in D1 through /api/task1/attempts, apart from Task 2 attempts.
+ * Task 1 attempts: one student's work on one chart prompt — the choices in ① Tổng quan, ② Mục chính and ③ Đi từng mục,
+ * the paragraphs in ④ Chia đoạn, and the essay (Viết bài). Saved per signed-in user in D1 through /api/task1/attempts, apart from Task 2 attempts.
  */
 import type { GuidedSentence } from '@/lib/ai/guided-essay';
 import { newId, SignedOutError, type EssayState } from '../attempts/store';
 import type { Row } from './engine';
+import { EMPTY_CHOOSE, type ChooseState } from './choose';
 
-export type Task1Step = 'compare' | 'plan' | 'write';
+/** 'compare' is the old chip-building step (attempts from before 30/11): it opens as 'overview'. */
+export type Task1Step = 'overview' | 'main' | 'items' | 'plan' | 'write' | 'compare';
 
 export type Task1Crit = 'ta' | 'cc' | 'lr' | 'gra';
 /** One comment on the report: the criterion, a short name, which paragraph (1-based), the exact words, why, and a fix. */
@@ -36,13 +38,13 @@ export interface Task1Attempt {
   createdAt: number;
   updatedAt: number;
   step: Task1Step;
-  /** ① So sánh: every finding the checks passed, in the order found. */
+  /** The old flow (before 30/11): findings built from chips and where they went. Read only for attempts written that way. */
   found: { row: Row }[];
-  /** ② Chia đoạn: finding index → body paragraph key (b1, b2, b3); Tổng quan keeps copies in `ov`. */
   place: Record<number, string>;
   ov: number[];
-  /** Paragraph order chosen by the student (overview, b1, b2, b3). */
   order: string[] | null;
+  /** The choose flow (content/task1-choose): options picked, Mục chính, Viết thành câu, Chia đoạn. */
+  choose?: ChooseState;
   /** Chosen in the start popup: Tự viết goes straight to writing; Viết có hướng dẫn goes ① → ② → ③. Older attempts may hold null (treated as guided). */
   mode: 'guided' | 'free' | null;
   essay: EssayState;
@@ -56,8 +58,8 @@ export interface Task1Attempt {
 export function createTask1Attempt(promptId: string, mode: 'guided' | 'free'): Task1Attempt {
   const now = Date.now();
   return {
-    id: newId('t1'), promptId, createdAt: now, updatedAt: now, step: mode === 'free' ? 'write' : 'compare',
-    found: [], place: {}, ov: [], order: null, mode,
+    id: newId('t1'), promptId, createdAt: now, updatedAt: now, step: mode === 'free' ? 'write' : 'overview',
+    found: [], place: {}, ov: [], order: null, choose: { ...EMPTY_CHOOSE }, mode,
     essay: { bodies: [], drafts: {}, seconds: 0, review: null, ...(mode === 'guided' ? { guided: { plan: null, at: 0, level: 'frame' as const } } : {}) }, review: null,
   };
 }
@@ -69,11 +71,18 @@ export async function startTask1(promptId: string, mode: 'guided' | 'free') {
   return '/task1/' + a.id;
 }
 
-/** An attempt as the workspace uses it: a missing mode means guided, and a guided attempt always has its guided round. */
+/** Written in the old chip flow and already writing: its paragraphs come from `place`, not from the choose flow. */
+export const isLegacyWrite = (a: Task1Attempt) => a.step === 'write' && !a.choose && a.found.length > 0;
+
+/** An attempt as the workspace uses it: a missing mode means guided, a guided attempt always has its guided round, and an
+ * attempt left in the old ① or ② starts the choose flow from the beginning (its old findings are kept, unused). */
 export function normalizeTask1(a: Task1Attempt): Task1Attempt {
   const mode = a.mode || 'guided';
   const essay = mode === 'guided' && !a.essay.guided ? { ...a.essay, guided: { plan: null, at: 0, level: 'frame' as const } } : a.essay;
-  return mode === a.mode && essay === a.essay ? a : { ...a, mode, essay };
+  const legacy = isLegacyWrite(a);
+  const step: Task1Step = a.step === 'compare' || (!a.choose && a.step === 'plan') ? 'overview' : a.step;
+  const choose = a.choose || legacy ? a.choose : { ...EMPTY_CHOOSE };
+  return mode === a.mode && essay === a.essay && step === a.step && choose === a.choose ? a : { ...a, mode, essay, step, choose };
 }
 
 /** The guided round's sentences live in essay.guided.plan, typed for GuidedWriter. */
