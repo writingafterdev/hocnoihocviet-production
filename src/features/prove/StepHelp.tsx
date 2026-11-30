@@ -70,9 +70,14 @@ export function useStepHelp(promptId: string, base: Omit<ChainIn, 'steps'>, step
   const [uses, setUses] = useState(0);
   const [sampleOpen, setSampleOpen] = useState<Record<number, boolean>>({});
   const [hidden, setHidden] = useState<Record<number, boolean>>({});
-  /** Per step: the text that was scanned, the scan, and how many steps there were then (to tell whether this step moved). */
-  const [scans, setScans] = useState<Record<number, { text: string; count: number; load: ScanLoad }>>({});
-  const [closed, setClosed] = useState<Record<number, boolean>>({});
+  /**
+   * One card per submitted step, keyed by the step's own text (not its position: a step opened above it by Kiểm tra must
+   * not move the card onto another step). `at`: where it was submitted (to keep the card while the student rewrites it);
+   * `phrases`: the step's "Gợi ý" vocabulary at that moment.
+   */
+  const [scans, setScans] = useState<Record<string, { at: number; phrases: Phrase[]; load: ScanLoad }>>({});
+  /** Cards the student opened (every card starts closed). */
+  const [opened, setOpened] = useState<Record<string, boolean>>({});
   const key = promptId + '|' + base.start + '|' + base.end;
   // Saving a phrase to Từ vựng › Đã lưu, filed under the essay question's topic (kept across statements).
   const [saved, setSaved] = useState<Record<string, SaveState>>({});
@@ -89,18 +94,7 @@ export function useStepHelp(promptId: string, base: Omit<ChainIn, 'steps'>, step
   };
   const saveAll = async (list: Phrase[]) => { for (const p of list) { if (saved[p.en] !== 'saved') await savePhrase(p); } };
   const row = (p: Phrase, used?: boolean) => <PhraseRow key={p.en} p={p} used={used} save={() => savePhrase(p)} state={saved[p.en]} />;
-  useEffect(() => { setVocab({}); setHidden({}); setScans({}); setClosed({}); setUses(0); setSampleOpen({}); }, [key]);
-  // While a step still reads exactly as scanned it is known to be in place: re-anchor its step count, so later steps
-  // added elsewhere don't hide its panel when the student then rewrites it.
-  useEffect(() => {
-    setScans((s) => {
-      let changed = false;
-      const next = { ...s };
-      Object.entries(s).forEach(([k, sc]) => { const i = Number(k); if (steps[i]?.trim() === sc.text && sc.count !== steps.length) { next[i] = { ...sc, count: steps.length }; changed = true; } });
-      return changed ? next : s;
-    });
-  }, [steps.join('\u0001')]); // eslint-disable-line react-hooks/exhaustive-deps
-
+  useEffect(() => { setVocab({}); setHidden({}); setScans({}); setOpened({}); setUses(0); setSampleOpen({}); }, [key]);
   /** The whole chain goes to the AI with the step's index, so it sees the step between its neighbours and the end. */
   const chainAll = (): ChainIn => ({ ...base, steps: steps.map((x) => x.trim()) });
   /** The sample sentences given so far (behind "Xem câu mẫu"). */
@@ -127,61 +121,63 @@ export function useStepHelp(promptId: string, base: Omit<ChainIn, 'steps'>, step
   };
 
   /**
-   * Enter on a step: nothing is asked yet. A retyped sample sentence needs no rewording; any other step gets a closed
-   * "Cách diễn đạt hay hơn" card, and the AI reads the step only when the student opens it.
+   * Enter on a step: nothing is asked yet, the step just gets one closed card. A retyped sample sentence gets its "Gợi ý"
+   * vocabulary back; any other step gets "Cách diễn đạt hay hơn", where that vocabulary and the AI's better wording sit
+   * together, and the AI reads the step only when the card is opened.
    */
   const onSubmitStep = (i: number, text: string) => {
-    if (scans[i]?.text === text) return;
-    setScans((s) => ({ ...s, [i]: { text, count: steps.length, load: isSample(text) ? { state: 'sample' } : { state: 'idle' } } }));
-    setClosed((c) => ({ ...c, [i]: true }));
+    const v = vocab[i], phrases = v && v.state === 'done' ? v.data.phrases : [];
+    setScans((s) => (s[text] ? { ...s, [text]: { ...s[text], at: i } } : { ...s, [text]: { at: i, phrases, load: isSample(text) ? { state: 'sample' } : { state: 'idle' } } }));
   };
-  const runScan = async (i: number) => {
-    const sc = scans[i];
+  const runScan = async (text: string, i: number) => {
+    const sc = scans[text];
     if (!sc || (sc.load.state !== 'idle' && sc.load.state !== 'error')) return;
-    const text = sc.text, v = vocab[i];
-    const suggested = v && v.state === 'done' ? v.data.phrases.map((p) => p.en) : [];
-    setScans((s) => ({ ...s, [i]: { ...s[i], load: { state: 'loading' } } }));
+    setScans((s) => ({ ...s, [text]: { ...s[text], load: { state: 'loading' } } }));
     try {
-      const r = await postAi<Scan>('step-scan', { promptId, chain: chainAll(), index: i, step: text, suggested });
-      setScans((s) => (s[i]?.text === text ? { ...s, [i]: { ...s[i], load: { state: 'done', data: r } } } : s));
-    } catch (e) { setScans((s) => (s[i]?.text === text ? { ...s, [i]: { ...s[i], load: { state: 'error', error: errText(e) } } } : s)); }
+      const r = await postAi<Scan>('step-scan', { promptId, chain: chainAll(), index: i, step: text, suggested: sc.phrases.map((p) => p.en) });
+      setScans((s) => (s[text] ? { ...s, [text]: { ...s[text], load: { state: 'done', data: r } } } : s));
+    } catch (e) { setScans((s) => (s[text] ? { ...s, [text]: { ...s[text], load: { state: 'error', error: errText(e) } } } : s)); }
   };
 
   const belowStep = (i: number): ReactNode => {
-    const sc = scans[i];
-    // The panel stays while the student rewrites this step (that's when its phrases are needed). It goes only if steps
-    // were added or removed since, so it can't land on the wrong step; Enter again brings a fresh scan.
-    // Enter adds one empty step right after a scan, so one more step than at the last anchor still counts as the same place.
-    const samePlace = !!sc && (steps[i]?.trim() === sc.text || (i < steps.length && steps.length - sc.count >= 0 && steps.length - sc.count <= 1));
-    if (sc && samePlace) {
-      // The app's own sample, retyped: nothing to reword.
-      if (sc.load.state === 'sample') return null;
+    // The card of this step's text; while the student rewrites a submitted step, the card submitted at this place stays.
+    const t = steps[i]?.trim() || '';
+    let cardKey = t && scans[t] ? t : '';
+    if (!cardKey && t) cardKey = Object.keys(scans).find((k) => scans[k].at === i && !steps.some((x) => x.trim() === k)) || '';
+    const sc = cardKey ? scans[cardKey] : null;
+    if (sc) {
+      const open = !!opened[cardKey];
+      const toggle = (on: boolean) => setOpened((o) => ({ ...o, [cardKey]: on }));
+      const head = (title: string, btn: ReactNode) => <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><span style={label}>{title}</span>{btn}</span>;
+      const openBtn = (onClick: () => void, text = 'Mở') => <button type="button" className="cl-btn" style={linkBtn} aria-expanded={false} onClick={onClick}>{text}</button>;
+      const closeBtn = <button type="button" className="cl-btn" style={linkBtn} aria-expanded onClick={() => toggle(false)}>Thu gọn</button>;
+      // The app's own sample, retyped: only its vocabulary, nothing to reword.
+      if (sc.load.state === 'sample') {
+        if (!sc.phrases.length) return null;
+        return (
+          <div className="co-unfold" style={{ ...panel, gap: 8 }}>
+            {head('Từ vựng cho bước này', open ? closeBtn : openBtn(() => toggle(true)))}
+            {open && sc.phrases.map((p) => row(p))}
+          </div>
+        );
+      }
       // Closed until opened; opening it the first time asks the AI.
-      if (sc.load.state === 'idle' || sc.load.state === 'loading' || sc.load.state === 'error') {
+      if (sc.load.state !== 'done') {
         const load = sc.load;
         return (
           <div className="co-unfold" style={{ ...panel, gap: 8 }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={label}>Cách diễn đạt hay hơn</span>
-              {load.state !== 'loading' && <button type="button" className="cl-btn" style={linkBtn} aria-expanded={false} onClick={() => { setClosed((c) => ({ ...c, [i]: false })); runScan(i); }}>{load.state === 'error' ? 'Thử lại' : 'Mở'}</button>}
-            </span>
+            {head('Cách diễn đạt hay hơn', load.state === 'loading' ? null : openBtn(() => { toggle(true); runScan(cardKey, i); }, load.state === 'error' ? 'Thử lại' : 'Mở'))}
             {load.state === 'loading' && <ThinkingLoader size="sm" phases={SCAN_PHASES} interval={1800} />}
             {load.state === 'error' && <span style={{ ...label, color: CL.redText }}>{load.error}</span>}
           </div>
         );
       }
       const d = sc.load.data;
-      const vd = vocab[i];
-      const usedPhrases = vd && vd.state === 'done' ? vd.data.phrases.filter((p) => d.used.some((u) => u.toLowerCase() === p.en.toLowerCase())) : [];
-      // One panel that stays mounted: "Thu gọn" / "Mở" slide its body closed and open (height and fade), so the steps
-      // below glide instead of jumping.
-      const open = !closed[i];
+      const isUsed = (p: Phrase) => d.used.some((u) => u.toLowerCase() === p.en.toLowerCase());
+      const usedPhrases = sc.phrases.filter(isUsed), restPhrases = sc.phrases.filter((p) => !isUsed(p));
       return (
         <div className="co-unfold" style={{ ...panel, gap: 0 }}>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={label}>{open ? 'Cách diễn đạt hay hơn cho bước bạn vừa gõ' : 'Cách diễn đạt hay hơn' + (d.parts.length ? ' · ' + d.parts.length + ' chỗ' : '')}</span>
-            <button type="button" className="cl-btn" style={linkBtn} aria-expanded={open} onClick={() => setClosed((c) => ({ ...c, [i]: open }))}>{open ? 'Thu gọn' : 'Mở'}</button>
-          </span>
+          {head('Cách diễn đạt hay hơn' + (!open && d.parts.length ? ' · ' + d.parts.length + ' chỗ' : ''), open ? closeBtn : openBtn(() => toggle(true)))}
           <div className="co-fold" data-open={open || undefined}>
           <div style={{ minHeight: 0, overflow: 'hidden' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 8 }}>
@@ -193,7 +189,13 @@ export function useStepHelp(promptId: string, base: Omit<ChainIn, 'steps'>, step
               {part.phrases.map((p) => row(p))}
             </span>
           ))}
-          {d.parts.length === 0 && usedPhrases.length === 0 && <span style={{ fontFamily: CL.sans, fontSize: 13, color: CL.greenText }}>Bước này đã viết tốt.</span>}
+          {/* The step's "Gợi ý" vocabulary it didn't use: in the same card, so there is one place for wording. */}
+          {restPhrases.length > 0 && <>
+            {(usedPhrases.length > 0 || d.parts.length > 0) && <span style={{ height: 1, background: '#DCE7F7' }} />}
+            <span style={label}>Từ vựng cho bước này</span>
+            {restPhrases.map((p) => row(p))}
+          </>}
+          {d.parts.length === 0 && usedPhrases.length === 0 && restPhrases.length === 0 && <span style={{ fontFamily: CL.sans, fontSize: 13, color: CL.greenText }}>Bước này đã viết tốt.</span>}
           </div>
           </div>
           </div>

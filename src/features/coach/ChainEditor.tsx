@@ -216,7 +216,8 @@ export function ChainEditor(p: ChainEditorProps) {
       </li>
     );
   };
-  const marks = (i: number) => notesOn(i).map(({ n, k }) => (
+  // notesAside: the right panel carries the numbers; the chain keeps only the tint.
+  const marks = (i: number) => (p.notesAside ? [] : notesOn(i)).map(({ n, k }) => (
     <button key={k} type="button" className="cl-btn co-badge" onClick={() => p.onPick(p.active === k ? null : k)} aria-label={'Nhận xét ' + (k + 1)} aria-pressed={p.active === k}
       style={{ flexShrink: 0, marginTop: 2, minWidth: 22, height: 20, padding: '0 6px', borderRadius: 5, border: '1px solid ' + NOTE_STYLE[n.type].fg, background: p.active === k ? NOTE_STYLE[n.type].fg : '#fff', color: p.active === k ? '#fff' : NOTE_STYLE[n.type].fg, fontFamily: CL.sans, fontSize: 10.5, fontWeight: 700, ['--d' as string]: noteDelay(k) }}>{k + 1}</button>
   ));
