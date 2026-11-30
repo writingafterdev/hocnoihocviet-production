@@ -62,6 +62,10 @@ export interface ChainEditorProps {
   /** Drill: a paste that copies the sample sentence is refused (the student retypes it); return true to refuse. */
   blockPaste?: (text: string) => boolean;
   onBlockedPaste?: () => void;
+  /** Phát triển ý: while "Kiểm tra" runs, a light runs down the line (the text stays as it is) instead of the text being read. */
+  lineScan?: boolean;
+  /** Phát triển ý: the notes live in the right panel; the chain keeps only the tints and number badges. */
+  notesAside?: boolean;
 }
 
 const reduced = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -104,7 +108,7 @@ export function ChainEditor(p: ChainEditorProps) {
    * While "Kiểm tra" runs, the whole mạch ý is read (ScanText): start, steps, end as one text. While one note is being
    * checked after Enter, only its step is read (a missing step's note: the step typed below the gap).
    */
-  const reading = !!(p.checking || p.check?.checking);
+  const reading = !p.lineScan && !!(p.checking || p.check?.checking);
   // One signal per Enter: a step with an open note gets only its note check (the step is read), not the phrasing help too.
   const noteOn = (i: number) => live.some((n) => open(n) && (n.type === 'jump' ? n.step === i - 1 : n.step === i));
   const busySteps = new Set(live.filter((n) => p.check?.busy?.includes(noteKey(n))).map((n) => (n.type === 'jump' ? n.step + 1 : n.step)));
@@ -137,6 +141,25 @@ export function ChainEditor(p: ChainEditorProps) {
     const dots = [...ol.querySelectorAll<HTMLElement>('[data-dot]')];
     return { ol, dots, ys: dots.map((d) => { const r = d.getBoundingClientRect(); return r.top + r.height / 2 - box.top; }) };
   };
+
+  // lineScan: while checking, a light runs down the line again and again, touching each dot, until the result arrives.
+  useEffect(() => {
+    if (!p.lineScan || !(p.checking || p.check?.checking) || reduced()) return;
+    const { ol, dots, ys } = dotYs();
+    if (!ol || ys.length < 2) return;
+    const dur = 450 + ys.length * 240;
+    const scan = document.createElement('span'); scan.className = 'co-scan';
+    const trail = document.createElement('span'); trail.className = 'co-trail';
+    trail.style.top = ys[0] + 'px'; trail.style.height = ys[ys.length - 1] - ys[0] + 'px';
+    ol.append(trail, scan);
+    const a1 = scan.animate([{ transform: 'translateY(' + (ys[0] - 7.5) + 'px)', opacity: 1 }, { transform: 'translateY(' + (ys[ys.length - 1] - 7.5) + 'px)', opacity: 1, offset: 0.92 }, { transform: 'translateY(' + (ys[ys.length - 1] - 7.5) + 'px)', opacity: 0 }], { duration: dur, easing: 'cubic-bezier(.45,0,.25,1)', iterations: Infinity });
+    const a2 = trail.animate([{ transform: 'scaleY(0)', opacity: 1 }, { transform: 'scaleY(1)', opacity: 1, offset: 0.85 }, { transform: 'scaleY(1)', opacity: 0 }], { duration: dur, easing: 'cubic-bezier(.45,0,.25,1)', iterations: Infinity });
+    const timers: number[] = [];
+    const pings = () => dots.forEach((d, k) => timers.push(window.setTimeout(() => { d.classList.remove('co-ping'); void d.offsetWidth; d.classList.add('co-ping'); }, (k / (dots.length - 1)) * dur * 0.9)));
+    pings();
+    const loop = window.setInterval(pings, dur);
+    return () => { a1.cancel(); a2.cancel(); scan.remove(); trail.remove(); clearInterval(loop); timers.forEach(clearTimeout); dots.forEach((d) => d.classList.remove('co-ping')); };
+  }, [p.lineScan, p.checking]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // A clean chain: the line turns green from start to end, the dots follow, then "Mạch ý đi liền".
   useEffect(() => {
@@ -177,7 +200,7 @@ export function ChainEditor(p: ChainEditorProps) {
   const jumpAt = (i: number) => { const k = notes.findIndex((n) => n.type === 'jump' && n.step === i && open(n)); return k >= 0 ? noteDelay(k) : null; };
   /** The note cards under row `i` (−1 = the starting point), on the chain's line; a jump keeps its red bar running past them. */
   const cards = (i: number) => {
-    if (!p.check) return null;
+    if (!p.check || p.notesAside) return null;
     const here = live.map((n, k) => ({ n, k })).filter(({ n }) => n.step === i);
     if (!here.length) return null;
     const bar = here.some(({ n }) => n.type === 'jump' && open(n));

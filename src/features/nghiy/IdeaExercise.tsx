@@ -84,7 +84,7 @@ export function IdeaExercise({ p, onLibrary, onNext, onDone }: { p: IdeaPrompt; 
   const clean = !!coach.result && ((coach.fresh && coach.result.placed.length === 0) || coach.allFixed);
   const showSample = !!coach.result?.sample?.length && !coach.allFixed;
   const ready = built && !!ends && !!mine.trim() && coach.filled > 0;
-  const check = () => { setActive(null); coach.runCheck(); };
+  const check = () => { setActive(null); coach.runCheck(help.trustedSteps(steps)); };
 
   // Every note raised on the way is kept, and saved with the attempt once the mạch ý passes (✓ in the list).
   const errs = useRef(new Map<string, DrillErr>());

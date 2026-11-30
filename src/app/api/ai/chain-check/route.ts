@@ -21,7 +21,7 @@ export async function POST(request: Request) {
   const r = await readCoachRequest(request);
   if (r instanceof Response) return r;
   try {
-    return Response.json(await aiChainCheck(r.userId, r.prompt, r.chain, readPrev(r.body.prev)), { headers: { 'Cache-Control': 'no-store' } });
+    return Response.json(await aiChainCheck(r.userId, r.prompt, r.chain, readPrev(r.body.prev), Array.isArray(r.body.trusted) ? r.body.trusted.filter((i): i is number => Number.isInteger(i)).slice(0, 12) : []), { headers: { 'Cache-Control': 'no-store' } });
   } catch (err) {
     return aiErrorResponse(err, { route: 'chain-check', userId: r.userId });
   }

@@ -23,12 +23,13 @@ const cleanPhrases = (xs: unknown, max: number): { en: string; vi: string }[] =>
 export interface StepVocab { question: string; phrases: { en: string; vi: string }[]; sample: string; sampleVi: string }
 
 /** Quick drill, "Gợi ý" on step `index` (0-based among the middle steps): a guiding question, three phrases, and a sample sentence kept behind "Xem câu mẫu". */
-export async function aiStepVocab(userId: string, prompt: Prompt, chain: ChainIn, index: number, question: string): Promise<StepVocab> {
-  const { text } = describeChain(chain);
+export async function aiStepVocab(userId: string, prompt: Prompt, chain: ChainIn, index: number, question: string, last = false): Promise<StepVocab> {
+  const { text, at, next } = describeChainAt(chain, index);
   const out = await ask<{ question: unknown; phrases: unknown; sample: unknown; sample_vi: unknown }>({
     userId, kind: 'hint', task: STEP_VOCAB_TASK, effort: 'low', maxTokens: 1800,
     schema: { type: 'object', additionalProperties: false, required: ['question', 'phrases', 'sample', 'sample_vi'], properties: { question: { type: 'string' }, phrases: PHRASES_SCHEMA, sample: { type: 'string' }, sample_vi: { type: 'string' } } },
-    input: describePrompt(prompt) + '\n\n' + text + '\n\nBƯỚC ĐANG VIẾT: vị trí ' + (index + 1) + (question ? ' · câu hỏi: ' + question : ''),
+    input: describePrompt(prompt) + '\n\n' + text + '\n\nBƯỚC ĐANG VIẾT: vị trí ' + at + ', nằm giữa vị trí ' + (at - 1) + ' và ' + next + (question ? ' · câu hỏi đang hiện: ' + question : '')
+      + (last ? '\nĐÂY LÀ LƯỢT GỢI Ý CUỐI cho mạch này: sample phải dẫn THẲNG tới điểm cuối, để từ câu đó sang điểm cuối không còn thiếu bước nào.' : ''),
   });
   return {
     question: String(out.question || '').trim().slice(0, 200), phrases: cleanPhrases(out.phrases, 3),
@@ -40,7 +41,7 @@ export interface StepScan { used: string[]; parts: { text: string; phrases: { en
 
 /** Quick drill, after Enter on step `index`: phrases used, and better wording for every rough part. */
 export async function aiStepScan(userId: string, prompt: Prompt, chain: ChainIn, index: number, step: string, suggested: string[]): Promise<StepScan> {
-  const { text } = describeChain(chain);
+  const { text, at } = describeChainAt(chain, index, step);
   const out = await ask<{ used: unknown; parts: unknown }>({
     userId, kind: 'hint', task: STEP_SCAN_TASK, effort: 'low', maxTokens: 3000,
     schema: {
@@ -50,7 +51,7 @@ export async function aiStepScan(userId: string, prompt: Prompt, chain: ChainIn,
         parts: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['text', 'phrases'], properties: { text: { type: 'string' }, phrases: PHRASES_SCHEMA } } },
       },
     },
-    input: describePrompt(prompt) + '\n\n' + text + '\n\nBƯỚC VỪA VIẾT (vị trí ' + (index + 1) + '): ' + step + '\n\nCỤM ĐÃ GỢI Ý CHO BƯỚC NÀY: ' + (suggested.length ? suggested.join(' | ') : '(không có)'),
+    input: describePrompt(prompt) + '\n\n' + text + '\n\nBƯỚC VỪA VIẾT (vị trí ' + at + '): ' + step + '\n\nCỤM ĐÃ GỢI Ý CHO BƯỚC NÀY: ' + (suggested.length ? suggested.join(' | ') : '(không có)'),
   });
   const sug = new Set(suggested.map((x) => x.toLowerCase()));
   const used = (Array.isArray(out.used) ? out.used : []).map((x) => String(x).trim()).filter((x) => sug.has(x.toLowerCase()));
@@ -95,6 +96,27 @@ export function describeChain(c: ChainIn) {
   mid.forEach((s, i) => lines.push('vị trí ' + (i + 1) + ': ' + s));
   lines.push('vị trí ' + (mid.length + 1) + ' · điểm cuối: ' + (c.end.trim() || '(trống)'));
   return { text: lines.join('\n'), n: mid.length };
+}
+
+/**
+ * The whole chain with one step marked: the steps before it, the step being written (or just written) in its own
+ * place, the steps after it, then the ending point. Each has its own position, so the AI sees exactly where the step
+ * sits between its neighbours and the end, and never mistakes it for the end.
+ */
+export function describeChainAt(c: ChainIn, index: number, current?: string) {
+  const all = c.steps.map((x) => x.trim());
+  const before = all.slice(0, index).filter(Boolean), after = all.slice(index + 1).filter(Boolean);
+  const here = (current ?? all[index] ?? '').trim();
+  const lines = ['MẠCH CỦA HỌC SINH', 'Loại mạch: ' + KIND_VI[c.kind] + (c.kind === 'impact' && c.tone ? ' · tông: ' + (c.tone === 'cost' ? 'tác hại' : 'lợi ích') : '')];
+  if (c.sentence) lines.push('Câu chủ đề: ' + c.sentence);
+  if (c.stakeholder) lines.push('Stakeholder trong câu: ' + c.stakeholder);
+  lines.push('vị trí 0 · điểm đầu: ' + (c.start.trim() || '(trống)'));
+  before.forEach((x, i) => lines.push('vị trí ' + (i + 1) + ': ' + x));
+  const at = before.length + 1;
+  lines.push('vị trí ' + at + ' · BƯỚC ĐANG XÉT: ' + (here || '(chưa viết)'));
+  after.forEach((x, i) => lines.push('vị trí ' + (at + 1 + i) + ': ' + x));
+  lines.push('vị trí ' + (at + after.length + 1) + ' · điểm cuối: ' + (c.end.trim() || '(trống)'));
+  return { text: lines.join('\n'), at, next: after.length ? 'vị trí ' + (at + 1) : 'điểm cuối' };
 }
 
 const HINT_SCHEMA = {
@@ -155,8 +177,15 @@ export async function aiVocabBank(userId: string, prompt: Prompt, chain: ChainIn
 /** What the last check said, sent back with "Kiểm tra lại" so the recheck only has to judge those notes. */
 export interface PrevCheck { steps: string[]; notes: ChainNote[] }
 
-export async function aiChainCheck(userId: string, prompt: Prompt, chain: ChainIn, prev?: PrevCheck | null): Promise<ChainCheckOut> {
-  const { text, n } = describeChain(chain);
+/**
+ * `trusted`: positions (1 = first middle step) whose step is the app's own sample sentence, copied as given. They are
+ * taken as right: no note on them, and no jump into them (each was written to follow the step before it); only a jump
+ * out of one (to a step the student wrote, or to the ending point) can still be pointed out.
+ */
+export async function aiChainCheck(userId: string, prompt: Prompt, chain: ChainIn, prev?: PrevCheck | null, trusted: number[] = []): Promise<ChainCheckOut> {
+  const { text: plain, n } = describeChain(chain);
+  const ok = new Set(trusted.filter((i) => i >= 1 && i <= n));
+  const text = plain + (ok.size ? '\n\nCÂU MẪU CỦA APP (học sinh chép đúng câu app gợi ý; coi là ĐÚNG, không nhận xét chúng, không báo nhảy bước VÀO chúng): vị trí ' + [...ok].join(', ') + '. Chỉ còn có thể báo nhảy bước TỪ một câu mẫu sang bước học sinh tự viết hoặc sang điểm cuối.' : '');
   // A recheck after notes: short prompt, no METHOD, low effort. Otherwise the full read of the chain.
   const out = prev && prev.notes.length
     ? await ask<ChainCheckOut>({
@@ -171,7 +200,9 @@ export async function aiChainCheck(userId: string, prompt: Prompt, chain: ChainI
   const notes = (out.notes || [])
     .map((x) => ({ type: x.type, at: Math.round(Number(x.at)), text: (x.text || '').trim(), fix: (x.fix || '').trim() }))
     // A jump sits between `at` and `at + 1`, so it can't start at the ending point; a trait or detail is on a middle step.
-    .filter((x) => x.text && ['jump', 'trait', 'detail'].includes(x.type) && (x.type === 'jump' ? x.at >= 0 && x.at <= n : x.at >= 1 && x.at <= n));
+    .filter((x) => x.text && ['jump', 'trait', 'detail'].includes(x.type) && (x.type === 'jump' ? x.at >= 0 && x.at <= n : x.at >= 1 && x.at <= n))
+    // The app's own sample steps are right: nothing on them, no jump into them.
+    .filter((x) => (x.type === 'jump' ? !ok.has(x.at + 1) : !ok.has(x.at)));
   // The sample chain only comes with notes (a clean chain needs none), and only from steps that say something.
   const sample = notes.length ? (Array.isArray(out.sample) ? out.sample : [])
     .map((x) => ({ text: String(x?.text || '').trim().slice(0, 400), tag: (x?.tag === 'edit' || x?.tag === 'add' ? x.tag : 'keep') as SampleStep['tag'] }))

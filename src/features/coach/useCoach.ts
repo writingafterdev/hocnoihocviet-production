@@ -133,7 +133,8 @@ export function useCoach(promptId: string, chain: ChainIn, initial?: CheckResult
     setAsking(false);
   };
 
-  const runCheck = async () => {
+  /** `trusted`: positions of steps that are the app's own sample sentences, retyped (the check takes them as right). */
+  const runCheck = async (trusted: number[] = []) => {
     if (checking) return;
     setChecking(true); setError('');
     try {
@@ -144,7 +145,7 @@ export function useCoach(promptId: string, chain: ChainIn, initial?: CheckResult
       if (result && open.length && result.snap !== snap) {
         try { prev = { steps: JSON.parse(result.snap)[2] as string[], notes: open.map(({ type, at, text, fix }) => ({ type, at, text, fix })) }; } catch { prev = undefined; }
       }
-      const r = await postAi<ChainCheckOut>('chain-check', { promptId, chain, ...(prev ? { prev } : {}) });
+      const r = await postAi<ChainCheckOut>('chain-check', { promptId, chain, ...(prev ? { prev } : {}), ...(trusted.length ? { trusted } : {}) });
       setResult({ ...r, snap, placed: place(chain.steps, r.notes), fixed: [] });
       setNoteMiss({});
       setHint(null);

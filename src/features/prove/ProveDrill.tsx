@@ -10,17 +10,17 @@ import { findStatement, sentenceParts, plainSentence, STATEMENTS, type Statement
 import { toast } from '@/components/ui/toast';
 import { CL } from '../chainlab/constants';
 import { ClIcon, ClLabel, toolbarBtn } from '../chainlab/ui/primitives';
-import { ChainEditor } from '../coach/ChainEditor';
+import { ChainEditor, noteDelay } from '../coach/ChainEditor';
+import { NoteCard } from '../coach/NotesPanel';
 import { CoachGrid, SidePanel } from '../coach/CoachGrid';
 import { TranslatorChat } from '../coach/TranslatorChat';
-import { NOTE_STYLE, useCoach } from '../coach/useCoach';
+import { checkedSteps, NOTE_STYLE, noteKey, place, useCoach } from '../coach/useCoach';
 import type { FixTask } from '../essay/FixFlow';
 import { saveAttempt, saveParagraph, type DrillErr } from './drill-attempts';
 import { DrillParagraph, type ParagraphDraft } from './DrillParagraph';
 import { kindChip } from './kind';
 import { EMPTY_VIEW, StatementLibrary, type LibraryView } from './StatementLibrary';
 import { useStepHelp } from './StepHelp';
-import { SampleChain } from './SampleChain';
 import { primaryBtn } from '../coach/ui';
 import { ProBeam } from '@/components/ui/pro-beam';
 import { ENDS } from '../coach/ends';
@@ -112,10 +112,6 @@ export function ProveDrill() {
   const rolling = !!reel;
   /** Per-step help: vocabulary when asked, then a rewording panel and the next question after each Enter. */
   const help = useStepHelp(s?.promptId || '', { kind: s?.kind || 'impact', tone: s?.tone || null, start: s?.start || '', end: s?.end || '', stakeholder: s?.stakeholder }, steps, s?.ask || '', 2);
-  /** The sample chain beside the notes: "Sửa chuỗi" (or any edit) hides its edited and added steps; "Hiện các bước mẫu" peeks. */
-  const [fixMode, setFixMode] = useState(false);
-  const [peek, setPeek] = useState(false);
-  useEffect(() => { setFixMode(false); setPeek(false); }, [coach.result?.snap]);
   useEffect(() => { if (coach.error) toast.error(coach.error); }, [coach.error]);
 
   // Sounds: on by default, muted with the speaker button (remembered).
@@ -129,8 +125,8 @@ export function ProveDrill() {
   useEffect(() => {
     if (!coach.result || !coach.fresh) return;
     if (coach.result.placed.length === 0) sfx.success(); else sfx.note();
-    // Notes came with a sample chain: it takes the side panel (the translator stays one click away).
-    if (coach.result.sample?.length) setChat(false);
+    // Notes take the side panel (the translator stays one click away).
+    if (coach.result.notes.length) setChat(false);
   }, [coach.result?.snap]); // eslint-disable-line react-hooks/exhaustive-deps
   // Every note fixed on Enter: the chain is clean now.
   useEffect(() => { if (coach.allFixed) sfx.success(); }, [coach.allFixed]);
@@ -207,12 +203,14 @@ export function ProveDrill() {
     return () => { if (!reelRef.current) a.cancel(); };
   }, [reel?.target.id, reel?.endH]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const check = () => { setActive(null); coach.runCheck(); };
+  const check = () => { setActive(null); coach.runCheck(help.trustedSteps(steps)); };
 
   const checked = !!coach.result;
   const notes = coach.fresh && coach.result ? coach.result.placed : [];
   const clean = !!coach.result && ((coach.fresh && coach.result.placed.length === 0) || coach.allFixed);
-  const showSample = !!coach.result?.sample?.length && !coach.allFixed && !rolling && !!s;
+  /** The check's notes, in the right panel like an essay's comments, kept on the steps the check read (fixed ones crossed off). */
+  const liveNotes = coach.result ? place(steps, coach.result.notes, checkedSteps(coach.result.snap)) : [];
+  const showNotes = liveNotes.length > 0 && !rolling && !!s;
   /** This visit's mistakes: every note a Kiểm tra raised on the way, saved with the attempt once the mạch ý passes. */
   const errs = useRef(new Map<string, DrillErr>());
   /** The attempt saved for this visit (statement + landing), so its paragraph can be added to it later. */
@@ -271,19 +269,12 @@ export function ProveDrill() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <button type="button" className="cl-btn" onClick={toggleSound} aria-pressed={sound} aria-label={sound ? 'Tắt âm thanh' : 'Bật âm thanh'} title={sound ? 'Tắt âm thanh' : 'Bật âm thanh'} style={{ ...toolbarBtn(false), width: 36, padding: 0, color: sound ? CL.ink7 : CL.ink4 }}>{sound ? <Volume2 size={16} strokeWidth={1.75} /> : <VolumeX size={16} strokeWidth={1.75} />}</button>
             <button type="button" className="cl-btn" onClick={() => setChat(!chat)} aria-pressed={chat} style={toolbarBtn(chat)}>Dịch</button>
-            {!checked ? (
-              <ProBeam><button type="button" className="cl-btn cl-primary" onClick={check} disabled={!coach.filled || coach.checking || rolling} style={{ ...primaryBtn, opacity: coach.filled && !coach.checking && !rolling ? 1 : 0.35 }}>{coach.checking ? 'Đang kiểm tra…' : 'Kiểm tra'}</button></ProBeam>
-            ) : (
-              <>
-                <button type="button" className="cl-btn" onClick={check} disabled={coach.fresh || coach.checking || !coach.filled} style={{ ...toolbarBtn(false), color: CL.ink, opacity: coach.fresh || coach.checking ? 0.4 : 1 }}>{coach.checking ? 'Đang kiểm tra…' : 'Kiểm tra lại'}</button>
-                <button type="button" className="cl-btn cl-primary" onClick={() => go()} disabled={rolling} style={primaryBtn}>Câu tiếp<ClIcon name="right" size={13} /></button>
-              </>
-            )}
+            {checked && <button type="button" className="cl-btn cl-primary" onClick={() => go()} disabled={rolling} style={primaryBtn}>Câu tiếp<ClIcon name="right" size={13} /></button>}
           </div>
         </div>
 
         <CoachGrid
-          open={chat || showSample}
+          open={chat || showNotes}
           main={
             <main className="co-col" style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {s && chip && prompt ? (
@@ -313,17 +304,23 @@ export function ProveDrill() {
                         steps={steps} setSteps={setSteps}
                         notes={notes} active={active} onPick={setActive}
                         hint={coach.hint} asking={coach.asking} onHint={coach.askHint} onCloseHint={coach.closeHint}
-                        checking={coach.checking} clean={clean} hideHint
+                        checking={coach.checking} clean={clean} hideHint lineScan notesAside
                         check={{ result: coach.result, fresh: coach.fresh, checking: coach.checking, busy: coach.noteBusy, miss: coach.noteMiss, onStepEnter: (k, now) => coach.checkStep(k, now) }}
                         blockPaste={help.isSamplePaste} onBlockedPaste={() => toast('Không dán được câu mẫu: hãy gõ lại bằng tay.')}
                         stepQuestion={help.stepQuestion} onSubmitStep={help.onSubmitStep} belowStep={help.belowStep}
                       />
                     </div>
-                    {checked && !rolling && (
-                      <div className="co-rise" style={{ borderTop: '1px solid ' + CL.ink1, background: CL.panel, padding: '14px 22px', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                        <span style={{ marginRight: 'auto', fontFamily: CL.sans, fontSize: 14, fontWeight: 600, color: CL.ink }}>Viết mạch ý này thành một đoạn văn</span>
-                        <button type="button" className="cl-btn" onClick={() => setPara('free')} style={toolbarBtn(false)}>Tự viết</button>
-                        <ProBeam><button type="button" className="cl-btn cl-primary" onClick={() => setPara('guided')} style={primaryBtn}>Viết có hướng dẫn</button></ProBeam>
+                    {/* The bottom of the chain: Kiểm tra where the student finishes writing; once checked, the paragraph comes next. */}
+                    {!rolling && (
+                      <div style={{ borderTop: '1px solid ' + CL.ink1, background: CL.panel, padding: '12px 22px', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                        {checked && <>
+                          <span style={{ marginRight: 'auto', fontFamily: CL.sans, fontSize: 14, fontWeight: 600, color: CL.ink }}>Viết mạch ý này thành một đoạn văn</span>
+                          <button type="button" className="cl-btn" onClick={() => setPara('free')} style={toolbarBtn(false)}>Tự viết</button>
+                          <ProBeam><button type="button" className="cl-btn cl-primary" onClick={() => setPara('guided')} style={primaryBtn}>Viết có hướng dẫn</button></ProBeam>
+                        </>}
+                        {!checked
+                          ? <span style={{ marginLeft: 'auto' }}><ProBeam><button type="button" className="cl-btn cl-primary" onClick={check} disabled={!coach.filled || coach.checking} style={{ ...primaryBtn, opacity: coach.filled && !coach.checking ? 1 : 0.35 }}>{coach.checking ? 'Đang kiểm tra…' : 'Kiểm tra'}</button></ProBeam></span>
+                          : !clean && <button type="button" className="cl-btn" onClick={check} disabled={coach.fresh || coach.checking || !coach.filled} style={{ ...toolbarBtn(false), color: CL.ink, opacity: coach.fresh || coach.checking ? 0.4 : 1 }}>{coach.checking ? 'Đang kiểm tra…' : 'Kiểm tra lại'}</button>}
                       </div>
                     )}
                     </section>
@@ -336,8 +333,16 @@ export function ProveDrill() {
               <SidePanel on={chat} grow={2}>
                 <TranslatorChat onClose={() => setChat(false)} />
               </SidePanel>
-              <SidePanel on={showSample && !chat} grow={2}>
-                {showSample && s && <SampleChain start={s.start} end={s.end} steps={coach.result!.sample!} hiding={fixMode || !coach.fresh} peek={peek} onFix={() => setFixMode(true)} onPeek={() => setPeek(!peek)} />}
+              <SidePanel on={showNotes && !chat} grow={2}>
+                {showNotes && (
+                  <div className="cl-scroll" style={{ height: '100%', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 10, padding: '2px 2px 4px' }}>
+                    <ClLabel>{liveNotes.length} nhận xét</ClLabel>
+                    {liveNotes.map((n, k) => {
+                      const key = noteKey(n), done = (coach.result?.fixed || []).includes(key);
+                      return <NoteCard key={key} note={n} k={k} on={active === k} faded={false} onPick={() => setActive(active === k ? null : k)} delay={noteDelay(k)} done={done} busy={coach.noteBusy.includes(key)} miss={coach.noteMiss[key]} />;
+                    })}
+                  </div>
+                )}
               </SidePanel>
             </>
           }

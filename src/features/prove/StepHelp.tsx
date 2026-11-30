@@ -15,6 +15,18 @@ const SCAN_PHASES = ['Đang đọc bước này', 'Đang tìm cách diễn đạ
 interface Phrase { en: string; vi: string }
 interface Scan { used: string[]; parts: { text: string; phrases: Phrase[] }[] }
 type Load<T> = { state: 'loading' } | { state: 'error'; error: string } | { state: 'done'; data: T };
+/** A submitted step's rewording: 'idle' until the student opens the card (only then is the AI asked); 'sample' = the step is the app's own sample sentence, so there is nothing to reword. */
+type ScanLoad = Load<Scan> | { state: 'idle' } | { state: 'sample' };
+
+/** Two texts say the same thing in nearly the same words (a sample sentence retyped by hand, small slips allowed). */
+const words = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean);
+export function sameSentence(a: string, b: string) {
+  const x = words(a), y = words(b);
+  if (!x.length || !y.length) return false;
+  const pool = new Map<string, number>(); y.forEach((w) => pool.set(w, (pool.get(w) || 0) + 1));
+  let common = 0; x.forEach((w) => { const k = pool.get(w) || 0; if (k) { common++; pool.set(w, k - 1); } });
+  return common / Math.max(x.length, y.length) >= 0.85;
+}
 
 const errText = (e: unknown) => (e instanceof AiRequestError ? AI_ERROR_TEXT[e.code] : AI_ERROR_TEXT.network);
 const card: React.CSSProperties = { borderRadius: 10, border: '1px solid #E5E5E5', background: '#fff', padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 7 };
@@ -59,7 +71,7 @@ export function useStepHelp(promptId: string, base: Omit<ChainIn, 'steps'>, step
   const [sampleOpen, setSampleOpen] = useState<Record<number, boolean>>({});
   const [hidden, setHidden] = useState<Record<number, boolean>>({});
   /** Per step: the text that was scanned, the scan, and how many steps there were then (to tell whether this step moved). */
-  const [scans, setScans] = useState<Record<number, { text: string; count: number; load: Load<Scan> }>>({});
+  const [scans, setScans] = useState<Record<number, { text: string; count: number; load: ScanLoad }>>({});
   const [closed, setClosed] = useState<Record<number, boolean>>({});
   const key = promptId + '|' + base.start + '|' + base.end;
   // Saving a phrase to Từ vựng › Đã lưu, filed under the essay question's topic (kept across statements).
@@ -89,7 +101,13 @@ export function useStepHelp(promptId: string, base: Omit<ChainIn, 'steps'>, step
     });
   }, [steps.join('\u0001')]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const chainUpTo = (i: number): ChainIn => ({ ...base, steps: steps.slice(0, i).map((x) => x.trim()).filter(Boolean) });
+  /** The whole chain goes to the AI with the step's index, so it sees the step between its neighbours and the end. */
+  const chainAll = (): ChainIn => ({ ...base, steps: steps.map((x) => x.trim()) });
+  /** The sample sentences given so far (behind "Xem câu mẫu"). */
+  const samples = () => Object.values(vocab).flatMap((v) => (v.state === 'done' && v.data.sample ? [v.data.sample] : []));
+  const isSample = (text: string) => samples().some((x) => sameSentence(text, x));
+  /** Positions (1 = first middle step, empty steps skipped) whose step is an app sample retyped: Kiểm tra takes them as right. */
+  const trustedSteps = (now: string[]) => now.map((x) => x.trim()).filter(Boolean).map((x, k) => (isSample(x) ? k + 1 : 0)).filter(Boolean);
   /** The step's placeholder: the question from "Gợi ý" once asked, else the drill's question for the first step. */
   const question = (i: number) => {
     const v = vocab[i];
@@ -101,20 +119,30 @@ export function useStepHelp(promptId: string, base: Omit<ChainIn, 'steps'>, step
     if (vocab[i]?.state === 'loading' || (limit != null && uses >= limit)) return;
     setVocab((v) => ({ ...v, [i]: { state: 'loading' } })); setHidden((h) => ({ ...h, [i]: false })); setSampleOpen((o) => ({ ...o, [i]: false }));
     try {
-      const r = await postAi<Vocab>('step-vocab', { promptId, chain: chainUpTo(i), index: i, question: question(i) || '' });
+      const r = await postAi<Vocab>('step-vocab', { promptId, chain: chainAll(), index: i, question: question(i) || '', last: limit != null && uses + 1 >= limit });
       setVocab((v) => ({ ...v, [i]: { state: 'done', data: { question: r.question || '', phrases: r.phrases || [], sample: r.sample || '', sampleVi: r.sampleVi || '' } } }));
       // Only an answered request counts against the limit; a failed one can be tried again.
       setUses((n) => n + 1);
     } catch (e) { setVocab((v) => ({ ...v, [i]: { state: 'error', error: errText(e) } })); }
   };
 
-  const onSubmitStep = async (i: number, text: string) => {
+  /**
+   * Enter on a step: nothing is asked yet. A retyped sample sentence needs no rewording; any other step gets a closed
+   * "Cách diễn đạt hay hơn" card, and the AI reads the step only when the student opens it.
+   */
+  const onSubmitStep = (i: number, text: string) => {
     if (scans[i]?.text === text) return;
-    const v = vocab[i];
+    setScans((s) => ({ ...s, [i]: { text, count: steps.length, load: isSample(text) ? { state: 'sample' } : { state: 'idle' } } }));
+    setClosed((c) => ({ ...c, [i]: true }));
+  };
+  const runScan = async (i: number) => {
+    const sc = scans[i];
+    if (!sc || (sc.load.state !== 'idle' && sc.load.state !== 'error')) return;
+    const text = sc.text, v = vocab[i];
     const suggested = v && v.state === 'done' ? v.data.phrases.map((p) => p.en) : [];
-    setScans((s) => ({ ...s, [i]: { text, count: steps.length, load: { state: 'loading' } } })); setClosed((c) => ({ ...c, [i]: false }));
+    setScans((s) => ({ ...s, [i]: { ...s[i], load: { state: 'loading' } } }));
     try {
-      const r = await postAi<Scan>('step-scan', { promptId, chain: chainUpTo(i), index: i, step: text, suggested });
+      const r = await postAi<Scan>('step-scan', { promptId, chain: chainAll(), index: i, step: text, suggested });
       setScans((s) => (s[i]?.text === text ? { ...s, [i]: { ...s[i], load: { state: 'done', data: r } } } : s));
     } catch (e) { setScans((s) => (s[i]?.text === text ? { ...s, [i]: { ...s[i], load: { state: 'error', error: errText(e) } } } : s)); }
   };
@@ -126,8 +154,22 @@ export function useStepHelp(promptId: string, base: Omit<ChainIn, 'steps'>, step
     // Enter adds one empty step right after a scan, so one more step than at the last anchor still counts as the same place.
     const samePlace = !!sc && (steps[i]?.trim() === sc.text || (i < steps.length && steps.length - sc.count >= 0 && steps.length - sc.count <= 1));
     if (sc && samePlace) {
-      if (sc.load.state === 'loading') return <ThinkingLoader phases={SCAN_PHASES} interval={1800} />;
-      if (sc.load.state === 'error') return <div style={panel}><span style={{ ...label, color: CL.redText }}>{sc.load.error}</span></div>;
+      // The app's own sample, retyped: nothing to reword.
+      if (sc.load.state === 'sample') return null;
+      // Closed until opened; opening it the first time asks the AI.
+      if (sc.load.state === 'idle' || sc.load.state === 'loading' || sc.load.state === 'error') {
+        const load = sc.load;
+        return (
+          <div className="co-unfold" style={{ ...panel, gap: 8 }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span style={label}>Cách diễn đạt hay hơn</span>
+              {load.state !== 'loading' && <button type="button" className="cl-btn" style={linkBtn} aria-expanded={false} onClick={() => { setClosed((c) => ({ ...c, [i]: false })); runScan(i); }}>{load.state === 'error' ? 'Thử lại' : 'Mở'}</button>}
+            </span>
+            {load.state === 'loading' && <ThinkingLoader size="sm" phases={SCAN_PHASES} interval={1800} />}
+            {load.state === 'error' && <span style={{ ...label, color: CL.redText }}>{load.error}</span>}
+          </div>
+        );
+      }
       const d = sc.load.data;
       const vd = vocab[i];
       const usedPhrases = vd && vd.state === 'done' ? vd.data.phrases.filter((p) => d.used.some((u) => u.toLowerCase() === p.en.toLowerCase())) : [];
@@ -213,5 +255,5 @@ export function useStepHelp(promptId: string, base: Omit<ChainIn, 'steps'>, step
     return Object.values(vocab).some((v) => v.state === 'done' && !!v.data.sample && v.data.sample.toLowerCase().replace(/\s+/g, ' ').includes(t));
   };
 
-  return { belowStep, stepQuestion: question, onSubmitStep, isSamplePaste };
+  return { belowStep, stepQuestion: question, onSubmitStep, isSamplePaste, trustedSteps };
 }
