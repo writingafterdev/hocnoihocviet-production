@@ -79,6 +79,10 @@ function ToggleIcon({ open }: { open: boolean }) {
  * The sidebar is on the same layer as the page: hiding it (button at the bottom-left, or ⌘B / Ctrl+B) gives its
  * width back to the page. The choice is remembered, separately for the workspaces and the other pages.
  */
+const FOLD_EVENT = 'hnhv:fold-sidebar';
+/** Folds the app sidebar away until the student opens it again (e.g. when an assessment comes back). */
+export const collapseSidebar = () => { if (typeof window !== 'undefined') window.dispatchEvent(new Event(FOLD_EVENT)); };
+
 export function AppSidebar({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const workspace = isWorkspace(path);
@@ -89,12 +93,27 @@ export function AppSidebar({ children }: { children: React.ReactNode }) {
   const kind = workspace ? 'workspace' : 'page';
   const [stored, setStored] = useState<Record<string, boolean>>({});
   useEffect(() => { try { setStored(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { /* private mode */ } }, []);
-  const open = stored[kind] ?? !workspace;
-  const toggle = () => setStored((cur) => {
+  /**
+   * A page can fold the sidebar away for a moment (an assessment came back and needs the room): `collapseSidebar()`.
+   * It is not remembered; it lasts until the student toggles the sidebar or opens another page.
+   */
+  const [folded, setFolded] = useState(false);
+  useEffect(() => { setFolded(false); }, [path]);
+  useEffect(() => {
+    const fold = () => setFolded(true);
+    window.addEventListener(FOLD_EVENT, fold);
+    return () => window.removeEventListener(FOLD_EVENT, fold);
+  }, []);
+  const open = !folded && (stored[kind] ?? !workspace);
+  const toggle = () => {
+    // Folded by the page: the first toggle just brings the remembered state back (open).
+    if (folded) { setFolded(false); if (stored[kind] ?? !workspace) return; }
+    setStored((cur) => {
     const next = { ...cur, [kind]: !(cur[kind] ?? !workspace) };
     try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* private mode */ }
     return next;
-  });
+    });
+  };
   const toggleRef = useRef(toggle);
   toggleRef.current = toggle;
   useEffect(() => {

@@ -155,9 +155,14 @@ export function useStepHelp(promptId: string, base: Omit<ChainIn, 'steps'>, step
       if (sc.load.state === 'sample') {
         if (!sc.phrases.length) return null;
         return (
-          <div className="co-unfold" style={{ ...panel, gap: 8 }}>
+          <div className="co-unfold" style={{ ...panel, gap: 0 }}>
             {head('Từ vựng cho bước này', open ? closeBtn : openBtn(() => toggle(true)))}
-            {open && sc.phrases.map((p) => row(p))}
+            {/* Always mounted: the body slides open and closed (height and fade), like the rewording card. */}
+            <div className="co-fold" data-open={open || undefined}>
+              <div style={{ minHeight: 0, overflow: 'hidden' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 8 }}>{sc.phrases.map((p) => row(p))}</div>
+              </div>
+            </div>
           </div>
         );
       }

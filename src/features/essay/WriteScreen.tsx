@@ -1,5 +1,6 @@
 'use client';
 
+import { collapseSidebar } from '@/components/shell/AppSidebar';
 import { useEffect, useMemo, useRef, useState, type ReactNode, useLayoutEffect } from 'react';
 import type { Prompt } from '@/content/prompts';
 import { SignedOutError, type EssayState } from '../attempts/store';
@@ -307,6 +308,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
     try {
       const r = await requestEssayReview(prompt, sections, drafts, chains, stance, setLive);
       setEssay((e) => ({ ...e, review: r, fixing: false, fix: null, prevScores: e.review ? e.review.scores : null }));
+      collapseSidebar();
       setTab('tr');
       setChat(false);
     } catch (e) {
@@ -365,6 +367,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
         const next: EssayReview = { ...e.review, scores: r.scores, groups, key: draftsKey(drafts), rescore: { notes: r.notes }, ...(r.skeleton ? { skeleton: r.skeleton } : {}) };
         return { ...e, drafts, review: next, prevScores: e.review.scores, fix: null, fixing: false };
       });
+      collapseSidebar();
       setTab('tr');
     } catch (e) {
       if (e instanceof SignedOutError) { location.href = '/login?next=' + encodeURIComponent(location.pathname); return; }

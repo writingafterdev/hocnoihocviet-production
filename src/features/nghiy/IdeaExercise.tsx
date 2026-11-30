@@ -1,5 +1,6 @@
 'use client';
 
+import { collapseSidebar } from '@/components/shell/AppSidebar';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Skeleton } from '@/components/base/skeleton/skeleton';
@@ -73,6 +74,8 @@ export function IdeaExercise({ p, onLibrary, onNext, onDone }: { p: IdeaPrompt; 
   const coach = useCoach(p.id, { ...base, steps });
   const help = useStepHelp(p.id, base, steps, '', 2);
   useEffect(() => { if (coach.error) toast.error(coach.error); }, [coach.error]);
+  // The assessment needs the room: the app sidebar folds away until the student opens it again.
+  useEffect(() => { if (coach.result && coach.fresh) collapseSidebar(); }, [coach.result?.snap]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [fixMode, setFixMode] = useState(false);
   const [peek, setPeek] = useState(false);
