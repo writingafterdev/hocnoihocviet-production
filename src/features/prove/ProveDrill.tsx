@@ -42,26 +42,6 @@ const MARK = {
 
 /** The statement with its start (mint), stakeholder (sky) and end (yellow) highlighted; `still` skips the highlighter sweep. */
 
-/** The IELTS prompt under the statement: two lines, with Xem thêm / Thu gọn only when it is longer than that. */
-function PromptLine({ text, open, setOpen, hidden }: { text: string; open: boolean; setOpen: (v: boolean) => void; hidden: boolean }) {
-  const ref = useRef<HTMLParagraphElement>(null);
-  const [long, setLong] = useState(false);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const measure = () => setLong(open || el.scrollHeight > el.clientHeight + 1);
-    measure();
-    const ro = new ResizeObserver(measure); ro.observe(el);
-    return () => ro.disconnect();
-  }, [text, open]);
-  return (
-    <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 4, opacity: hidden ? 0 : 1, transition: 'opacity .45s ease' }}>
-      <p ref={ref} style={{ margin: 0, fontFamily: CL.sans, fontSize: 12.5, fontStyle: 'italic', lineHeight: 1.6, color: CL.ink5, ...(open ? {} : { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }) }}>{text}</p>
-      {long && <button type="button" className="cl-btn cl-link" aria-expanded={open} onClick={() => setOpen(!open)} style={{ fontFamily: CL.sans, fontSize: 12, fontWeight: 600, color: CL.ink5, padding: 0 }}>{open ? 'Thu gọn' : 'Xem thêm'}</button>}
-    </span>
-  );
-}
-
 function Sentence({ s, still }: { s: Statement; still?: boolean }) {
   return (
     <>
@@ -101,8 +81,6 @@ export function ProveDrill() {
   const drafts = useRef(new Map<string, ParagraphDraft>());
   const [reel, setReel] = useState<Reel | null>(null);
   const [landed, setLanded] = useState(0);
-  const [promptOut, setPromptOut] = useState(false);
-  const [promptOpen, setPromptOpen] = useState(false);
   const sentenceRef = useRef<HTMLParagraphElement>(null);
   const reelRef = useRef<HTMLDivElement>(null);
 
@@ -135,7 +113,7 @@ export function ProveDrill() {
   useEffect(() => { if (coach.allFixed) sfx.success(); }, [coach.allFixed]);
 
   const land = (k: number) => {
-    setI(k); setSteps(['']); setActive(null); setReel(null); setPara(null); setPromptOut(false); setPromptOpen(false); setLanded((n) => n + 1);
+    setI(k); setSteps(['']); setActive(null); setReel(null); setPara(null); setLanded((n) => n + 1);
     sfx.pop();
     coach.reset();
   };
@@ -150,9 +128,7 @@ export function ProveDrill() {
     if (reducedMotion()) { setLanded((n) => n + 1); return; }
     const others = shuffle(STATEMENTS.filter((x) => x.id !== target.id)).slice(0, 8).map((x) => plainSentence(x.sentence));
     setReel({ items: others, target, startH: 0, endH: 0, h: 64, settled: false });
-    setPromptOut(true);
     setTimeout(() => setReel((r) => (r ? { ...r, settled: true } : r)), ROLL_MS * 0.72);
-    setTimeout(() => setPromptOut(false), ROLL_MS);
     setTimeout(() => land(0), ROLL_MS + 250);
   };
   /** A statement picked in the library: it opens at once; "Câu tiếp" then goes through the rest of the filtered list. */
@@ -184,9 +160,7 @@ export function ProveDrill() {
     probe.remove();
     const others = shuffle(STATEMENTS.filter((x) => x.id !== target.id && x.id !== s!.id)).slice(0, 7).map((x) => plainSentence(x.sentence));
     setReel({ items: [plainSentence(s!.sentence), ...others], target, startH, endH, h: Math.max(startH, endH), settled: false });
-    setPromptOut(true);
     setTimeout(() => setReel((r) => (r ? { ...r, settled: true } : r)), ROLL_MS * 0.72);
-    setTimeout(() => setPromptOut(false), ROLL_MS);
     setTimeout(() => land(k), ROLL_MS + 250);
   };
 
@@ -282,7 +256,7 @@ export function ProveDrill() {
             <main className="co-col" style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {s && chip && prompt ? (
                   <>
-                    {/* The statement: its own card, always the same height; the full IELTS prompt opens on demand. */}
+                    {/* The statement: its own card, always the same height. */}
                     <section key={'st' + s.id} className="relative px-[34px] py-[22px]" style={{ flexShrink: 0, boxSizing: 'border-box', overflow: 'hidden', borderRadius: 12, border: '1px solid ' + CL.border, background: '#fff', display: 'flex', flexDirection: 'column', gap: 12 }}>
                       <span style={{ display: 'flex', alignItems: 'center', gap: 10, perspective: 400 }}>
                         <ClLabel>Chứng minh câu này</ClLabel>
@@ -298,7 +272,6 @@ export function ProveDrill() {
                       ) : (
                         <p key={s.id} ref={sentenceRef} style={sentenceStyle}><Sentence s={s} /></p>
                       )}
-                      <PromptLine text={(reel && !promptOut ? findPrompt(reel.target.promptId)?.text : prompt.text) || ''} open={promptOpen} setOpen={setPromptOpen} hidden={promptOut} />
                     </section>
                     <section style={{ flex: '1 1 0', minHeight: 0, display: 'flex', flexDirection: 'column', borderRadius: 12, border: '1px solid ' + CL.border, background: '#fff', overflow: 'hidden' }}>
                     <div key={'b' + s.id} className={'cl-scroll' + (landed ? ' co-rise' : '')} style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '20px 32px 16px 34px', opacity: rolling ? 0 : 1, transform: rolling ? 'translateY(6px)' : 'none', transition: 'opacity .5s ease, transform .5s ease' }}>
