@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Prompt } from '@/content/prompts';
-import type { GuidedSentence } from '@/lib/ai/guided-essay';
+import type { GuidedSentence, GuidedSlot } from '@/lib/ai/guided-essay';
 import { SignedOutError, type EssayState } from '../attempts/store';
 import { AI_ERROR_TEXT, AiRequestError, postAi } from '../ai/request';
 import { CL } from '../chainlab/constants';
@@ -43,6 +43,46 @@ function Frame({ text }: { text: string }) {
   return <span style={{ fontFamily: CL.sans, fontSize: 14.5, lineHeight: 2, color: CL.ink }}>{parts}</span>;
 }
 
+const vocabChip: React.CSSProperties = { borderRadius: 8, padding: '5px 10px', background: '#fff', boxShadow: '0 0 0 1px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.05)', fontFamily: CL.sans, fontSize: 13, fontWeight: 500, color: CL.ink7, whiteSpace: 'nowrap' };
+
+function VocabRow({ vocab }: { vocab: string[] }) {
+  if (!vocab.length) return null;
+  return (
+    <span style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <span style={label}>Từ vựng chính</span>
+      <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{vocab.map((v) => <span key={v} style={vocabChip}>{v}</span>)}</span>
+    </span>
+  );
+}
+
+/** Which slot each vocab phrase sits in (by the slot's words); -1 = in none. */
+const slotOf = (v: string, slots: GuidedSlot[]) => slots.findIndex((x) => x.words && x.words.toLowerCase().includes(v.toLowerCase()));
+
+/**
+ * The frame with what goes in each slot under it: the slot's label, what it says in Vietnamese, and the vocab that
+ * belongs there (already in the form the sentence needs). The slot's own words are never shown: the student writes them.
+ */
+function SlotFrame({ frame, slots, vocab }: { frame: string; slots: GuidedSlot[]; vocab: string[] }) {
+  let at = 0;
+  const parts: ReactNode[] = [];
+  frame.split(/(\[[^\]]+\])/).forEach((p, k) => {
+    if (!p) return;
+    if (p.startsWith('[')) {
+      const i = at++;
+      const x = slots[i];
+      const here = vocab.filter((v) => slotOf(v, slots) === i);
+      parts.push(
+        <span key={k} style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start', gap: 5, maxWidth: 230, borderRadius: 8, border: '1px solid #DCE7F7', background: '#fff', padding: 3, paddingBottom: x?.vi || here.length ? 7 : 3 }}>
+          <span style={{ ...slot, alignSelf: 'stretch', lineHeight: '20px', fontWeight: 500 }}>{p.slice(1, -1)}</span>
+          {x?.vi && <span style={{ padding: '0 5px', fontFamily: CL.sans, fontSize: 12.5, lineHeight: 1.4, color: CL.ink7 }}>{x.vi}</span>}
+          {here.map((v) => <span key={v} style={{ ...vocabChip, marginLeft: 4, padding: '2px 8px', fontSize: 12.5, background: '#F7F9FD' }}>{v}</span>)}
+        </span>,
+      );
+    } else p.split(/(\s+)/).forEach((w, j) => { if (w.trim()) parts.push(<span key={k + '-' + j} style={{ lineHeight: '28px' }}>{w}</span>); });
+  });
+  return <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: '10px 6px', fontFamily: CL.sans, fontSize: 14.5, color: CL.ink }}>{parts}</span>;
+}
+
 /** The student's chains, sent without the drill's check data. */
 const chainsOut = (chains: Chain[]) => chains.map(({ check, ...c }) => c); // eslint-disable-line @typescript-eslint/no-unused-vars
 
@@ -70,9 +110,9 @@ export function useGuidedPlan(prompt: Prompt, chains: Chain[], essay: EssayState
 }
 
 /**
- * "Viết có hướng dẫn": one sentence at a time from the sample built on the student's chains. "Cấu trúc" shows the
- * sentence frame with its slots and the core phrases (typed by the student, never inserted); "Chi tiết" shows the
- * Vietnamese meaning and the first letter of each word. Each finished sentence joins its paragraph's draft.
+ * "Viết có hướng dẫn": one sentence at a time from the sample built on the student's chains. Each sentence opens on
+ * "Cấu trúc": the frame, with each slot's meaning and vocab under it (typed by the student, never inserted). "Vẫn bí?"
+ * steps that sentence down to "Chi tiết": the Vietnamese meaning, the first letter of each word and the vocab. Each finished sentence joins its paragraph's draft.
  */
 export function GuidedWriter({ sections, essay, setEssay, plan, error, loading, retry, loadingPhases }: {
   sections: EssaySection[]; essay: EssayState; setEssay: (fn: (e: EssayState) => EssayState) => void;
@@ -124,7 +164,7 @@ export function GuidedWriter({ sections, essay, setEssay, plan, error, loading, 
     setEssay((e) => {
       if (!e.guided || e.guided.at !== at) return e;
       const prev = (e.drafts[s.section] || '').trim();
-      return { ...e, drafts: { ...e.drafts, [s.section]: prev ? prev + ' ' + text : text }, guided: { ...e.guided, at: e.guided.at + 1, done: last ? true : e.guided.done } };
+      return { ...e, drafts: { ...e.drafts, [s.section]: prev ? prev + ' ' + text : text }, guided: { ...e.guided, at: e.guided.at + 1, level: 'frame', done: last ? true : e.guided.done } };
     });
   };
 
@@ -163,6 +203,7 @@ export function GuidedWriter({ sections, essay, setEssay, plan, error, loading, 
                   );
                 })}
               </span>
+              <VocabRow vocab={s.vocab} />
             </>
           ) : (
             <>
@@ -170,19 +211,13 @@ export function GuidedWriter({ sections, essay, setEssay, plan, error, loading, 
                 <span style={label}>{sec?.label}</span>
                 <span style={{ fontFamily: CL.sans, fontSize: 13, fontWeight: 600, color: CL.ink }}>{s.idea}</span>
               </span>
-              <span style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <span style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <span style={label}>Cấu trúc</span>
-                <Frame text={s.frame} />
+                {s.slots ? <SlotFrame frame={s.frame} slots={s.slots} vocab={s.vocab} /> : <Frame text={s.frame} />}
                 {s.note && <span style={label}>{s.note}</span>}
               </span>
-              {s.vocab.length > 0 && (
-                <span style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  <span style={label}>Từ vựng chính</span>
-                  <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                    {s.vocab.map((v) => <span key={v} style={{ borderRadius: 8, padding: '5px 10px', background: '#fff', boxShadow: '0 0 0 1px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.05)', fontFamily: CL.sans, fontSize: 13, fontWeight: 500, color: CL.ink7 }}>{v}</span>)}
-                  </span>
-                </span>
-              )}
+              {/* Plans from before slots: all the vocab here; with slots, only what fits in no slot. */}
+              <VocabRow vocab={s.slots ? s.vocab.filter((v) => slotOf(v, s.slots!) < 0) : s.vocab} />
             </>
           )}
         </div>
@@ -200,20 +235,14 @@ export function GuidedWriter({ sections, essay, setEssay, plan, error, loading, 
   );
 }
 
-/** Header controls: hint level and progress. */
+/** Header: the mode and progress. The hint level is per sentence (Cấu trúc first, "Vẫn bí?" for Chi tiết), not a switch. */
 export function GuidedHeader({ essay, setEssay, total }: { essay: EssayState; setEssay: (fn: (e: EssayState) => EssayState) => void; total: number }) {
   const g = essay.guided!;
-  const seg = (lv: 'frame' | 'detail', t: string) => (
-    <button type="button" className="cl-btn" aria-pressed={g.level === lv} onClick={() => setEssay((e) => (e.guided ? { ...e, guided: { ...e.guided, level: lv } } : e))}
-      style={{ ...nowrap, borderRadius: 6, padding: '4px 10px', border: 'none', fontFamily: CL.sans, fontSize: 12.5, fontWeight: 500, background: g.level === lv ? '#fff' : 'transparent', color: g.level === lv ? CL.ink : CL.ink5, boxShadow: g.level === lv ? '0 1px 2px rgba(0,0,0,.08)' : 'none' }}>{t}</button>
-  );
   return (
     <>
       <span style={{ ...nowrap, borderRadius: 6, padding: '2px 8px', background: '#EEF3FC', color: '#2F62C4', fontFamily: CL.sans, fontSize: 12, fontWeight: 500 }}>Có hướng dẫn</span>
       {total > 0 && (
         <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span style={{ ...label, ...nowrap }}>Gợi ý</span>
-          <span style={{ display: 'inline-flex', gap: 3, padding: 3, borderRadius: 9, background: '#F5F5F5' }}>{seg('frame', 'Cấu trúc')}{seg('detail', 'Chi tiết')}</span>
           <span style={{ ...label, ...nowrap }}>Câu <b style={{ color: CL.ink }}>{Math.min(g.at + 1, total)}</b> / {total}</span>
         </span>
       )}
