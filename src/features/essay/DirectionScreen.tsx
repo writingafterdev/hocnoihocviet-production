@@ -59,8 +59,7 @@ function Card({ name, route, on, way, wording, onPick }: { name: string; route: 
       </div>
       <button type="button" className="cl-btn" tabIndex={-1} aria-hidden="true" onClick={() => onPick(cur.id)}
         style={{ flex: 1, border: 'none', background: 'none', textAlign: 'left', cursor: 'pointer', padding: '14px 16px 8px', display: 'flex', flexDirection: 'column' }}>
-        <Move id={cur.moves[0]} text={words ? words.b1 : bone} last={false} />
-        <Move id={cur.moves[1]} text={words ? words.b2 : bone} last={false} />
+        {cur.moves.map((m, k) => <Move key={k} id={m} text={words ? words.b[k] : bone} last={false} />)}
         <Move id="end" text={words ? words.end : bone} last />
       </button>
     </div>

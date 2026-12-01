@@ -2,6 +2,7 @@ import { aiErrorResponse, AiError } from '@/lib/ai/claude';
 import { aiGuidedPlan } from '@/lib/ai/guided-essay';
 import { readAiRequest } from '@/lib/ai/http';
 import type { Chain } from '@/features/chainlab/types';
+import { MAX_BODIES } from '@/features/essay/direction';
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 
@@ -9,7 +10,7 @@ const json = (body: unknown, status = 200) => Response.json(body, { status, head
 export async function POST(request: Request) {
   const r = await readAiRequest<{ promptId: string; chains: Chain[]; stance: string; sentence?: string }>(request);
   if (r instanceof Response) return r;
-  if (!r.body.chains.length || r.body.chains.length > 6) return json({ error: 'invalid' }, 400);
+  if (!r.body.chains.length || r.body.chains.length > MAX_BODIES) return json({ error: 'invalid' }, 400);
   try {
     // `sentence`: the drill's statement; the plan is then one paragraph from its single chain.
     const sentence = typeof r.body.sentence === 'string' ? r.body.sentence.slice(0, 600) : '';

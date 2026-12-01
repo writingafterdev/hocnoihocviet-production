@@ -11,7 +11,7 @@ import type { Chain } from '../chainlab/types';
 import { backLinkStyle, ClIcon } from '../chainlab/ui/primitives';
 import type { CheckResult } from '../coach/useCoach';
 import { BuildScreen, isReady, NEED } from '../essay/BuildScreen';
-import { chainsFor, directionKey, directionQuestion, stanceOf, wordingOf, type Direction } from '../essay/direction';
+import { chainsFor, directionKey, directionQuestion, stanceOf, withExtra, wordingOf, type Direction } from '../essay/direction';
 import { DirectionScreen } from '../essay/DirectionScreen';
 import { WriteScreen } from '../essay/WriteScreen';
 import { MODE_LABEL } from '../library/ModePickerModal';
@@ -168,7 +168,7 @@ export function AttemptWorkspace({ attemptId }: { attemptId: string }) {
               if (attempt.direction?.built !== key || !attempt.chains.length) {
                 const w = wordingOf(wording, d);
                 const chains = chainsFor(prompt, d, w);
-                setAttempt((a) => ({ ...a, chains, checks: {}, stance: stanceOf(prompt, d, w), direction: { ...d, built: key }, essay: { ...a.essay, bodies: chains.map((c) => c.id) }, updatedAt: Date.now() }));
+                setAttempt((a) => ({ ...a, chains, checks: {}, stance: stanceOf(prompt, d, w), direction: { ...d, built: key, more: w.more }, essay: { ...a.essay, bodies: chains.map((c) => c.id) }, updatedAt: Date.now() }));
               }
               router.push(base + '/chains');
             }}
@@ -179,6 +179,7 @@ export function AttemptWorkspace({ attemptId }: { attemptId: string }) {
           <BuildScreen prompt={prompt} chains={attempt.chains} setChains={setChains} checks={attempt.checks || {}} setCheck={setCheck}
             toolbarLeft={left(picks ? base + '/direction' : '/writing', picks ? 'Chọn hướng bài' : 'Thư viện đề', at(0))}
             started={started} guidedOnly={attempt.mode === 'guided'}
+            addExtra={attempt.direction?.more && !started ? () => setChains((cs) => withExtra(prompt, attempt.direction!, attempt.direction!.more!, cs)) : undefined}
             onNext={(mode) => {
               if (mode) setEssay((e) => ({ ...e, mode, ...(mode === 'guided' ? { guided: { plan: null, at: 0, level: 'frame' as const } } : {}) }));
               router.push(base + '/essay');

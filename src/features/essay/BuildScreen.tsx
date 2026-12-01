@@ -11,7 +11,7 @@ import { TranslatorChat } from '../coach/TranslatorChat';
 import { primaryBtn } from '../coach/ui';
 import { useCoach, type CheckResult } from '../coach/useCoach';
 import { useStepHelp } from '../prove/StepHelp';
-import { MOVE } from './direction';
+import { MAX_BODIES, MOVE } from './direction';
 import { chainIn, endOf, KIND_ASK, kindOf, middleOf, newBody, questionOf, startOf, withEnds, withMiddle } from './model';
 import { Chip } from '@/components/base/badges/chip';
 import { ProBeam } from '@/components/ui/pro-beam';
@@ -30,7 +30,13 @@ export interface BuildProps {
   onNext: (mode?: 'free' | 'guided') => void;
   /** Started as "Viết có hướng dẫn": "Viết bài" goes straight to guided writing, no choice to make. */
   guidedOnly?: boolean;
+  /** Chains from ① Chọn hướng bài: "Thêm mạch ý" adds one more to the verdict question (missing on directions built before it). */
+  addExtra?: () => void;
 }
+
+/** From ① Chọn hướng bài, only an added mạch ý ("Ý thêm") can be deleted; the direction's own are all needed. */
+const isExtra = (c: Chain) => c.role?.id === 'more';
+const addBtn = { ...miniBtn, height: 36, borderRadius: 10, border: '1px solid var(--color-border-button-default)', boxShadow: 'var(--shadow-xs)', padding: '0 12px', fontSize: 14, fontWeight: 500 } as const;
 
 /** A chain is ready for writing when both ends and at least one middle step are there. */
 export const isReady = (c: Chain) => c.built !== false && !!startOf(c).trim() && !!endOf(c).trim() && middleOf(c).some((s) => s.trim());
@@ -185,11 +191,14 @@ function BodyCard({ prompt, chain, num, canDelete, onChange, onDelete, check, on
 }
 
 /** ① Dựng mạch: the prompt, then one chain card per body paragraph. Right: the chosen chain's notes and the translator. */
-export function BuildScreen({ prompt, chains, setChains, checks, setCheck, toolbarLeft, started, onNext, guidedOnly }: BuildProps) {
+export function BuildScreen({ prompt, chains, setChains, checks, setCheck, toolbarLeft, started, onNext, guidedOnly, addExtra }: BuildProps) {
   const [chat, setChat] = useState(true);
   const [picking, setPicking] = useState(false);
-  const ready = chains.filter(isReady).length;
-  const canWrite = started || ready >= NEED;
+  /** Chains built from ① Chọn hướng bài: their number is set by the direction, and every one of them is needed. */
+  const fromDirection = chains.some((c) => !!c.role);
+  const need = fromDirection ? chains.filter((c) => !isExtra(c)).length : NEED;
+  const ready = chains.filter((c) => isReady(c) && !(fromDirection && isExtra(c))).length;
+  const canWrite = started || ready >= need;
   const [focus, setFocus] = useState<string | null>(null);
   const [active, setActive] = useState<number | null>(null);
   const update = (c: Chain) => setChains((cs) => cs.map((x) => (x.id === c.id ? c : x)));
@@ -197,18 +206,16 @@ export function BuildScreen({ prompt, chains, setChains, checks, setCheck, toolb
   const add = (n: number) => setChains((cs) => [...cs, newBody(prompt, prompt.questions.find((q) => q.n === n) || prompt.questions[0], cs)]);
   const focused = chains.find((c) => c.id === focus) || null;
   const multi = prompt.questions.length > 1;
-  /** Chains built from ① Chọn hướng bài: their number is set by the direction. */
-  const fromDirection = chains.some((c) => !!c.role);
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', width: '100%', maxWidth: 1560, margin: '0 auto', padding: '24px 32px 24px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, minHeight: 42, paddingBottom: 12 }}>
         {toolbarLeft}
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          {!started && <Chip variant="caption" color={ready >= NEED ? 'lime' : 'gray'}>{Math.min(ready, NEED)}/{NEED} mạch ý đã dựng</Chip>}
+          {!started && <Chip variant="caption" color={ready >= need ? 'lime' : 'gray'}>{Math.min(ready, need)}/{need} mạch ý đã dựng</Chip>}
           <button type="button" className="cl-btn" onClick={() => setChat(!chat)} aria-pressed={chat} style={toolbarBtn(chat)}>Dịch</button>
           <button type="button" className="cl-btn cl-primary" onClick={() => (started ? onNext() : guidedOnly ? onNext('guided') : setPicking(true))} disabled={!canWrite}
-            title={canWrite ? '' : 'Dựng xong ít nhất ' + NEED + ' mạch ý (đủ hai đầu và ít nhất một bước ở giữa) để viết bài.'}
+            title={canWrite ? '' : (fromDirection ? 'Dựng xong cả ' + need : 'Dựng xong ít nhất ' + need) + ' mạch ý (đủ hai đầu và ít nhất một bước ở giữa) để viết bài.'}
             style={{ ...primaryBtn, opacity: canWrite ? 1 : 0.4 }}>Viết bài<ClIcon name="right" size={13} /></button>
         </div>
       </div>
@@ -220,15 +227,18 @@ export function BuildScreen({ prompt, chains, setChains, checks, setCheck, toolb
         <main className="co-col cl-scroll" style={{ minWidth: 0, overflowY: 'auto', gap: 16, paddingBottom: 24 }}>
           <PromptText text={prompt.text} style={{ flexShrink: 0, background: '#fff' }} />
           {chains.map((c, i) => (
-            <BodyCard key={c.id} prompt={prompt} chain={c} num={i + 1} canDelete={chains.length > 1 && !fromDirection}
+            <BodyCard key={c.id} prompt={prompt} chain={c} num={i + 1} canDelete={fromDirection ? isExtra(c) : chains.length > 1}
               onChange={update} onDelete={() => remove(c.id)}
               check={checks[c.id] || null} onCheck={(r) => { setCheck(c.id, r); setFocus(c.id); setActive(null); }}
               focused={focus === c.id} onFocus={() => { if (focus !== c.id) { setFocus(c.id); setActive(null); } }}
               active={active} onPick={(k) => { setActive(k); }} />
           ))}
+          {fromDirection && addExtra && chains.length < MAX_BODIES && <div style={{ display: 'flex' }}>
+            <button type="button" className="cl-btn cl-add" onClick={addExtra} style={addBtn}><ClIcon name="plus" size={11} />Thêm mạch ý</button>
+          </div>}
           {!fromDirection && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {prompt.questions.map((q) => (
-              <button key={q.n} type="button" className="cl-btn cl-add" onClick={() => add(q.n)} style={{ ...miniBtn, height: 36, borderRadius: 10, border: '1px solid var(--color-border-button-default)', boxShadow: 'var(--shadow-xs)', padding: '0 12px', fontSize: 14, fontWeight: 500 }}>
+              <button key={q.n} type="button" className="cl-btn cl-add" onClick={() => add(q.n)} style={addBtn}>
                 <ClIcon name="plus" size={11} />Thêm mạch ý{multi ? ' · ' + CL_CIRC[q.n - 1] + ' ' + KIND_ASK[kindOf(prompt, { q: q.n } as Chain)].chip.toLowerCase() : ''}
               </button>
             ))}

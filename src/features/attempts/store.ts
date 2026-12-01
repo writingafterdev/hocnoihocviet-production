@@ -56,9 +56,9 @@ export interface Attempt {
   stance: string;
   /**
    * Viết có hướng dẫn · ① Chọn hướng bài (prompts with a verdict question): the direction picked, and the key of the
-   * direction the chains were last built for (a changed direction rebuilds them).
+   * direction the chains were last built for (a changed direction rebuilds them); `more`: what an added mạch ý does.
    */
-  direction?: { route: 'left' | 'right' | 'balanced'; way: 'other' | 'own' | 'depends' | 'combine'; built?: string } | null;
+  direction?: { route: 'left' | 'right' | 'balanced'; way: 'other' | 'own' | 'depends' | 'combine'; built?: string; more?: string } | null;
   /** Latest "Kiểm tra mạch" per chain id. */
   checks?: Record<string, CheckResult>;
   essay: EssayState;
