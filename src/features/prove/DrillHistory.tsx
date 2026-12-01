@@ -120,7 +120,7 @@ export function DrillHistory({ ideas = {} }: { ideas?: Record<string, IdeaRef> }
                         </div>
                       );
                     })}
-                    <Link href={s ? '/prove?s=' + s.id : '/nghi-y?q=' + id} style={primaryLink}>{s ? 'Làm lại câu này' : 'Làm lại đề này'}</Link>
+                    {s && <Link href={'/prove?s=' + s.id} style={primaryLink}>Làm lại câu này</Link>}
                   </HistoryCard>
                 );
               })}

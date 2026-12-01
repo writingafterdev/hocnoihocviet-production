@@ -18,13 +18,12 @@ const drill = (disabled?: boolean): Item => ({ label: 'Phát triển ý', href: 
 const write = (disabled?: boolean): Item => ({ label: 'Luyện viết', href: '/writing', match: disabled ? [] : ['/writing', '/write'], icon: <NavIcon name="write" />, disabled });
 const copy = (disabled?: boolean): Item => ({ label: 'Chép mẫu', href: '/copy', match: disabled ? [] : ['/copy'], icon: <NavIcon name="copy" />, disabled });
 
-// Tài liệu missbacxiu (her doc and Nghĩ ý) comes first; Writing holds Task 2 (quick drill, writing practice, copying a sample) and Task 1 (writing practice, copying a sample later; no drill); vocab and the student's own essays stand apart.
+// Tài liệu missbacxiu (her doc) comes first; Writing holds Task 2 (quick drill, writing practice, copying a sample) and Task 1 (writing practice, copying a sample later; no drill); vocab and the student's own essays stand apart.
 /** Task 1: Luyện viết is open to every signed-in student (Chép mẫu stays "Sắp có"). */
 const task1Write = (open: boolean): Item => ({ label: 'Luyện viết', href: '/task1', match: open ? ['/task1'] : [], icon: <NavIcon name="write" />, disabled: !open });
 const groupsFor = (task1: boolean): Group[] => [
   { items: [{ label: 'Trang chủ', href: '/home', match: ['/home'], icon: <NavIcon name="home" /> }] },
-  { label: 'Tài liệu missbacxiu', items: [{ label: 'Tài liệu', href: '/tai-lieu', match: ['/tai-lieu'], icon: <NavIcon name="cafe" /> },
-    { label: 'Nghĩ ý', href: '/nghi-y', match: ['/nghi-y'], icon: <NavIcon name="idea" /> }] },
+  { label: 'Tài liệu missbacxiu', items: [{ label: 'Tài liệu', href: '/tai-lieu', match: ['/tai-lieu'], icon: <NavIcon name="cafe" /> }] },
   { label: 'Writing', sections: [
     { label: 'Task 2', items: [drill(), write(), copy()] },
     { label: 'Task 1', soon: !task1, items: [task1Write(task1), copy(true)] },
@@ -55,7 +54,6 @@ function titleOf(path: string): { section?: Crumb; page: Crumb } {
   if (inside(path, '/writing')) return { section: task2, page: { label: 'Thư viện đề', href: '/writing' } };
   if (inside(path, '/write')) return { section: task2, page: { label: 'Luyện viết', href: '/writing' } };
   if (inside(path, '/tai-lieu')) return { section: mbx, page: { label: 'Tài liệu', href: '/tai-lieu' } };
-  if (inside(path, '/nghi-y')) return { section: mbx, page: { label: 'Nghĩ ý', href: '/nghi-y' } };
   if (inside(path, '/vocab')) return { page: { label: 'Từ vựng', href: '/vocab' } };
   if (inside(path, '/attempts')) return { page: { label: 'Bài đã viết', href: '/attempts' } };
   if (inside(path, '/drills')) return { page: { label: 'Mạch ý đã chứng minh', href: '/drills' } };
