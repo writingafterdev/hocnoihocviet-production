@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Prompt } from '@/content/prompts';
-import type { GuidedSentence, GuidedSlot } from '@/lib/ai/guided-essay';
+import type { GuidedSentence } from '@/lib/ai/guided-essay';
 import { SignedOutError, type EssayState } from '../attempts/store';
 import { AI_ERROR_TEXT, AiRequestError, postAi } from '../ai/request';
 import { CL } from '../chainlab/constants';
@@ -34,15 +34,9 @@ const label: React.CSSProperties = { fontFamily: CL.sans, fontSize: 12, fontWeig
 const nowrap: React.CSSProperties = { whiteSpace: 'nowrap', flexShrink: 0 };
 const ghostBtn: React.CSSProperties = { whiteSpace: 'nowrap', height: 36, padding: '0 12px', borderRadius: 10, border: '1px solid rgba(0,0,0,.12)', background: '#fff', boxShadow: '0 1px 2px rgba(0,0,0,.05)', fontFamily: CL.sans, fontSize: 14, fontWeight: 500, color: CL.ink };
 const linkBtn: React.CSSProperties = { whiteSpace: 'nowrap', height: 36, padding: '0 10px', border: 'none', background: 'none', fontFamily: CL.sans, fontSize: 14, fontWeight: 500, color: CL.ink5 };
-const slot: React.CSSProperties = { borderRadius: 5, background: '#EEF3FC', color: '#2F62C4', padding: '1px 6px', fontSize: 13.5 };
 
-/** "Many [S] have never been [V3] …" with the slots as blue chips. */
-function Frame({ text }: { text: string }) {
-  const parts: ReactNode[] = [];
-  text.split(/(\[[^\]]+\])/).forEach((p, k) => { if (p) parts.push(p.startsWith('[') ? <span key={k} style={slot}>{p.slice(1, -1)}</span> : <span key={k}>{p}</span>); });
-  return <span style={{ fontFamily: CL.sans, fontSize: 14.5, lineHeight: 2, color: CL.ink }}>{parts}</span>;
-}
-
+/** The khung as written: joining words and "…". An older plan's [S]-style slots read as "…" too. */
+const roughOf = (frame: string) => frame.replace(/\[[^\]]*\]/g, '…').replace(/\s+/g, ' ').trim();
 const vocabChip: React.CSSProperties = { borderRadius: 8, padding: '5px 10px', background: '#fff', boxShadow: '0 0 0 1px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.05)', fontFamily: CL.sans, fontSize: 13, fontWeight: 500, color: CL.ink7, whiteSpace: 'nowrap' };
 
 function VocabRow({ vocab }: { vocab: string[] }) {
@@ -53,34 +47,6 @@ function VocabRow({ vocab }: { vocab: string[] }) {
       <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{vocab.map((v) => <span key={v} style={vocabChip}>{v}</span>)}</span>
     </span>
   );
-}
-
-/** Which slot each vocab phrase sits in (by the slot's words); -1 = in none. */
-const slotOf = (v: string, slots: GuidedSlot[]) => slots.findIndex((x) => x.words && x.words.toLowerCase().includes(v.toLowerCase()));
-
-/**
- * The frame with what goes in each slot under it: the slot's label, what it says in Vietnamese, and the vocab that
- * belongs there (already in the form the sentence needs). The slot's own words are never shown: the student writes them.
- */
-function SlotFrame({ frame, slots, vocab }: { frame: string; slots: GuidedSlot[]; vocab: string[] }) {
-  let at = 0;
-  const parts: ReactNode[] = [];
-  frame.split(/(\[[^\]]+\])/).forEach((p, k) => {
-    if (!p) return;
-    if (p.startsWith('[')) {
-      const i = at++;
-      const x = slots[i];
-      const here = vocab.filter((v) => slotOf(v, slots) === i);
-      parts.push(
-        <span key={k} style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start', gap: 5, maxWidth: 230, borderRadius: 8, border: '1px solid #DCE7F7', background: '#fff', padding: 3, paddingBottom: x?.vi || here.length ? 7 : 3 }}>
-          <span style={{ ...slot, alignSelf: 'stretch', lineHeight: '20px', fontWeight: 500 }}>{p.slice(1, -1)}</span>
-          {x?.vi && <span style={{ padding: '0 5px', fontFamily: CL.sans, fontSize: 12.5, lineHeight: 1.4, color: CL.ink7 }}>{x.vi}</span>}
-          {here.map((v) => <span key={v} style={{ ...vocabChip, marginLeft: 4, padding: '2px 8px', fontSize: 12.5, background: '#F7F9FD' }}>{v}</span>)}
-        </span>,
-      );
-    } else p.split(/(\s+)/).forEach((w, j) => { if (w.trim()) parts.push(<span key={k + '-' + j} style={{ lineHeight: '28px' }}>{w}</span>); });
-  });
-  return <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: '10px 6px', fontFamily: CL.sans, fontSize: 14.5, color: CL.ink }}>{parts}</span>;
 }
 
 /** The student's chains, sent without the drill's check data. */
@@ -111,7 +77,8 @@ export function useGuidedPlan(prompt: Prompt, chains: Chain[], essay: EssayState
 
 /**
  * "Viết có hướng dẫn": one sentence at a time from the sample built on the student's chains. Each sentence opens on
- * "Cấu trúc": the frame, with each slot's meaning and vocab under it (typed by the student, never inserted). "Vẫn bí?"
+ * "Cấu trúc": what it says, a rough khung (joining words and "…") and the vocab; the student writes the whole sentence
+ * in their own words. "Vẫn bí?"
  * steps that sentence down to "Chi tiết": the Vietnamese meaning, the first letter of each word and the vocab. Each finished sentence joins its paragraph's draft.
  */
 export function GuidedWriter({ sections, essay, setEssay, plan, error, loading, retry, loadingPhases }: {
@@ -209,20 +176,18 @@ export function GuidedWriter({ sections, essay, setEssay, plan, error, loading, 
             <>
               <span style={{ display: 'flex', gap: 8, alignItems: 'baseline', flexWrap: 'wrap' }}>
                 <span style={label}>{sec?.label}</span>
-                <span style={{ fontFamily: CL.sans, fontSize: 13, fontWeight: 600, color: CL.ink }}>{s.idea}</span>
+                <span style={{ fontFamily: CL.sans, fontSize: 14.5, fontWeight: 600, lineHeight: 1.5, color: CL.ink }}>{s.idea}</span>
               </span>
-              <span style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <span style={label}>Cấu trúc</span>
-                {s.slots ? <SlotFrame frame={s.frame} slots={s.slots} vocab={s.vocab} /> : <Frame text={s.frame} />}
-                {s.note && <span style={label}>{s.note}</span>}
+              <span style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <span style={label}>Khung câu</span>
+                <span style={{ fontFamily: CL.serif, fontSize: 17, lineHeight: 1.6, color: '#2F62C4', wordSpacing: 2 }}>{roughOf(s.frame)}</span>
               </span>
-              {/* Plans from before slots: all the vocab here; with slots, only what fits in no slot. */}
-              <VocabRow vocab={s.slots ? s.vocab.filter((v) => slotOf(v, s.slots!) < 0) : s.vocab} />
+              <VocabRow vocab={s.vocab} />
             </>
           )}
         </div>
 
-        <textarea ref={ta} className="co-ta" value={typed} onChange={(e) => setTyped(e.target.value)} aria-label="Câu của bạn" placeholder="Gõ câu tiếng Anh của bạn…"
+        <textarea ref={ta} className="co-ta" value={typed} onChange={(e) => setTyped(e.target.value)} aria-label="Câu của bạn" placeholder={detail ? 'Gõ câu tiếng Anh của bạn…' : 'Viết cả câu bằng lời của bạn…'}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); next(); } }}
           style={{ flexShrink: 0, minHeight: 84, resize: 'none', border: '1px solid #77A1DD', borderRadius: 12, boxShadow: '0 0 0 3px #EEF3FC', outline: 'none', padding: '12px 14px', fontFamily: CL.serif, fontSize: 15, lineHeight: 1.6, color: CL.ink, background: '#fff', fieldSizing: 'content' } as React.CSSProperties} />
       </div>
