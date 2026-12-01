@@ -11,7 +11,7 @@ import { TranslatorChat } from '../coach/TranslatorChat';
 import { primaryBtn } from '../coach/ui';
 import { Skeleton } from '@/components/base/skeleton/skeleton';
 import { Chip } from '@/components/base/badges/chip';
-import { directionQuestion, MOVE, routeNames, WAYS, wordingOf, type Direction, type DirectionWording, type RouteId, type WayId } from './direction';
+import { directionQuestion, MOVE, routeNames, waysOf, wordingOf, type Direction, type DirectionWording, type RouteId, type WayId } from './direction';
 import { KIND_ASK, kindOfShape } from './model';
 
 /** The wording is the same for every student: kept for the session once loaded. */
@@ -35,7 +35,7 @@ function Move({ id, text, last }: { id: keyof typeof MOVE; text: ReactNode; last
 }
 
 function Card({ name, route, on, way, wording, onPick }: { name: string; route: RouteId; on: boolean; way: WayId; wording: DirectionWording | null; onPick: (w: WayId) => void }) {
-  const ways = WAYS[route];
+  const ways = waysOf(route, !!wording?.two);
   const cur = ways.find((w) => w.id === way) || ways[0];
   const words = wording ? wordingOf(wording, { route, way: cur.id }) : null;
   const bone = <Skeleton shape="text" style={{ display: 'block', width: '85%', height: 11, marginTop: 4 }} />;
@@ -47,7 +47,7 @@ function Card({ name, route, on, way, wording, onPick }: { name: string; route: 
           <span aria-hidden="true" style={{ width: 16, height: 16, borderRadius: 99, boxSizing: 'border-box', border: on ? '5px solid #2F62C4' : '1.5px solid ' + CL.ink3, background: '#fff', flexShrink: 0 }} />
           <span style={{ fontFamily: CL.sans, fontSize: 14.5, fontWeight: 600, color: CL.ink }}>{name}</span>
         </button>
-        <div role="group" aria-label={'Cách triển khai · ' + name} style={{ flex: '1 0 100%', boxSizing: 'border-box', display: 'flex', gap: 2, padding: 2, borderRadius: 8, background: CL.ink1 }}>
+        {ways.length > 1 && <div role="group" aria-label={'Cách triển khai · ' + name} style={{ flex: '1 0 100%', boxSizing: 'border-box', display: 'flex', gap: 2, padding: 2, borderRadius: 8, background: CL.ink1 }}>
           {ways.map((w) => {
             const sel = w.id === cur.id;
             return (
@@ -55,7 +55,7 @@ function Card({ name, route, on, way, wording, onPick }: { name: string; route: 
                 style={{ flex: 1, height: 28, borderRadius: 6, padding: '0 8px', border: 'none', fontFamily: CL.sans, fontSize: 12, fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap', background: sel ? '#fff' : 'transparent', color: sel ? CL.ink : CL.ink5, boxShadow: sel ? '0 1px 2px rgba(0,0,0,.08)' : 'none' }}>{w.name}</button>
             );
           })}
-        </div>
+        </div>}
       </div>
       <button type="button" className="cl-btn" tabIndex={-1} aria-hidden="true" onClick={() => onPick(cur.id)}
         style={{ flex: 1, border: 'none', background: 'none', textAlign: 'left', cursor: 'pointer', padding: '14px 16px 8px', display: 'flex', flexDirection: 'column' }}>

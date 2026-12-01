@@ -11,7 +11,7 @@ import { TranslatorChat } from '../coach/TranslatorChat';
 import { primaryBtn } from '../coach/ui';
 import { useCoach, type CheckResult } from '../coach/useCoach';
 import { useStepHelp } from '../prove/StepHelp';
-import { MAX_BODIES, MOVE } from './direction';
+import { flipped, MAX_BODIES, MOVE } from './direction';
 import { chainIn, endOf, KIND_ASK, kindOf, middleOf, newBody, questionOf, startOf, withEnds, withMiddle } from './model';
 import { Chip } from '@/components/base/badges/chip';
 import { ProBeam } from '@/components/ui/pro-beam';
@@ -34,8 +34,6 @@ export interface BuildProps {
   addExtra?: () => void;
 }
 
-/** From ① Chọn hướng bài, only an added mạch ý ("Ý thêm") can be deleted; the direction's own are all needed. */
-const isExtra = (c: Chain) => c.role?.id === 'more';
 const addBtn = { ...miniBtn, height: 36, borderRadius: 10, border: '1px solid var(--color-border-button-default)', boxShadow: 'var(--shadow-xs)', padding: '0 12px', fontSize: 14, fontWeight: 500 } as const;
 
 /** A chain is ready for writing when both ends and at least one middle step are there. */
@@ -95,8 +93,26 @@ const box = (dashed: boolean, filled: boolean): React.CSSProperties => ({
 const fieldStyle: React.CSSProperties = { display: 'block', width: '100%', resize: 'none', border: 'none', outline: 'none', background: 'transparent', padding: 0, fontFamily: CL.serif, fontSize: 15, lineHeight: 1.55, color: CL.ink8 };
 
 /** One body paragraph's chain: two boxes until built, then the line with its middle. */
-function BodyCard({ prompt, chain, num, canDelete, onChange, onDelete, check, onCheck, focused, onFocus, active, onPick }: {
-  prompt: Prompt; chain: Chain; num: number; canDelete: boolean; onChange: (c: Chain) => void; onDelete: () => void;
+/** A job that has an opposite (Làm được ⇄ Không làm được…): both shown, the current one lit; picking the other switches it. */
+function RoleSwitch({ role, onFlip }: { role: NonNullable<Chain['role']>; onFlip: () => void }) {
+  const opts = [role, role.alt!].sort((a, b) => (FOR_FIRST.includes(a.id) ? -1 : FOR_FIRST.includes(b.id) ? 1 : 0));
+  return (
+    <div role="group" aria-label="Việc của mạch ý" style={{ flexShrink: 0, display: 'flex', gap: 2, padding: 2, borderRadius: 8, background: CL.ink1 }}>
+      {opts.map((o) => {
+        const on = o.id === role.id, m = MOVE[o.id as keyof typeof MOVE] || MOVE.reason;
+        return (
+          <button key={o.id} type="button" className="cl-btn" aria-pressed={on} onClick={() => { if (!on) onFlip(); }}
+            style={{ height: 24, borderRadius: 6, padding: '0 8px', border: 'none', fontFamily: CL.sans, fontSize: 12, fontWeight: 500, whiteSpace: 'nowrap', cursor: on ? 'default' : 'pointer', background: on ? m.soft : 'transparent', color: on ? m.fg : CL.ink5, boxShadow: on ? '0 1px 2px rgba(0,0,0,.08)' : 'none' }}>{o.tag}</button>
+        );
+      })}
+    </div>
+  );
+}
+/** The "for" job goes first in a switch (Làm được before Không làm được); Công nhận after Lý do. */
+const FOR_FIRST = ['good', 'strong', 'holds', 'reason'];
+
+function BodyCard({ prompt, chain, num, canDelete, onChange, onDelete, onFlip, check, onCheck, focused, onFocus, active, onPick }: {
+  prompt: Prompt; chain: Chain; num: number; canDelete: boolean; onChange: (c: Chain) => void; onDelete: () => void; onFlip: () => void;
   check: CheckResult | null; onCheck: (r: CheckResult | null) => void; focused: boolean; onFocus: () => void; active: number | null; onPick: (k: number | null) => void;
 }) {
   const kind = kindOf(prompt, chain), q = questionOf(prompt, chain), info = KIND_ASK[kind];
@@ -141,7 +157,8 @@ function BodyCard({ prompt, chain, num, canDelete, onChange, onDelete, check, on
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 56, padding: '0 14px 0 22px', borderBottom: '1px solid ' + CL.ink1 }}>
         <span style={{ flexShrink: 0, fontFamily: CL.sans, fontSize: 14.5, fontWeight: 600, color: CL.ink }}>Mạch ý {num}</span>
         {role ? <>
-          <span style={{ flexShrink: 0, borderRadius: 6, padding: '2px 8px', background: role.soft, color: role.fg, fontFamily: CL.sans, fontSize: 12, fontWeight: 500 }}>{chain.role!.tag}</span>
+          {chain.role!.alt ? <RoleSwitch role={chain.role!} onFlip={onFlip} />
+            : <span style={{ flexShrink: 0, borderRadius: 6, padding: '2px 8px', background: role.soft, color: role.fg, fontFamily: CL.sans, fontSize: 12, fontWeight: 500 }}>{chain.role!.tag}</span>}
           <span title={chain.role!.text} style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontFamily: CL.sans, fontSize: 13.5, color: CL.ink7 }}>{chain.role!.text}</span>
         </> : <Chip variant="caption" color="gray">{multi ? CL_CIRC[q.n - 1] + ' ' : ''}{info.chip}</Chip>}
         <Chip className={role ? 'shrink-0' : 'ml-auto'} variant="caption" color={chain.built && filled ? 'lime' : 'gray'}>{status}</Chip>
@@ -196,8 +213,9 @@ export function BuildScreen({ prompt, chains, setChains, checks, setCheck, toolb
   const [picking, setPicking] = useState(false);
   /** Chains built from ① Chọn hướng bài: their number is set by the direction, and every one of them is needed. */
   const fromDirection = chains.some((c) => !!c.role);
-  const need = fromDirection ? chains.filter((c) => !isExtra(c)).length : NEED;
-  const ready = chains.filter((c) => isReady(c) && !(fromDirection && isExtra(c))).length;
+  /** From ① Chọn hướng bài the guided essay is written from every mạch ý, so all of them are needed (at least two). */
+  const need = fromDirection ? Math.max(NEED, chains.length) : NEED;
+  const ready = chains.filter(isReady).length;
   const canWrite = started || ready >= need;
   const [focus, setFocus] = useState<string | null>(null);
   const [active, setActive] = useState<number | null>(null);
@@ -227,8 +245,8 @@ export function BuildScreen({ prompt, chains, setChains, checks, setCheck, toolb
         <main className="co-col cl-scroll" style={{ minWidth: 0, overflowY: 'auto', gap: 16, paddingBottom: 24 }}>
           <PromptText text={prompt.text} style={{ flexShrink: 0, background: '#fff' }} />
           {chains.map((c, i) => (
-            <BodyCard key={c.id} prompt={prompt} chain={c} num={i + 1} canDelete={fromDirection ? isExtra(c) : chains.length > 1}
-              onChange={update} onDelete={() => remove(c.id)}
+            <BodyCard key={c.id} prompt={prompt} chain={c} num={i + 1} canDelete={chains.length > 1}
+              onChange={update} onDelete={() => remove(c.id)} onFlip={() => { update(flipped(c)); setCheck(c.id, null); }}
               check={checks[c.id] || null} onCheck={(r) => { setCheck(c.id, r); setFocus(c.id); setActive(null); }}
               focused={focus === c.id} onFocus={() => { if (focus !== c.id) { setFocus(c.id); setActive(null); } }}
               active={active} onPick={(k) => { setActive(k); }} />

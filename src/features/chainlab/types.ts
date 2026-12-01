@@ -90,7 +90,8 @@ export interface Chain {
   /** ① Dựng mạch: false while the chain is still two boxes (start, end); true once the middle can be built. */
   built?: boolean;
   /** Viết có hướng dẫn: the job ① Chọn hướng bài gave this mạch ý (e.g. Công nhận · "Lợi ích của việc…"). */
-  role?: { id: string; tag: string; text: string };
+  /** `alt`: the opposite job it can be switched to (Làm được ⇄ Không làm được…), which also flips its side. */
+  role?: { id: string; tag: string; text: string; alt?: { id: string; tag: string; text: string } };
 }
 
 export interface Lens {
