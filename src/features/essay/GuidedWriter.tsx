@@ -9,7 +9,7 @@ import { CL } from '../chainlab/constants';
 import type { Chain } from '../chainlab/types';
 import { primaryBtn } from '../coach/ui';
 import type { EssaySection } from '../desk/scoring';
-import { hint, wordStates, words as splitWords } from '../guided/matching';
+import { chunkSpans, hint, wordStates, words as splitWords } from '../guided/matching';
 import { Skeleton } from '@/components/base/skeleton/skeleton';
 import { ThinkingLoader } from '@/components/ui/thinking-loader';
 
@@ -121,6 +121,10 @@ export function GuidedWriter({ sections, essay, setEssay, plan, error, loading, 
   const tokens = splitWords(s.en);
   const states = wordStates(s.en, typed);
   const ok = states.filter((x) => x.s === 'ok').length;
+  // The meaning follows the typing: a chunk fades once its English words are right (or looked at); the one being written stands out.
+  const spans = s.chunks ? chunkSpans(s.en, s.chunks) : null;
+  const got = (i: number) => states[i]?.s === 'ok' || peek.has(i);
+  const cursor = tokens.findIndex((_, i) => !got(i));
   // Chi tiết: every word typed right, or the ones still wrong were looked at.
   const canNext = detail ? ok === tokens.length || (!!typed.trim() && tokens.every((_, i) => states[i]?.s === 'ok' || peek.has(i))) : !!typed.trim();
   const next = () => {
@@ -155,7 +159,14 @@ export function GuidedWriter({ sections, essay, setEssay, plan, error, loading, 
                 <span style={label}>{sec?.label} · nghĩa của câu · bấm một từ để xem cả từ</span>
                 <span style={{ ...label, marginLeft: 'auto' }}>{ok}/{tokens.length} từ đúng</span>
               </span>
-              <span style={{ fontFamily: CL.sans, fontSize: 15.5, fontWeight: 600, lineHeight: 1.5, color: CL.ink }}>{s.vi}</span>
+              <span style={{ fontFamily: CL.sans, fontSize: 15.5, fontWeight: 600, lineHeight: 1.6, color: CL.ink }}>
+                {spans && s.chunks ? s.chunks.map((c, k) => {
+                  const [a, b] = spans[k];
+                  const done = Array.from({ length: b - a + 1 }, (_, j) => a + j).every(got);
+                  const now = !done && cursor >= a && cursor <= b;
+                  return <span key={k}>{k > 0 && ' '}<span style={{ opacity: done ? 0.3 : 1, background: now ? '#DCE7F7' : 'transparent', boxShadow: now ? '0 0 0 3px #DCE7F7' : 'none', borderRadius: 4, transition: 'opacity .25s, background-color .25s' }}>{c.vi}</span></span>;
+                }) : s.vi}
+              </span>
               <span style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
                 {tokens.map((w, i) => {
                   const st = states[i];

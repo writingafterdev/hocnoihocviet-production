@@ -53,3 +53,23 @@ export function hintLetters(word: string): number {
 
 /** The hint for a hidden word, with more letters for rarer words. */
 export const hint = (w: string) => partial(w, hintLetters(w));
+
+/**
+ * Where each chunk's English sits in the target, as [first, last] word indexes (Viết có hướng dẫn: the Vietnamese meaning
+ * split into chunks, each faded once its English words are typed). Null when a chunk can't be found, or two overlap.
+ */
+export function chunkSpans(target: string, chunks: { en: string }[]): [number, number][] | null {
+  const T = words(target).map(norm);
+  const used = new Array<boolean>(T.length).fill(false);
+  const spans: [number, number][] = [];
+  for (const c of chunks) {
+    const C = words(c.en).map(norm).filter(Boolean);
+    if (!C.length) return null;
+    let at = -1;
+    for (let i = 0; i + C.length <= T.length && at < 0; i++) if (C.every((w, k) => T[i + k] === w && !used[i + k])) at = i;
+    if (at < 0) return null;
+    for (let k = 0; k < C.length; k++) used[at + k] = true;
+    spans.push([at, at + C.length - 1]);
+  }
+  return spans;
+}
