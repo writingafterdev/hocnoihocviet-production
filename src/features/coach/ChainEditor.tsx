@@ -4,7 +4,7 @@ import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { CL } from '../chainlab/constants';
 import { ClIcon, ClLabel } from '../chainlab/ui/primitives';
 import { CheckSummary, NoteCard } from './NotesPanel';
-import { NOTE_STYLE, checkedSteps, noteKey, place, type CheckResult, type Hint, type PlacedNote } from './useCoach';
+import { NOTE_STYLE, checkedSteps, enterHits, noteKey, place, type CheckResult, type Hint, type PlacedNote } from './useCoach';
 import { ProBeam } from '@/components/ui/pro-beam';
 import { ScanText, wordCount } from '@/components/ui/scan-text';
 import { ThinkingLoader } from '@/components/ui/thinking-loader';
@@ -110,8 +110,9 @@ export function ChainEditor(p: ChainEditorProps) {
    */
   const reading = !p.lineScan && !!(p.checking || p.check?.checking);
   // One signal per Enter: a step with an open note gets only its note check (the step is read), not the phrasing help too.
-  const noteOn = (i: number) => live.some((n) => open(n) && (n.type === 'jump' ? n.step === i - 1 : n.step === i));
-  const busySteps = new Set(live.filter((n) => p.check?.busy?.includes(noteKey(n))).map((n) => (n.type === 'jump' ? n.step + 1 : n.step)));
+  const noteOn = (i: number) => live.some((n) => open(n) && enterHits(n, i, p.steps, p.check?.result ? checkedSteps(p.check.result.snap) : null));
+  // A missing step's note is read on the step typed below the gap, or on the step above when that one was rewritten (nothing below).
+  const busySteps = new Set(live.filter((n) => p.check?.busy?.includes(noteKey(n))).map((n) => (n.type === 'jump' && p.steps[n.step + 1]?.trim() ? n.step + 1 : n.step)));
   const readParts = [p.startNode ? '' : p.start, ...p.steps.map((x) => x.trim()), p.endNode ? '' : p.end];
   const readTotal = readParts.reduce((t, x) => t + wordCount(x), 0);
   const readAt = readParts.map((_, k) => readParts.slice(0, k).reduce((t, x) => t + wordCount(x), 0));
@@ -216,8 +217,8 @@ export function ChainEditor(p: ChainEditorProps) {
       </li>
     );
   };
-  // notesAside: the right panel carries the numbers; the chain keeps only the tint.
-  const marks = (i: number) => (p.notesAside ? [] : notesOn(i)).map(({ n, k }) => (
+  // Each open note's number on its step, matching the card's number (in the right panel with notesAside).
+  const marks = (i: number) => notesOn(i).map(({ n, k }) => (
     <button key={k} type="button" className="cl-btn co-badge" onClick={() => p.onPick(p.active === k ? null : k)} aria-label={'Nhận xét ' + (k + 1)} aria-pressed={p.active === k}
       style={{ flexShrink: 0, marginTop: 2, minWidth: 22, height: 20, padding: '0 6px', borderRadius: 5, border: '1px solid ' + NOTE_STYLE[n.type].fg, background: p.active === k ? NOTE_STYLE[n.type].fg : '#fff', color: p.active === k ? '#fff' : NOTE_STYLE[n.type].fg, fontFamily: CL.sans, fontSize: 10.5, fontWeight: 700, ['--d' as string]: noteDelay(k) }}>{k + 1}</button>
   ));

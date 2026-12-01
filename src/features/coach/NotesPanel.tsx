@@ -29,7 +29,7 @@ export function NoteCard({ note, k, on, faded, onPick, delay, done, busy, miss }
           <span style={{ display: 'flex', flexDirection: 'column', gap: 7, paddingTop: 7 }}>
             <span style={{ fontFamily: CL.sans, fontSize: 13, lineHeight: 1.55, color: CL.ink7 }}>{note.text}</span>
             {note.fix && <span style={{ fontFamily: CL.sans, fontSize: 13, lineHeight: 1.55, fontWeight: 500, color: CL.ink }}><span style={{ color: CL.ink5 }}>Cách sửa: </span>{note.fix}</span>}
-            {miss && !busy && <span className="co-unfold" style={{ borderRadius: 8, background: '#F5F5F5', padding: '7px 10px', fontFamily: CL.sans, fontSize: 12.5, lineHeight: 1.5, color: CL.ink7 }}>Chưa được: {miss}</span>}
+            {miss && !busy && <span className="co-unfold" style={{ borderRadius: 8, background: '#F5F5F5', padding: '7px 10px', fontFamily: CL.sans, fontSize: 12.5, lineHeight: 1.5, color: CL.ink7 }}>{miss}</span>}
           </span>
         </span>
       </span>

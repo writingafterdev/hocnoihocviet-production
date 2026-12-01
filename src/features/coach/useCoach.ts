@@ -98,6 +98,17 @@ export function place(steps: string[], notes: ChainNote[], checked?: string[] | 
   });
 }
 
+/**
+ * Whether Enter on step `i` re-checks note `n`. A step's own note: Enter on that step. A missing step ("Nhảy cóc"):
+ * Enter on the step typed below the gap, or on the step above it once its text was rewritten (the fix often says to
+ * reword that step). Enter on an unchanged step above only opens the gap, so it doesn't count.
+ */
+export function enterHits(n: PlacedNote, i: number, steps: string[], checked: string[] | null): boolean {
+  if (n.type !== 'jump') return n.step === i;
+  if (n.step === i - 1) return true;
+  return n.step === i && !!checked && (steps[i] || '').trim() !== (checked[n.at - 1] || '').trim();
+}
+
 const errText = (e: unknown) => {
   if (e instanceof SignedOutError) { location.href = '/login?next=' + encodeURIComponent(location.pathname); return ''; }
   return e instanceof AiRequestError ? AI_ERROR_TEXT[e.code] : AI_ERROR_TEXT.network;
@@ -158,14 +169,14 @@ export function useCoach(promptId: string, chain: ChainIn, initial?: CheckResult
   const allFixed = !!result && result.notes.length > 0 && result.notes.every((n) => fixed.includes(noteKey(n)));
 
   /**
-   * Enter on step `i` after a check: the open notes on that step are each checked quickly. A missing step ("Nhảy bước")
-   * is checked only from the step right after it (the one opened at the gap), never from the step above it. A fixed note is marked fixed (its card folds and is crossed off); one that
+   * Enter on step `i` after a check: the open notes on that step are each checked quickly (see `enterHits`). A fixed note is marked fixed (its card folds and is crossed off); one that
    * isn't says what is still missing.
    */
   const checkStep = async (i: number, steps: string[]) => {
     if (!result || !steps[i]?.trim()) return;
-    const live = place(steps, result.notes, checkedSteps(result.snap));
-    const todo = live.filter((n) => !fixed.includes(noteKey(n)) && !noteBusy.includes(noteKey(n)) && (n.type === 'jump' ? n.step === i - 1 : n.step === i));
+    const checked = checkedSteps(result.snap);
+    const live = place(steps, result.notes, checked);
+    const todo = live.filter((n) => !fixed.includes(noteKey(n)) && !noteBusy.includes(noteKey(n)) && enterHits(n, i, steps, checked));
     if (!todo.length) return;
     const now: ChainIn = { ...chain, steps };
     await Promise.all(todo.map(async (n) => {
@@ -181,8 +192,12 @@ export function useCoach(promptId: string, chain: ChainIn, initial?: CheckResult
             onCheck?.(next);
             return next;
           });
-        } else setNoteMiss((m) => ({ ...m, [key]: v.why || 'Chưa đủ, làm đúng theo cách sửa ở trên.' }));
-      } catch (e) { setError(errText(e)); }
+        } else setNoteMiss((m) => ({ ...m, [key]: 'Chưa được: ' + (v.why || 'Chưa đủ, làm đúng theo cách sửa ở trên.') }));
+      } catch (e) {
+        // Said on the note itself: a silent failure reads as "my fix didn't count".
+        const t = errText(e);
+        if (t) setNoteMiss((m) => ({ ...m, [key]: t }));
+      }
       setNoteBusy((b) => b.filter((x) => x !== key));
     }));
   };
