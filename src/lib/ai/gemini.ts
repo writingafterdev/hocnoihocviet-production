@@ -122,11 +122,13 @@ export const QUALITY_FIRST = ['gemini-4-hydrogen'];
 
 /** `quality` (essay grading only): the strongest model goes first; otherwise the fast ones lead. */
 /**
- * `noLite`: never the Flash Lite models (for feedback they tend to skip, e.g. answering an empty list). `modelCapMs`: how
+ * `noLite`: never the Flash Lite models (for feedback they tend to skip, e.g. answering an empty list); 'last': only once
+ * every other model has failed (a short verdict on Lite beats an error when the others are busy). `modelCapMs`: how
  * long one model may take before the next is tried (default: 25 s for short replies, else half of `timeoutMs`).
  */
-export async function callGemini(e: CloudflareEnv, { system, input, maxTokens, timeoutMs, effort, quality, noLite, modelCapMs }: { system: string; input: string; maxTokens: number; timeoutMs: number; effort?: Effort; quality?: boolean; noLite?: boolean; modelCapMs?: number }): Promise<GeminiReply> {
-  const keys = geminiKeys(e), all = geminiModels(e).filter((m) => !noLite || !m.includes('-lite'));
+export async function callGemini(e: CloudflareEnv, { system, input, maxTokens, timeoutMs, effort, quality, noLite, modelCapMs }: { system: string; input: string; maxTokens: number; timeoutMs: number; effort?: Effort; quality?: boolean; noLite?: boolean | 'last'; modelCapMs?: number }): Promise<GeminiReply> {
+  const lite = (m: string) => m.includes('-lite');
+  const keys = geminiKeys(e), all = noLite === 'last' ? [...geminiModels(e).filter((m) => !lite(m)), ...geminiModels(e).filter(lite)] : geminiModels(e).filter((m) => !noLite || !lite(m));
   const models = quality ? [...all.filter((m) => QUALITY_FIRST.includes(m)), ...all.filter((m) => !QUALITY_FIRST.includes(m))] : all;
   const deadline = Date.now() + timeoutMs;
   const hanging = await recentlyHanging(e, models);

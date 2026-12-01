@@ -86,8 +86,8 @@ interface Ask {
    * else half the call's time limit. The strongest (slowest) model goes first only for essay grading (askStream).
    */
   modelCapMs?: number;
-  /** Gemini: never fall back to the Flash Lite models (they answer feedback tasks too thinly). */
-  noLite?: boolean;
+  /** Gemini: never fall back to the Flash Lite models (they answer feedback tasks too thinly); 'last': only after every other model failed. */
+  noLite?: boolean | 'last';
 }
 
 const TICKET_MS = 15 * 60_000;
