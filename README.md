@@ -46,22 +46,18 @@ D1 database, then deploys.
   - `GOOGLE_CLIENT_ID`
   - `GOOGLE_CLIENT_SECRET`
   - optional `ALLOWED_EMAILS`: a comma-separated list that limits who can sign up.
-  - `ANTHROPIC_API_KEY`: turns on the AI review, scoring and translation. Without it the app uses the rule-based mocks.
-  - optional `AI_BASE_URL` + `AI_MODEL` (plain variables): use another Anthropic-compatible endpoint. Two uses:
-    - **Testing on ModelScope's free quota:** `AI_BASE_URL=https://api-inference.modelscope.cn`, `AI_MODEL=<a ModelScope
-      model ID>`, and the ModelScope access token as `ANTHROPIC_API_KEY`. Non-Claude models get plain Messages API calls:
-      no thinking, no fallbacks, and the JSON shape is requested in the prompt instead of enforced.
-    - **Cloudflare AI Gateway:** `AI_BASE_URL=https://gateway.ai.cloudflare.com/v1/<account>/<gateway>/anthropic`, with
-      `AI_MODEL` unset, for logs and caching.
-  - optional `GEMINI_API_KEYS` (secret): one or more Google AI Studio keys, comma-separated. When set, every AI call goes
-    to Gemini (OpenAI-compatible endpoint) instead of `ANTHROPIC_API_KEY`'s provider, rotating through models and keys:
-    a model that is used up (429), unknown (404) or busy (5xx) is skipped and the next is tried. Essay grading still
-    reaches the browser as the same event stream. Optional `GEMINI_MODELS` (plain variable): the model ids to try, in
-    order; unset = the list in `src/lib/ai/gemini.ts`. `/api/health` shows the key count and the model list.
+  - **AI** (details in `src/env.d.ts`). Each call goes down this order until one answers:
+    1. `GEMINI_API_KEYS` (secret): Google AI Studio keys, comma-separated, one per Google Cloud project. Free tier,
+       tried first, with a time limit per feature when a paid route is set. Optional `GEMINI_MODELS` overrides the
+       model order in `src/lib/ai/gemini.ts`.
+    2. `AI_HINT_API_KEY` (secret): an OpenRouter key for the cheap route (GLM 5.3 Flash). Every call except grading.
+    3. `ANTHROPIC_API_KEY` (secret) with `AI_BASE_URL` + `AI_MODEL`: the main route. In production this is OpenRouter
+       (`https://openrouter.ai/api`, `anthropic/claude-haiku-5.5`, set in `wrangler.jsonc`). A direct Anthropic key
+       works too, with both variables unset.
+    Without any of them the app uses the rule-based mocks.
   - `ADMIN_EMAILS` (Cloudflare Variables and Secrets, plain text is fine): comma-separated emails that can open `/admin`.
     Unset = nobody can. The admin APIs (`/api/admin/*`) answer 404 to everyone else.
-  - optional `DECISION_URL`: the decision model's endpoint. When `AI_BASE_URL` is a Model Studio host it's derived
-    automatically (`…/compatible-mode/v1/systemone`).
+  - optional `DECISION_URL`: Alibaba Model Studio's decision model, used by Từ vựng's grouping. Off unless set.
 - **Setup check:** `/api/health` lists the D1 tables and which secrets are present (never their values).
 - **Google OAuth client:** authorised redirect URI `https://<host>/api/auth/callback/google`.
 

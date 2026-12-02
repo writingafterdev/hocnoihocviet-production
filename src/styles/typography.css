@@ -1,22 +1,8 @@
 /* ============================================================
    TYPOGRAPHY TOKENS — hocnoihocviet
-   Real product loads Be Vietnam Pro for UI (via next/font, for
-   Vietnamese diacritic coverage) and Lora + Newsreader for editorial
-   reading surfaces, plus a locally-hosted "NewYorker" masthead face
-   for the Reading module's display moments. Marketing (landing.html)
-   separately declares DM Sans + JetBrains Mono as its intended system
-   font pair. Both are real and shipped — kept as separate roles below
-   instead of collapsing them. See readme.md for the full story.
+   One font everywhere: Inter (loaded in src/app/layout.tsx). The role
+   tokens below all point at it so components can keep their names.
    ============================================================ */
-
-
-@font-face {
-  font-family: 'NewYorker';
-  src: url('/assets/fonts/NewYorker.ttf') format('truetype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
 
 :root {
   /* ---- Font families ---- */

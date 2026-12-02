@@ -64,7 +64,7 @@ export function BrandTile() {
           <div className="grid gap-8 md:grid-cols-3">
             <div><div className="text-xs font-medium text-ink-soft">Tiêu đề · Inter 30 / 600</div><div className="mt-2 text-[30px] font-semibold leading-tight tracking-[-0.025em]">Mỗi bài viết bắt đầu từ một mạch ý.</div></div>
             <div><div className="text-xs font-medium text-ink-soft">Giao diện · Inter 14 / 400–500</div><p className="mt-2 text-sm leading-[1.6]">Nút, nhãn, nhận xét và mọi chữ để thao tác. Rõ, gọn, đọc tốt ở cỡ nhỏ: <b>Nộp bài</b>, <b>Sửa bài</b>, <b>Kiểm tra</b>.</p></div>
-            <div><div className="text-xs font-medium text-ink-soft">Bài viết của học sinh · Lora</div><p className="mt-2 font-essay text-[16px] leading-[1.75]">Cheaper flights mean that a student from a small town can spend a summer abroad for less than a month of wages.</p></div>
+            <div><div className="text-xs font-medium text-ink-soft">Bài viết của học sinh · Inter</div><p className="mt-2 font-essay text-[16px] leading-[1.75]">Cheaper flights mean that a student from a small town can spend a summer abroad for less than a month of wages.</p></div>
           </div>
         </Section>
 

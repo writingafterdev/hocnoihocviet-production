@@ -1,5 +1,7 @@
 # Known issues
 
+A log from October 2026, when the AI ran on Alibaba Model Studio (qwen3.8-flash). The AI now runs Gemini free tier → GLM → Claude Haiku through OpenRouter (README › AI), so the provider-specific entries are history.
+
 ## Essay review: comment calls fail with 524 (seen 2026-10-05, Model Studio + qwen3.8-flash) · FIXED
 
 **What happens.** "Nộp bài" returns scores, but all four criteria show "Ổn" with no detailed comments.
