@@ -19,7 +19,7 @@ export interface Segment {
   vocabStyle?: VocabStyle[];
   /** Inflected forms to highlight instead of the dictionary forms in `vocab`. */
   hl?: string[];
-  /** Stakeholder chain (new samples): the step ("b2 · Sinh hoạt"), who it is about, and what changes for them. Shown instead of `tool`. */
+  /** Stakeholder chain (new samples): the step (Sự việc, Hệ quả, Quay lại luận điểm, Ngoại lệ), who it is about, and what changes for them. Shown instead of `tool`. */
   step?: string;
   who?: string;
   change?: string;
@@ -71,9 +71,10 @@ export const moveChip = (tool: string) => {
   return { label: parts.map((x) => x.label).join(' + ') || 'Giải thích tiếp', ...TONE[(parts[0] || { tone: 'reason' as Tone }).tone] };
 };
 
-/** The chip for a stakeholder step: a = what happens, b1–b3 = how it spreads, c = the result where it stops, anything else = the chain breaking. */
+/** The chip for a stakeholder step, PEEL-style: Sự việc → Hệ quả (as many as the chain needs) → Quay lại luận điểm; anything else (Ngoại lệ) is the chain breaking. */
+const STEP_TONE: Record<string, Tone> = { 'Sự việc': 'position', 'Hệ quả': 'reason', 'Quay lại luận điểm': 'result' };
 export const stepChip = (step: string) => {
-  const tone: Tone = /^a\b/.test(step) ? 'position' : /^b\d/.test(step) ? 'reason' : /^c\b/.test(step) ? 'result' : 'counter';
+  const tone: Tone = STEP_TONE[step] || 'counter';
   return { label: step, ...TONE[tone] };
 };
 

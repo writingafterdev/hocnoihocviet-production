@@ -17,7 +17,7 @@ function ToolChip({ tool, ctx, small }: { tool: string; ctx?: string; small?: bo
   );
 }
 
-/** A stakeholder step ("b2 · Sinh hoạt"); `full` adds who it is about and what changes for them. */
+/** A stakeholder step (Sự việc, Hệ quả…); `full` adds who it is about and what changes for them. */
 function StepTag({ seg, full }: { seg: Segment; full?: boolean }) {
   const m = stepChip(seg.step || '');
   const tag = <span style={{ display: 'inline-block', borderRadius: 6, padding: full ? '2px 8px' : '1px 7px', background: m.bg, color: m.fg, fontFamily: CL.sans, fontSize: full ? 12 : 11, fontWeight: 600, lineHeight: 1.45, whiteSpace: 'nowrap', verticalAlign: 'middle' }}>{m.label}</span>;
@@ -183,35 +183,12 @@ export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel =
             <ClLabel color={CL.ink}>{textLabel}</ClLabel>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            {sample.paragraphs.map((p, pi) => (
+            {sample.paragraphs.map((p, pi) => !p.some((x) => x.vocab) && !flat.some((x, k) => k < cur && x.pi === pi) ? null : (
               <p key={pi} style={{ margin: 0, fontFamily: CL.serif, fontSize: 15, lineHeight: 1.8, color: CL.ink8 }}>
                 {p.map((s, si) => {
                   const k = flat.findIndex((x) => x.pi === pi && x.si === si);
                   if (k < cur) return <span key={si} role="button" tabIndex={0} title="Xem lại câu này" onClick={() => setLook(k)} onKeyDown={(e) => { if (e.key === 'Enter') setLook(k); }} style={{ opacity: shown.includes(k) ? 0.7 : 1, cursor: 'pointer', borderRadius: 4, background: look === k ? '#F5F5F5' : 'transparent' }}><Revealed seg={s} /></span>;
-                  if (s.step) {
-                    const m = stepChip(s.step);
-                    return (
-                      <span key={si} title={k === cur ? 'Câu đang viết' : ''} style={{ display: 'flex', alignItems: 'stretch', gap: 10, margin: '0 0 6px', padding: '7px 10px 7px 0', borderRadius: 8, background: k === cur ? '#F5F5F5' : 'transparent', fontFamily: CL.sans }}>
-                        <span style={{ width: 3, borderRadius: 2, background: m.bar, flexShrink: 0, marginLeft: 6 }} />
-                        <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
-                          <span style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', lineHeight: 1.4 }}><StepTag seg={s} /><span style={{ fontSize: 12, fontWeight: 600, color: '#1E3F80' }}>{s.who}</span></span>
-                          <span style={{ fontSize: 12.5, lineHeight: 1.45, color: k === cur ? '#171717' : '#737373' }}>{s.change}</span>
-                        </span>
-                      </span>
-                    );
-                  }
-                  if (!s.vocab) {
-                    const m = moveChip(s.tool || '');
-                    return (
-                      <span key={si} title={k === cur ? 'Câu đang viết' : ''} style={{ display: 'flex', alignItems: 'stretch', gap: 10, margin: '0 0 6px', padding: '6px 10px 6px 0', borderRadius: 8, background: k === cur ? '#F5F5F5' : 'transparent', fontFamily: CL.sans }}>
-                        <span style={{ width: 3, borderRadius: 2, background: m.bar, flexShrink: 0, marginLeft: 6 }} />
-                        <span style={{ display: 'flex', flexDirection: 'column', gap: 1, minWidth: 0 }}>
-                          <span style={{ fontSize: 11, fontWeight: 600, color: m.fg, lineHeight: 1.4 }}>{m.label}</span>
-                          <span style={{ fontSize: 12.5, lineHeight: 1.45, color: k === cur ? '#171717' : '#737373' }}>{s.ctx || ''}</span>
-                        </span>
-                      </span>
-                    );
-                  }
+                  if (!s.vocab) return null;
                   const w = Math.max(30, Math.min(100, s.en.length / 2.2));
                   return (
                     <span key={si} title={k === cur ? 'Câu đang viết' : ''} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, width: w + '%', margin: '0 8px 6px 0', verticalAlign: 'middle' }}>

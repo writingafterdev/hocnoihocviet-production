@@ -22,7 +22,7 @@
     [
       {
         "tool": "Mạch",
-        "step": "a · Sự việc",
+        "step": "Sự việc",
         "who": "Việc làm tạm thời",
         "change": "Không gò vào giờ hành chính cố định.",
         "mark": "releases people",
@@ -35,7 +35,7 @@
       },
       {
         "tool": "Mạch",
-        "step": "b1 · Nguồn lực",
+        "step": "Hệ quả",
         "who": "Người làm tạm thời",
         "change": "Được trả lại vài buổi chiều mỗi tuần.",
         "mark": "a temporary worker",
@@ -49,7 +49,7 @@
       },
       {
         "tool": "Mạch",
-        "step": "b2 · Sinh hoạt",
+        "step": "Hệ quả",
         "who": "Người có mục tiêu rõ",
         "change": "Biến những buổi chiều đó thành giờ học đều đặn.",
         "mark": "someone with a clear goal",
@@ -63,7 +63,7 @@
       },
       {
         "tool": "Mạch",
-        "step": "b3 · Quyết định",
+        "step": "Hệ quả",
         "who": "Chính người đó",
         "change": "Có bằng rồi thì dám bỏ ca lương thấp, nộp đơn việc tốt hơn.",
         "mark": "the same worker",
@@ -77,9 +77,9 @@
       },
       {
         "tool": "Dài hạn",
-        "step": "c · Kết quả · Dừng",
+        "step": "Quay lại luận điểm",
         "who": "Người lao động, về lâu dài",
-        "change": "Triển vọng nghề nghiệp tốt hơn. Dừng ở đây vì đề hỏi lợi ích cho chính người lao động.",
+        "change": "Triển vọng nghề nghiệp tốt hơn.",
         "mark": "the flexibility of temporary work",
         "marks": {
           "w": "the flexibility of temporary work",
@@ -91,7 +91,7 @@
       },
       {
         "tool": "Phản biện",
-        "step": "Mạch ý đứt ở b2",
+        "step": "Ngoại lệ",
         "who": "Người không có mục tiêu",
         "change": "Giờ rảnh trôi đi thì lợi ích gần như mất.",
         "mark": "a worker without such a goal",
@@ -107,7 +107,7 @@
     [
       {
         "tool": "Mạch",
-        "step": "a · Sự việc",
+        "step": "Sự việc",
         "who": "Hợp đồng ngắn hạn",
         "change": "Có thể kết thúc chỉ sau một thông báo ngắn.",
         "mark": "temporary contracts",
@@ -121,7 +121,7 @@
       },
       {
         "tool": "Mạch",
-        "step": "b1 · Nguồn lực",
+        "step": "Hệ quả",
         "who": "Người làm tạm thời",
         "change": "Không biết kỳ lương sau đến lúc nào.",
         "mark": "workers",
@@ -135,7 +135,7 @@
       },
       {
         "tool": "Mạch",
-        "step": "b2 · Sinh hoạt",
+        "step": "Hệ quả",
         "who": "Người đang nuôi gia đình",
         "change": "Thắt chặt chi tiêu, nhận cả việc lương thấp.",
         "mark": "those supporting a family",
@@ -149,7 +149,7 @@
       },
       {
         "tool": "Mạch",
-        "step": "b3 · Quyết định",
+        "step": "Hệ quả",
         "who": "Ngân hàng → các gia đình đó",
         "change": "Ngân hàng ngại cho vay, nên họ hoãn mua nhà, hoãn sinh con.",
         "mark": "banks",
@@ -163,9 +163,9 @@
       },
       {
         "tool": "Dài hạn",
-        "step": "c · Kết quả · Dừng",
+        "step": "Quay lại luận điểm",
         "who": "Người làm tạm thời và gia đình họ",
-        "change": "Kém an toàn tài chính hơn hẳn. Dừng ở gia đình là đủ để so với ưu điểm.",
+        "change": "Kém an toàn tài chính hơn hẳn.",
         "mark": "temporary workers and their families",
         "marks": {
           "w": "temporary workers and their families",
