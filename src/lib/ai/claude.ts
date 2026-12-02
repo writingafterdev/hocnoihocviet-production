@@ -104,6 +104,8 @@ interface Ask {
   modelCapMs?: number;
   /** Gemini: never fall back to the Flash Lite models (they answer feedback tasks too thinly); 'last': only after every other model failed. */
   noLite?: boolean | 'last';
+  /** Try the cheap route first (AI_HINT_API_KEY, see budgetAsk); on any failure the call goes on to the main route. */
+  budget?: boolean;
 }
 
 const TICKET_MS = 15 * 60_000;
@@ -153,12 +155,16 @@ export async function refundTicket(userId: string, ticket: string) {
  * One Claude call grounded in the book. With `schema`, returns the parsed JSON; otherwise the text.
  * Counts against the student's daily allowance (refunded if the call fails).
  */
-export async function ask<T = string>({ userId, kind, task, input, schema, effort = 'medium', maxTokens = 16000, grounded = true, counted = true, modelCapMs, noLite }: Ask): Promise<T> {
+export async function ask<T = string>({ userId, kind, task, input, schema, effort = 'medium', maxTokens = 16000, grounded = true, counted = true, modelCapMs, noLite, budget }: Ask): Promise<T> {
   const e = await env();
   if (!configured(e)) throw new AiError('not_configured');
   const quota = counted ? await reserve(userId, kind) : null;
   const { DB } = e;
   try {
+    if (budget && e.AI_HINT_API_KEY) {
+      const out = await budgetAsk<T>(e, kind, { system: systemText(task, schema, grounded), input, schema, effort, maxTokens }, (u) => recordTokens(DB, userId, kind, u).catch(() => {}));
+      if (out !== undefined) return out;
+    }
     // Gemini (Google AI Studio), rotating through models and keys as each one's free allowance runs out.
     if (geminiKeys(e).length) {
       const started = Date.now();
@@ -204,6 +210,72 @@ export async function ask<T = string>({ userId, kind, task, input, schema, effor
 }
 
 const BETA = 'server-side-fallback-2026-07-01';
+
+// The cheap route (Gợi ý only). GLM 5.3 Flash sometimes slips a few Chinese characters into Vietnamese text: only the
+// strings that have them are sent back to be translated, and the main route answers the whole call if that fails too.
+const CJK = /[㐀-鿿぀-ヿ가-힯]/;
+const REPAIR_TASK = 'Bạn sửa MỘT câu tiếng Việt bị lỗi máy: có thể lẫn chữ Trung, Nhật, Hàn hoặc chữ bị vỡ. Dịch phần chữ nước ngoài sang tiếng Việt cho khớp nghĩa câu, sửa chữ bị vỡ cho đúng ý, giữ nguyên mọi phần khác (giọng văn, dấu câu, ngoặc kép). Chỉ trả lại câu đã sửa, không giải thích.';
+const BUDGET_MS = 25_000;
+
+async function callBudget(e: CloudflareEnv, kind: AiKind, system: string, input: string, effort: string, maxTokens: number) {
+  const url = (e.AI_HINT_BASE_URL || 'https://openrouter.ai/api/v1').replace(/\/+$/, '') + '/chat/completions';
+  const only = (e.AI_HINT_PROVIDERS || 'wafer/us,cohere/nvfp4').split(',').map((s) => s.trim()).filter(Boolean);
+  const model = e.AI_HINT_MODEL || 'z-ai/glm-5.3-flash';
+  const started = Date.now();
+  const res = await fetch(url, {
+    method: 'POST', signal: AbortSignal.timeout(BUDGET_MS),
+    headers: { 'content-type': 'application/json', authorization: 'Bearer ' + e.AI_HINT_API_KEY },
+    body: JSON.stringify({
+      model, max_tokens: maxTokens, reasoning: { effort },
+      messages: [{ role: 'system', content: system }, { role: 'user', content: input }],
+      ...(only.length ? { provider: { only, allow_fallbacks: false } } : {}),
+    }),
+  });
+  if (!res.ok) throw new Error('http_' + res.status + ' ' + (await res.text().catch(() => '')).slice(0, 200));
+  const j = (await res.json()) as { choices?: { message?: { content?: string }; finish_reason?: string }[]; usage?: { prompt_tokens?: number; completion_tokens?: number } };
+  const c = j.choices?.[0];
+  const u = { input: j.usage?.prompt_tokens || 0, output: j.usage?.completion_tokens || 0 };
+  console.log('ai_call', kind, model, (Date.now() - started) + 'ms', 'in=' + u.input, 'out=' + u.output, c?.finish_reason);
+  return { text: c?.message?.content || '', stop: c?.finish_reason === 'length' ? 'max_tokens' : 'end_turn', usage: u };
+}
+
+/** Every string in a parsed reply, with a setter, so a broken one can be swapped for its repair. */
+function strings(v: unknown, set: (s: string) => void, out: { text: string; set: (s: string) => void }[] = []) {
+  if (typeof v === 'string') out.push({ text: v, set });
+  else if (Array.isArray(v)) v.forEach((x, i) => strings(x, (s) => { v[i] = s; }, out));
+  else if (v && typeof v === 'object') for (const k of Object.keys(v)) strings((v as Record<string, unknown>)[k], (s) => { (v as Record<string, unknown>)[k] = s; }, out);
+  return out;
+}
+
+/**
+ * The call on the cheap route. Returns undefined (after logging why) when the main route should answer instead:
+ * not set up, an error, a cut-off or unreadable reply, or Chinese text the repair couldn't remove.
+ */
+async function budgetAsk<T>(e: CloudflareEnv, kind: AiKind, { system, input, schema, effort, maxTokens }: { system: string; input: string; schema?: Record<string, unknown>; effort: string; maxTokens: number }, record: (u: Usage) => unknown): Promise<T | undefined> {
+  try {
+    const r = await callBudget(e, kind, system, input, effort, maxTokens);
+    await record(r.usage);
+    if (r.stop === 'max_tokens') throw new Error('max_tokens');
+    let box: { v: unknown } = { v: r.text.trim() };
+    if (schema) box = { v: parseReply<unknown>(r.text, r.stop, (schema.required as string[]) || []) };
+    if (!box.v) throw new Error('empty');
+    const broken = strings(box.v, (s) => { box.v = s; }).filter((x) => CJK.test(x.text));
+    if (broken.length) {
+      console.warn('ai_budget_cjk', kind, broken.length);
+      await Promise.all(broken.map(async (x) => {
+        const fix = await callBudget(e, kind, REPAIR_TASK, x.text, 'low', 600);
+        await record(fix.usage);
+        const text = fix.text.trim();
+        if (!text || CJK.test(text) || fix.stop === 'max_tokens') throw new Error('cjk_unrepaired');
+        x.set(text);
+      }));
+    }
+    return box.v as T;
+  } catch (err) {
+    console.warn('ai_budget_fallback', kind, err instanceof Error ? err.message : err);
+    return undefined;
+  }
+}
 
 /**
  * The Messages API request: the book's method + the task as system prompt (both cached), the student's work as input.
