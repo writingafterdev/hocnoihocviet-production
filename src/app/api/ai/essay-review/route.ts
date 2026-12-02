@@ -1,5 +1,5 @@
-import { aiErrorResponse, AiError, askStream, claimTicket, refundTicket, startTicket } from '@/lib/ai/claude';
-import { essayCall, type SectionIn } from '@/lib/ai/essay-review';
+import { aiErrorResponse, AiError, askStream, claimTicket, refundTicket, startTicket, warmCache } from '@/lib/ai/claude';
+import { essayCall, essayWarm, type SectionIn } from '@/lib/ai/essay-review';
 import { readAiRequest } from '@/lib/ai/http';
 import { CRITERIA } from '@/features/desk/scoring';
 import type { Chain } from '@/features/chainlab/types';
@@ -21,7 +21,12 @@ export async function POST(request: Request) {
   const { sections, chains, stance, part, ticket } = r.body;
   if (!validSections(sections) || !sections.some((s) => s.text.trim())) return json({ error: 'invalid' }, 400);
   try {
-    if (part === 'start') return json({ ticket: await startTicket(r.userId, 'essay') });
+    if (part === 'start') {
+      const t = await startTicket(r.userId, 'essay');
+      // Write the shared prompt + essay to the cache (about a second) before the browser sends the five parts at once.
+      await warmCache(essayWarm(r.prompt, sections, chains, String(stance || '').slice(0, 400)));
+      return json({ ticket: t });
+    }
     if (!PARTS.includes(part) || typeof ticket !== 'string') return json({ error: 'invalid' }, 400);
     if (!(await claimTicket(r.userId, ticket, part))) return json({ error: 'invalid' }, 403);
     // The reply is streamed to the browser as it is written (a long reply must stream, or the provider's

@@ -72,8 +72,8 @@ export async function aiConfigured() {
 
 /** The system prompt as one text, for providers without Anthropic's blocks: method (if grounded), task, and the JSON shape. */
 const JSON_RULE = '\n\nOUTPUT FORMAT: reply with ONE JSON object and nothing else (no markdown, no code fences, no text before or after). Inside string values never use the straight double quote character; write quotations with “ ” instead. It must match this JSON Schema exactly:\n';
-const systemText = (task: string, schema: Record<string, unknown> | undefined, grounded: boolean) =>
-  (grounded ? METHOD + '\n\n' : '') + task + (schema ? JSON_RULE + JSON.stringify(schema) : '');
+const systemText = (task: string, schema: Record<string, unknown> | undefined, grounded: boolean, tail = '') =>
+  (grounded ? METHOD + '\n\n' : '') + task + tail + (schema ? JSON_RULE + JSON.stringify(schema) : '');
 
 interface Ask {
   userId: string;
@@ -87,6 +87,14 @@ interface Ask {
   maxTokens?: number;
   /** false = send only `task` as the system prompt, without the book's method (e.g. the translator). */
   grounded?: boolean;
+  /**
+   * Instructions that differ between calls sharing the same task and input (e.g. which part of a grading to write).
+   * Messages API: sent after the input, uncached, with the JSON shape asked for in the prompt instead of enforced
+   * (an enforced shape is part of the cached prefix, so a different one per call would make every call a cache miss).
+   * The task and the input are then cached, and every call with the same task and input reads them (see warmCache).
+   * Gemini: appended to the task, as before.
+   */
+  tail?: string;
   /** false = don't take a use from the allowance: the caller already did, via `startTicket` (one essay = several calls). */
   counted?: boolean;
   /**
@@ -197,25 +205,61 @@ export async function ask<T = string>({ userId, kind, task, input, schema, effor
 
 const BETA = 'server-side-fallback-2026-07-01';
 
-/** The Messages API request: the book's method (cached) + the task as system prompt, the student's work as input. */
-function messagesBody(model: string, { task, input, schema, effort = 'medium', maxTokens = 16000, grounded = true }: Pick<Ask, 'task' | 'input' | 'schema' | 'effort' | 'maxTokens' | 'grounded'>): Record<string, unknown> {
+/**
+ * The Messages API request: the book's method + the task as system prompt (both cached), the student's work as input.
+ * Claude models cache for 1 hour: a student pauses between Gợi ý / Kiểm tra presses for longer than the default
+ * 5 minutes, and a cache read costs a tenth of a fresh input token. The task block is shared by every call of the same
+ * feature (and the same output shape: an enforced shape is part of the cached prefix).
+ * With `tail`, the input is cached too and the tail follows it uncached (see Ask.tail).
+ */
+function messagesBody(model: string, { task, input, schema, effort = 'medium', maxTokens = 16000, grounded = true, tail }: Pick<Ask, 'task' | 'input' | 'schema' | 'effort' | 'maxTokens' | 'grounded' | 'tail'>): Record<string, unknown> {
+  const claude = model.startsWith('claude-');
+  // Other Anthropic-compatible APIs may not accept a ttl, so they keep the default cache.
+  const cache_control = claude ? { type: 'ephemeral', ttl: '1h' } : { type: 'ephemeral' };
+  const shape = schema ? JSON_RULE + JSON.stringify(schema) : '';
+  const split = tail !== undefined;
+  // Enforced JSON shape: Claude, unless the call is split (then the shape is asked for in the uncached tail).
+  const enforced = claude && !split && schema;
   const system = (extra: string) => grounded
-    ? [{ type: 'text', text: METHOD, cache_control: { type: 'ephemeral' } }, { type: 'text', text: task + extra }]
-    : [{ type: 'text', text: task + extra }];
-  const messages = [{ role: 'user', content: input }];
-  return model.startsWith('claude-')
+    ? [{ type: 'text', text: METHOD, cache_control }, { type: 'text', text: task + extra, cache_control }]
+    : [{ type: 'text', text: task + extra, cache_control }];
+  const after = split ? (tail + shape).trim() : '';
+  const messages = [{ role: 'user', content: split
+    ? [{ type: 'text', text: input, cache_control }, ...(after ? [{ type: 'text', text: after }] : [])]
+    : input }];
+  const extra = split || enforced ? '' : shape;
+  return claude
     ? {
-      model, max_tokens: maxTokens, messages, system: system(''),
+      model, max_tokens: maxTokens, messages, system: system(extra),
       fallbacks: 'default',
       thinking: { type: 'adaptive' },
-      output_config: { effort, ...(schema ? { format: { type: 'json_schema', schema } } : {}) },
+      output_config: { effort, ...(enforced ? { format: { type: 'json_schema', schema } } : {}) },
     }
     // Other models behind an Anthropic-compatible API (e.g. Model Studio for testing): plain Messages API only,
     // so the JSON shape is asked for in the prompt instead of enforced.
-    : {
-      model, max_tokens: Math.min(maxTokens, 8192), messages,
-      system: system(schema ? '\n\nOUTPUT FORMAT: reply with ONE JSON object and nothing else (no markdown, no code fences, no text before or after). Inside string values never use the straight double quote character; write quotations with “ ” instead. It must match this JSON Schema exactly:\n' + JSON.stringify(schema) : ''),
-    };
+    : { model, max_tokens: Math.min(maxTokens, 8192), messages, system: system(extra) };
+}
+
+/**
+ * Writes a split call's cached prefix (task + input) without generating anything (max_tokens 0), so calls sent in
+ * parallel right after all read it instead of each writing its own copy. Must match those calls' model, effort and
+ * thinking settings, which are part of the prefix. Best effort: a failure only means the calls pay full price.
+ */
+export async function warmCache({ kind, task, input, effort = 'medium', grounded = true }: Pick<Ask, 'kind' | 'task' | 'input' | 'effort' | 'grounded'>) {
+  const e = await env();
+  if (!configured(e) || geminiKeys(e).length) return;
+  const model = e.AI_MODEL || MODEL;
+  const started = Date.now();
+  try {
+    // Never hold the student up for long: after 10 s the parts go anyway (and each pays full price).
+    const msg = await Promise.race([
+      callMessages(e, kind, messagesBody(model, { task, input, effort, grounded, tail: '', maxTokens: 0 }), model.startsWith('claude-') ? BETA : ''),
+      new Promise<never>((_, no) => setTimeout(() => no(new Error('warm_timeout')), 10_000)),
+    ]);
+    console.log('ai_warm', kind, model, (Date.now() - started) + 'ms', 'write=' + (msg.usage.cache_creation_input_tokens || 0), 'read=' + (msg.usage.cache_read_input_tokens || 0));
+  } catch (err) {
+    console.warn('ai_warm_failed', kind, err instanceof Error ? err.message : err);
+  }
 }
 
 /**
@@ -224,14 +268,14 @@ function messagesBody(model: string, { task, input, schema, effort = 'medium', m
  * replies, which must stream: without bytes for about 100 s the provider's gateway drops the request (524).
  * The allowance is taken by the caller (ticket). Token counts aren't recorded: the Worker never reads the reply.
  */
-export async function askStream({ kind, task, input, schema, effort = 'medium', maxTokens = 16000, grounded = true }: Omit<Ask, 'userId' | 'counted'>): Promise<Response> {
+export async function askStream({ kind, task, input, schema, effort = 'medium', maxTokens = 16000, grounded = true, tail }: Omit<Ask, 'userId' | 'counted'>): Promise<Response> {
   const e = await env();
   if (!configured(e)) throw new AiError('not_configured');
-  if (geminiKeys(e).length) return streamGemini(e, { system: systemText(task, schema, grounded), input, maxTokens, timeoutMs: 240_000, effort, quality: true });
+  if (geminiKeys(e).length) return streamGemini(e, { system: systemText(task, schema, grounded, tail), input, maxTokens, timeoutMs: 240_000, effort, quality: true });
   const model = e.AI_MODEL || MODEL;
   const url = (e.AI_BASE_URL || 'https://api.anthropic.com').replace(/\/+$/, '') + '/v1/messages';
   const headers: Record<string, string> = { 'content-type': 'application/json', 'x-api-key': e.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', ...(model.startsWith('claude-') ? { 'anthropic-beta': BETA } : {}) };
-  const payload = JSON.stringify({ ...messagesBody(model, { task, input, schema, effort, maxTokens, grounded }), stream: true });
+  const payload = JSON.stringify({ ...messagesBody(model, { task, input, schema, effort, maxTokens, grounded, tail }), stream: true });
   for (let attempt = 0; ; attempt++) {
     // The time limit covers the start of the response only; once it streams, the browser decides how long to wait.
     const ctl = new AbortController();

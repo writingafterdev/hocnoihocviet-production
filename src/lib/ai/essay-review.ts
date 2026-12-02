@@ -127,10 +127,16 @@ const essayInput = (prompt: Prompt, sections: SectionIn[], chains: Chain[], stan
  */
 export function essayCall(part: string, prompt: Prompt, sections: SectionIn[], chains: Chain[], stance: string) {
   const input = essayInput(prompt, sections, chains, stance);
+  // The five calls share TASK and the essay (cached, written once by essayWarm); only the tail differs.
   if (part === 'scores') {
     const free = !chains.length;
-    return { kind: 'essay' as const, effort: 'high' as const, task: TASK + ONLY_SCORES + (free ? ONLY_SCORES_FREE : ''), schema: free ? FREE_SCORE_SCHEMA : SCORE_SCHEMA, input, grounded: false };
+    return { kind: 'essay' as const, effort: 'high' as const, task: TASK, tail: ONLY_SCORES + (free ? ONLY_SCORES_FREE : ''), schema: free ? FREE_SCORE_SCHEMA : SCORE_SCHEMA, input, grounded: false };
   }
   const name = CRITERIA.find(([id]) => id === part)[1];
-  return { kind: 'essay' as const, effort: 'high' as const, task: TASK + ONLY_COMMENTS(part, name), schema: COMMENTS_SCHEMA(part), input, grounded: false };
+  return { kind: 'essay' as const, effort: 'high' as const, task: TASK, tail: ONLY_COMMENTS(part, name), schema: COMMENTS_SCHEMA(part), input, grounded: false };
+}
+
+/** What the five calls have in common, for warmCache before they are sent in parallel. */
+export function essayWarm(prompt: Prompt, sections: SectionIn[], chains: Chain[], stance: string) {
+  return { kind: 'essay' as const, effort: 'high' as const, task: TASK, input: essayInput(prompt, sections, chains, stance), grounded: false };
 }

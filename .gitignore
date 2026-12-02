@@ -7,3 +7,6 @@ next-env.d.ts
 .dev.vars
 .env*.local
 cloudflare-env.d.ts
+
+# OpenRouter test key (local only)
+ai-prompts/.openrouter-key
