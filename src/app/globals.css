@@ -191,7 +191,7 @@
 /* Page surface is white everywhere (product decision, overrides the cream --surface-base). */
 html, body { margin: 0; min-height: 100%; background: #fff; color: var(--text-primary); font-family: var(--font-sans); letter-spacing: -0.011em; -webkit-font-smoothing: antialiased; }
 *, *::before, *::after { box-sizing: border-box; }
-a { color: #171717; text-decoration: none; }
+a { color: var(--brand-ink); text-decoration: none; }
 a:hover { color: #404040; }
 
 /* ---- Shared interaction classes, ported from the UI kit shell ---- */
@@ -201,13 +201,13 @@ a:hover { color: #404040; }
 .cl-scroll::-webkit-scrollbar { display: none; }
 .cl-reveal { opacity: 0; transition: opacity var(--duration-quick); }
 .cl-node:hover > .cl-reveal, .cl-node:focus-within > .cl-reveal { opacity: 1; }
-.cl-plus:hover { border-color: #2D881A !important; color: #2D881A !important; }
-.cl-del:hover { color: #D2401B !important; }
-.cl-grip:hover { color: #737373 !important; }
-.cl-link:hover { color: #171717 !important; }
-.cl-lens:hover { border-color: #171717 !important; }
-.cl-word:hover { border-color: #171717 !important; background: #EEF3FC !important; }
-.cl-add:hover { border-color: var(--color-border-button-hover) !important; background: #F7F7F7 !important; color: #171717 !important; }
+.cl-plus:hover { border-color: var(--brand-leaf) !important; color: var(--brand-leaf) !important; }
+.cl-del:hover { color: var(--brand-tomato-deep) !important; }
+.cl-grip:hover { color: var(--brand-ink-soft) !important; }
+.cl-link:hover { color: var(--brand-ink) !important; }
+.cl-lens:hover { border-color: var(--brand-ink) !important; }
+.cl-word:hover { border-color: var(--brand-ink) !important; background: var(--brand-blue-soft) !important; }
+.cl-add:hover { border-color: var(--color-border-button-hover) !important; background: #F7F7F7 !important; color: var(--brand-ink) !important; }
 /* Primary buttons: BoardUI's gradient (lighter on hover, darker on press), in the brand blue. */
 .cl-primary { @apply bg-button-primary button-press-motion; color: #fff; box-shadow: var(--shadow-xs); }
 .cl-primary:disabled { opacity: 1 !important; box-shadow: none; color: var(--color-button-primary-disabled-foreground); }
@@ -216,18 +216,18 @@ a:hover { color: #404040; }
 .cl-rise { animation: cl-rise var(--duration-fast) var(--ease-smooth-out) both; }
 @media (prefers-reduced-motion: reduce) { .cl-rise { animation: none; } }
 .cl-ta:focus { background: #FAFAFA; }
-.cl-field:focus { background: #fff !important; border-color: #737373 !important; }
-.cl-askbox:focus-within { border-color: #737373 !important; }
+.cl-field:focus { background: #fff !important; border-color: var(--brand-ink-soft) !important; }
+.cl-askbox:focus-within { border-color: var(--brand-ink-soft) !important; }
 .cl-ta::placeholder { color: #A3A3A3; }
 .cl-rv:hover { background: #F4F4F1; }
 .pl-card:hover { border-color: #A3A3A3 !important; }
 
 .vb-icon:hover { background: #F5F5F5 !important; }
-.vb-topic:hover { border-color: #737373 !important; }
+.vb-topic:hover { border-color: var(--brand-ink-soft) !important; }
 .vb-row:hover td { background: #FAFAF8; }
 .vb-product { transition: transform var(--duration-fast) var(--ease-smooth-out), box-shadow var(--duration-fast) var(--ease-smooth-out); }
 .vb-product:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,.07) !important; }
-.vb-check:hover { border-color: #171717 !important; }
+.vb-check:hover { border-color: var(--brand-ink) !important; }
 
 /* Dashboard hero cards lift 2px on hover (readme § Elevation). */
 .ds-product { transition: transform var(--duration-fast) var(--ease-smooth-out), box-shadow var(--duration-fast) var(--ease-smooth-out); }
@@ -289,7 +289,7 @@ a:hover { color: #404040; }
 .co-jump { transform-origin: top; animation: co-grow var(--duration-slow) var(--co-ease) var(--d, 0s) both; }
 .co-dot { transition: background-color var(--duration-fast), transform var(--duration-fast) var(--co-spring); }
 .co-dot.co-ping { animation: co-ping var(--duration-very-slow) var(--co-ease); }
-.co-dot.co-ok > span { background: #2D881A !important; }
+.co-dot.co-ok > span { background: var(--brand-leaf) !important; }
 .co-unfold { transform-origin: top left; animation: co-unfold var(--duration-slow) var(--co-ease) both; }
 /* A body that slides open and closed: rows 0fr → 1fr animates to the content's real height, with a fade. */
 .co-fold { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .38s cubic-bezier(.22,1,.36,1), opacity .25s ease; }
@@ -312,8 +312,8 @@ a:hover { color: #404040; }
 .co-fade { animation: co-fade var(--duration-slow) ease both; }
 .co-tick { stroke-dasharray: 20; stroke-dashoffset: 20; animation: co-tick var(--duration-slow) var(--co-ease) var(--duration-fast) forwards; }
 .co-scan { position: absolute; left: 1px; top: 0; width: 15px; height: 15px; border-radius: 999px; background: radial-gradient(circle, rgba(98,218,177,.95) 0 35%, rgba(98,218,177,.35) 36% 60%, rgba(98,218,177,0) 61%); box-shadow: 0 0 14px 4px rgba(98,218,177,.45); z-index: 3; pointer-events: none; }
-.co-trail { position: absolute; left: 8px; width: 1px; background: #77A1DD; transform-origin: top; z-index: 1; pointer-events: none; }
-.co-sweep { position: absolute; left: 7.5px; width: 2px; border-radius: 2px; background: #2D881A; transform-origin: top; z-index: 1; pointer-events: none; }
+.co-trail { position: absolute; left: 8px; width: 1px; background: var(--brand-blue); transform-origin: top; z-index: 1; pointer-events: none; }
+.co-sweep { position: absolute; left: 7.5px; width: 2px; border-radius: 2px; background: var(--brand-leaf); transform-origin: top; z-index: 1; pointer-events: none; }
 .co-hl { border-radius: 4px; padding: 0 4px; background-repeat: no-repeat; background-size: 0% 100%; animation: co-mark .9s var(--co-ease) var(--d, .15s) forwards; }
 .co-hl.still { animation: none; }
 .co-reel-win { position: relative; overflow: hidden; transition: height var(--duration-slow) var(--co-ease); }
@@ -332,7 +332,7 @@ a:hover { color: #404040; }
 @keyframes co-tint { from { background-color: transparent; } }
 @keyframes co-ping { 0% { transform: scale(1); } 40% { transform: scale(1.45); } 100% { transform: scale(1); } }
 @keyframes co-mark { to { background-size: 100% 100%; } }
-@keyframes co-bump { 0% { transform: scale(1); } 40% { transform: scale(1.5); color: #2D881A; } 100% { transform: scale(1); } }
+@keyframes co-bump { 0% { transform: scale(1); } 40% { transform: scale(1.5); color: var(--brand-leaf); } 100% { transform: scale(1); } }
 @keyframes co-flip { from { transform: rotateX(90deg); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes co-fade { from { opacity: 0; } }
 @keyframes co-tick { to { stroke-dashoffset: 0; } }
@@ -362,7 +362,7 @@ a:hover { color: #404040; }
 .pro-fill > button:not(:disabled), .pro-fill > a {
   position: relative; overflow: hidden; isolation: isolate;
   border: none !important; color: #fff !important;
-  background-color: #2F62C4 !important;
+  background-color: var(--brand-blue-deep) !important;
   background-image:
     radial-gradient(60% 90% at 12% 25%, #4C7FE0 0%, transparent 70%),
     radial-gradient(50% 80% at 88% 20%, #E5532A 0%, transparent 70%),
@@ -380,7 +380,7 @@ a:hover { color: #404040; }
 }
 .pro-ring {
   --pro-r: 14px;
-  --pro-grad: conic-gradient(from var(--pro-a), #2F62C4 0%, #E5532A 25%, #F2B033 50%, #2F8F24 75%, #2F62C4 100%);
+  --pro-grad: conic-gradient(from var(--pro-a), var(--brand-blue-deep) 0%, #E5532A 25%, #F2B033 50%, #2F8F24 75%, var(--brand-blue-deep) 100%);
   position: relative; display: inline-flex; flex-shrink: 0; padding: 2px; border-radius: var(--pro-r);
   background: var(--pro-grad); animation: pro-spin 6s linear infinite;
 }
@@ -389,13 +389,13 @@ a:hover { color: #404040; }
 /* Text in the Pro look (the band on the feedback): the Pro buttons' moving colour and white grain, inside the letters. */
 .pro-text {
   color: transparent; -webkit-text-fill-color: transparent; -webkit-background-clip: text; background-clip: text;
-  background-color: #2F62C4;
+  background-color: var(--brand-blue-deep);
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.4 -.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
     radial-gradient(60% 90% at 12% 25%, #3A6FD8 0%, transparent 70%),
     radial-gradient(50% 80% at 88% 20%, #D9481F 0%, transparent 70%),
     radial-gradient(45% 75% at 70% 95%, #E8A21F 0%, transparent 70%),
-    radial-gradient(55% 85% at 25% 95%, #2D881A 0%, transparent 70%);
+    radial-gradient(55% 85% at 25% 95%, var(--brand-leaf) 0%, transparent 70%);
   background-size: 120px 120px, 150% 150%, 150% 150%, 150% 150%, 150% 150%;
   animation: pro-text-flow 9s ease-in-out infinite alternate;
 }
