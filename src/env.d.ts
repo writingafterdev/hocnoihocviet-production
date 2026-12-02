@@ -27,7 +27,7 @@ interface CloudflareEnv {
   DEV_PASSWORD_LOGIN?: string;
   /** API key for reviews, scoring and translation (Claude, or the AI_BASE_URL provider's token). Unset = rule-based mocks. */
   ANTHROPIC_API_KEY?: string;
-  /** Optional: another Anthropic-compatible endpoint, e.g. https://api-inference.modelscope.cn (testing) or Cloudflare AI Gateway. */
+  /** Optional: another Anthropic-compatible endpoint: https://openrouter.ai/api (Bearer auth, AI_MODEL like anthropic/claude-haiku-5.5), https://api-inference.modelscope.cn (testing) or Cloudflare AI Gateway. */
   AI_BASE_URL?: string;
   /** Optional: model ID for that endpoint, e.g. a ModelScope model. Unset = claude-opus-5-5. Non-Claude models skip thinking, fallbacks and enforced JSON. */
   AI_MODEL?: string;

@@ -179,11 +179,11 @@ export async function ask<T = string>({ userId, kind, task, input, schema, effor
       catch (err) { throw bad(err instanceof Error ? err.message : 'invalid_json'); }
     }
     const model = e.AI_MODEL || MODEL;
-    const claude = model.startsWith('claude-');
+    const claude = isClaude(model);
     const started = Date.now();
     // One plain request, no streaming: the reply arrives as one JSON document, which costs the Worker far less
     // CPU than parsing hundreds of stream events (Workers Free allows 10 ms of CPU per request; waiting is free).
-    const msg = await callMessages(e, kind, messagesBody(model, { task, input, schema, effort, maxTokens, grounded }), claude ? BETA : '');
+    const msg = await callMessages(e, kind, model, messagesBody(model, viaOpenRouter(e), { task, input, schema, effort, maxTokens, grounded }));
     console.log('ai_call', kind, model, (Date.now() - started) + 'ms', 'in=' + (msg.usage.input_tokens || 0), 'out=' + (msg.usage.output_tokens || 0), msg.stop_reason);
     const used = { input: (msg.usage.input_tokens || 0) + (msg.usage.cache_read_input_tokens || 0) + (msg.usage.cache_creation_input_tokens || 0), output: msg.usage.output_tokens || 0 };
     await (quota ? quota.record(used) : recordTokens(DB, userId, kind, used)).catch(() => {});
@@ -210,6 +210,17 @@ export async function ask<T = string>({ userId, kind, task, input, schema, effor
 }
 
 const BETA = 'server-side-fallback-2026-07-01';
+
+/** Claude, called directly (claude-…) or through OpenRouter (anthropic/claude-…). */
+const isClaude = (model: string) => /^(anthropic\/)?claude-/.test(model);
+/** AI_BASE_URL is OpenRouter (https://openrouter.ai/api): Bearer auth, its own provider routing instead of `fallbacks`. */
+const viaOpenRouter = (e: CloudflareEnv) => /openrouter\.ai/.test(e.AI_BASE_URL || '');
+const messagesUrl = (e: CloudflareEnv) => (e.AI_BASE_URL || 'https://api.anthropic.com').replace(/\/+$/, '') + '/v1/messages';
+function messagesHeaders(e: CloudflareEnv, model: string): Record<string, string> {
+  const base = { 'content-type': 'application/json', 'anthropic-version': '2023-06-01' };
+  if (viaOpenRouter(e)) return { ...base, authorization: 'Bearer ' + e.ANTHROPIC_API_KEY };
+  return { ...base, 'x-api-key': e.ANTHROPIC_API_KEY, ...(isClaude(model) ? { 'anthropic-beta': BETA } : {}) };
+}
 
 // The cheap route (Gợi ý only). GLM 5.3 Flash sometimes slips a few Chinese characters into Vietnamese text: only the
 // strings that have them are sent back to be translated, and the main route answers the whole call if that fails too.
@@ -284,8 +295,8 @@ async function budgetAsk<T>(e: CloudflareEnv, kind: AiKind, { system, input, sch
  * feature (and the same output shape: an enforced shape is part of the cached prefix).
  * With `tail`, the input is cached too and the tail follows it uncached (see Ask.tail).
  */
-function messagesBody(model: string, { task, input, schema, effort = 'medium', maxTokens = 16000, grounded = true, tail }: Pick<Ask, 'task' | 'input' | 'schema' | 'effort' | 'maxTokens' | 'grounded' | 'tail'>): Record<string, unknown> {
-  const claude = model.startsWith('claude-');
+function messagesBody(model: string, openRouter: boolean, { task, input, schema, effort = 'medium', maxTokens = 16000, grounded = true, tail }: Pick<Ask, 'task' | 'input' | 'schema' | 'effort' | 'maxTokens' | 'grounded' | 'tail'>): Record<string, unknown> {
+  const claude = isClaude(model);
   // Other Anthropic-compatible APIs may not accept a ttl, so they keep the default cache.
   const cache_control = claude ? { type: 'ephemeral', ttl: '1h' } : { type: 'ephemeral' };
   const shape = schema ? JSON_RULE + JSON.stringify(schema) : '';
@@ -303,7 +314,9 @@ function messagesBody(model: string, { task, input, schema, effort = 'medium', m
   return claude
     ? {
       model, max_tokens: maxTokens, messages, system: system(extra),
-      fallbacks: 'default',
+      // Direct: Anthropic's server-side fallback. OpenRouter rejects `fallbacks`; prefer Anthropic there so the cache
+      // written by one call is read by the next (a call routed to another provider misses it), others only on failure.
+      ...(openRouter ? { provider: { order: ['anthropic'], allow_fallbacks: true } } : { fallbacks: 'default' }),
       thinking: { type: 'adaptive' },
       output_config: { effort, ...(enforced ? { format: { type: 'json_schema', schema } } : {}) },
     }
@@ -325,7 +338,7 @@ export async function warmCache({ kind, task, input, effort = 'medium', grounded
   try {
     // Never hold the student up for long: after 10 s the parts go anyway (and each pays full price).
     const msg = await Promise.race([
-      callMessages(e, kind, messagesBody(model, { task, input, effort, grounded, tail: '', maxTokens: 0 }), model.startsWith('claude-') ? BETA : ''),
+      callMessages(e, kind, model, messagesBody(model, viaOpenRouter(e), { task, input, effort, grounded, tail: '', maxTokens: 0 })),
       new Promise<never>((_, no) => setTimeout(() => no(new Error('warm_timeout')), 10_000)),
     ]);
     console.log('ai_warm', kind, model, (Date.now() - started) + 'ms', 'write=' + (msg.usage.cache_creation_input_tokens || 0), 'read=' + (msg.usage.cache_read_input_tokens || 0));
@@ -345,9 +358,9 @@ export async function askStream({ kind, task, input, schema, effort = 'medium', 
   if (!configured(e)) throw new AiError('not_configured');
   if (geminiKeys(e).length) return streamGemini(e, { system: systemText(task, schema, grounded, tail), input, maxTokens, timeoutMs: 240_000, effort, quality: true });
   const model = e.AI_MODEL || MODEL;
-  const url = (e.AI_BASE_URL || 'https://api.anthropic.com').replace(/\/+$/, '') + '/v1/messages';
-  const headers: Record<string, string> = { 'content-type': 'application/json', 'x-api-key': e.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', ...(model.startsWith('claude-') ? { 'anthropic-beta': BETA } : {}) };
-  const payload = JSON.stringify({ ...messagesBody(model, { task, input, schema, effort, maxTokens, grounded, tail }), stream: true });
+  const url = messagesUrl(e);
+  const headers = messagesHeaders(e, model);
+  const payload = JSON.stringify({ ...messagesBody(model, viaOpenRouter(e), { task, input, schema, effort, maxTokens, grounded, tail }), stream: true });
   for (let attempt = 0; ; attempt++) {
     // The time limit covers the start of the response only; once it streams, the browser decides how long to wait.
     const ctl = new AbortController();
@@ -380,9 +393,9 @@ interface Message {
 }
 
 /** POST /v1/messages with a time limit per attempt and one retry on network errors, 429 and 5xx. */
-async function callMessages(e: CloudflareEnv, kind: AiKind, body: Record<string, unknown>, beta: string): Promise<Message> {
-  const url = (e.AI_BASE_URL || 'https://api.anthropic.com').replace(/\/+$/, '') + '/v1/messages';
-  const headers: Record<string, string> = { 'content-type': 'application/json', 'x-api-key': e.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', ...(beta ? { 'anthropic-beta': beta } : {}) };
+async function callMessages(e: CloudflareEnv, kind: AiKind, model: string, body: Record<string, unknown>): Promise<Message> {
+  const url = messagesUrl(e);
+  const headers = messagesHeaders(e, model);
   const payload = JSON.stringify(body);
   for (let attempt = 0; ; attempt++) {
     let res: Response;
