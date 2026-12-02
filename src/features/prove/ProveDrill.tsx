@@ -4,7 +4,7 @@ import { collapseSidebar } from '@/components/shell/AppSidebar';
 import { Volume2, VolumeX } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { setSfxEnabled, sfx, sfxEnabled } from '@/lib/sfx';
+import { sfx } from '@/lib/sfx';
 import { WorkspaceHeader } from '@/components/shell/BrandHeader';
 import { findPrompt } from '@/content/prompts';
 import { findStatement, sentenceParts, plainSentence, STATEMENTS, type Statement } from '@/content/statements';
@@ -15,9 +15,7 @@ import { ChainEditor, noteDelay } from '../coach/ChainEditor';
 import { NoteCard } from '../coach/NotesPanel';
 import { CoachGrid, SidePanel } from '../coach/CoachGrid';
 import { TranslatorChat } from '../coach/TranslatorChat';
-import { checkedSteps, NOTE_STYLE, noteKey, place, useCoach } from '../coach/useCoach';
-import type { FixTask } from '../essay/FixFlow';
-import { saveAttempt, saveParagraph, type DrillErr } from './drill-attempts';
+import { checkedSteps, noteKey, place, useCoach } from '../coach/useCoach';
 import { DrillParagraph, type ParagraphDraft } from './DrillParagraph';
 import { kindChip } from './kind';
 import { EMPTY_VIEW, StatementLibrary, type LibraryView } from './StatementLibrary';
@@ -25,35 +23,13 @@ import { useStepHelp } from './StepHelp';
 import { primaryBtn } from '../coach/ui';
 import { ProBeam } from '@/components/ui/pro-beam';
 import { ENDS } from '../coach/ends';
+import { Sentence, sentenceStyle } from './Sentence';
+import { useDrillSave } from './useDrillSave';
+import { useDrillSounds } from './useDrillSounds';
 
 const shuffle = <T,>(xs: T[]) => { const a = [...xs]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ROLL_MS = 1900;
-
-
-const sentenceStyle: React.CSSProperties = { margin: 0, fontFamily: CL.serif, fontSize: 21, lineHeight: 1.5, color: CL.ink };
-
-/** Highlights in the statement: the starting point, the stakeholder and the ending point, swept in in reading order. */
-const MARK = {
-  start: { fg: CL.greenText, bg: CL.mintSoft, delay: '.15s' },
-  who: { fg: '#17667A', bg: '#E4F5FA', delay: '.45s' },
-  end: { fg: '#B33A1A', bg: CL.yellowSoft, delay: '.75s' },
-} as const;
-
-/** The statement with its start (mint), stakeholder (sky) and end (yellow) highlighted; `still` skips the highlighter sweep. */
-
-function Sentence({ s, still }: { s: Statement; still?: boolean }) {
-  return (
-    <>
-      {sentenceParts(s.sentence).map((part, k) => {
-        if (!part.mark) return <span key={k}>{part.text}</span>;
-        const m = MARK[part.mark];
-        const title = part.mark === 'who' ? 'Nhóm người' : ENDS[s.kind][part.mark];
-        return <span key={k} title={title} className={'co-hl' + (still ? ' still' : '')} style={{ color: m.fg, ['--d' as string]: m.delay }}>{part.text}</span>;
-      })}
-    </>
-  );
-}
 
 interface Reel { items: string[]; target: Statement; startH: number; endH: number; h: number; settled: boolean }
 
@@ -93,14 +69,7 @@ export function ProveDrill() {
   const help = useStepHelp(s?.promptId || '', { kind: s?.kind || 'impact', tone: s?.tone || null, start: s?.start || '', end: s?.end || '', stakeholder: s?.stakeholder }, steps, s?.ask || '', 2);
   useEffect(() => { if (coach.error) toast.error(coach.error); }, [coach.error]);
 
-  // Sounds: on by default, muted with the speaker button (remembered).
-  const [sound, setSound] = useState(true);
-  useEffect(() => { setSound(sfxEnabled()); }, []);
-  const toggleSound = () => { const on = !sound; setSound(on); setSfxEnabled(on); if (on) sfx.pop(); };
-  const prevSteps = useRef(steps.length);
-  useEffect(() => { if (steps.length > prevSteps.current) sfx.pop(); prevSteps.current = steps.length; }, [steps.length]);
-  const shownHint = useRef(false);
-  useEffect(() => { if (coach.hint && !shownHint.current) sfx.tick(); shownHint.current = !!coach.hint; }, [coach.hint]);
+  const { sound, toggleSound } = useDrillSounds(steps.length, coach.hint);
   useEffect(() => {
     if (!coach.result || !coach.fresh) return;
     if (coach.result.placed.length === 0) sfx.success(); else sfx.note();
@@ -188,34 +157,7 @@ export function ProveDrill() {
   /** The check's notes, in the right panel like an essay's comments, kept on the steps the check read (fixed ones crossed off). */
   const liveNotes = coach.result ? place(steps, coach.result.notes, checkedSteps(coach.result.snap)) : [];
   const showNotes = liveNotes.length > 0 && !rolling && !!s;
-  /** This visit's mistakes: every note a Kiểm tra raised on the way, saved with the attempt once the mạch ý passes. */
-  const errs = useRef(new Map<string, DrillErr>());
-  /** The attempt saved for this visit (statement + landing), so its paragraph can be added to it later. */
-  const attempt = useRef<{ key: string; id: Promise<string | null> } | null>(null);
-  useEffect(() => { errs.current = new Map(); }, [s?.id, landed]);
-  useEffect(() => {
-    if (!coach.result || !coach.fresh || !s) return;
-    for (const n of coach.result.placed) {
-      const where = n.step < 0 ? ENDS[s.kind].start : 'Bước ' + (n.step + 1);
-      errs.current.set(n.type + '|' + n.text, { where, label: NOTE_STYLE[n.type].label, quote: n.step < 0 ? s.start : steps[n.step] || '', fix: n.fix || '' });
-    }
-  }, [coach.result]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Its mạch ý passed Kiểm tra (no notes, or every note fixed): saved as an attempt (✓ in the library), once per visit.
-  useEffect(() => {
-    if (!clean || !s) return;
-    const key = s.id + ':' + landed;
-    if (attempt.current?.key === key) return;
-    const id = s.id;
-    setDone((d) => new Set(d).add(id));
-    attempt.current = { key, id: saveAttempt(id, steps.map((x) => x.trim()).filter(Boolean), [...errs.current.values()]) };
-  }, [clean, s?.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  /** The paragraph's first review: its text and comments go onto this visit's attempt. */
-  const onReviewed = (text: string, tasks: FixTask[]) => {
-    const a = attempt.current;
-    if (!a) return;
-    const paraErrs = tasks.map((t) => ({ where: 'Đoạn văn', label: t.title, quote: t.item.quote || '', fix: t.how || '' }));
-    a.id.then((aid) => { if (aid) saveParagraph(aid, text, paraErrs); });
-  };
+  const onReviewed = useDrillSave({ s, landed, coach, clean, steps, markDone: (id) => setDone((d) => new Set(d).add(id)) });
   // "Làm lại câu này" from Mạch ý đã chứng minh: /prove?s=<id> opens that statement straight away. Read through the
   // router (not location.search, which still holds the previous address while a client navigation's effects run).
   const router = useRouter();

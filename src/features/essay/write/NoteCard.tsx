@@ -1,0 +1,52 @@
+import { CL } from '../../chainlab/constants';
+import { CRITERION_STYLE } from '../../desk/scoring';
+import type { FixTask } from '../FixFlow';
+import { Clamp } from '../Clamp';
+import { DoneTick, FixBody, Folded } from '../InlineFix';
+import type { Note } from './Marked';
+import { CRIT_SHORT } from './ScoreCard';
+
+type Verdict = { solved: boolean; reply: string; ask: string };
+
+/**
+ * One comment in the feedback panel. Picking it highlights its words in the essay; "Sửa" opens its fix inside the card.
+ * Once fixed, everything below the title folds away.
+ */
+export function NoteCard({ note, on, onPick, task: t, open, solved, editing, sending, stale, edit, setEdit, verdict, checking, fixError, onCheck, onOpenFix }: {
+  note: Note; on: boolean; onPick: () => void; task: FixTask | null; open: boolean; solved: boolean; editing: boolean; sending: boolean; stale: boolean;
+  edit: string; setEdit: (v: string) => void; verdict?: Verdict; checking: boolean; fixError: string; onCheck: () => void; onOpenFix: () => void;
+}) {
+  const st = CRITERION_STYLE[note.crit];
+  return (
+    <Folded solved={solved}>{(folded) => (
+      <div role="button" tabIndex={0} aria-pressed={on} className={'cl-btn co-note' + (folded ? ' done' : '') + (sending ? ' co-skel-in' : '')}
+        onClick={onPick} onKeyDown={(e) => { if (e.key === 'Enter' && e.target === e.currentTarget) onPick(); }}
+        style={{ flexShrink: 0, textAlign: 'left', cursor: 'pointer', padding: '12px 14px', display: 'flex', flexDirection: 'column', borderRadius: 12, border: '1px solid ' + (open ? '#2F62C4' : CL.ink1), background: on && !open ? CL.panel : '#fff', opacity: stale && !open ? 0.6 : 1, transition: 'background-color .2s, border-color .2s' }}>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          {folded ? <DoneTick /> : <span style={{ width: 3, height: 13, borderRadius: 2, background: solved ? CL.green : st.line }} />}
+          <span className="co-note-label" style={{ fontFamily: CL.sans, fontSize: 13, fontWeight: 600, color: folded ? CL.greenText : CL.ink }}>{note.item.label || CRIT_SHORT[note.crit]}</span>
+          <span style={{ marginLeft: 'auto', fontFamily: CL.sans, fontSize: 10.5, color: CL.ink5, textAlign: 'right' }}>{note.item.where.split(' · Mạch')[0]}</span>
+        </span>
+        {/* Fixed: everything below the title folds away and the title is crossed off. */}
+        <span className="co-note-fold" aria-hidden={folded || undefined}><span style={{ minHeight: 0, overflow: 'hidden' }}><span style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingTop: 6 }}>
+        {/* No quote: the words are marked in the essay, and picking the card highlights them there. */}
+        <Clamp lines={3} style={{ fontFamily: CL.sans, fontSize: 12.5, lineHeight: 1.5, color: CL.ink7 }}>{note.item.text.replace(/\*\*/g, '')}</Clamp>
+        {/* The fix is the answer to type: hidden here, shown only as first-letter hints inside "Sửa". */}
+        {note.item.fix && !t && <span style={{ fontFamily: CL.sans, fontSize: 12.5, lineHeight: 1.5, color: CL.greenText }}>Sửa: <i style={{ fontFamily: CL.serif }}>{note.item.fix}</i></span>}
+        {note.item.example && !t && <span style={{ fontFamily: CL.sans, fontSize: 12.5, lineHeight: 1.5, color: CL.greenText }}>Ví dụ: <i style={{ fontFamily: CL.serif }}>{note.item.example}</i></span>}
+        {t && !editing && (open ? (
+          <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} style={{ display: 'flex', flexDirection: 'column', gap: 9, cursor: 'default', marginTop: 2 }}>
+            <FixBody task={t} edit={edit} setEdit={setEdit} solved={solved} verdict={verdict} checking={checking} error={fixError} onCheck={onCheck} />
+          </div>
+        ) : (
+          <span style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 2 }}>
+            {solved && <span style={{ borderRadius: 6, padding: '3px 8px', background: CL.mintSoft, color: CL.greenText, fontFamily: CL.sans, fontSize: 12, fontWeight: 600 }}>Đã sửa</span>}
+            <button type="button" className="cl-btn" onClick={(e) => { e.stopPropagation(); onOpenFix(); }}
+              style={{ marginLeft: 'auto', height: 30, padding: '0 12px', borderRadius: 10, border: '1px solid rgba(0,0,0,.12)', background: '#fff', boxShadow: '0 1px 2px rgba(0,0,0,.05)', fontFamily: CL.sans, fontSize: 13, fontWeight: 500, color: CL.ink }}>{solved ? 'Xem lại' : 'Sửa'}</button>
+          </span>
+        ))}
+        </span></span></span>
+      </div>
+    )}</Folded>
+  );
+}

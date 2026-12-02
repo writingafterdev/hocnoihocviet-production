@@ -3,7 +3,7 @@
 import { collapseSidebar } from '@/components/shell/AppSidebar';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { WorkspaceHeader } from '@/components/shell/BrandHeader';
 import { WorkspaceBone } from '@/components/ui/page-bone';
 import { findTask1Prompt } from '@/content/task1';
@@ -15,17 +15,15 @@ import { Charts } from './Chart';
 import { chooseOf } from '@/content/task1-choose';
 import { deriveChoose, EMPTY_CHOOSE, type ChooseState } from './choose';
 import { ChoosePanel, type ChooseStep } from './ChoosePanel';
-import { isLegacyWrite, normalizeTask1, task1Store, type Task1Attempt, type Task1Review, type Task1Step } from './store';
+import { isLegacyWrite, type Task1Attempt, type Task1Review, type Task1Step } from './store';
 import { FreeColumn, FreeNotes, GuidedColumn, labelsOf, legacyBodyKeys, paragraphsOf, sectionsOf, SideColumn } from './Write';
 import { GradedEssay, GradedOutline, ReadingEssay, ReviewPanel, type Fixer } from './Review';
-import { ReviewBone } from '../essay/WriteScreen';
+import { ReviewBone } from '../essay/write/bones';
+import { useTask1Attempt } from './useTask1Attempt';
 import type { FixTask } from '../essay/FixFlow';
 import { applyEdits, matchesFix } from '../essay/InlineFix';
 import type { Task1Comment, Task1Crit } from './store';
 
-type Status = 'loading' | 'ready' | 'missing' | 'error';
-const SAVE_DELAY = 1500;
-const contentKey = (a: Task1Attempt) => JSON.stringify([a.step, a.choose, a.mode, a.essay.drafts, a.essay.guided, a.essay.notes, a.review, a.fix, a.prevScores]);
 
 /** The paragraphs after Sửa bài go back where the student writes: one free text, or the plan's sections that had words, in order. */
 function writeBack(mode: 'guided' | 'free', essay: EssayState, ids: string[], paras: string[]): EssayState {
@@ -41,9 +39,8 @@ const primary: React.CSSProperties = { height: 36, borderRadius: 10, border: 'no
 /** One Task 1 attempt, autosaved. Viết có hướng dẫn: Tổng quan → Mục chính → Đi từng mục → Chia đoạn → Viết bài on one page. Tự viết: straight to writing, the chart and notes on the left. */
 export function Task1Workspace({ attemptId }: { attemptId: string }) {
   const router = useRouter();
-  const [a, setA] = useState<Task1Attempt | null>(null);
-  const [status, setStatus] = useState<Status>('loading');
-  const [save, setSave] = useState<'saved' | 'saving' | 'failed'>('saved');
+  const toLogin = () => router.replace('/login?next=' + encodeURIComponent(location.pathname));
+  const { a, setA, status, save, unsaved, persist } = useTask1Attempt(attemptId, toLogin);
   /** Đi từng mục: the item or group open; and the option last picked, lit on the chart. */
   const [item, setItem] = useState<string | null>(null);
   const [focus, setFocus] = useState<string | null>(null);
@@ -62,33 +59,6 @@ export function Task1Workspace({ attemptId }: { attemptId: string }) {
   const [openFix, setOpenFix] = useState<string | null>(null);
   const [checkingFix, setCheckingFix] = useState<string | null>(null);
   const [fixError, setFixError] = useState('');
-  const savedKey = useRef<string | null>(null);
-  const latest = useRef<Task1Attempt | null>(null);
-  latest.current = a;
-  const toLogin = () => router.replace('/login?next=' + encodeURIComponent(location.pathname));
-
-  useEffect(() => {
-    let alive = true;
-    task1Store.get(attemptId).then(
-      (x) => { if (!alive) return; savedKey.current = x ? contentKey(x) : null; setA(x && normalizeTask1(x)); setStatus(x && findTask1Prompt(x.promptId) ? 'ready' : 'missing'); },
-      (e) => { if (!alive) return; if (e instanceof SignedOutError) toLogin(); else setStatus('error'); },
-    );
-    return () => { alive = false; };
-  }, [attemptId]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const persist = (x: Task1Attempt) => {
-    const key = contentKey(x); setSave('saving');
-    task1Store.save(x).then(() => { savedKey.current = key; if (latest.current && contentKey(latest.current) === key) setSave('saved'); }, (e) => { if (e instanceof SignedOutError) toLogin(); else setSave('failed'); });
-  };
-  const key = a ? contentKey(a) : null;
-  useEffect(() => { if (!a || key === savedKey.current) return; const t = setTimeout(() => persist(latest.current!), SAVE_DELAY); return () => clearTimeout(t); }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    // Only when something is unsaved: the page can be hidden and shown many times without a change.
-    const flush = () => { const x = latest.current; if (x && contentKey(x) !== savedKey.current) task1Store.save(x).then(() => { savedKey.current = contentKey(x); }, () => {}); };
-    const onHide = () => { if (document.visibilityState === 'hidden') flush(); };
-    window.addEventListener('pagehide', flush); document.addEventListener('visibilitychange', onHide);
-    return () => { flush(); window.removeEventListener('pagehide', flush); document.removeEventListener('visibilitychange', onHide); };
-  }, []);
 
   if (status !== 'ready' || !a) {
     return (
@@ -219,7 +189,7 @@ export function Task1Workspace({ attemptId }: { attemptId: string }) {
     } catch (e) { if (e instanceof SignedOutError) { toLogin(); return; } setGradeError(e instanceof AiRequestError ? AI_ERROR_TEXT[e.code] : AI_ERROR_TEXT.network); }
     setGrading(false); setReading(null);
   };
-  const saveLabel = save === 'failed' ? 'Chưa lưu được · thử lại' : contentKey(a) !== savedKey.current ? 'Đang lưu…' : 'Đã lưu';
+  const saveLabel = save === 'failed' ? 'Chưa lưu được · thử lại' : unsaved ? 'Đang lưu…' : 'Đã lưu';
 
   return (
     <div style={{ height: '100%', background: '#fff', display: 'flex', flexDirection: 'column' }}>

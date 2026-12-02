@@ -1,0 +1,88 @@
+import { useLayoutEffect, useRef, useState } from 'react';
+import { CL } from '../../chainlab/constants';
+import { ClLabel } from '../../chainlab/ui/primitives';
+import { bandText, CRITERIA, CRITERION_STYLE, type EssayReview } from '../../desk/scoring';
+import { Clamp } from '../Clamp';
+
+export const CRIT_SHORT: Record<string, string> = { tr: 'Task Response', cc: 'Coherence', lr: 'Lexical Resource', gra: 'Grammar' };
+
+type Scores = EssayReview['scores'];
+
+/** The top of the feedback panel: the band, the four criteria as tabs, and the open criterion's reasons. */
+export function ScoreCard({ panel, scores, prevScores, tab, onTab, retry, retrying }: {
+  panel: EssayReview; scores: Scores; prevScores?: Scores | null; tab: string; onTab: (id: string) => void; retry: () => void; retrying: boolean;
+}) {
+  // The white tab behind the active criterion slides to the new one (transitions.dev "Tabs sliding").
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const [ind, setInd] = useState<{ left: number; width: number } | null>(null);
+  useLayoutEffect(() => {
+    const list = tabsRef.current;
+    if (!list) return;
+    const measure = () => { const el = list.querySelector<HTMLElement>('[aria-selected="true"]'); if (el) setInd({ left: el.offsetLeft, width: el.offsetWidth }); };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(list);
+    return () => ro.disconnect();
+  }, [tab, panel]);
+
+  return (
+    <section style={{ flexShrink: 0, borderRadius: 12, border: '1px solid ' + CL.border, background: '#fff', overflow: 'hidden' }}>
+      {/* The band stays centred; the text beside it is folded to about its height, so the box stays compact. */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '12px 18px' }}>
+        <span className="pro-text" style={{ flexShrink: 0, fontFamily: CL.serif, fontSize: 42, fontWeight: 600, lineHeight: 1.1 }}>{bandText(scores.band, true)}</span>
+        {panel.rescore
+          ? <span style={{ fontFamily: CL.sans, fontSize: 12.5, lineHeight: 1.5, color: CL.ink6 }}>Đã chấm lại sau vòng sửa.</span>
+          : panel.summary && <span style={{ flex: 1, minWidth: 0, fontFamily: CL.sans, fontSize: 12.5, lineHeight: 1.5, color: CL.ink6 }}>
+            <Clamp lines={2} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <span>{panel.summary.replace(/\*\*/g, '')}</span>
+              {panel.praise && <span style={{ color: CL.greenText }}>{panel.praise.replace(/\*\*/g, '')}</span>}
+            </Clamp>
+          </span>}
+      </div>
+      {panel.rescore && panel.rescore.notes.length > 0 && (
+        <div style={{ margin: '0 18px 14px', borderRadius: 12, background: CL.panel, padding: '10px 14px', display: 'flex', flexDirection: 'column', gap: 6 }}>
+          {panel.rescore.notes.map((n) => (
+            <span key={n.criterion} style={{ display: 'flex', gap: 8, fontFamily: CL.sans, fontSize: 12.5, lineHeight: 1.5, color: CL.ink7 }}>
+              <b style={{ flexShrink: 0, width: 30, color: CRITERION_STYLE[n.criterion]?.fg }}>{CRITERION_STYLE[n.criterion]?.short}</b>{n.text}
+            </span>
+          ))}
+        </div>
+      )}
+      <div ref={tabsRef} role="tablist" aria-label="Tiêu chí" style={{ position: 'relative', display: 'flex', gap: 2, padding: '6px 6px 0', background: '#F5F5F5', borderTop: '1px solid ' + CL.ink1 }}>
+        {ind && <span aria-hidden="true" className="t-tabs-slide" style={{ position: 'absolute', top: 6, bottom: 0, left: ind.left, width: ind.width, background: '#fff', borderRadius: '12px 12px 0 0' }} />}
+        {CRITERIA.map(([id]) => {
+          const st = CRITERION_STYLE[id], on = tab === id, v = scores[id as 'tr'], was = prevScores?.[id as 'tr'];
+          return (
+            <button key={id} type="button" role="tab" aria-selected={on} className="cl-btn" onClick={() => onTab(id)}
+              style={{ position: 'relative', zIndex: 1, flex: 1, borderRadius: '12px 12px 0 0', background: 'transparent', padding: '10px 4px 11px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontFamily: CL.sans, fontSize: 13, fontWeight: on ? 700 : 500, color: on ? CL.ink : CL.ink6, transition: 'background-color .2s' }}>
+              {st.short}
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2, borderRadius: 6, background: st.soft, padding: '2px 9px', fontSize: 12.5, fontWeight: 700, color: st.fg, fontVariantNumeric: 'tabular-nums' }}>
+                {bandText(v)}{was != null && v > was && <span style={{ fontSize: 10.5 }} title={'Trước: ' + bandText(was)}>↑</span>}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {panel.criteria?.[tab]?.why && (() => {
+        const c = panel.criteria[tab], v = scores[tab as 'tr'], plain = (x?: string) => (x || '').replace(/\*\*/g, '');
+        const quote = { fontFamily: CL.serif, fontSize: 13, fontStyle: 'italic', color: CL.ink6 } as const;
+        return (
+          <div style={{ padding: '14px 18px 16px', display: 'flex', flexDirection: 'column', gap: 8, fontFamily: CL.sans, fontSize: 13, lineHeight: 1.55 }}>
+            {panel.rescore && <ClLabel>Nhận xét lần chấm trước</ClLabel>}
+            {/* The next step stays in view; the analysis behind it folds after a few lines. */}
+            {c.next && !panel.rescore && <span style={{ color: CL.ink, fontWeight: 600 }}>→ {plain(c.next)}</span>}
+            <Clamp key={tab} height={112} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {c.bandQuote && !panel.rescore && <span style={quote}>Band {v}: “{c.bandQuote}”</span>}
+              <span style={{ color: CL.ink7 }}>{plain(c.why)}</span>
+              {c.nextQuote && !panel.rescore && v < 9 && <span style={quote}>Band {v + 1}: “{c.nextQuote}”</span>}
+              {c.gap && <span style={{ color: CL.ink7 }}>{plain(c.gap)}</span>}
+            </Clamp>
+          </div>
+        );
+      })()}
+      {panel.failed && panel.failed.length > 0 && (
+        <p style={{ margin: 0, padding: '0 18px 14px', fontFamily: CL.sans, fontSize: 12, color: CL.redText }}>Chưa tải được nhận xét của {panel.failed.map((id) => CRIT_SHORT[id]).join(', ')}. <button type="button" className="cl-btn" onClick={retry} disabled={retrying} style={{ textDecoration: 'underline', color: CL.ink, fontSize: 12 }}>{retrying ? 'Đang tải…' : 'Thử lại'}</button></p>
+      )}
+    </section>
+  );
+}
