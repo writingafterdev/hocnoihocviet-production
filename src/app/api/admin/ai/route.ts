@@ -2,8 +2,8 @@ import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { getAdmin, notFound } from '@/lib/admin';
 import { vnDay } from '@/lib/ai/config';
 import { geminiKeys, geminiModels, keyTail, keyUse, modelUse, probeKeys, probeModels } from '@/lib/ai/providers/gemini';
+import { json } from '@/lib/http';
 
-const json = (body: unknown) => Response.json(body, { headers: { 'Cache-Control': 'no-store' } });
 
 /**
  * Admin "Mô hình AI": which provider is on, the Gemini models in rotation order, and per model today and over 7 days how

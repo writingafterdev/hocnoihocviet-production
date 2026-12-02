@@ -6,8 +6,6 @@ const MAX_BYTES = 512 * 1024;
 
 type Row = { data: string };
 
-export const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
-
 async function db() {
   return (await getCloudflareContext({ async: true })).env.DB;
 }

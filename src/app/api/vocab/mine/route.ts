@@ -1,10 +1,10 @@
 import { getUser } from '@/lib/auth';
 import { aiErrorResponse } from '@/lib/ai/errors';
 import { aiVocabDetail } from '@/lib/ai/vocab-detail';
-import { addCustom, CUSTOM_MAX, deleteCustom, getCustom, listCustom, setCustomDetail, setCustomTopic } from '@/lib/vocab-db';
+import { addCustom, CUSTOM_MAX, deleteCustom, getCustom, listCustom, setCustomDetail, setCustomTopic } from '@/lib/db/vocab';
 import { cleanTopic, isSkill, topicsFor } from '@/lib/vocab-topics';
+import { json } from '@/lib/http';
 
-const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 const clean = (x: unknown, max: number) => (typeof x === 'string' ? x.replace(/\s+/g, ' ').trim() : '').slice(0, max);
 
 /** The student's saved phrases (from the translator), all skills. */

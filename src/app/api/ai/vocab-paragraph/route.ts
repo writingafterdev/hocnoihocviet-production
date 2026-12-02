@@ -1,16 +1,12 @@
 import { VB_SKILLS } from '@/features/vocab/data';
-import { aiErrorResponse } from '@/lib/ai/errors';
 import { aiVocabParagraph } from '@/lib/ai/vocab-paragraph';
-import { getUser } from '@/lib/auth';
-
-const fail = (error: string, status: number) => Response.json({ error }, { status, headers: { 'Cache-Control': 'no-store' } });
+import { aiReply, fail, readJson } from '@/lib/http';
 
 /** { skillId, topicId | 'saved', phrases: [...] } → a practice paragraph using those phrases. */
 export async function POST(request: Request) {
-  const user = await getUser(request);
-  if (!user) return fail('unauthorized', 401);
-  let body: { skillId?: unknown; topicId?: unknown; phrases?: unknown };
-  try { body = await request.json(); } catch { return fail('invalid', 400); }
+  const r = await readJson<{ skillId?: unknown; topicId?: unknown; phrases?: unknown }>(request);
+  if (r instanceof Response) return r;
+  const { user, body } = r;
   const skill = VB_SKILLS.find((s) => s.id === body.skillId);
   if (!skill) return fail('invalid', 400);
   const topic = skill.topics.find((t) => t.id === body.topicId) || null;
@@ -18,9 +14,5 @@ export async function POST(request: Request) {
   const allowed = new Set(skill.topics.flatMap((t) => t.items.map((i) => i.en)));
   const phrases = Array.isArray(body.phrases) ? [...new Set(body.phrases.filter((p): p is string => typeof p === 'string' && allowed.has(p)))] : [];
   if (phrases.length < 1 || phrases.length > 6) return fail('invalid', 400);
-  try {
-    return Response.json({ sample: await aiVocabParagraph(user.id, skill, topic, phrases) }, { headers: { 'Cache-Control': 'no-store' } });
-  } catch (err) {
-    return aiErrorResponse(err, { route: 'vocab-paragraph', userId: user.id });
-  }
+  return aiReply('vocab-paragraph', user.id, async () => ({ sample: await aiVocabParagraph(user.id, skill, topic, phrases) }));
 }

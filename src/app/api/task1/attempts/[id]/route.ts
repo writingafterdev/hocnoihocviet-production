@@ -1,6 +1,6 @@
 import { getAdmin, notFound } from '@/lib/admin';
-import { json } from '@/lib/attempts-db';
-import { getTask1Attempt, saveTask1Attempt } from '@/lib/task1-db';
+import { json } from '@/lib/http';
+import { getTask1Attempt, saveTask1Attempt } from '@/lib/db/task1';
 
 type Ctx = { params: Promise<{ id: string }> };
 

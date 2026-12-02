@@ -1,10 +1,9 @@
-import { aiErrorResponse, AiError } from '@/lib/ai/errors';
 import { aiFixCheck, aiRescore, type PlanTask, type RescoreTask, type Scores } from '@/lib/ai/essay-fix';
 import type { SectionIn } from '@/lib/ai/essay-review';
 import { readAiRequest } from '@/lib/ai/http';
+import { aiReply, fail } from '@/lib/http';
 import type { Chain } from '@/features/chainlab/types';
 
-const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 const text = (x: unknown, max: number) => typeof x === 'string' && x.length <= max;
 const validSections = (s: unknown): s is SectionIn[] =>
   Array.isArray(s) && s.length >= 1 && s.length <= 12 && s.every((x) => x && text(x.id, 100) && text(x.label, 100) && text(x.text, 8000));
@@ -23,20 +22,18 @@ export async function POST(request: Request) {
   const r = await readAiRequest<{ promptId: string; chains: Chain[]; stance: string; action: string } & Record<string, unknown>>(request);
   if (r instanceof Response) return r;
   const b = r.body;
-  try {
+  return aiReply('essay-fix/' + String(b.action), r.userId, () => {
     if (b.action === 'check') {
-      if (!validTask(b.task) || !text(b.before, 8000) || !text(b.after, 8000)) return json({ error: 'invalid' }, 400);
+      if (!validTask(b.task) || !text(b.before, 8000) || !text(b.after, 8000)) return fail('invalid', 400);
       const chain = b.chains.find((c) => c.id === (b.task as PlanTask).sectionId) || null;
-      return json(await aiFixCheck(r.userId, r.prompt, chain, b.task, b.before as string, b.after as string));
+      return aiFixCheck(r.userId, r.prompt, chain, b.task, b.before as string, b.after as string);
     }
     if (b.action === 'rescore') {
       const tasks = b.tasks as RescoreTask[];
       const why = Object.fromEntries(['tr', 'cc', 'lr', 'gra'].map((k) => [k, String((b.why as Record<string, unknown> | undefined)?.[k] ?? '').slice(0, 1200)]));
-      if (!validScores(b.prev) || !validSections(b.before) || !validSections(b.after) || !Array.isArray(tasks) || tasks.length > 8) return json({ error: 'invalid' }, 400);
-      return json(await aiRescore(r.userId, r.prompt, b.prev, why, tasks, b.before, b.after, Array.isArray(b.chains) && b.chains.length === 0));
+      if (!validScores(b.prev) || !validSections(b.before) || !validSections(b.after) || !Array.isArray(tasks) || tasks.length > 8) return fail('invalid', 400);
+      return aiRescore(r.userId, r.prompt, b.prev, why, tasks, b.before, b.after, Array.isArray(b.chains) && b.chains.length === 0);
     }
-    return json({ error: 'invalid' }, 400);
-  } catch (err) {
-    return aiErrorResponse(err instanceof Error ? err : new AiError('upstream'), { route: 'essay-fix/' + String(b.action), userId: r.userId });
-  }
+    return fail('invalid', 400);
+  });
 }

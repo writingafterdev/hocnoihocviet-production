@@ -1,7 +1,7 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { VB_SKILLS } from '@/features/vocab/data';
-import type { VocabSkillId } from './vocab-topics';
-import { cleanDetail, type VocabDetail } from './ai/vocab-detail';
+import type { VocabSkillId } from '@/lib/vocab-topics';
+import { cleanDetail, type VocabDetail } from '@/lib/ai/vocab-detail';
 
 /** Every phrase in the vocab sets; only these can be saved or counted. */
 export const KNOWN_PHRASES: ReadonlySet<string> = new Set(VB_SKILLS.flatMap((s) => s.topics.flatMap((t) => t.items.map((i) => i.en))));

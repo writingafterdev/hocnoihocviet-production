@@ -1,7 +1,7 @@
 import { getUser } from '@/lib/auth';
-import { addPracticed, getProgress, KNOWN_PHRASES } from '@/lib/vocab-db';
+import { addPracticed, getProgress, KNOWN_PHRASES } from '@/lib/db/vocab';
+import { json } from '@/lib/http';
 
-const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 
 /** How many practice paragraphs used each phrase. */
 export async function GET(request: Request) {

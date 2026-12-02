@@ -1,5 +1,6 @@
 import { geminiKeys, geminiModels } from '@/lib/ai/providers/gemini';
 import { getCloudflareContext } from '@opennextjs/cloudflare';
+import { json } from '@/lib/http';
 
 /**
  * Setup check: database tables and which secrets are present (never their values).
@@ -15,7 +16,7 @@ export async function GET(request: Request) {
     tables = 'error: ' + (e instanceof Error ? e.message : String(e));
   }
   const need = ['user', 'session', 'account', 'verification', 'attempt', 'ai_usage', 'vocab_progress'];
-  return Response.json({
+  return json({
     origin: new URL(request.url).origin,
     host: request.headers.get('host'),
     database: { tables, ready: Array.isArray(tables) && need.every((t) => tables.includes(t)) },
@@ -29,5 +30,5 @@ export async function GET(request: Request) {
     ai: geminiKeys(env).length
       ? { endpoint: 'generativelanguage.googleapis.com', keys: geminiKeys(env).length, models: geminiModels(env) }
       : { endpoint: env.AI_BASE_URL ? new URL(env.AI_BASE_URL).host : 'api.anthropic.com', model: env.AI_MODEL || 'claude-opus-5-5' },
-  }, { headers: { 'Cache-Control': 'no-store' } });
+  });
 }

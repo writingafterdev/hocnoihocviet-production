@@ -1,4 +1,5 @@
-import { json, listAttempts } from '@/lib/attempts-db';
+import { listAttempts } from '@/lib/db/attempts';
+import { json } from '@/lib/http';
 import { getUser } from '@/lib/auth';
 
 /** GET /api/attempts[?promptId=…]: the signed-in user's attempts, most recent first. */

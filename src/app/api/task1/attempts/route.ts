@@ -1,6 +1,6 @@
 import { getAdmin, notFound } from '@/lib/admin';
-import { json } from '@/lib/attempts-db';
-import { listTask1Attempts } from '@/lib/task1-db';
+import { json } from '@/lib/http';
+import { listTask1Attempts } from '@/lib/db/task1';
 
 /** GET /api/task1/attempts[?promptId=…]: the signed-in admin's Task 1 attempts, most recent first. */
 export async function GET(request: Request) {

@@ -1,4 +1,5 @@
-import { getAttempt, json, saveAttempt } from '@/lib/attempts-db';
+import { getAttempt, saveAttempt } from '@/lib/db/attempts';
+import { json } from '@/lib/http';
 import { getUser } from '@/lib/auth';
 
 type Ctx = { params: Promise<{ id: string }> };

@@ -1,6 +1,5 @@
 import { aiChainCheck, type PrevCheck } from '@/lib/ai/chain-coach';
-import { aiErrorResponse } from '@/lib/ai/errors';
-import { readCoachRequest } from '@/lib/ai/coach-http';
+import { coachRoute } from '@/lib/ai/http';
 
 /** The last check's steps and notes, when the browser sends them with "Kiểm tra lại"; anything malformed is ignored. */
 function readPrev(x: unknown): PrevCheck | null {
@@ -17,12 +16,7 @@ function readPrev(x: unknown): PrevCheck | null {
  * "Kiểm tra": logical jumps, and where a stakeholder trait or a detail would help, linked to positions in the chain.
  * With `prev` ("Kiểm tra lại" after an edit) it is the quick recheck of those notes only.
  */
-export async function POST(request: Request) {
-  const r = await readCoachRequest(request);
-  if (r instanceof Response) return r;
-  try {
-    return Response.json(await aiChainCheck(r.userId, r.prompt, r.chain, readPrev(r.body.prev), Array.isArray(r.body.trusted) ? r.body.trusted.filter((i): i is number => Number.isInteger(i)).slice(0, 12) : []), { headers: { 'Cache-Control': 'no-store' } });
-  } catch (err) {
-    return aiErrorResponse(err, { route: 'chain-check', userId: r.userId });
-  }
-}
+export const POST = coachRoute('chain-check', (r) => {
+  const trusted = Array.isArray(r.body.trusted) ? r.body.trusted.filter((i): i is number => Number.isInteger(i)).slice(0, 12) : [];
+  return aiChainCheck(r.userId, r.prompt, r.chain, readPrev(r.body.prev), trusted);
+});
