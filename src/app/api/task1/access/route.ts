@@ -1,7 +1,7 @@
-import { getUser } from '@/lib/auth';
+import { getAdmin, notFound } from '@/lib/admin';
 
-/** Task 1 is open to every signed-in student (it was admins only while it was being built). */
+/** Task 1 is open only to admins for now: 200 for them, 404 for everyone else. */
 export async function GET(request: Request) {
-  if (!(await getUser(request))) return Response.json({ error: 'unauthorized' }, { status: 401, headers: { 'Cache-Control': 'no-store' } });
+  if (!(await getAdmin(request))) return notFound();
   return Response.json({ ok: true }, { headers: { 'Cache-Control': 'no-store' } });
 }

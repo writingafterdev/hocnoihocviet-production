@@ -1,5 +1,5 @@
 import { findTask1Prompt } from '@/content/task1';
-import { getUser } from '@/lib/auth';
+import { getAdmin, notFound } from '@/lib/admin';
 import { aiErrorResponse, AiError } from '@/lib/ai/claude';
 import { aiTask1FixCheck, aiTask1Rescore, type T1FixTask, type T1Scores } from '@/lib/ai/task1';
 
@@ -13,8 +13,8 @@ const paras = (p: unknown): p is string[] => Array.isArray(p) && p.length >= 1 &
  * anchored to the last grading. Each takes one "fix" use.
  */
 export async function POST(request: Request) {
-  const user = await getUser(request);
-  if (!user) return Response.json({ error: 'unauthorized' }, { status: 401, headers: { 'Cache-Control': 'no-store' } });
+  const user = await getAdmin(request);
+  if (!user) return notFound();
   let b: Record<string, unknown>;
   try { b = await request.json(); } catch { return json({ error: 'invalid' }, 400); }
   const pr = typeof b?.promptId === 'string' ? findTask1Prompt(b.promptId) : null;

@@ -1,5 +1,5 @@
 import { findTask1Prompt } from '@/content/task1';
-import { getUser } from '@/lib/auth';
+import { getAdmin, notFound } from '@/lib/admin';
 import { aiErrorResponse, AiError } from '@/lib/ai/claude';
 import { aiTask1Plan, aiTask1PlanFromOutline, type Task1Outline, type Task1Plan } from '@/lib/ai/task1';
 import type { Row } from '@/features/task1/engine';
@@ -12,8 +12,8 @@ const rowsOk = (rows: unknown): rows is Row[] => Array.isArray(rows) && rows.len
 /** Task 1 "Viết có hướng dẫn": the sample report from the student's plan, sentence by sentence. One "fix" use.
  * The plan is the outline from Chia đoạn (option ids), or, for attempts from the old chip flow, their findings. */
 export async function POST(request: Request) {
-  const user = await getUser(request);
-  if (!user) return Response.json({ error: 'unauthorized' }, { status: 401, headers: { 'Cache-Control': 'no-store' } });
+  const user = await getAdmin(request);
+  if (!user) return notFound();
   let body: { promptId: string; plan?: Task1Plan; outline?: Task1Outline };
   try { body = await request.json(); } catch { return json({ error: 'invalid' }, 400); }
   const pr = body && typeof body.promptId === 'string' ? findTask1Prompt(body.promptId) : null;
