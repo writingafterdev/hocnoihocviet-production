@@ -17,6 +17,13 @@ export interface Usage { input: number; output: number }
 export const DAILY_LIMIT = { chain: 40, hint: 80, essay: 5, fix: 60, translate: 60, vocab: 30 } as const;
 export type AiKind = keyof typeof DAILY_LIMIT;
 
+/** Accounts with no daily AI limit (user ids, not emails). Their uses are still counted. */
+const UNLIMITED_USERS = new Set(['JBUjMdui1yeDaE5bnm7jLtarK5VRUNTI']);
+const UNLIMITED = 100_000;
+/** The daily limits that apply to this user. */
+export const limitsFor = (userId: string): Record<AiKind, number> =>
+  UNLIMITED_USERS.has(userId) ? Object.fromEntries(Object.keys(DAILY_LIMIT).map((k) => [k, UNLIMITED])) as Record<AiKind, number> : { ...DAILY_LIMIT };
+
 /** Per-attempt time limit for each kind of call (ms). The browser gives up a little after two attempts. */
 /** Slower models (e.g. Qwen through Model Studio) need most of this; past ~100 s without a byte the provider's gateway may drop the call anyway. */
 const TIMEOUT_MS: Record<AiKind, number> = { chain: 95_000, hint: 70_000, essay: 150_000, fix: 120_000, translate: 45_000, vocab: 95_000 };
@@ -34,7 +41,7 @@ async function reserve(userId: string, kind: AiKind) {
   const { DB } = await env();
   const day = today();
   const res = await DB.prepare('insert into ai_usage (userId, day, kind, count) values (?, ?, ?, 1) on conflict (userId, day, kind) do update set count = count + 1 where ai_usage.count < ?')
-    .bind(userId, day, kind, DAILY_LIMIT[kind]).run();
+    .bind(userId, day, kind, limitsFor(userId)[kind]).run();
   if (!res.meta.changes) throw new AiError('limit');
   return {
     refund: () => DB.prepare('update ai_usage set count = count - 1 where userId = ? and day = ? and kind = ? and count > 0').bind(userId, day, kind).run(),
@@ -50,8 +57,9 @@ function recordTokens(DB: D1Database, userId: string, kind: AiKind, u: Usage, da
 export async function remaining(userId: string): Promise<Record<AiKind, number>> {
   const { DB } = await env();
   const { results } = await DB.prepare('select kind, count from ai_usage where userId = ? and day = ?').bind(userId, today()).all<{ kind: AiKind; count: number }>();
-  const left = { ...DAILY_LIMIT } as Record<AiKind, number>;
-  results.forEach((r) => { if (r.kind in left) left[r.kind] = Math.max(0, DAILY_LIMIT[r.kind] - r.count); });
+  const limits = limitsFor(userId);
+  const left = { ...limits };
+  results.forEach((r) => { if (r.kind in left) left[r.kind] = Math.max(0, limits[r.kind] - r.count); });
   return left;
 }
 
