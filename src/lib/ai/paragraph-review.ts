@@ -3,7 +3,7 @@
  * flow only, every weak spot (no cap). No score; each comment is a fix task (same shape as the essay's fix plan) fixed inside the comment.
  */
 import type { Prompt } from '@/content/prompts';
-import type { Chain } from '@/features/chainlab/types';
+import type { Chain } from '@/features/task2/chainlab/types';
 import { ask } from './ask';
 import { describeChains, describePrompt } from './describe';
 import type { PlanTask } from './essay-fix';

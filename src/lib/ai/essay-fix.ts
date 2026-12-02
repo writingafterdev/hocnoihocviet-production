@@ -4,7 +4,7 @@
  * one-line notes, no new comments). `PlanTask` is the shape of one fix, shared with the drill paragraph's comments.
  */
 import type { Prompt } from '@/content/prompts';
-import type { Chain } from '@/features/chainlab/types';
+import type { Chain } from '@/features/task2/chainlab/types';
 import { ask } from './ask';
 import { FIXCHECK_BUDGET, RESCORE_BUDGET } from './budget-rules';
 import { describePrompt } from './describe';

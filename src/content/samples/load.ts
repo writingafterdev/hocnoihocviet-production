@@ -1,4 +1,4 @@
-import type { GuidedSample } from '@/features/guided/data';
+import type { GuidedSample } from '@/features/task2/guided/data';
 import { findPrompt } from '../prompts';
 import { SAMPLE_IDS } from './index';
 

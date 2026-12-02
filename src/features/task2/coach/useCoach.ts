@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import type { ChainCheckOut, ChainIn, ChainNote } from '@/lib/ai/chain-coach';
-import { SignedOutError } from '../attempts/store';
-import { AI_ERROR_TEXT, AiRequestError, postAi } from '../ai/request';
+import { SignedOutError } from '../../attempts/store';
+import { AI_ERROR_TEXT, AiRequestError, postAi } from '../../shared/ai/request';
 
 export type { ChainNote, ChainIn };
 

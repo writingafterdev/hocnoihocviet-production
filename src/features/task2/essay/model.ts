@@ -9,7 +9,7 @@ import type { Prompt } from '@/content/prompts';
 import type { Statement } from '@/content/statements';
 import type { ChainIn } from '@/lib/ai/chain-coach';
 import type { Chain, Question, Shape, Tone } from '../chainlab/types';
-import { newId } from '../attempts/store';
+import { newId } from '../../attempts/store';
 
 export type BodyKind = 'cause' | 'impact' | 'solution';
 

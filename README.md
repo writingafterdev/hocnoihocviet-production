@@ -110,19 +110,25 @@ timer and submission result. It's stored as JSON in the D1 `attempt` table, thro
 src/
   app/                    routes only; each page renders one feature component
   content/prompts.ts      the Task 2 prompt bank with per-question metadata
-  lib/ai/                 Claude calls: method text, prompts + schemas, daily limits
-  styles/                 design tokens copied from the handoff's tokens/ (font families remapped in globals.css)
-  components/ds/          design-system components (ProductCard, Button, Badge, ScoreBar, NavDock, …)
-  components/shell/       brand header (logo tile + wordmark + avatar)
+  lib/http.ts             shared API route pieces: no-store JSON replies, signed-in user + body, AI replies
+  lib/db/                 all SQL: attempts, Task 1, vocab, drill, admin
+  lib/ai/                 AI calls: config + limits, ask (Gemini → GLM → Claude), providers/, prompts/
+  styles/                 design tokens (imported by app/globals.css)
+  components/shell/       brand header (logo tile + wordmark + avatar), sidebar
   features/
-    chainlab/             ChainLab: types, constants, pure model helpers, review, UI
-    desk/                 Writing Desk + essay scoring
-    ai/                   client for /api/ai/* and its error messages
-    guided/               Chép mẫu engine (also used by vocab practice)
+    task2/                Task 2 writing
+      chainlab/           mạch ý: types, constants, pure model helpers, UI
+      coach/              coaching on a chain (Gợi ý, Kiểm tra, notes), translator, the coach layout
+      essay/              Chọn hướng bài, Dựng mạch, Viết bài (write/ holds its panels and the fix round)
+      guided/             Chép mẫu engine (also used by vocab practice)
+      desk/               essay scoring
+    task1/                Task 1: chart, Chọn ý, writing and review
+    drill/                Phát triển ý: statements, the drill, its paragraph and history
+    shared/ai/            client for /api/ai/* and its error messages
     vocab/                vocab sets + builder
     attempts/             attempt model, API-backed store, workspace that autosaves, history page
     library/              prompt library, filters, mode picker
-    dashboard/ guidebooks/ auth/ landing/
+    admin/ dashboard/ docs/ auth/ legal/ brand/
 ```
 
 The current prompt (its questions and their types) is passed through `SpecContext`, and every helper in
@@ -131,7 +137,7 @@ The current prompt (its questions and their types) is passed through `SpecContex
 ## AI review, scoring and translation
 
 Three features call Claude (`claude-opus-5-5`) from the Worker. The two reviews are grounded in the book's method,
-distilled in `src/lib/ai/method.ts`. That text is identical in every request, so it is prompt-cached.
+distilled in `src/lib/ai/prompts/method.ts`. That text is identical in every request, so it is prompt-cached.
 
 | Feature | Route | Server | Output |
 | --- | --- | --- | --- |
@@ -169,7 +175,7 @@ distilled in `src/lib/ai/method.ts`. That text is identical in every request, so
 | Feature | File | Replace with |
 | --- | --- | --- |
 | Adding prompts | `content/prompts.ts` (edited by hand) | Admin import page: AI fills the metadata, you approve |
-| Chép mẫu sample essay | `features/guided/data.ts`, `GuidedFlow.tsx` | Several tagged sample essays per prompt |
+| Chép mẫu sample essay | `features/task2/guided/data.ts`, `GuidedFlow.tsx` | Several tagged sample essays per prompt |
 | Vocab sets | `features/vocab/data.ts` | Imported sets |
 
 ## Open items carried over from the design chats

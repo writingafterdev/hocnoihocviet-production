@@ -1,8 +1,8 @@
 /** Plain-text views of the student's work, as the AI reviewers read it. */
 import type { Prompt } from '@/content/prompts';
-import { CL_SHAPE_LABEL } from '@/features/chainlab/constants';
-import { levelOf, shapeOf, sidesOf, upstreamSteps } from '@/features/chainlab/model';
-import type { Chain, Side } from '@/features/chainlab/types';
+import { CL_SHAPE_LABEL } from '@/features/task2/chainlab/constants';
+import { levelOf, shapeOf, sidesOf, upstreamSteps } from '@/features/task2/chainlab/model';
+import type { Chain, Side } from '@/features/task2/chainlab/types';
 
 const SHAPE_EN: Record<string, string> = { verdict: 'verdict (chọn phía)', cause: 'cause (nguyên nhân)', problem: 'problem (vấn đề)', planproblem: 'problem of a plan (vấn đề của kế hoạch)', effect: 'effect (ảnh hưởng)', solution: 'solution (giải pháp)' };
 

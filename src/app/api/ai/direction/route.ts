@@ -1,7 +1,7 @@
 import { findPrompt } from '@/content/prompts';
 import { directionWording } from '@/lib/ai/direction';
 import { aiReply, fail, readJson } from '@/lib/http';
-import { directionQuestion } from '@/features/essay/direction';
+import { directionQuestion } from '@/features/task2/essay/direction';
 
 /** Chọn hướng bài: { promptId } → what each mạch ý does in each direction, for that prompt (shared by every student). */
 export async function POST(request: Request) {

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { roughFrame } from '@/lib/ai/guided-essay';
-import { chunkSpans, hint, hintLetters, wordStates } from '@/features/guided/matching';
+import { chunkSpans, hint, hintLetters, wordStates } from '@/features/task2/guided/matching';
 
 test('roughFrame keeps a khung that is already rough', () => {
   assert.equal(roughFrame('When … , … to … instead of …'), 'When … , … to … instead of …');

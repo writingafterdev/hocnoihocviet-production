@@ -1,6 +1,6 @@
 /** Browser side of the fix round: check one fix, re-score after the round (see /api/ai/essay-fix). */
 import type { Prompt } from '@/content/prompts';
-import { postAi } from '../ai/request';
+import { postAi } from '../../shared/ai/request';
 import type { Chain } from '../chainlab/types';
 import { toSkeleton, type SkeletonOut } from '../desk/essay-parse';
 import { bandOf, type BandScores, type EssayReview, type EssaySection } from '../desk/scoring';

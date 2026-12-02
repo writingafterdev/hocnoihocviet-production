@@ -10,7 +10,7 @@ import { Illustration } from '@/components/brand/Illustration';
 import { NavIcon, type NavIconName } from '@/components/brand/NavIcon';
 import { AppCredits } from '@/components/shell/AppCredits';
 import { findPrompt, PROMPTS, TOPIC_ILLUSTRATION, type Prompt } from '@/content/prompts';
-import { wordCount } from '../desk/scoring';
+import { wordCount } from '../task2/desk/scoring';
 import { attemptStore, type Attempt } from '../attempts/store';
 import { attemptHref, startAttempt } from '../attempts/start';
 import { ModePickerModal } from '../library/ModePickerModal';

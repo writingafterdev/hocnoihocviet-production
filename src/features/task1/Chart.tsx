@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import type { T1Part, T1Prompt } from '@/content/task1';
-import { CL } from '../chainlab/constants';
+import { CL } from '../task2/chainlab/constants';
 import { fmt, uv } from './engine';
 
 /** How a chart lights up: `spot` keeps those cells bright and fades the rest, `isHinted` rings a cell (and shows its number).

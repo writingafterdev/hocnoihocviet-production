@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import { ProveDrill } from '@/features/prove/ProveDrill';
+import { ProveDrill } from '@/features/drill/ProveDrill';
 
 export const metadata: Metadata = { title: 'Phát triển ý · hocnoihocviet' };
 

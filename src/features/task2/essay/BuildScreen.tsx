@@ -10,7 +10,7 @@ import { CoachGrid, SidePanel } from '../coach/CoachGrid';
 import { TranslatorChat } from '../coach/TranslatorChat';
 import { primaryBtn } from '../coach/ui';
 import { useCoach, type CheckResult } from '../coach/useCoach';
-import { useStepHelp } from '../prove/StepHelp';
+import { useStepHelp } from '../../drill/StepHelp';
 import { flipped, MAX_BODIES, MOVE } from './direction';
 import { chainIn, endOf, KIND_ASK, kindOf, middleOf, newBody, questionOf, startOf, withEnds, withMiddle } from './model';
 import { Chip } from '@/components/base/badges/chip';

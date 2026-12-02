@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { TASK1_PROMPTS, type T1Prompt } from '@/content/task1';
 import { SignedOutError } from '../attempts/store';
-import { CL } from '../chainlab/constants';
+import { CL } from '../task2/chainlab/constants';
 import { Filter } from '../library/PromptLibrary';
 import { RandomCard } from '../library/RandomCard';
 import { ModePickerDialog } from '../library/ModePickerModal';

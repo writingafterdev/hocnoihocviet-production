@@ -1,7 +1,7 @@
 /** "Nộp bài": the AI scores the essay on TR / CC / LR / GRA by the official band descriptors, and every comment quotes the essay. */
 import type { Prompt } from '@/content/prompts';
-import type { Chain } from '@/features/chainlab/types';
-import { CRITERIA } from '@/features/desk/scoring';
+import type { Chain } from '@/features/task2/chainlab/types';
+import { CRITERIA } from '@/features/task2/desk/scoring';
 import { describeChains, describePrompt } from './describe';
 import { ASSESS_TASK } from './prompts/grading';
 
@@ -123,7 +123,7 @@ const essayInput = (prompt: Prompt, sections: SectionIn[], chains: Chain[], stan
 /**
  * An essay review is five AI calls: "scores" (bands, descriptor quotes, why/gap/next, summary, praise) and one per criterion (its
  * detailed comments). Each is its own request, streamed straight to the browser, which parses the reply
- * (features/desk/essay-parse.ts).
+ * (features/task2/desk/essay-parse.ts).
  */
 export function essayCall(part: string, prompt: Prompt, sections: SectionIn[], chains: Chain[], stance: string) {
   const input = essayInput(prompt, sections, chains, stance);

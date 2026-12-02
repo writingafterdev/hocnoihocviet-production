@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { mbxPrompts } from '@/content/missbacxiu';
-import { DrillHistory, type IdeaRef } from '@/features/prove/DrillHistory';
+import { DrillHistory, type IdeaRef } from '@/features/drill/DrillHistory';
 
 export const metadata: Metadata = { title: 'Mạch ý đã chứng minh · hocnoihocviet' };
 

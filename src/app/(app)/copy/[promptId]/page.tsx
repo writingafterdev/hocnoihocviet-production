@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { findPrompt, PROMPTS } from '@/content/prompts';
 import { loadSample } from '@/content/samples/load';
-import { GuidedFlow } from '@/features/guided/GuidedFlow';
+import { GuidedFlow } from '@/features/task2/guided/GuidedFlow';
 
 export const metadata: Metadata = { title: 'Chép mẫu · hocnoihocviet' };
 

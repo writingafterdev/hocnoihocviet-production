@@ -4,8 +4,8 @@ import { claimTicket, refundTicket, startTicket } from '@/lib/ai/quota';
 import { essayCall, essayWarm, type SectionIn } from '@/lib/ai/essay-review';
 import { readAiRequest } from '@/lib/ai/http';
 import { json } from '@/lib/http';
-import { CRITERIA } from '@/features/desk/scoring';
-import type { Chain } from '@/features/chainlab/types';
+import { CRITERIA } from '@/features/task2/desk/scoring';
+import type { Chain } from '@/features/task2/chainlab/types';
 
 const validSections = (s: unknown): s is SectionIn[] =>
   Array.isArray(s) && s.length >= 1 && s.length <= 12 && s.every((x) => x && typeof x.id === 'string' && typeof x.label === 'string' && typeof x.text === 'string' && x.text.length <= 8000);

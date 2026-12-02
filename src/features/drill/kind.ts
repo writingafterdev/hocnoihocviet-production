@@ -1,5 +1,5 @@
 import { KIND_LABEL, type Statement } from '@/content/statements';
-import { CL } from '../chainlab/constants';
+import { CL } from '../task2/chainlab/constants';
 
 /** A statement's type tag: its label and colours (impact splits into good and bad). Shared by the drill and the library. */
 export function kindChip(s: Pick<Statement, 'kind' | 'tone'>) {

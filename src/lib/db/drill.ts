@@ -1,6 +1,6 @@
 /** Phát triển ý attempts (drill_attempt): one row per mạch ý that passed Kiểm tra, plus the paragraph written from it. */
 import { getCloudflareContext } from '@opennextjs/cloudflare';
-import type { DrillAttempt, DrillErr } from '@/features/prove/drill-attempts';
+import type { DrillAttempt, DrillErr } from '@/features/drill/drill-attempts';
 
 const db = async () => (await getCloudflareContext({ async: true })).env.DB;
 const parse = <T,>(s: string | null, fallback: T): T => { try { return s ? (JSON.parse(s) as T) : fallback; } catch { return fallback; } };

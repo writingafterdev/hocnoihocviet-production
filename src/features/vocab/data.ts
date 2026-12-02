@@ -2,7 +2,7 @@
  * Vocabulary sets. MOCK: hand-written topics and pre-written practice paragraphs. In production,
  * sets are imported and paragraphs are generated on demand from the phrases the student ticks.
  */
-import type { GuidedSample } from '../guided/data';
+import type { GuidedSample } from '../task2/guided/data';
 
 export interface VocabItem {
   en: string;

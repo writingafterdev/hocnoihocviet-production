@@ -1,7 +1,7 @@
 import type { Prompt } from '@/content/prompts';
 import type { Statement } from '@/content/statements';
-import { directionQuestion } from '../essay/direction';
-import { bodyFromStatement, initialBodies } from '../essay/model';
+import { directionQuestion } from '../task2/essay/direction';
+import { bodyFromStatement, initialBodies } from '../task2/essay/model';
 import { attemptStore, createAttempt, modeOf, type Attempt, type WritingMode } from './store';
 
 /**

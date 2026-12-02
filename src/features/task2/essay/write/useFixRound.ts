@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { Prompt } from '@/content/prompts';
-import type { EssayState } from '../../attempts/store';
-import { AI_ERROR_TEXT, AiRequestError } from '../../ai/request';
+import type { EssayState } from '../../../attempts/store';
+import { AI_ERROR_TEXT, AiRequestError } from '../../../shared/ai/request';
 import type { Chain } from '../../chainlab/types';
 import type { EssayReview } from '../../desk/scoring';
 import { passes, type FixTask } from '../FixFlow';

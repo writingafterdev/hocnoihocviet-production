@@ -1,13 +1,13 @@
 'use client';
 
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { CL } from '../chainlab/constants';
-import { ClLabel } from '../chainlab/ui/primitives';
-import { bandText, CRITERION_STYLE } from '../desk/scoring';
-import { Clamp } from '../essay/Clamp';
-import type { FixTask } from '../essay/FixFlow';
+import { CL } from '../task2/chainlab/constants';
+import { ClLabel } from '../task2/chainlab/ui/primitives';
+import { bandText, CRITERION_STYLE } from '../task2/desk/scoring';
+import { Clamp } from '../task2/essay/Clamp';
+import type { FixTask } from '../task2/essay/FixFlow';
 import { ScanText, wordCount as scanWords } from '@/components/ui/scan-text';
-import { DoneTick, FixBody, Folded } from '../essay/InlineFix';
+import { DoneTick, FixBody, Folded } from '../task2/essay/InlineFix';
 import type { Task1Comment, Task1Crit, Task1Review } from './store';
 
 /** Sửa bài, as Task 2 does it: each comment that quotes the report opens a fix in its card (k = the comment's index). */

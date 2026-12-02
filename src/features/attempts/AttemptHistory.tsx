@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { CATEGORIES_TASK1, CATEGORIES_TASK2, findPrompt, TOPIC_ILLUSTRATION, TOPICS_TASK2 } from '@/content/prompts';
 import { findTask1Prompt, type T1Prompt } from '@/content/task1';
-import { wordCount } from '../desk/scoring';
+import { wordCount } from '../task2/desk/scoring';
 import { Filter } from '../library/PromptLibrary';
 import { Chip, dayMonth, HistoryBone, HistoryCard, HistoryHeader, HistoryLayout, primaryLink, SectionTitle, smallLink } from './HistoryUI';
 import { MODE_LABEL, ModePickerDialog, ModePickerModal } from '../library/ModePickerModal';

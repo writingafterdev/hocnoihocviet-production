@@ -7,7 +7,7 @@ import type React from 'react';
  * the essay. `reviewEssay` holds the prototype's rule-based checks, used only when the AI is not configured.
  */
 import { parseReply } from '@/lib/ai/json';
-import { AiRequestError, postAi, postAiStream } from '../ai/request';
+import { AiRequestError, postAi, postAiStream } from '../../shared/ai/request';
 import { toItems, toScores } from './essay-parse';
 import { hasVerdict } from '../chainlab/model';
 import type { Chain, PromptSpec, ReviewGroup, ReviewItem } from '../chainlab/types';

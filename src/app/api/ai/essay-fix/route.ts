@@ -2,7 +2,7 @@ import { aiFixCheck, aiRescore, type PlanTask, type RescoreTask, type Scores } f
 import type { SectionIn } from '@/lib/ai/essay-review';
 import { readAiRequest } from '@/lib/ai/http';
 import { aiReply, fail } from '@/lib/http';
-import type { Chain } from '@/features/chainlab/types';
+import type { Chain } from '@/features/task2/chainlab/types';
 
 const text = (x: unknown, max: number) => typeof x === 'string' && x.length <= max;
 const validSections = (s: unknown): s is SectionIn[] =>

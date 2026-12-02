@@ -4,8 +4,8 @@
  * the student writes the sentence themselves from the khung first, and from the meaning + first letters if stuck.
  */
 import type { Prompt } from '@/content/prompts';
-import type { Chain } from '@/features/chainlab/types';
-import { chunkSpans } from '@/features/guided/matching';
+import type { Chain } from '@/features/task2/chainlab/types';
+import { chunkSpans } from '@/features/task2/guided/matching';
 import { ask } from './ask';
 import { PLAN_BUDGET } from './budget-rules';
 import { describeChains, describePrompt } from './describe';

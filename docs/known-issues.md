@@ -16,7 +16,7 @@ The client treats a failed criterion as "no comments", which is why the cards sa
 
 **Fix (2026-10-05).** Option 1 below. Each essay part streams again, and the Worker hands the provider's stream
 to the browser untouched (`askStream`, now in `src/lib/ai/ask.ts`); the browser reads the events and builds the
-review (`src/features/desk/essay-parse.ts`). A criterion whose call still fails shows "Chưa có" with a
+review (`src/features/task2/desk/essay-parse.ts`). A criterion whose call still fails shows "Chưa có" with a
 "Thử lại" button; each part of a ticket can be claimed twice, so one retry stays within the same use.
 
 Tradeoffs: essay token counts are no longer recorded in `ai_usage` (the Worker never reads the reply); a

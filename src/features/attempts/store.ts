@@ -2,10 +2,10 @@
  * Attempts: one student's work on one prompt (chains, stance, essay, feedback).
  * Saved per signed-in user in D1 through /api/attempts; the screens only talk to `AttemptStore`.
  */
-import type { Chain } from '../chainlab/types';
-import type { CheckResult } from '../coach/useCoach';
-import type { EssayReview } from '../desk/scoring';
-import type { CheckOut } from '../essay/fix-api';
+import type { Chain } from '../task2/chainlab/types';
+import type { CheckResult } from '../task2/coach/useCoach';
+import type { EssayReview } from '../task2/desk/scoring';
+import type { CheckOut } from '../task2/essay/fix-api';
 import type { GuidedSentence } from '@/lib/ai/guided-essay';
 
 export type WritingMode = 'free' | 'guided';
@@ -50,7 +50,7 @@ export interface Attempt {
   mode: WritingMode;
   createdAt: number;
   updatedAt: number;
-  /** One chain per body paragraph, in essay order (see features/essay/model). */
+  /** One chain per body paragraph, in essay order (see features/task2/essay/model). */
   chains: Chain[];
   /** Where the essay lands, from ① Chọn hướng bài (empty otherwise); read by the essay review and the guided writer. */
   stance: string;

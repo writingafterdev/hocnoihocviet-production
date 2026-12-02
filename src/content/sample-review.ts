@@ -3,8 +3,8 @@
  * account so they can see what ② Viết bài looks like after "Nộp bài". Written by hand: a band 7 essay with
  * realistic slips, and comments that point at the essay and at steps in its chains.
  */
-import type { Chain, ReviewItem } from '@/features/chainlab/types';
-import { bandOf, draftsKey, type EssayReview } from '@/features/desk/scoring';
+import type { Chain, ReviewItem } from '@/features/task2/chainlab/types';
+import { bandOf, draftsKey, type EssayReview } from '@/features/task2/desk/scoring';
 
 export const SAMPLE_PROMPT_ID = 'cheaper-international-travel';
 

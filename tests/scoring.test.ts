@@ -1,8 +1,8 @@
 // Bands: the overall band is worked out the IELTS way, and grading replies become scores.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bandOf } from '@/features/desk/scoring';
-import { toScores } from '@/features/desk/essay-parse';
+import { bandOf } from '@/features/task2/desk/scoring';
+import { toScores } from '@/features/task2/desk/essay-parse';
 
 test('bandOf rounds the average the IELTS way (.25 up to .5, .75 up to the next band)', () => {
   assert.equal(bandOf(7, 6, 6, 6), 6.5);

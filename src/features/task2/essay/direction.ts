@@ -8,7 +8,7 @@
  */
 import type { Prompt } from '@/content/prompts';
 import type { Chain, Question, Side, Tone } from '../chainlab/types';
-import { newId } from '../attempts/store';
+import { newId } from '../../attempts/store';
 import { givenEnd, newBody } from './model';
 
 /** Most body paragraphs an essay can have (the guided plan's limit): "Thêm mạch ý" stops there. */

@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Prompt } from '@/content/prompts';
 import type { GuidedSentence } from '@/lib/ai/guided-essay';
-import { SignedOutError, type EssayState } from '../attempts/store';
-import { AI_ERROR_TEXT, AiRequestError, postAi } from '../ai/request';
+import { SignedOutError, type EssayState } from '../../attempts/store';
+import { AI_ERROR_TEXT, AiRequestError, postAi } from '../../shared/ai/request';
 import { CL } from '../chainlab/constants';
 import type { Chain } from '../chainlab/types';
 import { primaryBtn } from '../coach/ui';

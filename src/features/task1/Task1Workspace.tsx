@@ -8,9 +8,9 @@ import { WorkspaceHeader } from '@/components/shell/BrandHeader';
 import { WorkspaceBone } from '@/components/ui/page-bone';
 import { findTask1Prompt } from '@/content/task1';
 import { SignedOutError, type EssayState } from '../attempts/store';
-import { AI_ERROR_TEXT, AiRequestError, postAi } from '../ai/request';
-import { CL } from '../chainlab/constants';
-import { backLinkStyle, ClIcon } from '../chainlab/ui/primitives';
+import { AI_ERROR_TEXT, AiRequestError, postAi } from '../shared/ai/request';
+import { CL } from '../task2/chainlab/constants';
+import { backLinkStyle, ClIcon } from '../task2/chainlab/ui/primitives';
 import { Charts } from './Chart';
 import { chooseOf } from '@/content/task1-choose';
 import { deriveChoose, EMPTY_CHOOSE, type ChooseState } from './choose';
@@ -18,10 +18,10 @@ import { ChoosePanel, type ChooseStep } from './ChoosePanel';
 import { isLegacyWrite, type Task1Attempt, type Task1Review, type Task1Step } from './store';
 import { FreeColumn, FreeNotes, GuidedColumn, labelsOf, legacyBodyKeys, paragraphsOf, sectionsOf, SideColumn } from './Write';
 import { GradedEssay, GradedOutline, ReadingEssay, ReviewPanel, type Fixer } from './Review';
-import { ReviewBone } from '../essay/write/bones';
+import { ReviewBone } from '../task2/essay/write/bones';
 import { useTask1Attempt } from './useTask1Attempt';
-import type { FixTask } from '../essay/FixFlow';
-import { applyEdits, matchesFix } from '../essay/InlineFix';
+import type { FixTask } from '../task2/essay/FixFlow';
+import { applyEdits, matchesFix } from '../task2/essay/InlineFix';
 import type { Task1Comment, Task1Crit } from './store';
 
 

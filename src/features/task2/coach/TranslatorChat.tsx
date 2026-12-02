@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Illustration } from '@/components/brand/Illustration';
 import { CL } from '../chainlab/constants';
 import { ClIcon, ClLabel } from '../chainlab/ui/primitives';
-import { AI_ERROR_TEXT, AiRequestError, postAi } from '../ai/request';
+import { AI_ERROR_TEXT, AiRequestError, postAi } from '../../shared/ai/request';
 import { Chip } from '@/components/base/badges/chip';
 import { ThinkingLoader } from '@/components/ui/thinking-loader';
 import type { BankPhrase } from './useCoach';

@@ -1,8 +1,8 @@
 import { aiGuidedPlan } from '@/lib/ai/guided-essay';
 import { readAiRequest } from '@/lib/ai/http';
 import { aiReply, fail } from '@/lib/http';
-import type { Chain } from '@/features/chainlab/types';
-import { MAX_BODIES } from '@/features/essay/direction';
+import type { Chain } from '@/features/task2/chainlab/types';
+import { MAX_BODIES } from '@/features/task2/essay/direction';
 
 /** "Viết có hướng dẫn": the sample essay (or the drill's paragraph) from the student's chains, sentence by sentence. One "fix" use. */
 export async function POST(request: Request) {

@@ -3,8 +3,8 @@
 import { collapseSidebar } from '@/components/shell/AppSidebar';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Prompt } from '@/content/prompts';
-import { SignedOutError, type EssayState } from '../attempts/store';
-import { AI_ERROR_TEXT, AiRequestError } from '../ai/request';
+import { SignedOutError, type EssayState } from '../../attempts/store';
+import { AI_ERROR_TEXT, AiRequestError } from '../../shared/ai/request';
 import { CL } from '../chainlab/constants';
 import type { Chain } from '../chainlab/types';
 import { ClLabel, PromptText, toolbarBtn } from '../chainlab/ui/primitives';

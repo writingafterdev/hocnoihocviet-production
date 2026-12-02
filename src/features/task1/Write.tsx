@@ -3,11 +3,11 @@
 import { useEffect, useState } from 'react';
 import type { T1Prompt } from '@/content/task1';
 import { SignedOutError, type EssayState } from '../attempts/store';
-import { AI_ERROR_TEXT, AiRequestError, postAi } from '../ai/request';
-import { CL } from '../chainlab/constants';
-import { TranslatorChat } from '../coach/TranslatorChat';
-import type { EssaySection } from '../desk/scoring';
-import { GuidedHeader, GuidedWriter } from '../essay/GuidedWriter';
+import { AI_ERROR_TEXT, AiRequestError, postAi } from '../shared/ai/request';
+import { CL } from '../task2/chainlab/constants';
+import { TranslatorChat } from '../task2/coach/TranslatorChat';
+import type { EssaySection } from '../task2/desk/scoring';
+import { GuidedHeader, GuidedWriter } from '../task2/essay/GuidedWriter';
 import type { GuidedSentence } from '@/lib/ai/guided-essay';
 
 const words = (t: string) => (t.trim() ? t.trim().split(/\s+/).length : 0);

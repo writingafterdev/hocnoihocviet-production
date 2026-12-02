@@ -19,7 +19,7 @@ export const limitsFor = (userId: string): Record<AiKind, number> =>
 export const TIMEOUT_MS: Record<AiKind, number> = { chain: 95_000, hint: 70_000, essay: 150_000, fix: 120_000, translate: 45_000, vocab: 95_000 };
 /**
  * With both Gemini keys and a paid key set, how long the free Gemini models get before the paid route answers instead
- * (free + paid stays under the browser's wait, features/ai/request.ts). From production (ai_model_use, Nov 2026):
+ * (free + paid stays under the browser's wait, features/shared/ai/request.ts). From production (ai_model_use, Nov 2026):
  * 3 Flash answers in about 10 s on average, so these leave room for a second model when the first is used up or stuck.
  */
 export const FREE_MS: Record<AiKind, number> = { chain: 60_000, hint: 15_000, essay: 120_000, fix: 90_000, translate: 20_000, vocab: 40_000 };

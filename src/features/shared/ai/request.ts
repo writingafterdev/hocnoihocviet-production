@@ -1,5 +1,5 @@
 /** Client side of the AI routes (/api/ai/*). */
-import { SignedOutError } from '../attempts/store';
+import { SignedOutError } from '../../attempts/store';
 
 export type AiErrorCode = 'not_configured' | 'limit' | 'refused' | 'bad_output' | 'upstream' | 'network' | 'invalid' | 'timeout';
 

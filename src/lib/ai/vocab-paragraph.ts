@@ -2,7 +2,7 @@
  * "Tạo đoạn mẫu" in Vocab: a short paragraph that uses exactly the phrases the student ticked.
  * Phrases come only from the app's own vocab sets (checked by the route), so there is no free text to inject.
  */
-import type { GuidedSample } from '@/features/guided/data';
+import type { GuidedSample } from '@/features/task2/guided/data';
 import type { VocabSkill, VocabTopic } from '@/features/vocab/data';
 import { AiError } from './errors';
 import { ask } from './ask';
