@@ -167,7 +167,7 @@ export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel =
   const prev = seg && cur > 0 && flat[cur - 1].pi === seg.pi ? flat[cur - 1] : null;
   const hook = seg?.marks?.l && prev?.change ? { word: seg.marks.l, from: prev.change } : null;
   const card = { borderRadius: 12, border: '1px solid ' + CL.border, background: '#fff' };
-  const ghostBtn: React.CSSProperties = { height: 36, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '0 12px', borderRadius: 10, border: '1px solid ' + CL.ink2, background: '#fff', fontFamily: CL.sans, fontSize: 13, fontWeight: 500, color: CL.ink8 };
+  const ghostBtn: React.CSSProperties = { height: 36, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '0 12px', borderRadius: 8, border: '1px solid ' + CL.ink2, background: '#fff', fontFamily: CL.sans, fontSize: 14, fontWeight: 500, color: CL.ink8 };
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', maxWidth: 1560, margin: '0 auto', padding: '24px 32px 24px' }}>
@@ -212,7 +212,7 @@ export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel =
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginTop: 4 }}>
                 <button type="button" className="cl-btn" disabled={look === 0} onClick={() => setLook((l) => Math.max(0, (l ?? 1) - 1))} style={{ ...ghostBtn, opacity: look === 0 ? 0.4 : 1 }}><ClIcon name="left" size={14} />Câu trước</button>
                 <button type="button" className="cl-btn" onClick={() => setLook((l) => (l === null || l + 1 >= cur ? null : l + 1))} style={ghostBtn}>Câu sau</button>
-                <button type="button" className="cl-btn cl-primary" onClick={() => setLook(null)} style={{ marginLeft: 'auto', height: 40, borderRadius: 10, color: '#fff', fontFamily: CL.sans, fontSize: 13, fontWeight: 600, padding: '0 20px' }}>{done ? 'Đóng' : 'Về câu đang viết'}</button>
+                <button type="button" className="cl-btn cl-primary" onClick={() => setLook(null)} style={{ marginLeft: 'auto', height: 36, borderRadius: 8, color: '#fff', fontFamily: CL.sans, fontSize: 14, fontWeight: 500, padding: '0 14px' }}>{done ? 'Đóng' : 'Về câu đang viết'}</button>
               </div>
             </section>
           ) : done ? (
@@ -220,8 +220,8 @@ export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel =
               <ClLabel color={CL.ink}>Xong bài</ClLabel>
               <p style={{ margin: 0, fontFamily: CL.sans, fontSize: 14, lineHeight: 1.6, color: CL.ink7 }}>Bạn đã viết lại đủ {flat.length} câu{shown.length ? ', có ' + shown.length + ' câu xem đáp án' : ''}. {flat.some((x) => x.vocab) ? 'Đọc lại đoạn văn bên trái, để ý các cụm từ được tô màu.' : 'Đọc lại bài bên trái, để ý mỗi câu đang làm việc gì qua các chip.'}</p>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                {onNext && <button type="button" className="cl-btn cl-primary" onClick={onNext} style={{ height: 40, borderRadius: 10, color: '#fff', fontFamily: CL.sans, fontSize: 13, fontWeight: 600, padding: '0 20px' }}>{nextLabel || 'Tiếp'}</button>}
-                <button type="button" className="cl-btn" onClick={restart} style={{ height: 40, borderRadius: 10, border: '1px solid ' + CL.ink2, background: onNext ? '#fff' : CL.ink, color: onNext ? CL.ink : '#fff', fontFamily: CL.sans, fontSize: 13, fontWeight: 600, padding: '0 20px' }}>Làm lại từ đầu</button>
+                {onNext && <button type="button" className="cl-btn cl-primary" onClick={onNext} style={{ height: 36, borderRadius: 8, color: '#fff', fontFamily: CL.sans, fontSize: 14, fontWeight: 500, padding: '0 14px' }}>{nextLabel || 'Tiếp'}</button>}
+                <button type="button" className="cl-btn" onClick={restart} style={{ height: 36, borderRadius: 8, border: '1px solid ' + CL.ink2, background: onNext ? '#fff' : CL.ink, color: onNext ? CL.ink : '#fff', fontFamily: CL.sans, fontSize: 14, fontWeight: 500, padding: '0 14px' }}>Làm lại từ đầu</button>
               </div>
             </section>
           ) : (
@@ -256,7 +256,7 @@ export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel =
                   <button type="button" className="cl-btn cl-link" onClick={() => setShowAll(!showAll)} style={{ fontFamily: CL.sans, fontSize: 12, fontWeight: 600, color: CL.ink5, padding: '6px 4px' }}>{showAll ? 'Ẩn đáp án' : 'Hiện đáp án'}</button>
                   {showAll && !all && <button type="button" className="cl-btn cl-link" onClick={() => next(true)} style={{ fontFamily: CL.sans, fontSize: 12, fontWeight: 600, color: CL.ink5, padding: '6px 4px' }}>Bỏ qua câu này</button>}
                   <span style={{ marginLeft: 'auto', fontFamily: CL.sans, fontSize: 11, color: CL.ink4 }}>Enter để nộp</span>
-                  <button type="button" className="cl-btn cl-primary" onClick={submit} style={{ height: 40, borderRadius: 10, color: '#fff', fontFamily: CL.sans, fontSize: 13, fontWeight: 600, padding: '0 20px', opacity: all ? 1 : 0.4 }}>Câu tiếp</button>
+                  <button type="button" className="cl-btn cl-primary" onClick={submit} style={{ height: 36, borderRadius: 8, color: '#fff', fontFamily: CL.sans, fontSize: 14, fontWeight: 500, padding: '0 14px', opacity: all ? 1 : 0.4 }}>Câu tiếp</button>
                 </div>
               </section>
 
