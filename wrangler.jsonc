@@ -21,6 +21,12 @@
   "placement": { "region": "gcp:asia-southeast1" },
   // Keep variables set in the dashboard when deploying from git (otherwise plain-text ones are wiped).
   "keep_vars": true,
+  // The main AI route: Claude Haiku through OpenRouter (ANTHROPIC_API_KEY holds the OpenRouter key). These replace the
+  // dashboard's old Model Studio values (qwen3.8-flash) on deploy.
+  "vars": {
+    "AI_BASE_URL": "https://openrouter.ai/api",
+    "AI_MODEL": "anthropic/claude-haiku-5.5"
+  },
   "d1_databases": [
     {
       "binding": "DB",
