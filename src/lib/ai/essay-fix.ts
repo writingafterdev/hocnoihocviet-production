@@ -5,12 +5,13 @@
  */
 import type { Prompt } from '@/content/prompts';
 import type { Chain } from '@/features/chainlab/types';
-import { ask } from './claude';
+import { ask } from './ask';
 import { FIXCHECK_BUDGET, RESCORE_BUDGET } from './budget-rules';
 import { describePrompt } from './describe';
 import type { SectionIn } from './essay-review';
 import { SKELETON, SKELETON_TASK } from './essay-review';
-import { RESCORE_TASK, TERMS } from './prompts';
+import { RESCORE_TASK } from './prompts/grading';
+import { TERMS } from './prompts/method';
 
 export interface PlanTask { sectionId: string; criterion: 'tr' | 'cc'; quote: string; title: string; ask: string[]; starter: string; aim: string; model?: string; vi?: string; why?: string; how?: string }
 export interface CheckOut { solved: boolean; reply: string; ask: string }

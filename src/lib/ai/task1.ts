@@ -7,7 +7,7 @@ import type { T1Prompt } from '@/content/task1';
 import { hintsOf, judge, type Row } from '@/features/task1/engine';
 import type { Task1Review } from '@/features/task1/store';
 import { chooseOf } from '@/content/task1-choose';
-import { ask } from './claude';
+import { ask } from './ask';
 import { FIXCHECK_BUDGET, RESCORE_BUDGET, TASK1_PLAN_BUDGET } from './budget-rules';
 import { CHUNKS_FIELD, CHUNKS_SCHEMA, cleanChunks, FRAME_FIELD, roughFrame, type GuidedSentence } from './guided-essay';
 

@@ -1,5 +1,5 @@
 import { aiStepVocab } from '@/lib/ai/chain-coach';
-import { aiErrorResponse } from '@/lib/ai/claude';
+import { aiErrorResponse } from '@/lib/ai/errors';
 import { readCoachRequest } from '@/lib/ai/coach-http';
 
 /** Quick drill, "Gợi ý từ vựng" on one step. */

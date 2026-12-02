@@ -6,11 +6,11 @@
  * A chain is read as positions: 0 = starting point, 1…n = the student's middle steps, n+1 = ending point.
  */
 import type { Prompt } from '@/content/prompts';
-import { ask } from './claude';
+import { ask } from './ask';
 import { CHECK_BUDGET, NOTE_BUDGET, RECHECK_BUDGET } from './budget-rules';
 import { describePrompt } from './describe';
-import { BANK_TASK, CHECK_TASK, HINT_TASK } from './prompts';
-import { CHAIN_RECHECK_TASK, NOTE_CHECK_TASK, STEP_SCAN_TASK, STEP_VOCAB_TASK } from './prompts-drill';
+import { BANK_TASK, CHECK_TASK, HINT_TASK } from './prompts/coach';
+import { CHAIN_RECHECK_TASK, NOTE_CHECK_TASK, STEP_SCAN_TASK, STEP_VOCAB_TASK } from './prompts/drill';
 
 const PHRASES_SCHEMA = { type: 'array', items: { type: 'object', additionalProperties: false, required: ['en', 'vi'], properties: { en: { type: 'string' }, vi: { type: 'string' } } } };
 const cleanPhrases = (xs: unknown, max: number): { en: string; vi: string }[] => {

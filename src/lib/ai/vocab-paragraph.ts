@@ -4,7 +4,8 @@
  */
 import type { GuidedSample } from '@/features/guided/data';
 import type { VocabSkill, VocabTopic } from '@/features/vocab/data';
-import { AiError, ask } from './claude';
+import { AiError } from './errors';
+import { ask } from './ask';
 
 const KIND: Record<VocabSkill['id'], string> = {
   task2: 'one body paragraph of an IELTS Writing Task 2 essay (about 90–130 words) that argues one clear point: a topic sentence, then a cause-and-effect chain with no missing steps, and a sentence that links back to the point. Formal written register.',

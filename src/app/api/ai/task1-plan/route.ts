@@ -1,6 +1,6 @@
 import { findTask1Prompt } from '@/content/task1';
 import { getAdmin, notFound } from '@/lib/admin';
-import { aiErrorResponse, AiError } from '@/lib/ai/claude';
+import { aiErrorResponse, AiError } from '@/lib/ai/errors';
 import { aiTask1Plan, aiTask1PlanFromOutline, type Task1Outline, type Task1Plan } from '@/lib/ai/task1';
 import type { Row } from '@/features/task1/engine';
 

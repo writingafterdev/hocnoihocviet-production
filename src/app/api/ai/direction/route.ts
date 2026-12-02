@@ -1,6 +1,6 @@
 import { findPrompt } from '@/content/prompts';
 import { getUser } from '@/lib/auth';
-import { aiErrorResponse } from '@/lib/ai/claude';
+import { aiErrorResponse } from '@/lib/ai/errors';
 import { directionWording } from '@/lib/ai/direction';
 import { directionQuestion } from '@/features/essay/direction';
 

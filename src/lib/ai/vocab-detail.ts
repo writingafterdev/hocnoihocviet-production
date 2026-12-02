@@ -3,7 +3,7 @@
  * for a phrase the student saved from the translator. The phrase and meaning are untrusted text: they sit between
  * per-request random markers and the reply is a fixed JSON shape that is clamped on the server.
  */
-import { ask } from './claude';
+import { ask } from './ask';
 import type { VocabSkillId } from '../vocab-topics';
 
 export interface VocabDetail { ipa: string; pos: string; deep: string; colls: string[]; ex: string[] }

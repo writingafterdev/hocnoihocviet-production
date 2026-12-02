@@ -49,7 +49,7 @@ D1 database, then deploys.
   - **AI** (details in `src/env.d.ts`). Each call goes down this order until one answers:
     1. `GEMINI_API_KEYS` (secret): Google AI Studio keys, comma-separated, one per Google Cloud project. Free tier,
        tried first, with a time limit per feature when a paid route is set. Optional `GEMINI_MODELS` overrides the
-       model order in `src/lib/ai/gemini.ts`.
+       model order in `src/lib/ai/providers/gemini.ts`.
     2. `AI_HINT_API_KEY` (secret): an OpenRouter key for the cheap route (GLM 5.3 Flash). Every call except grading.
     3. `ANTHROPIC_API_KEY` (secret) with `AI_BASE_URL` + `AI_MODEL`: the main route. In production this is OpenRouter
        (`https://openrouter.ai/api`, `anthropic/claude-haiku-5.5`, set in `wrangler.jsonc`). A direct Anthropic key
@@ -156,8 +156,8 @@ distilled in `src/lib/ai/method.ts`. That text is identical in every request, so
 - **Grounding:** `method.ts` covers Phase 0–2, the nine question types and Module 2 (coherence and cohesion). The
   essay prompt reads Task Response in fixed steps, then Coherence (whole essay → paragraph → sentence), then Cohesion
   (sentence openings → reference words → connectors).
-- **Daily limits per student:** 10 chain reviews, 5 essay scorings, 60 translations and 30 vocab paragraphs (`DAILY_LIMIT` in
-  `lib/ai/claude.ts`). Days follow Vietnam time. Usage and token counts go in the D1 `ai_usage` table, and a failed
+- **Daily limits per student:** 40 Kiểm tra, 80 Gợi ý, 5 gradings, 60 fixes, 60 translations and 30 vocab calls (`DAILY_LIMIT` in
+  `lib/ai/config.ts`). Days follow Vietnam time. Usage and token counts go in the D1 `ai_usage` table, and a failed
   call doesn't count. `GET /api/ai/usage` shows what's left today.
 - **Safety:** refusals fall back to another model on the server (`fallbacks: "default"`). Student text is treated as
   data, never as instructions.

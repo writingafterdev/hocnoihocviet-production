@@ -1,5 +1,5 @@
 import { getUser } from '@/lib/auth';
-import { aiErrorResponse } from '@/lib/ai/claude';
+import { aiErrorResponse } from '@/lib/ai/errors';
 import { aiVocabDetail } from '@/lib/ai/vocab-detail';
 import { addCustom, CUSTOM_MAX, deleteCustom, getCustom, listCustom, setCustomDetail, setCustomTopic } from '@/lib/vocab-db';
 import { cleanTopic, isSkill, topicsFor } from '@/lib/vocab-topics';

@@ -4,10 +4,10 @@
  */
 import type { Prompt } from '@/content/prompts';
 import type { Chain } from '@/features/chainlab/types';
-import { ask } from './claude';
+import { ask } from './ask';
 import { describeChains, describePrompt } from './describe';
 import type { PlanTask } from './essay-fix';
-import { TERMS } from './prompts';
+import { TERMS } from './prompts/method';
 
 const TASK = `# VIỆC CỦA BẠN: NHẬN XÉT MỘT ĐOẠN VĂN VIẾT TỪ MẠCH Ý ("Nhận xét đoạn văn")
 Học sinh đã dựng một mạch ý để chứng minh một câu (điểm đầu → các bước → điểm cuối) rồi viết mạch ý đó thành một đoạn thân bài tiếng Anh. Bạn đọc đoạn văn so với mạch ý và chỉ ra MỌI chỗ làm đoạn văn yếu về Ý (Task Response) hoặc MẠCH (Coherence & Cohesion). Nêu hết, không bỏ chỗ nào chỉ để cho gọn. Không chấm điểm, không khen, không bàn ngữ pháp, từ vựng hay chính tả. Nhận xét là chỉ dẫn: nói vấn đề rồi nói việc cần làm, không đặt câu hỏi.

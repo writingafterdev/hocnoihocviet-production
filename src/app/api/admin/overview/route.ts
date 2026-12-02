@@ -2,8 +2,8 @@ import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { CATEGORIES_TASK2, PROMPTS } from '@/content/prompts';
 import { SAMPLE_IDS } from '@/content/samples';
 import { getAdmin, notFound } from '@/lib/admin';
-import { DAILY_LIMIT, MODEL, vnDay, type AiKind } from '@/lib/ai/claude';
-import { geminiKeys, geminiModels } from '@/lib/ai/gemini';
+import { DAILY_LIMIT, MODEL, vnDay, type AiKind } from '@/lib/ai/config';
+import { geminiKeys, geminiModels } from '@/lib/ai/providers/gemini';
 
 const KINDS = Object.keys(DAILY_LIMIT) as AiKind[];
 const json = (body: unknown) => Response.json(body, { headers: { 'Cache-Control': 'no-store' } });

@@ -1,6 +1,6 @@
 import { findTask1Prompt } from '@/content/task1';
 import { getAdmin, notFound } from '@/lib/admin';
-import { aiErrorResponse, AiError } from '@/lib/ai/claude';
+import { aiErrorResponse, AiError } from '@/lib/ai/errors';
 import { aiTask1Review } from '@/lib/ai/task1';
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });

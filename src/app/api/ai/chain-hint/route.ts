@@ -1,5 +1,5 @@
 import { aiChainHint } from '@/lib/ai/chain-coach';
-import { aiErrorResponse } from '@/lib/ai/claude';
+import { aiErrorResponse } from '@/lib/ai/errors';
 import { readCoachRequest } from '@/lib/ai/coach-http';
 
 /** "Bí? Gợi ý": one open question towards the next step. */

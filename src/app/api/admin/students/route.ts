@@ -1,6 +1,6 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { getAdmin, maskEmail, notFound } from '@/lib/admin';
-import { DAILY_LIMIT, vnDay } from '@/lib/ai/claude';
+import { DAILY_LIMIT, vnDay } from '@/lib/ai/config';
 
 const json = (body: unknown) => Response.json(body, { headers: { 'Cache-Control': 'no-store' } });
 

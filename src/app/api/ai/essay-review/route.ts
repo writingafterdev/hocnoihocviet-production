@@ -1,4 +1,6 @@
-import { aiErrorResponse, AiError, askStream, claimTicket, refundTicket, startTicket, warmCache } from '@/lib/ai/claude';
+import { aiErrorResponse, AiError } from '@/lib/ai/errors';
+import { askStream, warmCache } from '@/lib/ai/ask';
+import { claimTicket, refundTicket, startTicket } from '@/lib/ai/quota';
 import { essayCall, essayWarm, type SectionIn } from '@/lib/ai/essay-review';
 import { readAiRequest } from '@/lib/ai/http';
 import { CRITERIA } from '@/features/desk/scoring';

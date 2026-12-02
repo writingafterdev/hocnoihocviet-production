@@ -1,7 +1,7 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { getAdmin, notFound } from '@/lib/admin';
-import { vnDay } from '@/lib/ai/claude';
-import { geminiKeys, geminiModels, keyTail, keyUse, modelUse, probeKeys, probeModels } from '@/lib/ai/gemini';
+import { vnDay } from '@/lib/ai/config';
+import { geminiKeys, geminiModels, keyTail, keyUse, modelUse, probeKeys, probeModels } from '@/lib/ai/providers/gemini';
 
 const json = (body: unknown) => Response.json(body, { headers: { 'Cache-Control': 'no-store' } });
 

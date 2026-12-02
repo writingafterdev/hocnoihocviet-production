@@ -15,7 +15,7 @@ time; a criterion's full comment list is long and doesn't. (Before the fix, stre
 The client treats a failed criterion as "no comments", which is why the cards say "Ổn" with low scores.
 
 **Fix (2026-10-05).** Option 1 below. Each essay part streams again, and the Worker hands the provider's stream
-to the browser untouched (`askStream` in `src/lib/ai/claude.ts`); the browser reads the events and builds the
+to the browser untouched (`askStream`, now in `src/lib/ai/ask.ts`); the browser reads the events and builds the
 review (`src/features/desk/essay-parse.ts`). A criterion whose call still fails shows "Chưa có" with a
 "Thử lại" button; each part of a ticket can be claimed twice, so one retry stays within the same use.
 

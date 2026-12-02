@@ -1,4 +1,4 @@
-import { TERMS } from './prompts';
+import { TERMS } from './method';
 /** Prompts for the quick drill's per-step help (Phát triển ý). */
 
 /** "Gợi ý" on one step: a guiding question and phrases for the step being written, never the step itself. */

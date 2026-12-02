@@ -1,4 +1,4 @@
-import { geminiKeys, geminiModels } from '@/lib/ai/gemini';
+import { geminiKeys, geminiModels } from '@/lib/ai/providers/gemini';
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 
 /**

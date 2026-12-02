@@ -1,5 +1,5 @@
 import { aiNoteCheck, type ChainNote } from '@/lib/ai/chain-coach';
-import { aiErrorResponse } from '@/lib/ai/claude';
+import { aiErrorResponse } from '@/lib/ai/errors';
 import { readCoachRequest } from '@/lib/ai/coach-http';
 
 function readNote(x: unknown): ChainNote | null {

@@ -1,4 +1,4 @@
-import { aiErrorResponse, AiError } from '@/lib/ai/claude';
+import { aiErrorResponse, AiError } from '@/lib/ai/errors';
 import { aiFixCheck, aiRescore, type PlanTask, type RescoreTask, type Scores } from '@/lib/ai/essay-fix';
 import type { SectionIn } from '@/lib/ai/essay-review';
 import { readAiRequest } from '@/lib/ai/http';

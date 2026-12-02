@@ -1,9 +1,9 @@
 /**
- * Extra rules sent only to the cheap model (GLM 5.3 Flash, see budgetAsk in claude.ts) on top of each feature's own task.
+ * Extra rules sent only to the cheap model (GLM 5.3 Flash, see budgetAsk in providers/glm.ts) on top of each feature's own task.
  * Tested on 3/12/2026 against the same inputs as Haiku: without them GLM passed weak mạch ý, missed a chain arguing the
  * opposite tone and kept content words in the khung. The khung is also cut down in code (roughFrame) for every model.
  */
-import type { Budget } from './claude';
+import type { Budget } from './providers/glm';
 
 const plans = (o: unknown) => (Array.isArray((o as { sentences?: unknown })?.sentences) && (o as { sentences: unknown[] }).sentences.length ? '' : 'no sentences');
 

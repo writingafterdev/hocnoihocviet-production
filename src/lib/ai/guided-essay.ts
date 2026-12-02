@@ -6,10 +6,10 @@
 import type { Prompt } from '@/content/prompts';
 import type { Chain } from '@/features/chainlab/types';
 import { chunkSpans } from '@/features/guided/matching';
-import { ask } from './claude';
+import { ask } from './ask';
 import { PLAN_BUDGET } from './budget-rules';
 import { describeChains, describePrompt } from './describe';
-import { TERMS } from './prompts';
+import { TERMS } from './prompts/method';
 
 /** `frame`: the rough khung (only the joining words, "…" for the rest). Older plans may hold a detailed frame with [S]-style slots. */
 /** `chunks`: the meaning in pieces, in Vietnamese reading order, each with the English it stands for (missing on older plans). */

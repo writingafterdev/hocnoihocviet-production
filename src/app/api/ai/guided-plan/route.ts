@@ -1,4 +1,4 @@
-import { aiErrorResponse, AiError } from '@/lib/ai/claude';
+import { aiErrorResponse, AiError } from '@/lib/ai/errors';
 import { aiGuidedPlan } from '@/lib/ai/guided-essay';
 import { readAiRequest } from '@/lib/ai/http';
 import type { Chain } from '@/features/chainlab/types';

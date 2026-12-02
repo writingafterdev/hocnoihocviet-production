@@ -1,4 +1,4 @@
-import { aiErrorResponse } from '@/lib/ai/claude';
+import { aiErrorResponse } from '@/lib/ai/errors';
 import { aiTranslate, MAX_CHARS, type Direction } from '@/lib/ai/translate';
 import { getUser } from '@/lib/auth';
 import { isSkill } from '@/lib/vocab-topics';

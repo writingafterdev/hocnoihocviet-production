@@ -1,4 +1,6 @@
-import { aiConfigured, limitsFor, remaining } from '@/lib/ai/claude';
+import { aiConfigured } from '@/lib/ai/env';
+import { limitsFor } from '@/lib/ai/config';
+import { remaining } from '@/lib/ai/quota';
 import { getUser } from '@/lib/auth';
 
 /** Today's remaining AI uses for the signed-in student. */

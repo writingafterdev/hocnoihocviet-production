@@ -1,5 +1,5 @@
 import { aiChainCheck, type PrevCheck } from '@/lib/ai/chain-coach';
-import { aiErrorResponse } from '@/lib/ai/claude';
+import { aiErrorResponse } from '@/lib/ai/errors';
 import { readCoachRequest } from '@/lib/ai/coach-http';
 
 /** The last check's steps and notes, when the browser sends them with "Kiểm tra lại"; anything malformed is ignored. */

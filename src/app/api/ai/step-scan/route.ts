@@ -1,5 +1,5 @@
 import { aiStepScan } from '@/lib/ai/chain-coach';
-import { aiErrorResponse } from '@/lib/ai/claude';
+import { aiErrorResponse } from '@/lib/ai/errors';
 import { readCoachRequest } from '@/lib/ai/coach-http';
 
 /** Quick drill, after Enter on a step: phrases used, better wording, the next question. */

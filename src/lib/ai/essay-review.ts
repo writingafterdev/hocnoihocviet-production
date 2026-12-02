@@ -3,7 +3,7 @@ import type { Prompt } from '@/content/prompts';
 import type { Chain } from '@/features/chainlab/types';
 import { CRITERIA } from '@/features/desk/scoring';
 import { describeChains, describePrompt } from './describe';
-import { ASSESS_TASK } from './prompts';
+import { ASSESS_TASK } from './prompts/grading';
 
 export interface SectionIn { id: string; label: string; text: string }
 

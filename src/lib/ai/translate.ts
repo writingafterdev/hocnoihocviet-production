@@ -7,7 +7,8 @@
  * - the reply is a JSON object with `translation` and a `topic` (one of a fixed list, checked on the server)
  * - short input limit, and replies much longer than the input are rejected (a sign it answered instead of translating)
  */
-import { AiError, ask } from './claude';
+import { AiError } from './errors';
+import { ask } from './ask';
 import { cleanTopic, topicsFor, type VocabSkillId } from '../vocab-topics';
 
 export type Direction = 'vi-en' | 'en-vi';

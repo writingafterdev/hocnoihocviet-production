@@ -1,5 +1,5 @@
 import { aiVocabBank } from '@/lib/ai/chain-coach';
-import { aiErrorResponse } from '@/lib/ai/claude';
+import { aiErrorResponse } from '@/lib/ai/errors';
 import { readCoachRequest } from '@/lib/ai/coach-http';
 
 /** "Từ vựng cho chuỗi này": English phrases for a whole chain, from its start and end points. */

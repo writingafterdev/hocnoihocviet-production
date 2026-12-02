@@ -6,9 +6,9 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import type { Prompt } from '@/content/prompts';
 import { directionQuestion, routeNames, WAYS, type DirectionWording, type MoveWording } from '@/features/essay/direction';
-import { ask } from './claude';
+import { ask } from './ask';
 import { describePrompt } from './describe';
-import { TERMS } from './prompts';
+import { TERMS } from './prompts/method';
 
 /** One way: b1…bN (N = its number of moves), end, more. */
 const MOVES = (n: number) => {

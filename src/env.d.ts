@@ -39,11 +39,11 @@ interface CloudflareEnv {
   AI_HINT_PROVIDERS?: string;
   /** Optional: OpenAI-compatible base URL for that route. Unset = https://openrouter.ai/api/v1. */
   AI_HINT_BASE_URL?: string;
-  /** Google AI Studio key(s), comma-separated: when set, every AI call tries Gemini's free tier first (src/lib/ai/gemini.ts). Each Google Cloud project has its own allowance, so use one key per project. With ANTHROPIC_API_KEY set too, a call Gemini can't answer in time goes to that provider. */
+  /** Google AI Studio key(s), comma-separated: when set, every AI call tries Gemini's free tier first (src/lib/ai/providers/gemini.ts). Each Google Cloud project has its own allowance, so use one key per project. With ANTHROPIC_API_KEY set too, a call Gemini can't answer in time goes to that provider. */
   GEMINI_API_KEYS?: string;
   /** Same as GEMINI_API_KEYS, for a single key. */
   GEMINI_API_KEY?: string;
-  /** Optional: Gemini model ids to rotate through, comma-separated, in order. Unset = the list in gemini.ts. */
+  /** Optional: Gemini model ids to rotate through, comma-separated, in order. Unset = the list in src/lib/ai/providers/gemini.ts. */
   GEMINI_MODELS?: string;
   /** Comma-separated emails that can open /admin. Unset = nobody. */
   ADMIN_EMAILS?: string;

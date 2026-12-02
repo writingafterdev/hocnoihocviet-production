@@ -1,5 +1,5 @@
 import { VB_SKILLS } from '@/features/vocab/data';
-import { aiErrorResponse } from '@/lib/ai/claude';
+import { aiErrorResponse } from '@/lib/ai/errors';
 import { aiVocabParagraph } from '@/lib/ai/vocab-paragraph';
 import { getUser } from '@/lib/auth';
 
