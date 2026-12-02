@@ -46,7 +46,7 @@ interface Out { prompt: string; sentences: { en: string; vi: string; uses: strin
 
 export async function aiVocabParagraph(userId: string, skill: VocabSkill, topic: VocabTopic | null, phrases: string[]): Promise<GuidedSample> {
   const out = await ask<Out>({
-    userId, kind: 'vocab', task: TASK(skill, topic), schema: SCHEMA, effort: 'low', maxTokens: 6000, grounded: false,
+    userId, kind: 'vocab', task: TASK(skill, topic), schema: SCHEMA, effort: 'low', maxTokens: 6000, grounded: false, budget: true,
     input: 'Ticked phrases (use every one):\n' + phrases.map((p) => '- ' + p).join('\n'),
   });
   const covered = new Set<string>();

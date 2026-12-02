@@ -7,6 +7,7 @@ import type { Prompt } from '@/content/prompts';
 import type { Chain } from '@/features/chainlab/types';
 import { chunkSpans } from '@/features/guided/matching';
 import { ask } from './claude';
+import { PLAN_BUDGET } from './budget-rules';
 import { describeChains, describePrompt } from './describe';
 import { TERMS } from './prompts';
 
@@ -24,6 +25,33 @@ export const CHUNKS_SCHEMA = { type: 'array', items: { type: 'object', additiona
 export function cleanChunks(raw: unknown, en: string): GuidedChunk[] | undefined {
   const list = (Array.isArray(raw) ? raw : []).map((r) => { const x = (r || {}) as Record<string, unknown>; return { en: String(x.en ?? '').trim().slice(0, 300), vi: String(x.vi ?? '').trim().slice(0, 300) }; }).filter((c) => c.en && c.vi);
   return list.length >= 2 && chunkSpans(en, list) ? list : undefined;
+}
+
+const OPENERS = ['not only', 'as a result', 'in the long run', 'this means that', 'on the other hand', 'in addition', 'in contrast', 'even though', 'for example', 'instead of', 'as well as', 'there is no doubt that'];
+const JOINERS = new Set(['which', 'who', 'whose', 'where', 'while', 'whereas', 'and', 'but', 'or', 'so', 'because', 'since', 'although', 'though', 'if', 'unless', 'when', 'once', 'until', 'to', 'by', 'instead', 'than', 'rather', 'also', 'not', 'only', 'as', 'that', 'however', 'therefore', 'overall', 'meanwhile', 'moreover', 'furthermore', 'yet', 'whether', 'before', 'after']);
+const letters = (w: string) => /[a-z]/i.test(w);
+/**
+ * Makes a khung as rough as FRAME_FIELD asks: at most 5 fixed words, all of them joining words, the rest "…". A khung that
+ * already follows the rule is returned as is; one that keeps content words (cheaper models do) is cut down: an opening
+ * phrase from OPENERS stays, then only words in JOINERS, then nothing past the fifth fixed word.
+ */
+export function roughFrame(frame: string): string {
+  const f = frame.replace(/\.\.\./g, '…').trim();
+  const words = f.split(/\s+/).filter(Boolean);
+  if (f.includes('…') && words.filter(letters).length <= 5) return f;
+  const tokens = f.replace(/([,.;:])/g, ' $1 ').split(/\s+/).filter(Boolean);
+  const low = tokens.map((t) => t.toLowerCase());
+  const opener = OPENERS.find((o) => low.slice(0, o.split(' ').length).join(' ') === o);
+  const head = opener ? opener.split(' ').length : 0;
+  let kept = 0;
+  const out = tokens.map((t, i) => {
+    if (!letters(t)) return t === '…' ? '…' : t;
+    const keep = i < head || JOINERS.has(low[i]) || (low[i] === 'of' && low[i - 1] === 'instead');
+    if (!keep || kept >= 5) return '…';
+    kept++;
+    return t;
+  });
+  return out.join(' ').replace(/…(\s*…)+/g, '…').replace(/\s+([,.;:])/g, ' $1').replace(/([,;:])(\s*[,;:])+/g, '$1').replace(/^\s*[,;:]\s*/, '').trim() || '…';
 }
 
 /** The frame field, shared by Task 1 and Task 2 plans: deliberately rough, so the student writes the sentence themselves. */
@@ -78,7 +106,7 @@ const SCHEMA = {
 /** The whole essay from the chains, or (`sentence` given) one paragraph proving that sentence from a single chain. */
 export async function aiGuidedPlan(userId: string, prompt: Prompt, chains: Chain[], sentence?: string, stance = ''): Promise<GuidedSentence[]> {
   const out = await ask<{ sentences: unknown }>({
-    userId, kind: 'fix', task: (sentence ? PARAGRAPH_HEAD : ESSAY_HEAD) + FIELDS, schema: SCHEMA, effort: 'low', maxTokens: sentence ? 8000 : 16000,
+    userId, kind: 'fix', task: (sentence ? PARAGRAPH_HEAD : ESSAY_HEAD) + FIELDS, schema: SCHEMA, effort: 'low', maxTokens: sentence ? 8000 : 16000, budget: PLAN_BUDGET,
     input: describePrompt(prompt) + '\n\n' + describeChains(prompt, chains, stance) + (sentence ? '\n\nCÂU CHỦ ĐỀ: ' + sentence : ''),
   });
   const ids = new Set(['intro', 'conclusion', ...chains.map((c) => c.id)]);
@@ -89,7 +117,7 @@ export async function aiGuidedPlan(userId: string, prompt: Prompt, chains: Chain
     const chain = chains.find((c) => c.id === x.section);
     const step = Math.round(Number(x.step));
     return {
-      section: s(x.section, 100), en, vi: s(x.vi, 800), idea: s(x.idea, 160), frame: s(x.frame, 300), note: '', chunks: cleanChunks(x.chunks, en),
+      section: s(x.section, 100), en, vi: s(x.vi, 800), idea: s(x.idea, 160), frame: roughFrame(s(x.frame, 300)), note: '', chunks: cleanChunks(x.chunks, en),
       step: chain && Number.isFinite(step) && step >= 0 && step < chain.steps.length ? step : -1,
       vocab: (Array.isArray(x.vocab) ? x.vocab : []).map((v) => s(v, 60)).filter((v) => v && en.toLowerCase().includes(v.toLowerCase())),
     };

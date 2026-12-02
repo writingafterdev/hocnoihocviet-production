@@ -12,15 +12,14 @@ export interface GeminiReply { text: string; stop: 'end_turn' | 'max_tokens'; in
 const URL_CHAT = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
 
 /**
- * Tried in this order. 3 Flash leads: the fastest model whose answers hold up (production, Nov 2026: about 3 s a call,
- * almost no failures). 3.6 Flash is slower and often times out or answers 503; the Flash Lite models are fastest but
- * answer feedback too thinly, so they only stand in for quick replies (see `noLite`). Essay grading puts the strongest
- * model first instead (QUALITY_FIRST). Free tier: each Flash model about 20 requests a day per key, Flash Lite about 500,
- * Gemma about 14,400. Override with GEMINI_MODELS (comma-separated ids).
+ * Tried in this order, from production (ai_model_use, 19/11–3/12/2026, answered / failed, average time):
+ * 3 Flash 314 / 43, about 10 s; 3.5 Flash Lite 77 / 7, about 5 s; 3.6 Flash 53 / 37, about 11 s; 3.1 Flash Lite 18 / 8,
+ * about 8 s; 4 Hydrogen 23 / 51, about 39 s. 3.8 Flash and Gemma 4 never answered, so they are left out. Flash Lite answers
+ * feedback too thinly, so those calls skip it (`noLite`). Essay grading puts the strongest model (Hydrogen) first when no
+ * paid route stands behind (QUALITY_FIRST); with one, grading uses GRADE_MODELS. Override with GEMINI_MODELS.
  */
 export const DEFAULT_MODELS = [
-  'gemini-3-flash-preview', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite',
-  'gemini-3.8-flash', 'gemini-4-hydrogen', 'gemma-4-31b-it',
+  'gemini-3-flash-preview', 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.1-flash-lite', 'gemini-4-hydrogen',
 ];
 
 const list = (x?: string) => (x || '').split(',').map((s) => s.trim()).filter(Boolean);
@@ -120,16 +119,19 @@ export type Effort = 'low' | 'medium' | 'high';
  */
 export const QUALITY_FIRST = ['gemini-4-hydrogen'];
 
+/** Grading when a paid route stands behind (the user's call, 3/12/2026): 3 Flash, then 3.5 Flash Lite, then Hydrogen, then paid. */
+export const GRADE_MODELS = ['gemini-3-flash-preview', 'gemini-3.5-flash-lite', 'gemini-4-hydrogen'];
+
 /** `quality` (essay grading only): the strongest model goes first; otherwise the fast ones lead. */
 /**
  * `noLite`: never the Flash Lite models (for feedback they tend to skip, e.g. answering an empty list); 'last': only once
  * every other model has failed (a short verdict on Lite beats an error when the others are busy). `modelCapMs`: how
  * long one model may take before the next is tried (default: 25 s for short replies, else half of `timeoutMs`).
  */
-export async function callGemini(e: CloudflareEnv, { system, input, maxTokens, timeoutMs, effort, quality, noLite, modelCapMs }: { system: string; input: string; maxTokens: number; timeoutMs: number; effort?: Effort; quality?: boolean; noLite?: boolean | 'last'; modelCapMs?: number }): Promise<GeminiReply> {
+export async function callGemini(e: CloudflareEnv, { system, input, maxTokens, timeoutMs, effort, quality, noLite, modelCapMs, only }: { system: string; input: string; maxTokens: number; timeoutMs: number; effort?: Effort; quality?: boolean; noLite?: boolean | 'last'; modelCapMs?: number; only?: string[] }): Promise<GeminiReply> {
   const lite = (m: string) => m.includes('-lite');
   const keys = geminiKeys(e), all = noLite === 'last' ? [...geminiModels(e).filter((m) => !lite(m)), ...geminiModels(e).filter(lite)] : geminiModels(e).filter((m) => !noLite || !lite(m));
-  const models = quality ? [...all.filter((m) => QUALITY_FIRST.includes(m)), ...all.filter((m) => !QUALITY_FIRST.includes(m))] : all;
+  const models = only?.length ? only : quality ? [...all.filter((m) => QUALITY_FIRST.includes(m)), ...all.filter((m) => !QUALITY_FIRST.includes(m))] : all;
   const deadline = Date.now() + timeoutMs;
   const hanging = await recentlyHanging(e, models);
   // Each call starts at a different key, so traffic spreads over all of them (each key has its own per-minute and
@@ -207,7 +209,7 @@ export async function callGemini(e: CloudflareEnv, { system, input, maxTokens, t
  * A long call (essay grading) as the event stream the browser already reads (Anthropic's format): the response starts
  * at once and sends a keep-alive comment every 15 s while Gemini works, then the whole reply as one text delta.
  */
-export function streamGemini(e: CloudflareEnv, args: { system: string; input: string; maxTokens: number; timeoutMs: number; effort?: Effort; quality?: boolean }): Response {
+export function streamGemini(e: CloudflareEnv, args: { system: string; input: string; maxTokens: number; timeoutMs: number; effort?: Effort; quality?: boolean; noLite?: boolean | 'last'; only?: string[] }, fallback?: () => Promise<{ text: string; stop: string }>): Response {
   const enc = new TextEncoder();
   const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
   const w = writable.getWriter();
@@ -215,8 +217,16 @@ export function streamGemini(e: CloudflareEnv, args: { system: string; input: st
   const ping = setInterval(() => { w.write(enc.encode(': ping\n\n')).catch(() => {}); }, 15_000);
   (async () => {
     try {
-      const r = await callGemini(e, args);
-      console.log('ai_stream', 'gemini', r.model, 'in=' + r.input, 'out=' + r.output);
+      let r: { text: string; stop: string };
+      try {
+        const g = await callGemini(e, args);
+        console.log('ai_stream', 'gemini', g.model, 'in=' + g.input, 'out=' + g.output);
+        r = g;
+      } catch (err) {
+        if (!fallback) throw err;
+        console.warn('ai_free_fallback', 'stream', err instanceof Error ? err.message : err);
+        r = await fallback();
+      }
       await send({ type: 'content_block_delta', delta: { type: 'text_delta', text: r.text } });
       await send({ type: 'message_delta', delta: { stop_reason: r.stop } });
     } catch (err) {

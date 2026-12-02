@@ -1,7 +1,7 @@
 import { parseReply } from './json';
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { METHOD } from './method';
-import { callGemini, geminiKeys, GeminiError, streamGemini } from './gemini';
+import { callGemini, geminiKeys, GeminiError, GRADE_MODELS, streamGemini } from './gemini';
 
 export const MODEL = 'claude-opus-5-5';
 
@@ -27,6 +27,12 @@ export const limitsFor = (userId: string): Record<AiKind, number> =>
 /** Per-attempt time limit for each kind of call (ms). The browser gives up a little after two attempts. */
 /** Slower models (e.g. Qwen through Model Studio) need most of this; past ~100 s without a byte the provider's gateway may drop the call anyway. */
 const TIMEOUT_MS: Record<AiKind, number> = { chain: 95_000, hint: 70_000, essay: 150_000, fix: 120_000, translate: 45_000, vocab: 95_000 };
+/**
+ * With both Gemini keys and a paid key set, how long the free Gemini models get before the paid route answers instead
+ * (free + paid stays under the browser's wait, features/ai/request.ts). From production (ai_model_use, Nov 2026):
+ * 3 Flash answers in about 10 s on average, so these leave room for a second model when the first is used up or stuck.
+ */
+const FREE_MS: Record<AiKind, number> = { chain: 60_000, hint: 15_000, essay: 120_000, fix: 90_000, translate: 20_000, vocab: 40_000 };
 
 const today = () => vnDay(0);
 /** The Vietnam calendar day (YYYY-MM-DD), `ago` days back. */
@@ -75,6 +81,8 @@ const JSON_RULE = '\n\nOUTPUT FORMAT: reply with ONE JSON object and nothing els
 const systemText = (task: string, schema: Record<string, unknown> | undefined, grounded: boolean, tail = '') =>
   (grounded ? METHOD + '\n\n' : '') + task + tail + (schema ? JSON_RULE + JSON.stringify(schema) : '');
 
+export interface Budget { rules?: string; check?: (out: unknown) => string }
+
 interface Ask {
   userId: string;
   kind: AiKind;
@@ -104,8 +112,12 @@ interface Ask {
   modelCapMs?: number;
   /** Gemini: never fall back to the Flash Lite models (they answer feedback tasks too thinly); 'last': only after every other model failed. */
   noLite?: boolean | 'last';
-  /** Try the cheap route first (AI_HINT_API_KEY, see budgetAsk); on any failure the call goes on to the main route. */
-  budget?: boolean;
+  /**
+   * Try the cheap route (AI_HINT_API_KEY, see budgetAsk) before the main route; on any failure the call goes on to it.
+   * An object adds `rules` (extra instructions sent only to the cheap model, after the task) and `check` (a code check of
+   * its parsed reply: a non-empty string is why it fails, and the main route answers instead).
+   */
+  budget?: boolean | Budget;
 }
 
 const TICKET_MS = 15 * 60_000;
@@ -161,23 +173,33 @@ export async function ask<T = string>({ userId, kind, task, input, schema, effor
   const quota = counted ? await reserve(userId, kind) : null;
   const { DB } = e;
   try {
+    // 1. Gemini (Google AI Studio, free tier), rotating through models and keys as each one's allowance runs out. With a
+    //    paid key set too, it gets FREE_MS and then the call goes on below; without one, it has the whole time limit.
+    const paid = !!e.ANTHROPIC_API_KEY;
+    if (geminiKeys(e).length) {
+      try {
+        const started = Date.now();
+        let r;
+        try { r = await callGemini(e, { system: systemText(task, schema, grounded), input, maxTokens, timeoutMs: paid || e.AI_HINT_API_KEY ? FREE_MS[kind] : TIMEOUT_MS[kind], effort, noLite, modelCapMs, only: paid && kind === 'essay' ? GRADE_MODELS : undefined }); }
+        catch (err) { throw err instanceof GeminiError ? new AiError(err.code, err.message) : err; }
+        console.log('ai_call', kind, r.model, (Date.now() - started) + 'ms', 'in=' + r.input, 'out=' + r.output, r.stop);
+        await (quota ? quota.record({ input: r.input, output: r.output }) : recordTokens(DB, userId, kind, { input: r.input, output: r.output })).catch(() => {});
+        const bad = (why: string) => { console.error('ai_bad_output', kind, r.model, why, r.stop, JSON.stringify(r.text.slice(0, 300))); return new AiError('bad_output', why); };
+        if (!schema) { if (r.stop === 'max_tokens') throw bad('max_tokens'); return r.text.trim() as T; }
+        try { return parseReply<T>(r.text, r.stop, (schema.required as string[]) || []); }
+        catch (err) { throw bad(err instanceof Error ? err.message : 'invalid_json'); }
+      } catch (err) {
+        if (!paid && !(budget && e.AI_HINT_API_KEY)) throw err;
+        console.warn('ai_free_fallback', kind, err instanceof Error ? err.message : err);
+      }
+    }
+    // 2. Calls marked `budget`: the cheap route (GLM), then 3. the paid route (Claude through ANTHROPIC_API_KEY / AI_BASE_URL).
     if (budget && e.AI_HINT_API_KEY) {
-      const out = await budgetAsk<T>(e, kind, { system: systemText(task, schema, grounded), input, schema, effort, maxTokens }, (u) => recordTokens(DB, userId, kind, u).catch(() => {}));
+      const b = typeof budget === 'object' ? budget : {};
+      const out = await budgetAsk<T>(e, kind, { system: systemText(task, schema, grounded, b.rules ? '\n\n' + b.rules : ''), input, schema, effort, maxTokens, check: b.check }, (u) => recordTokens(DB, userId, kind, u).catch(() => {}));
       if (out !== undefined) return out;
     }
-    // Gemini (Google AI Studio), rotating through models and keys as each one's free allowance runs out.
-    if (geminiKeys(e).length) {
-      const started = Date.now();
-      let r;
-      try { r = await callGemini(e, { system: systemText(task, schema, grounded), input, maxTokens, timeoutMs: TIMEOUT_MS[kind], effort, noLite, modelCapMs }); }
-      catch (err) { throw err instanceof GeminiError ? new AiError(err.code, err.message) : err; }
-      console.log('ai_call', kind, r.model, (Date.now() - started) + 'ms', 'in=' + r.input, 'out=' + r.output, r.stop);
-      await (quota ? quota.record({ input: r.input, output: r.output }) : recordTokens(DB, userId, kind, { input: r.input, output: r.output })).catch(() => {});
-      const bad = (why: string) => { console.error('ai_bad_output', kind, r.model, why, r.stop, JSON.stringify(r.text.slice(0, 300))); return new AiError('bad_output', why); };
-      if (!schema) { if (r.stop === 'max_tokens') throw bad('max_tokens'); return r.text.trim() as T; }
-      try { return parseReply<T>(r.text, r.stop, (schema.required as string[]) || []); }
-      catch (err) { throw bad(err instanceof Error ? err.message : 'invalid_json'); }
-    }
+    if (!paid) throw new AiError('upstream', 'no_paid_route');
     const model = e.AI_MODEL || MODEL;
     const claude = isClaude(model);
     const started = Date.now();
@@ -222,11 +244,12 @@ function messagesHeaders(e: CloudflareEnv, model: string): Record<string, string
   return { ...base, 'x-api-key': e.ANTHROPIC_API_KEY, ...(isClaude(model) ? { 'anthropic-beta': BETA } : {}) };
 }
 
-// The cheap route (Gợi ý only). GLM 5.3 Flash sometimes slips a few Chinese characters into Vietnamese text: only the
+// The cheap route (calls marked `budget`: Gợi ý, Kiểm tra, Viết bài plan, Sửa câu, translator, word lookups). GLM 5.3 Flash sometimes slips a few Chinese characters into Vietnamese text: only the
 // strings that have them are sent back to be translated, and the main route answers the whole call if that fails too.
 const CJK = /[㐀-鿿぀-ヿ가-힯]/;
 const REPAIR_TASK = 'Bạn sửa MỘT câu tiếng Việt bị lỗi máy: có thể lẫn chữ Trung, Nhật, Hàn hoặc chữ bị vỡ. Dịch phần chữ nước ngoài sang tiếng Việt cho khớp nghĩa câu, sửa chữ bị vỡ cho đúng ý, giữ nguyên mọi phần khác (giọng văn, dấu câu, ngoặc kép). Chỉ trả lại câu đã sửa, không giải thích.';
-const BUDGET_MS = 25_000;
+/** How long GLM gets per kind (tested 3/12/2026: Gợi ý 2–3 s, Kiểm tra 3–9 s, a whole guided plan 15–20 s). */
+const BUDGET_MS: Record<AiKind, number> = { hint: 20_000, chain: 30_000, fix: 45_000, translate: 15_000, vocab: 25_000, essay: 60_000 };
 
 async function callBudget(e: CloudflareEnv, kind: AiKind, system: string, input: string, effort: string, maxTokens: number) {
   const url = (e.AI_HINT_BASE_URL || 'https://openrouter.ai/api/v1').replace(/\/+$/, '') + '/chat/completions';
@@ -234,7 +257,7 @@ async function callBudget(e: CloudflareEnv, kind: AiKind, system: string, input:
   const model = e.AI_HINT_MODEL || 'z-ai/glm-5.3-flash';
   const started = Date.now();
   const res = await fetch(url, {
-    method: 'POST', signal: AbortSignal.timeout(BUDGET_MS),
+    method: 'POST', signal: AbortSignal.timeout(BUDGET_MS[kind]),
     headers: { 'content-type': 'application/json', authorization: 'Bearer ' + e.AI_HINT_API_KEY },
     body: JSON.stringify({
       model, max_tokens: maxTokens, reasoning: { effort },
@@ -262,7 +285,7 @@ function strings(v: unknown, set: (s: string) => void, out: { text: string; set:
  * The call on the cheap route. Returns undefined (after logging why) when the main route should answer instead:
  * not set up, an error, a cut-off or unreadable reply, or Chinese text the repair couldn't remove.
  */
-async function budgetAsk<T>(e: CloudflareEnv, kind: AiKind, { system, input, schema, effort, maxTokens }: { system: string; input: string; schema?: Record<string, unknown>; effort: string; maxTokens: number }, record: (u: Usage) => unknown): Promise<T | undefined> {
+async function budgetAsk<T>(e: CloudflareEnv, kind: AiKind, { system, input, schema, effort, maxTokens, check }: { system: string; input: string; schema?: Record<string, unknown>; effort: string; maxTokens: number; check?: (out: unknown) => string }, record: (u: Usage) => unknown): Promise<T | undefined> {
   try {
     const r = await callBudget(e, kind, system, input, effort, maxTokens);
     await record(r.usage);
@@ -281,6 +304,8 @@ async function budgetAsk<T>(e: CloudflareEnv, kind: AiKind, { system, input, sch
         x.set(text);
       }));
     }
+    const why = check?.(box.v);
+    if (why) throw new Error('check: ' + why);
     return box.v as T;
   } catch (err) {
     console.warn('ai_budget_fallback', kind, err instanceof Error ? err.message : err);
@@ -356,8 +381,17 @@ export async function warmCache({ kind, task, input, effort = 'medium', grounded
 export async function askStream({ kind, task, input, schema, effort = 'medium', maxTokens = 16000, grounded = true, tail }: Omit<Ask, 'userId' | 'counted'>): Promise<Response> {
   const e = await env();
   if (!configured(e)) throw new AiError('not_configured');
-  if (geminiKeys(e).length) return streamGemini(e, { system: systemText(task, schema, grounded, tail), input, maxTokens, timeoutMs: 240_000, effort, quality: true });
   const model = e.AI_MODEL || MODEL;
+  if (geminiKeys(e).length) {
+    if (!e.ANTHROPIC_API_KEY) return streamGemini(e, { system: systemText(task, schema, grounded, tail), input, maxTokens, timeoutMs: 240_000, effort, quality: true });
+    // Free first, the paid route (one plain request, sent as the same event stream) if Gemini can't answer in time.
+    // Grading order: GRADE_MODELS (Hydrogen fails often and slowly, so it goes last before the paid route).
+    return streamGemini(e, { system: systemText(task, schema, grounded, tail), input, maxTokens, timeoutMs: FREE_MS[kind], effort, only: GRADE_MODELS }, async () => {
+      const msg = await callMessages(e, kind, model, messagesBody(model, viaOpenRouter(e), { task, input, schema, effort, maxTokens, grounded, tail }));
+      console.log('ai_stream', kind, model, 'fallback', 'in=' + (msg.usage.input_tokens || 0), 'out=' + (msg.usage.output_tokens || 0));
+      return { text: msg.content.map((b) => (b.type === 'text' ? b.text || '' : '')).join(''), stop: msg.stop_reason };
+    });
+  }
   const url = messagesUrl(e);
   const headers = messagesHeaders(e, model);
   const payload = JSON.stringify({ ...messagesBody(model, viaOpenRouter(e), { task, input, schema, effort, maxTokens, grounded, tail }), stream: true });

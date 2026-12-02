@@ -52,7 +52,7 @@ export async function aiVocabDetail(userId: string, skill: VocabSkillId, en: str
   const code = crypto.randomUUID().slice(0, 8);
   const input = `----- PHRASE ${code} -----\nEnglish: ${en}\nVietnamese: ${vi}\n----- END ${code} -----`;
   // Counted with the translator's allowance: saving follows a translation, so it never needs its own.
-  const out = await ask({ userId, kind: 'translate', task: task(skill), input, schema, effort: 'low', maxTokens: 3000, grounded: false });
+  const out = await ask({ userId, kind: 'translate', task: task(skill), input, schema, effort: 'low', maxTokens: 3000, grounded: false, budget: true });
   const d = cleanDetail(out);
   if (!d) throw new Error('empty');
   return d;

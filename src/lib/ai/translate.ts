@@ -43,7 +43,7 @@ const schema = (skill: VocabSkillId) => ({
 export async function aiTranslate(userId: string, text: string, dir: Direction, skill: VocabSkillId = 'task2'): Promise<{ translation: string; topic: string }> {
   const code = crypto.randomUUID().slice(0, 8);
   const input = `----- SOURCE ${code} -----\n${text}\n----- END ${code} -----`;
-  const out = await ask<{ translation: string; topic?: string }>({ userId, kind: 'translate', task: task(dir, skill), input, schema: schema(skill), effort: 'low', maxTokens: 4000, grounded: false });
+  const out = await ask<{ translation: string; topic?: string }>({ userId, kind: 'translate', task: task(dir, skill), input, schema: schema(skill), effort: 'low', maxTokens: 4000, grounded: false, budget: true });
   const t = (out.translation || '').trim();
   // A translation is roughly as long as its source; a much longer reply means it did something else.
   if (t.length > Math.max(200, text.length * 3)) throw new AiError('bad_output', 'too_long');

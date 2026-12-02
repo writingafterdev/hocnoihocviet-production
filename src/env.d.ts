@@ -31,7 +31,7 @@ interface CloudflareEnv {
   AI_BASE_URL?: string;
   /** Optional: model ID for that endpoint, e.g. a ModelScope model. Unset = claude-opus-5-5. Non-Claude models skip thinking, fallbacks and enforced JSON. */
   AI_MODEL?: string;
-  /** Optional: OpenRouter key for the cheap Gợi ý route (chain hint, step vocab, step scan, vocab bank). Unset = those calls use the main route. */
+  /** Optional: OpenRouter key for the cheap route (GLM): Gợi ý, Kiểm tra, Viết bài plan, Sửa câu, translator, word lookups. Tried after Gemini and before the main route; grading never uses it. Unset = those calls skip it. */
   AI_HINT_API_KEY?: string;
   /** Optional: model for that route. Unset = z-ai/glm-5.3-flash. */
   AI_HINT_MODEL?: string;
@@ -39,7 +39,7 @@ interface CloudflareEnv {
   AI_HINT_PROVIDERS?: string;
   /** Optional: OpenAI-compatible base URL for that route. Unset = https://openrouter.ai/api/v1. */
   AI_HINT_BASE_URL?: string;
-  /** Google AI Studio key(s), comma-separated: when set, every AI call goes to Gemini (see src/lib/ai/gemini.ts) instead of ANTHROPIC_API_KEY's provider. */
+  /** Google AI Studio key(s), comma-separated: when set, every AI call tries Gemini's free tier first (src/lib/ai/gemini.ts). Each Google Cloud project has its own allowance, so use one key per project. With ANTHROPIC_API_KEY set too, a call Gemini can't answer in time goes to that provider. */
   GEMINI_API_KEYS?: string;
   /** Same as GEMINI_API_KEYS, for a single key. */
   GEMINI_API_KEY?: string;

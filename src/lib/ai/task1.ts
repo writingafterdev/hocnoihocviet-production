@@ -8,7 +8,8 @@ import { hintsOf, judge, type Row } from '@/features/task1/engine';
 import type { Task1Review } from '@/features/task1/store';
 import { chooseOf } from '@/content/task1-choose';
 import { ask } from './claude';
-import { CHUNKS_FIELD, CHUNKS_SCHEMA, cleanChunks, FRAME_FIELD, type GuidedSentence } from './guided-essay';
+import { FIXCHECK_BUDGET, RESCORE_BUDGET, TASK1_PLAN_BUDGET } from './budget-rules';
+import { CHUNKS_FIELD, CHUNKS_SCHEMA, cleanChunks, FRAME_FIELD, roughFrame, type GuidedSentence } from './guided-essay';
 
 const TERMS = `
 
@@ -66,11 +67,11 @@ export async function aiTask1Plan(userId: string, pr: T1Prompt, plan: Task1Plan)
 }
 
 async function planSentences(userId: string, task: string, input: string, order: string[]): Promise<GuidedSentence[]> {
-  const out = await ask<{ sentences: unknown }>({ userId, kind: 'fix', task, schema: PLAN_SCHEMA, effort: 'low', maxTokens: 9000, grounded: false, input });
+  const out = await ask<{ sentences: unknown }>({ userId, kind: 'fix', task, schema: PLAN_SCHEMA, effort: 'low', maxTokens: 9000, grounded: false, input, budget: TASK1_PLAN_BUDGET });
   const s = (x: unknown, max: number) => String(x ?? '').trim().slice(0, max);
   const list = (Array.isArray(out.sentences) ? out.sentences : []).map((raw) => {
     const x = (raw || {}) as Record<string, unknown>, en = s(x.en, 800);
-    return { section: s(x.section, 40), step: -1, en, vi: s(x.vi, 800), idea: s(x.idea, 160), frame: s(x.frame, 300), note: '', chunks: cleanChunks(x.chunks, en),
+    return { section: s(x.section, 40), step: -1, en, vi: s(x.vi, 800), idea: s(x.idea, 160), frame: roughFrame(s(x.frame, 300)), note: '', chunks: cleanChunks(x.chunks, en),
       vocab: (Array.isArray(x.vocab) ? x.vocab : []).map((v) => s(v, 60)).filter((v) => v && en.toLowerCase().includes(v.toLowerCase())) };
   }).filter((x) => order.includes(x.section) && x.en && x.vi && x.frame);
   return list.map((x, k) => ({ x, k })).sort((a, b) => order.indexOf(a.x.section) - order.indexOf(b.x.section) || a.k - b.k).map((v) => v.x);
@@ -194,7 +195,7 @@ const FIX_CHECK_SCHEMA = { type: 'object', additionalProperties: false, required
 
 export async function aiTask1FixCheck(userId: string, pr: T1Prompt, t: T1FixTask, before: string, after: string): Promise<T1CheckOut> {
   const input = [describeTask1(pr), '', 'NHẬN XÉT (' + t.crit.toUpperCase() + '): ' + t.label + '. ' + t.text, 'CÁCH SỬA: ' + (t.how || t.text), '', 'CHỖ CŨ: ' + t.quote, '', 'ĐOẠN TRƯỚC KHI SỬA', before.trim() || '(trống)', '', 'ĐOẠN SAU KHI SỬA', after.trim() || '(trống)'].join('\n');
-  const out = await ask<T1CheckOut>({ userId, kind: 'fix', task: FIX_CHECK, schema: FIX_CHECK_SCHEMA, effort: 'low', maxTokens: 600, grounded: false, input });
+  const out = await ask<T1CheckOut>({ userId, kind: 'fix', task: FIX_CHECK, schema: FIX_CHECK_SCHEMA, effort: 'low', maxTokens: 600, grounded: false, input, budget: FIXCHECK_BUDGET });
   const c = (x: unknown) => String(x ?? '').trim().slice(0, 400);
   return { solved: !!out.solved, reply: c(out.reply), ask: out.solved ? '' : c(out.ask) };
 }
@@ -223,7 +224,7 @@ const RESCORE_SCHEMA = {
 export async function aiTask1Rescore(userId: string, pr: T1Prompt, prev: T1Scores, why: Record<string, string>, tasks: { label: string; crit: string; text: string; solved: boolean }[], before: string[], after: string[]) {
   const para = (ps: string[]) => ps.map((t, i) => `[Đoạn ${i + 1}] ${t.trim() || '(trống)'}`).join('\n');
   const input = [describeTask1(pr), '', 'ĐIỂM LẦN TRƯỚC', ...(['ta', 'cc', 'lr', 'gra'] as const).map((k) => `  ${k.toUpperCase()} ${prev[k]}: ${why[k] || ''}`), '', 'CÁC VIỆC SỬA', JSON.stringify(tasks, null, 1), '', 'BÀI TRƯỚC VÒNG SỬA', para(before), '', 'BÀI SAU VÒNG SỬA', para(after)].join('\n');
-  const out = await ask<{ scores: Partial<T1Scores>; notes: { criterion: string; text: string }[] }>({ userId, kind: 'fix', task: RESCORE, schema: RESCORE_SCHEMA, effort: 'medium', maxTokens: 3000, grounded: false, input });
+  const out = await ask<{ scores: Partial<T1Scores>; notes: { criterion: string; text: string }[] }>({ userId, kind: 'fix', task: RESCORE, schema: RESCORE_SCHEMA, effort: 'medium', maxTokens: 3000, grounded: false, input, budget: RESCORE_BUDGET });
   const sc = out.scores || {};
   // Anchored: a criterion moves at most one band from the last grading.
   const near = (k: T1Crit) => { const n = Math.round(Number(sc[k] ?? prev[k])); return Math.max(prev[k] - 1, Math.min(prev[k] + 1, Number.isFinite(n) ? Math.max(0, Math.min(9, n)) : prev[k])); };

@@ -7,6 +7,7 @@
  */
 import type { Prompt } from '@/content/prompts';
 import { ask } from './claude';
+import { CHECK_BUDGET, NOTE_BUDGET, RECHECK_BUDGET } from './budget-rules';
 import { describePrompt } from './describe';
 import { BANK_TASK, CHECK_TASK, HINT_TASK } from './prompts';
 import { CHAIN_RECHECK_TASK, NOTE_CHECK_TASK, STEP_SCAN_TASK, STEP_VOCAB_TASK } from './prompts-drill';
@@ -189,12 +190,12 @@ export async function aiChainCheck(userId: string, prompt: Prompt, chain: ChainI
   // A recheck after notes: short prompt, no METHOD, low effort. Otherwise the full read of the chain.
   const out = prev && prev.notes.length
     ? await ask<ChainCheckOut>({
-      userId, kind: 'chain', task: CHAIN_RECHECK_TASK, schema: CHECK_SCHEMA, effort: 'low', maxTokens: 1500, grounded: false,
+      userId, kind: 'chain', task: CHAIN_RECHECK_TASK, schema: CHECK_SCHEMA, effort: 'low', maxTokens: 1500, grounded: false, budget: RECHECK_BUDGET,
       input: 'ĐỀ BÀI\n' + prompt.text + '\n\nCHUỖI CŨ\nvị trí 0 · điểm đầu: ' + chain.start + '\n' + prev.steps.map((s, i) => 'vị trí ' + (i + 1) + ': ' + s).join('\n') + '\nvị trí ' + (prev.steps.length + 1) + ' · điểm cuối: ' + chain.end
         + '\n\nNHẬN XÉT LẦN TRƯỚC\n' + JSON.stringify(prev.notes) + '\n\nCHUỖI MỚI\n' + text,
     })
     : await ask<ChainCheckOut>({
-      userId, kind: 'chain', task: CHECK_TASK, schema: CHECK_SCHEMA, effort: 'medium', maxTokens: 8000, modelCapMs: 30_000,
+      userId, kind: 'chain', task: CHECK_TASK, schema: CHECK_SCHEMA, effort: 'medium', maxTokens: 8000, modelCapMs: 30_000, budget: CHECK_BUDGET,
       input: describePrompt(prompt) + '\n\n' + text,
     });
   const notes = (out.notes || [])
@@ -219,7 +220,7 @@ export interface NoteCheckOut { fixed: boolean; why: string }
 export async function aiNoteCheck(userId: string, prompt: Prompt, chain: ChainIn, note: ChainNote): Promise<NoteCheckOut> {
   const { text } = describeChain(chain);
   const out = await ask<{ fixed: unknown; why: unknown }>({
-    userId, kind: 'chain', task: NOTE_CHECK_TASK, effort: 'low', noLite: 'last', maxTokens: 500, grounded: false,
+    userId, kind: 'chain', task: NOTE_CHECK_TASK, effort: 'low', noLite: 'last', maxTokens: 500, grounded: false, budget: NOTE_BUDGET,
     schema: { type: 'object', additionalProperties: false, required: ['fixed', 'why'], properties: { fixed: { type: 'boolean' }, why: { type: 'string' } } },
     input: 'ĐỀ BÀI\n' + prompt.text + '\n\nNHẬN XÉT CẦN XÉT\nloại: ' + note.type + ' · vị trí lúc nhận xét: ' + note.at + '\nvấn đề: ' + note.text + '\ncách sửa: ' + (note.fix || '(không có)') + '\n\n' + text,
   });
