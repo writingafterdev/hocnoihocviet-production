@@ -28,13 +28,16 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort()
       if (!seg.en || !seg.vi || !seg.tool || !seg.mark) return bad(`${at}: needs en, vi, tool and mark`);
       seg.tool.split(' + ').forEach((t) => { if (!TOOLS.has(t)) bad(`${at}: unknown tool "${t}"`); });
       if (!seg.en.includes(seg.mark)) bad(`${at}: mark "${seg.mark}" is not in the sentence`);
+      // Stakeholder-chain sentences (step, who, change): their highlighted phrases must be in the sentence too.
+      if (seg.step && (!seg.who || !seg.change)) bad(`${at}: a sentence with a step needs who and change`);
+      Object.values(seg.marks || {}).forEach((m) => { if (!seg.en.includes(m)) bad(`${at}: highlight "${m}" is not in the sentence`); });
       if (/\s{2,}/.test(seg.en) || seg.en !== seg.en.trim()) bad(`${at}: extra spaces in the sentence`);
       n += seg.en.split(/\s+/).length;
     });
   });
   if (s.paragraphs[0]?.[0]?.tool !== 'Đề hỏi gì') bad('the essay should open with a "Đề hỏi gì" sentence');
-  // The book's own samples run a little longer; written samples aim for 250–320.
-  if (n < 230 || n > (s.source === 'book' ? 380 : 340)) bad(`${n} words; aim for 250–320`);
+  // Stakeholder chains carry concrete details (who, their situation), so samples may run to 380.
+  if (n < 230 || n > 380) bad(`${n} words; aim for 250–380`);
   words.push(n);
   ids.push(id);
 }

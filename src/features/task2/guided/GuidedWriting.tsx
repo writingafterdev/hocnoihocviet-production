@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { CL } from '../chainlab/constants';
 import { backLinkStyle, ClIcon, ClLabel, PromptText } from '../chainlab/ui/primitives';
-import { GW_SAMPLES, GW_VOCAB_STYLE, moveChip, type GuidedSample, type Segment } from './data';
+import { GW_MARK_STYLE, GW_SAMPLES, GW_VOCAB_STYLE, moveChip, stepChip, type GuidedSample, type Segment } from './data';
 import { hint, hintLetters, mask, norm, partial, wordStates, words as splitWords } from './matching';
 
 const vStyle = (seg: Segment, k: number) => (seg.vocabStyle && seg.vocabStyle[k]) || GW_VOCAB_STYLE;
@@ -17,8 +17,23 @@ function ToolChip({ tool, ctx, small }: { tool: string; ctx?: string; small?: bo
   );
 }
 
+/** A stakeholder step ("b2 · Sinh hoạt"); `full` adds who it is about and what changes for them. */
+function StepTag({ seg, full }: { seg: Segment; full?: boolean }) {
+  const m = stepChip(seg.step || '');
+  const tag = <span style={{ display: 'inline-block', borderRadius: 6, padding: full ? '2px 8px' : '1px 7px', background: m.bg, color: m.fg, fontFamily: CL.sans, fontSize: full ? 12 : 11, fontWeight: 600, lineHeight: 1.45, whiteSpace: 'nowrap', verticalAlign: 'middle' }}>{m.label}</span>;
+  if (!full) return tag;
+  return (
+    <span style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', fontFamily: CL.sans }}>
+      {tag}
+      <span style={{ fontSize: 13, fontWeight: 600, color: '#1E3F80' }}>{seg.who}</span>
+      <span style={{ fontSize: 13, lineHeight: 1.5, color: CL.ink6 }}>{seg.change}</span>
+    </span>
+  );
+}
+
 /** A sentence's chip(s): the tool it uses (essays) or the vocab items it practises (vocab mode). `hidden` shows the Vietnamese instead of the answer. */
 function SegChips({ seg, small, hidden }: { seg: Segment; small?: boolean; hidden?: boolean }) {
+  if (seg.step) return <StepTag seg={seg} full={!small} />;
   if (!seg.vocab) return <ToolChip tool={seg.tool} ctx={seg.ctx} small={small} />;
   const list = hidden ? seg.vocab.map((v, k) => (seg.vocabVi && seg.vocabVi[k]) || mask(v)) : seg.vocab;
   return (
@@ -35,13 +50,19 @@ function barColor(seg: Segment) {
     const c = seg.vocab.map((_, k) => vStyle(seg, k).hl);
     return c.length > 1 ? 'linear-gradient(90deg,' + c.map((x, k) => x + ' ' + (k * 100 / c.length) + '%,' + x + ' ' + ((k + 1) * 100 / c.length) + '%').join(',') + ')' : c[0];
   }
-  return moveChip(seg.tool).bar;
+  return seg.step ? stepChip(seg.step).bar : moveChip(seg.tool || '').bar;
 }
 
 /** A finished sentence in the left column, with its key phrase(s) highlighted. */
-function Revealed({ seg }: { seg: Segment }) {
-  const marks = seg.hl || seg.vocab || (seg.mark ? [seg.mark] : []);
+function Revealed({ seg, bare }: { seg: Segment; bare?: boolean }) {
+  const kinds = seg.marks ? (Object.entries(seg.marks) as ['w' | 't' | 'l', string][]).filter(([, v]) => v) : [];
+  const marks = kinds.length ? kinds.map(([, v]) => v) : seg.hl || seg.vocab || (seg.mark ? [seg.mark] : []);
   const hlFor = (m: string) => (seg.vocab ? vStyle(seg, Math.max(0, marks.indexOf(m))).hl : barColor(seg));
+  const styleFor = (m: string): React.CSSProperties => {
+    const k = kinds.find(([, v]) => v === m);
+    if (!k) return { background: hlFor(m), borderRadius: 3, padding: '0 2px' };
+    return k[0] === 'l' ? GW_MARK_STYLE.l : { ...GW_MARK_STYLE[k[0]], borderRadius: 3, padding: '0 2px' };
+  };
   const parts: [string, string | false][] = [];
   let rest = seg.en;
   while (rest) {
@@ -56,9 +77,9 @@ function Revealed({ seg }: { seg: Segment }) {
   const chip = <SegChips seg={seg} small />;
   return (
     <span>
-      {!seg.vocab && <>{chip}{' '}</>}
-      {parts.map(([t, on], k) => on ? <span key={k} style={{ background: hlFor(on), borderRadius: 3, padding: '0 2px', boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' }}>{t}</span> : <Fragment key={k}>{t}</Fragment>)}
-      {' '}{seg.vocab && <>{chip}{' '}</>}
+      {!seg.vocab && !bare && <>{chip}{' '}</>}
+      {parts.map(([t, on], k) => on ? <span key={k} style={{ ...styleFor(on), boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' }}>{t}</span> : <Fragment key={k}>{t}</Fragment>)}
+      {' '}{seg.vocab && !bare && <>{chip}{' '}</>}
     </span>
   );
 }
@@ -73,13 +94,15 @@ export interface GuidedWritingProps {
   onNext?: () => void;
   nextLabel?: string;
   onFinish?: () => void;
+  /** Keep progress in this browser under this key, so going back or reloading loses nothing. */
+  saveKey?: string;
 }
 
 /**
  * Chép mẫu: rebuild a sample essay one sentence at a time from the Vietnamese meaning,
  * the first letter of every word and the tool chip. Wrong words turn red; no score.
  */
-export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel = 'Thư viện đề', label = 'Chép mẫu', textLabel = 'Bài mẫu', onNext, nextLabel, onFinish, taskLabel = 'Writing Task 2' }: GuidedWritingProps) {
+export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel = 'Thư viện đề', label = 'Chép mẫu', textLabel = 'Bài mẫu', onNext, nextLabel, onFinish, saveKey, taskLabel = 'Writing Task 2' }: GuidedWritingProps) {
   const flat = useMemo(() => sample.paragraphs.flatMap((p, pi) => p.map((s, si) => ({ ...s, pi, si }))), [sample]);
   const [cur, setCur] = useState(0);
   const [typed, setTyped] = useState('');
@@ -87,8 +110,14 @@ export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel =
   const [showAll, setShowAll] = useState(false);
   const [shown, setShown] = useState<number[]>([]); // sentences finished by revealing the answer
   const [shake, setShake] = useState(false);
+  const [look, setLook] = useState<number | null>(null); // an earlier sentence opened again to reread
+  const [loaded, setLoaded] = useState(!saveKey);
+  const [saved, setSaved] = useState(false);
+  const pendingTyped = useRef<string | null>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
   const done = cur >= flat.length;
+  const storeKey = saveKey ? 'hnhv:chepmau:' + saveKey : '';
+  const sig = flat.length + ':' + (flat[0]?.en || '');
   const seg = flat[cur];
   const words = seg ? splitWords(seg.en) : [];
   const states = seg ? wordStates(seg.en, typed) : [];
@@ -108,18 +137,43 @@ export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel =
   const nOk = states.filter((x) => x.s === 'ok').length;
   const all = seg && nOk === words.length;
 
-  useEffect(() => { setTyped(''); setPeek([]); setShowAll(false); if (taRef.current) taRef.current.focus(); }, [cur]);
+  useEffect(() => { setTyped(pendingTyped.current ?? ''); pendingTyped.current = null; setPeek([]); setShowAll(false); setLook(null); if (taRef.current) taRef.current.focus(); }, [cur]);
+  // Pick up where the student left off (same essay only), then save every change straight away.
+  useEffect(() => {
+    if (!storeKey) return;
+    try {
+      const v = JSON.parse(localStorage.getItem(storeKey) || 'null');
+      if (v && v.sig === sig && v.cur > 0 && v.cur < flat.length) {
+        pendingTyped.current = v.typed || '';
+        setCur(v.cur); setShown(Array.isArray(v.shown) ? v.shown : []);
+      } else if (v && v.sig === sig && v.typed) setTyped(v.typed);
+    } catch { /* storage blocked: start fresh */ }
+    setLoaded(true);
+  }, [storeKey, sig]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!storeKey || !loaded) return;
+    try {
+      if (done) localStorage.removeItem(storeKey);
+      else localStorage.setItem(storeKey, JSON.stringify({ sig, cur, shown, typed, at: Date.now() }));
+      setSaved(cur > 0 || !!typed);
+    } catch { setSaved(false); }
+  }, [storeKey, loaded, sig, cur, shown, typed, done]);
   useEffect(() => { if (done && onFinish) onFinish(); }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
   const next = (revealed: boolean) => { if (revealed) setShown((s) => [...s, cur]); setCur((c) => c + 1); };
   const submit = () => { if (all) next(false); else { setShake(true); setTimeout(() => setShake(false), 300); } };
-  const restart = () => { setCur(0); setShown([]); };
+  const restart = () => { setCur(0); setShown([]); setLook(null); };
+  const viewed = look !== null ? flat[look] : null;
+  // The word that hooks this sentence onto the previous one, and what that sentence said.
+  const prev = seg && cur > 0 && flat[cur - 1].pi === seg.pi ? flat[cur - 1] : null;
+  const hook = seg?.marks?.l && prev?.change ? { word: seg.marks.l, from: prev.change } : null;
   const card = { borderRadius: 12, border: '1px solid ' + CL.border, background: '#fff' };
+  const ghostBtn: React.CSSProperties = { height: 36, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '0 12px', borderRadius: 10, border: '1px solid ' + CL.ink2, background: '#fff', fontFamily: CL.sans, fontSize: 13, fontWeight: 500, color: CL.ink8 };
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', maxWidth: 1560, margin: '0 auto', padding: '24px 32px 24px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 42, paddingBottom: 12 }}>
         <button type="button" className="cl-btn cl-link" onClick={onBack} style={backLinkStyle}><ClIcon name="left" size={14} />{backLabel}</button>
-        <span style={{ fontFamily: CL.sans, fontSize: 12, color: CL.ink5 }}>Câu <b style={{ color: CL.ink, fontWeight: 600 }}>{Math.min(cur + 1, flat.length)}</b> / {flat.length}</span>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 14, fontFamily: CL.sans, fontSize: 12, color: CL.ink5 }}>{saved && !done && <span>Đã lưu</span>}<span>Câu <b style={{ color: CL.ink, fontWeight: 600 }}>{Math.min(cur + 1, flat.length)}</b> / {flat.length}</span></span>
       </div>
       <div style={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 26 }}>
         {/* Left: prompt + the essay, revealed as the student finishes each sentence */}
@@ -133,9 +187,21 @@ export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel =
               <p key={pi} style={{ margin: 0, fontFamily: CL.serif, fontSize: 15, lineHeight: 1.8, color: CL.ink8 }}>
                 {p.map((s, si) => {
                   const k = flat.findIndex((x) => x.pi === pi && x.si === si);
-                  if (k < cur) return <span key={si} style={{ opacity: shown.includes(k) ? 0.7 : 1 }}><Revealed seg={s} /></span>;
+                  if (k < cur) return <span key={si} role="button" tabIndex={0} title="Xem lại câu này" onClick={() => setLook(k)} onKeyDown={(e) => { if (e.key === 'Enter') setLook(k); }} style={{ opacity: shown.includes(k) ? 0.7 : 1, cursor: 'pointer', borderRadius: 4, background: look === k ? '#F5F5F5' : 'transparent' }}><Revealed seg={s} /></span>;
+                  if (s.step) {
+                    const m = stepChip(s.step);
+                    return (
+                      <span key={si} title={k === cur ? 'Câu đang viết' : ''} style={{ display: 'flex', alignItems: 'stretch', gap: 10, margin: '0 0 6px', padding: '7px 10px 7px 0', borderRadius: 8, background: k === cur ? '#F5F5F5' : 'transparent', fontFamily: CL.sans }}>
+                        <span style={{ width: 3, borderRadius: 2, background: m.bar, flexShrink: 0, marginLeft: 6 }} />
+                        <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+                          <span style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', lineHeight: 1.4 }}><StepTag seg={s} /><span style={{ fontSize: 12, fontWeight: 600, color: '#1E3F80' }}>{s.who}</span></span>
+                          <span style={{ fontSize: 12.5, lineHeight: 1.45, color: k === cur ? '#171717' : '#737373' }}>{s.change}</span>
+                        </span>
+                      </span>
+                    );
+                  }
                   if (!s.vocab) {
-                    const m = moveChip(s.tool);
+                    const m = moveChip(s.tool || '');
                     return (
                       <span key={si} title={k === cur ? 'Câu đang viết' : ''} style={{ display: 'flex', alignItems: 'stretch', gap: 10, margin: '0 0 6px', padding: '6px 10px 6px 0', borderRadius: 8, background: k === cur ? '#F5F5F5' : 'transparent', fontFamily: CL.sans }}>
                         <span style={{ width: 3, borderRadius: 2, background: m.bar, flexShrink: 0, marginLeft: 6 }} />
@@ -161,7 +227,18 @@ export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel =
 
         {/* Right: meaning, the sentence being written, what comes next */}
         <main className="cl-scroll" style={{ minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 16, padding: 2 }}>
-          {done ? (
+          {viewed ? (
+            <section style={{ ...card, padding: '22px 24px', display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div><SegChips seg={viewed} /></div>
+              <p style={{ margin: 0, fontFamily: CL.sans, fontSize: 19, fontWeight: 600, lineHeight: 1.5, color: CL.ink, textWrap: 'pretty' }}>{viewed.vi}</p>
+              <p style={{ margin: 0, fontFamily: CL.serif, fontSize: 15.5, lineHeight: 1.75, color: CL.ink8 }}><Revealed seg={viewed} bare /></p>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginTop: 4 }}>
+                <button type="button" className="cl-btn" disabled={look === 0} onClick={() => setLook((l) => Math.max(0, (l ?? 1) - 1))} style={{ ...ghostBtn, opacity: look === 0 ? 0.4 : 1 }}><ClIcon name="left" size={14} />Câu trước</button>
+                <button type="button" className="cl-btn" onClick={() => setLook((l) => (l === null || l + 1 >= cur ? null : l + 1))} style={ghostBtn}>Câu sau</button>
+                <button type="button" className="cl-btn cl-primary" onClick={() => setLook(null)} style={{ marginLeft: 'auto', height: 40, borderRadius: 10, color: '#fff', fontFamily: CL.sans, fontSize: 13, fontWeight: 600, padding: '0 20px' }}>{done ? 'Đóng' : 'Về câu đang viết'}</button>
+              </div>
+            </section>
+          ) : done ? (
             <section style={{ ...card, padding: '28px 26px', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 14 }}>
               <ClLabel color={CL.ink}>Xong bài</ClLabel>
               <p style={{ margin: 0, fontFamily: CL.sans, fontSize: 14, lineHeight: 1.6, color: CL.ink7 }}>Bạn đã viết lại đủ {flat.length} câu{shown.length ? ', có ' + shown.length + ' câu xem đáp án' : ''}. {flat.some((x) => x.vocab) ? 'Đọc lại đoạn văn bên trái, để ý các cụm từ được tô màu.' : 'Đọc lại bài bên trái, để ý mỗi câu đang làm việc gì qua các chip.'}</p>
@@ -175,6 +252,7 @@ export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel =
               <section style={{ ...card, padding: '22px 24px' }}>
                 <div style={{ marginBottom: 12 }}><SegChips seg={seg} hidden /></div>
                 <p style={{ margin: 0, fontFamily: CL.sans, fontSize: 19, fontWeight: 600, lineHeight: 1.5, color: CL.ink, textWrap: 'pretty' }}>{seg.vi}</p>
+                {hook && <p style={{ margin: '12px 0 0', fontFamily: CL.sans, fontSize: 13, lineHeight: 1.5, color: CL.ink5 }}>Nối từ câu trước bằng <b style={{ color: '#D2401B', fontWeight: 600 }}>{hook.word}</b>, tiếp ý: {hook.from}</p>}
               </section>
 
               <section className={shake ? 't-shake' : undefined} style={{ ...card, padding: '22px 24px' }}>
@@ -197,6 +275,7 @@ export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel =
                 </div>
                 <textarea ref={taRef} className="cl-ta cl-field" value={typed} onChange={(e) => setTyped(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } }} placeholder="Gõ câu tiếng Anh của bạn ở đây…" aria-label="Câu tiếng Anh của bạn" rows={3} style={{ display: 'block', width: '100%', marginTop: 16, minHeight: 96, resize: 'none', borderRadius: 12, border: '1px solid ' + CL.ink2, outline: 'none', background: 'transparent', fontFamily: CL.serif, fontSize: 15.5, lineHeight: 1.7, color: CL.ink8, padding: '12px 16px', fieldSizing: 'content' } as React.CSSProperties} />
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
+                  {cur > 0 && <button type="button" className="cl-btn" onClick={() => setLook(cur - 1)} style={ghostBtn}><ClIcon name="left" size={14} />Câu trước</button>}
                   <button type="button" className="cl-btn cl-link" onClick={() => setShowAll(!showAll)} style={{ fontFamily: CL.sans, fontSize: 12, fontWeight: 600, color: CL.ink5, padding: '6px 4px' }}>{showAll ? 'Ẩn đáp án' : 'Hiện đáp án'}</button>
                   {showAll && !all && <button type="button" className="cl-btn cl-link" onClick={() => next(true)} style={{ fontFamily: CL.sans, fontSize: 12, fontWeight: 600, color: CL.ink5, padding: '6px 4px' }}>Bỏ qua câu này</button>}
                   <span style={{ marginLeft: 'auto', fontFamily: CL.sans, fontSize: 11, color: CL.ink4 }}>Enter để nộp</span>
@@ -211,7 +290,10 @@ export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel =
                 </div>
                 {flat.slice(cur + 1, cur + 4).map((s, k) => (
                   <div key={k} style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: '12px 0', borderTop: k ? '1px solid ' + CL.ink1 : 'none' }}>
-                    <span style={{ flex: 1, fontFamily: CL.sans, fontSize: 13, lineHeight: 1.55, color: CL.ink5 }}>{s.vi}</span>
+                    <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      {s.step && <span style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}><StepTag seg={s} /><span style={{ fontFamily: CL.sans, fontSize: 12, fontWeight: 600, color: '#1E3F80' }}>{s.who}</span></span>}
+                      <span style={{ fontFamily: CL.sans, fontSize: 13, lineHeight: 1.55, color: CL.ink5 }}>{s.vi}</span>
+                    </span>
                   </div>
                 ))}
                 {cur + 1 >= flat.length && <p style={{ margin: '8px 0 0', fontFamily: CL.sans, fontSize: 13, color: CL.ink4 }}>Đây là câu cuối.</p>}

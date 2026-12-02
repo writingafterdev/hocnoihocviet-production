@@ -19,6 +19,12 @@ export interface Segment {
   vocabStyle?: VocabStyle[];
   /** Inflected forms to highlight instead of the dictionary forms in `vocab`. */
   hl?: string[];
+  /** Stakeholder chain (new samples): the step ("b2 · Sinh hoạt"), who it is about, and what changes for them. Shown instead of `tool`. */
+  step?: string;
+  who?: string;
+  change?: string;
+  /** Phrases in `en` to highlight once revealed: w = the stakeholder, t = their trait or situation, l = the word that hooks onto the previous sentence. */
+  marks?: { w?: string; t?: string; l?: string };
 }
 
 export interface GuidedSample {
@@ -64,6 +70,19 @@ export const moveChip = (tool: string) => {
   const parts = (tool || '').split(' + ').map(moveOne);
   return { label: parts.map((x) => x.label).join(' + ') || 'Giải thích tiếp', ...TONE[(parts[0] || { tone: 'reason' as Tone }).tone] };
 };
+
+/** The chip for a stakeholder step: a = what happens, b1–b3 = how it spreads, c = the result where it stops, anything else = the chain breaking. */
+export const stepChip = (step: string) => {
+  const tone: Tone = /^a\b/.test(step) ? 'position' : /^b\d/.test(step) ? 'reason' : /^c\b/.test(step) ? 'result' : 'counter';
+  return { label: step, ...TONE[tone] };
+};
+
+/** Highlight colours for `marks`. */
+export const GW_MARK_STYLE = {
+  w: { background: '#DCE7F7', color: '#1E3F80' },
+  t: { background: '#FFF1C7', color: '#6B4E00' },
+  l: { fontWeight: 600, color: '#D2401B' },
+} as const;
 
 export const GW_VOCAB_STYLE: VocabStyle = { bg: '#EEF3FC', fg: '#2F62C4', hl: '#DCE7F7' };
 // One colour per vocab item in a set, so each phrase keeps its colour on its chip, its bar and its highlight.

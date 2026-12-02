@@ -1,7 +1,7 @@
 {
   "promptId": "temporary-work",
-  "source": "book",
-  "note": "The Art of Nuance, Phase 2, Ví dụ 1",
+  "source": "hocnoihocviet",
+  "note": "Viết lại theo mạch ý stakeholder (a → b1 → b2 → b3 → c), dựa trên bài mẫu The Art of Nuance, Phase 2, Ví dụ 1",
   "paragraphs": [
     [
       {
@@ -22,89 +22,158 @@
     [
       {
         "tool": "Mạch",
-        "mark": "advantage of temporary work is greater flexibility",
-        "en": "The clearest advantage of temporary work is greater flexibility.",
-        "vi": "Ưu điểm rõ nhất của việc làm tạm thời là linh hoạt hơn.",
-        "ctx": "Ưu điểm rõ nhất: linh hoạt"
+        "step": "a · Sự việc",
+        "who": "Việc làm tạm thời",
+        "change": "Không gò vào giờ hành chính cố định.",
+        "mark": "releases people",
+        "marks": {
+          "w": "releases people",
+          "t": "fixed nine-to-five hours"
+        },
+        "en": "The clearest advantage of temporary work is that it releases people from the fixed nine-to-five hours of a permanent post.",
+        "vi": "Ưu điểm rõ nhất của việc làm tạm thời là nó giải phóng người lao động khỏi giờ hành chính cố định của một công việc lâu dài."
       },
       {
-        "tool": "With/Without",
-        "mark": "Compared with a permanent position",
-        "en": "Compared with a permanent position with fixed hours and responsibilities, temporary employment may leave workers with more time for studying, caring for family members or pursuing personal interests.",
-        "vi": "So với một công việc cố định có giờ giấc và trách nhiệm cố định, làm việc tạm thời có thể cho người lao động nhiều thời gian hơn để học, chăm sóc người thân hay theo đuổi sở thích riêng.",
-        "ctx": "So với việc cố định giờ, việc tạm thời có thời gian rảnh"
+        "tool": "Mạch",
+        "step": "b1 · Nguồn lực",
+        "who": "Người làm tạm thời",
+        "change": "Được trả lại vài buổi chiều mỗi tuần.",
+        "mark": "a temporary worker",
+        "marks": {
+          "w": "a temporary worker",
+          "t": "several weekday afternoons",
+          "l": "Without"
+        },
+        "en": "Without a full-time schedule, a temporary worker can win back several weekday afternoons that an office job would normally absorb.",
+        "vi": "Không phải làm cả ngày, người làm tạm thời có thể lấy lại vài buổi chiều trong tuần mà việc văn phòng thường chiếm hết."
       },
       {
-        "tool": "Scope",
-        "mark": "if the time is used for something meaningful",
-        "en": "This can produce significant long-term benefits if the time is used for something meaningful.",
-        "vi": "Điều này có thể mang lại lợi ích lâu dài đáng kể nếu khoảng thời gian đó được dùng vào việc gì có ý nghĩa.",
-        "ctx": "Lợi ích dài hạn nếu dùng thời gian có ý nghĩa"
+        "tool": "Mạch",
+        "step": "b2 · Sinh hoạt",
+        "who": "Người có mục tiêu rõ",
+        "change": "Biến những buổi chiều đó thành giờ học đều đặn.",
+        "mark": "someone with a clear goal",
+        "marks": {
+          "w": "someone with a clear goal",
+          "t": "a shop assistant training to become a nurse",
+          "l": "rather than"
+        },
+        "en": "For someone with a clear goal, such as a shop assistant training to become a nurse, those afternoons can become a steady routine of classes rather than idle time.",
+        "vi": "Với người có mục tiêu rõ, như một nhân viên bán hàng đang học để thành y tá, những buổi chiều đó thành giờ học đều đặn thay vì thời gian trống."
       },
       {
-        "tool": "Scope",
-        "mark": "improve their future employment prospects",
-        "en": "For example, a worker who uses the extra time to complete a qualification may improve their future employment prospects.",
-        "vi": "Ví dụ, một người dùng thời gian rảnh thêm để lấy một bằng cấp có thể có cơ hội việc làm tốt hơn về sau.",
-        "ctx": "Người dùng thời gian rảnh học thêm bằng cấp"
+        "tool": "Mạch",
+        "step": "b3 · Quyết định",
+        "who": "Chính người đó",
+        "change": "Có bằng rồi thì dám bỏ ca lương thấp, nộp đơn việc tốt hơn.",
+        "mark": "the same worker",
+        "marks": {
+          "w": "the same worker",
+          "t": "a recognised qualification",
+          "l": "Once"
+        },
+        "en": "Once that routine leads to a recognised qualification, the same worker is in a position to leave low-paid shifts and apply for skilled, better-paid roles.",
+        "vi": "Khi thói quen đó đem lại một bằng cấp được công nhận, chính người đó đủ điều kiện bỏ các ca lương thấp để nộp đơn vào vị trí cần chuyên môn, lương cao hơn."
       },
       {
-        "tool": "Phản biện + Scope",
-        "mark": "this advantage is not automatic",
-        "en": "However, this advantage is not automatic.",
-        "vi": "Tuy nhiên, ưu điểm này không tự nhiên mà có.",
-        "ctx": "Lợi thế này không tự động"
+        "tool": "Dài hạn",
+        "step": "c · Kết quả · Dừng",
+        "who": "Người lao động, về lâu dài",
+        "change": "Triển vọng nghề nghiệp tốt hơn. Dừng ở đây vì đề hỏi lợi ích cho chính người lao động.",
+        "mark": "the flexibility of temporary work",
+        "marks": {
+          "w": "the flexibility of temporary work",
+          "t": "stronger long-term career prospects",
+          "l": "In this way"
+        },
+        "en": "In this way, the flexibility of temporary work can be turned into stronger long-term career prospects.",
+        "vi": "Bằng cách này, sự linh hoạt của việc tạm thời có thể biến thành triển vọng nghề nghiệp lâu dài tốt hơn."
       },
       {
-        "tool": "Nối về",
-        "mark": "becomes considerably smaller",
-        "en": "If the additional free time is not used for any worthwhile activity, the value of having a more flexible schedule becomes considerably smaller.",
-        "vi": "Nếu thời gian rảnh thêm đó không được dùng vào việc gì đáng giá, thì giá trị của một lịch làm việc linh hoạt hơn sẽ nhỏ đi đáng kể.",
-        "ctx": "Rảnh không dùng vào việc đáng làm thì mất giá trị"
+        "tool": "Phản biện",
+        "step": "Mạch ý đứt ở b2",
+        "who": "Người không có mục tiêu",
+        "change": "Giờ rảnh trôi đi thì lợi ích gần như mất.",
+        "mark": "a worker without such a goal",
+        "marks": {
+          "w": "a worker without such a goal",
+          "t": "the free afternoons tend to drift by",
+          "l": "However"
+        },
+        "en": "However, this benefit depends entirely on how the extra hours are spent: for a worker without such a goal, the free afternoons tend to drift by, and the advantage largely disappears.",
+        "vi": "Tuy nhiên, lợi ích này phụ thuộc hoàn toàn vào cách dùng số giờ dư ra: với người không có mục tiêu như vậy, các buổi chiều rảnh thường trôi qua và ưu điểm gần như biến mất."
       }
     ],
     [
       {
         "tool": "Mạch",
-        "mark": "The main disadvantage, by contrast, is financial instability",
-        "en": "The main disadvantage, by contrast, is financial instability.",
-        "vi": "Ngược lại, nhược điểm chính là tài chính không ổn định.",
-        "ctx": "Nhược điểm chính: thu nhập bất ổn"
+        "step": "a · Sự việc",
+        "who": "Hợp đồng ngắn hạn",
+        "change": "Có thể kết thúc chỉ sau một thông báo ngắn.",
+        "mark": "temporary contracts",
+        "marks": {
+          "w": "temporary contracts",
+          "t": "at short notice",
+          "l": "by contrast"
+        },
+        "en": "The main disadvantage, by contrast, is that temporary contracts can end at short notice.",
+        "vi": "Ngược lại, nhược điểm chính là hợp đồng tạm thời có thể chấm dứt chỉ sau một thông báo ngắn."
       },
       {
         "tool": "Mạch",
-        "mark": "may not know how long their current employment will last",
-        "en": "Temporary workers may not know how long their current employment will last or when their next source of income will become available.",
-        "vi": "Người làm việc tạm thời có thể không biết công việc hiện tại sẽ kéo dài bao lâu, hay khi nào họ mới có nguồn thu nhập tiếp theo.",
-        "ctx": "Không biết việc kéo dài bao lâu, khi nào có việc mới"
+        "step": "b1 · Nguồn lực",
+        "who": "Người làm tạm thời",
+        "change": "Không biết kỳ lương sau đến lúc nào.",
+        "mark": "workers",
+        "marks": {
+          "w": "workers",
+          "t": "their next pay cheque",
+          "l": "This leaves"
+        },
+        "en": "This leaves workers unable to say when their next pay cheque will arrive, so their monthly income becomes impossible to predict.",
+        "vi": "Điều này khiến người lao động không biết kỳ lương tiếp theo đến khi nào, nên thu nhập hằng tháng không thể đoán trước."
       },
       {
         "tool": "Mạch",
-        "mark": "harder to plan major expenses",
-        "en": "This makes it harder to plan major expenses, build savings or make long-term financial commitments.",
-        "vi": "Điều này khiến họ khó lên kế hoạch cho những khoản chi lớn, tích luỹ tiền hay cam kết tài chính dài hạn.",
-        "ctx": "Khó lên kế hoạch chi lớn, tiết kiệm, tài chính dài hạn"
+        "step": "b2 · Sinh hoạt",
+        "who": "Người đang nuôi gia đình",
+        "change": "Thắt chặt chi tiêu, nhận cả việc lương thấp.",
+        "mark": "those supporting a family",
+        "marks": {
+          "w": "those supporting a family",
+          "t": "cut everyday spending to the bone",
+          "l": "Faced with this uncertainty"
+        },
+        "en": "Faced with this uncertainty, those supporting a family tend to cut everyday spending to the bone and accept whatever short-term job appears, however poorly paid, simply to keep money coming in.",
+        "vi": "Trước sự bấp bênh đó, những người đang nuôi gia đình thường cắt chi tiêu hằng ngày tới mức tối thiểu và nhận bất kỳ việc ngắn hạn nào, dù lương thấp, chỉ để có tiền vào."
       },
       {
-        "tool": "Scope",
-        "mark": "varies between individuals",
-        "en": "The severity of this problem varies between individuals: someone with few fixed expenses may be able to tolerate an unstable income relatively easily, whereas a person supporting a family or paying a mortgage may face much greater pressure.",
-        "vi": "Vấn đề này nghiêm trọng tới đâu thì tuỳ từng người: người có ít khoản chi cố định có thể chịu được thu nhập bấp bênh khá dễ dàng, còn người đang nuôi gia đình hay trả góp nhà thì có thể chịu áp lực lớn hơn nhiều.",
-        "ctx": "Mức độ khác nhau: ít chi phí cố định thì nhẹ hơn"
-      },
-      {
-        "tool": "Nối về",
-        "mark": "income instability remains a disadvantage",
-        "en": "Nevertheless, in both cases, income instability remains a disadvantage; the difference is mainly one of degree.",
-        "vi": "Dù vậy, ở cả hai trường hợp, thu nhập không ổn định vẫn là một bất lợi; khác biệt chủ yếu chỉ nằm ở mức độ.",
-        "ctx": "Dù vậy bất ổn thu nhập vẫn là nhược điểm"
+        "tool": "Mạch",
+        "step": "b3 · Quyết định",
+        "who": "Ngân hàng → các gia đình đó",
+        "change": "Ngân hàng ngại cho vay, nên họ hoãn mua nhà, hoãn sinh con.",
+        "mark": "banks",
+        "marks": {
+          "w": "banks",
+          "t": "postpone major decisions",
+          "l": "Because"
+        },
+        "en": "Because banks are reluctant to lend to applicants without a steady salary, many of these households also postpone major decisions such as buying a home or having children.",
+        "vi": "Vì ngân hàng ngại cho người không có lương ổn định vay, nhiều gia đình như vậy còn hoãn những quyết định lớn như mua nhà hay sinh con."
       },
       {
         "tool": "Dài hạn",
-        "mark": "its effects on financial planning may also accumulate",
-        "en": "If such uncertainty continues for a long period, its effects on financial planning may also accumulate.",
-        "vi": "Nếu sự bấp bênh này kéo dài, ảnh hưởng của nó tới việc tính toán tài chính cũng có thể dồn lại ngày càng nhiều.",
-        "ctx": "Kéo dài lâu thì hậu quả cộng dồn"
+        "step": "c · Kết quả · Dừng",
+        "who": "Người làm tạm thời và gia đình họ",
+        "change": "Kém an toàn tài chính hơn hẳn. Dừng ở gia đình là đủ để so với ưu điểm.",
+        "mark": "temporary workers and their families",
+        "marks": {
+          "w": "temporary workers and their families",
+          "t": "far less financial security",
+          "l": "Over the years"
+        },
+        "en": "Over the years, these postponed plans leave temporary workers and their families with far less financial security than people in permanent jobs.",
+        "vi": "Qua nhiều năm, những kế hoạch bị hoãn đó khiến người làm tạm thời và gia đình họ kém an toàn tài chính hơn hẳn người có việc lâu dài."
       }
     ],
     [
