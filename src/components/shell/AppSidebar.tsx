@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Logo } from '@/components/brand/Logo';
 import { NavIcon } from '@/components/brand/NavIcon';
 import { HookSidebar } from '@/components/ui/hook-sidebar';
+import { vocabCrumbs } from '@/features/vocab/nav';
 import { cn } from '@/lib/utils';
 import { UserMenu } from './UserMenu';
 
@@ -45,20 +46,21 @@ const SIDEBAR_W = 232;
 
 /** What the top bar says about the current page: a section (muted) and the page, each a link (the section to its first page, the page to its start). */
 interface Crumb { label: string; href: string }
-function titleOf(path: string): { section?: Crumb; page: Crumb } {
+/** Where you are, as a trail of links from the section down to the page (the last one is the page itself). */
+function trailOf(path: string): Crumb[] {
   const task2: Crumb = { label: 'Task 2', href: '/writing' };
   const mbx: Crumb = { label: 'Input', href: '/tai-lieu' };
-  if (inside(path, '/task1')) return { section: { label: 'Task 1', href: '/task1' }, page: path === '/task1' ? { label: 'Thư viện đề', href: '/task1' } : { label: 'Luyện viết', href: '/task1' } };
-  if (inside(path, '/prove')) return { section: task2, page: { label: 'Phát triển ý', href: '/prove' } };
-  if (inside(path, '/copy')) return { section: task2, page: { label: 'Chép mẫu', href: '/copy' } };
-  if (inside(path, '/writing')) return { section: task2, page: { label: 'Thư viện đề', href: '/writing' } };
-  if (inside(path, '/write')) return { section: task2, page: { label: 'Luyện viết', href: '/writing' } };
-  if (inside(path, '/tai-lieu')) return { section: mbx, page: { label: 'Tài liệu', href: '/tai-lieu' } };
-  if (inside(path, '/vocab')) return { page: { label: 'Từ vựng', href: '/vocab' } };
-  if (inside(path, '/attempts')) return { page: { label: 'Bài đã viết', href: '/attempts' } };
-  if (inside(path, '/drills')) return { page: { label: 'Mạch ý đã chứng minh', href: '/drills' } };
-  if (inside(path, '/admin')) return { page: { label: 'Quản trị', href: '/admin' } };
-  return { page: { label: 'Trang chủ', href: '/home' } };
+  if (inside(path, '/task1')) return [{ label: 'Task 1', href: '/task1' }, path === '/task1' ? { label: 'Thư viện đề', href: '/task1' } : { label: 'Luyện viết', href: '/task1' }];
+  if (inside(path, '/prove')) return [task2, { label: 'Phát triển ý', href: '/prove' }];
+  if (inside(path, '/copy')) return [task2, { label: 'Chép mẫu', href: '/copy' }];
+  if (inside(path, '/writing')) return [task2, { label: 'Thư viện đề', href: '/writing' }];
+  if (inside(path, '/write')) return [task2, { label: 'Luyện viết', href: '/writing' }];
+  if (inside(path, '/tai-lieu')) return [mbx, { label: 'Tài liệu', href: '/tai-lieu' }];
+  if (inside(path, '/vocab')) return vocabCrumbs(path);
+  if (inside(path, '/attempts')) return [{ label: 'Bài đã viết', href: '/attempts' }];
+  if (inside(path, '/drills')) return [{ label: 'Mạch ý đã chứng minh', href: '/drills' }];
+  if (inside(path, '/admin')) return [{ label: 'Quản trị', href: '/admin' }];
+  return [{ label: 'Trang chủ', href: '/home' }];
 }
 
 /** Cloudflare's sidebar toggle icon: a rounded panel with a bar that moves across when the sidebar closes. */
@@ -118,7 +120,7 @@ export function AppSidebar({ children }: { children: React.ReactNode }) {
     document.addEventListener('keydown', key);
     return () => document.removeEventListener('keydown', key);
   }, []);
-  const title = titleOf(path);
+  const trail = trailOf(path);
   const toggleBtn = (
     <button type="button" onClick={toggle} aria-label={open ? 'Ẩn thanh bên (⌘B)' : 'Hiện thanh bên (⌘B)'} title={(open ? 'Ẩn' : 'Hiện') + ' thanh bên · ⌘B'} aria-expanded={open}
       className="hidden size-[34px] shrink-0 items-center justify-center rounded-lg text-ink-soft transition-colors hover:bg-paper-2 hover:text-ink md:flex">
@@ -140,8 +142,9 @@ export function AppSidebar({ children }: { children: React.ReactNode }) {
           {!open && <span className="-ml-2 hidden items-center gap-2 md:flex">{toggleBtn}<Link href="/home" aria-label="hocnoihocviet · Trang chủ"><Logo word={false} /></Link></span>}
           <nav aria-label="Vị trí" className="min-w-0">
             <h1 className="m-0 truncate text-[15px] font-medium tracking-[-0.01em] text-ink">
-              {title.section && <><Link href={title.section.href} className="font-normal text-ink-soft transition-colors hover:text-ink">{title.section.label}</Link><span className="font-normal text-ink-soft"> / </span></>}
-              <Link href={title.page.href} aria-current="page" className="text-ink">{title.page.label}</Link>
+              {trail.map((c, i) => (i < trail.length - 1
+                ? <span key={c.href}><Link href={c.href} className="font-normal text-ink-soft transition-colors hover:text-ink">{c.label}</Link><span className="font-normal text-ink-soft"> / </span></span>
+                : <Link key={c.href} href={c.href} aria-current="page" className="text-ink">{c.label}</Link>))}
             </h1>
           </nav>
           <div className={cn('ml-auto flex items-center gap-3', open && 'md:hidden')}><UserMenu /></div>

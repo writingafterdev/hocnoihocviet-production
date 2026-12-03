@@ -1,9 +1,9 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import type { VocabSkillId } from './nav';
 import { VocabBuilder } from './VocabBuilder';
 
-export function VocabPage() {
-  const router = useRouter();
-  return <div style={{ height: '100%', background: '#fff' }}><VocabBuilder onBack={() => router.push('/home')} /></div>;
+/** One of Từ vựng's pages; the level comes from the path (/vocab/<skill>/<topic>). */
+export function VocabPage({ skill, topic }: { skill: VocabSkillId | null; topic: string | null }) {
+  return <div style={{ height: '100%', background: '#fff' }}><VocabBuilder skillId={skill} topicId={topic} /></div>;
 }

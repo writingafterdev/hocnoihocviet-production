@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, Check, Trash2, Volume2 } from 'lucide-react';
+import { Check, Trash2, Volume2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { PageHeader } from '@/components/shell/BrandHeader';
@@ -12,6 +12,7 @@ import { GuidedBone } from '../task2/guided/GuidedBone';
 import { AI_ERROR_TEXT, AiRequestError, postAi } from '../shared/ai/request';
 import { SignedOutError } from '../attempts/store';
 import { topicsFor } from '@/lib/vocab-topics';
+import { vocabHref, type VocabSkillId } from './nav';
 import { groupPhrases, VB_SKILLS, type VocabItem, type VocabSkill, type VocabTopic } from './data';
 import { Chip } from '@/components/base/badges/chip';
 import { SkeletonText } from '@/components/base/skeleton/skeleton';
@@ -67,7 +68,7 @@ const TOPIC_DRAWING: Record<string, string> = {
 const drawingOf = (skill: string, id: string) => TOPIC_DRAWING[skill + ':' + id] || TOPIC_DRAWING[id] || TOPIC_DRAWING.saved;
 
 /** A skill's topics as cards: "Chung" first, then the topics, then the phrases the student saved. */
-function TopicGrid({ skill, saved, practiced, onOpen, onBack }: { skill: VocabSkill; saved: number; practiced: (t: VocabTopic) => number; onOpen: (id: string) => void; onBack: () => void }) {
+function TopicGrid({ skill, saved, practiced, onOpen }: { skill: VocabSkill; saved: number; practiced: (t: VocabTopic) => number; onOpen: (id: string) => void }) {
   const topics = [...skill.topics.filter((t) => t.general), ...skill.topics.filter((t) => !t.general)];
   const card = (id: string, title: string, meta: string) => (
     <button type="button" key={id} onClick={() => onOpen(id)} className="group m-0 flex cursor-pointer flex-col overflow-hidden rounded-xl border-0 bg-white p-0 text-left font-[inherit] shadow-ring t-card-hover hover:shadow-ring-hover focus-visible:shadow-[0_0_0_2px_var(--brand-blue-deep)] focus-visible:outline-none">
@@ -90,7 +91,6 @@ function TopicGrid({ skill, saved, practiced, onOpen, onBack }: { skill: VocabSk
           <span style={cardLabel}>{skill.eyebrow}</span>
           <h1 style={{ margin: '6px 0 0', fontSize: 32, fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.15 }}>{skill.title}</h1>
         </div>
-        <button type="button" className="cl-btn" onClick={onBack} style={backBtn}><ArrowLeft size={15} strokeWidth={2} />Bộ từ vựng</button>
       </div>
       <div style={{ paddingTop: 24, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 18 }}>
         {topics.map((t) => { const p = practiced(t); return card(t.id, t.general ? 'Chung' : t.vi, t.items.length + ' cụm' + (p ? ' · đã luyện ' + p : '')); })}
@@ -100,10 +100,8 @@ function TopicGrid({ skill, saved, practiced, onOpen, onBack }: { skill: VocabSk
   );
 }
 
-const backBtn: React.CSSProperties = { height: 36, display: 'inline-flex', alignItems: 'center', gap: 8, padding: '0 12px', borderRadius: 8, border: '1px solid ' + VB.border, background: '#fff', fontFamily: VB.sans, fontSize: 14, fontWeight: 500, color: VB.ink };
-
 /** Landing: one card per skill. */
-function Landing({ savedCount, onOpen, onBack }: { savedCount: (sk: VocabSkill) => number; onOpen: (id: VocabSkill['id']) => void; onBack: () => void }) {
+function Landing({ savedCount, onOpen }: { savedCount: (sk: VocabSkill) => number; onOpen: (id: VocabSkill['id']) => void }) {
   return (
     <main style={{ maxWidth: 1560, margin: '0 auto', padding: '24px 32px 24px', fontFamily: VB.sans, color: VB.ink }}>
       <section style={{ display: 'flex', alignItems: 'flex-start', gap: 32, borderBottom: '1px solid rgba(0,0,0,0.1)', paddingBottom: 24 }}>
@@ -323,24 +321,36 @@ function PhraseCard({ item, drawing, tint }: { item: VocabItem; drawing: string;
  * Practice counts are stored per student (/api/vocab); phrases saved from the translator are listed under "Đã lưu" (/api/vocab/mine). Practice paragraphs are written by
  * the AI from the ticked phrases (/api/ai/vocab-paragraph); the pre-written ones are the fallback.
  */
-export function VocabBuilder({ onBack }: { onBack: () => void }) {
-  const [skillId, setSkillId] = useState<VocabSkill['id'] | null>(null);
-  const [topicId, setTopicId] = useState<string | null>(null); // a topic id, or 'saved'
-  const [sel, setSel] = useState<Record<string, string[]>>({});
+/** `skillId` and `topicId` (a topic id, or 'saved') come from the path: each level is its own page, so moving between them pushes a URL. */
+/**
+ * What the student has ticked, which phrase is open, and the progress and saved phrases already loaded, kept while
+ * they move between Từ vựng's pages (each page mounts the screen afresh). Browser only: on the server every
+ * request starts empty, so nothing is shared between students, and a full page load starts empty on both sides.
+ */
+const kept: { sel?: Record<string, string[]>; focus?: Record<string, string>; count?: Record<string, number>; mine?: MinePhrase[] } = {};
+function useKept<K extends keyof typeof kept>(key: K, initial: NonNullable<(typeof kept)[K]>) {
+  const browser = typeof window !== 'undefined';
+  const [v, setV] = useState<NonNullable<(typeof kept)[K]>>(() => (browser && kept[key]) || initial);
+  useEffect(() => { kept[key] = v; }, [key, v]);
+  return [v, setV] as const;
+}
+
+export function VocabBuilder({ skillId, topicId }: { skillId: VocabSkillId | null; topicId: string | null }) {
+  const [sel, setSel] = useKept('sel', {} as Record<string, string[]>);
   const router = useRouter();
-  const [count, setCount] = useState<Record<string, number>>({});
+  const [count, setCount] = useKept('count', {} as Record<string, number>);
   /** The paragraph being practised; `groups` are the paragraph-sized groups of the ticked phrases, `at` the current one. */
   const [practice, setPractice] = useState<{ sample: GuidedSample; topic: string; phrases: string[]; groups: { name: string; phrases: string[] }[]; at: number } | null>(null);
   const [round, setRound] = useState(0);
   const [making, setMaking] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   useEffect(() => { if (note) toast.error(note); }, [note]);
-  const [mine, setMine] = useState<MinePhrase[]>([]);
-  const [mineLoaded, setMineLoaded] = useState(false);
+  const [mine, setMine] = useKept('mine', [] as MinePhrase[]);
+  const [mineLoaded, setMineLoaded] = useState(() => typeof window !== 'undefined' && !!kept.mine);
   /** The phrase shown in full on the right, per topic. */
-  const [focus, setFocus] = useState<Record<string, string>>({});
+  const [focus, setFocus] = useKept('focus', {} as Record<string, string>);
 
-  const signedOut = () => router.replace('/login?next=/vocab');
+  const signedOut = () => router.replace('/login?next=' + encodeURIComponent(vocabHref(skillId || undefined, topicId || undefined)));
   const send = (body: unknown) => fetch('/api/vocab', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(body) })
     .then((r) => { if (r.status === 401) signedOut(); }, () => {});
   useEffect(() => {
@@ -386,9 +396,9 @@ export function VocabBuilder({ onBack }: { onBack: () => void }) {
     </div>
   );
 
-  if (!skill) return shell(<Landing savedCount={savedCount} onBack={onBack} onOpen={(id) => { setSkillId(id); setTopicId(null); }} />);
+  if (!skill) return shell(<Landing savedCount={savedCount} onOpen={(id) => router.push(vocabHref(id))} />);
 
-  if (!topicId) return shell(<TopicGrid skill={skill} saved={savedCount(skill)} practiced={(t) => t.items.filter((it) => count[it.en]).length} onOpen={setTopicId} onBack={() => setSkillId(null)} />);
+  if (!topicId) return shell(<TopicGrid skill={skill} saved={savedCount(skill)} practiced={(t) => t.items.filter((it) => count[it.en]).length} onOpen={(id) => router.push(vocabHref(skill.id, id))} />);
 
   const isSaved = topicId === 'saved';
   const topic = skill.topics.find((t) => t.id === topicId);
@@ -480,7 +490,6 @@ export function VocabBuilder({ onBack }: { onBack: () => void }) {
           <h1 style={{ margin: '6px 0 0', fontFamily: 'var(--font-sans)', fontSize: 32, fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.15, textWrap: 'balance' }}>{isSaved ? 'Từ đã lưu' : topic.general ? 'Chung' : topic.vi}</h1>
           </div>
         </div>
-        <button type="button" className="cl-btn" onClick={() => setTopicId(null)} style={backBtn}><ArrowLeft size={15} strokeWidth={2} />Tất cả chủ đề</button>
       </div>
 
       {isSaved ? <SavedList skill={skill} items={mine.filter((m) => m.skill === skill.id)} loaded={mineLoaded} onTopic={changeTopic} onDelete={deleteMine} onEnrich={enrichMine} /> : (

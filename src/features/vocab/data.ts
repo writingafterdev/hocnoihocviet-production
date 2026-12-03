@@ -5,6 +5,7 @@
  */
 import type { GuidedSample } from '../task2/guided/data';
 import T1_BANK from './bank/task1.json';
+import { VOCAB_TOPICS, type VocabSkillId } from './nav';
 import T2_BANK from './bank/task2.json';
 
 export interface VocabItem {
@@ -32,7 +33,7 @@ export interface VocabTopic {
 export type SkillIcon = 'pen' | 'chart' | 'message';
 
 export interface VocabSkill {
-  id: 'task2' | 'task1';
+  id: VocabSkillId;
   pillar: string;
   soft: string;
   ill: string;
@@ -43,30 +44,11 @@ export interface VocabSkill {
   topics: VocabTopic[];
 }
 
-const VB_T2_TOPICS: VocabTopic[] = [
-  { id: 'general', general: true, name: 'General', vi: 'Chung', items: T2_BANK.general, samples: [] },
-  { id: 'education', name: 'Education', vi: 'Giáo dục', items: T2_BANK.education, samples: [] },
-  { id: 'environment', name: 'Environment', vi: 'Môi trường', items: T2_BANK.environment, samples: [] },
-  { id: 'work', name: 'Work and Careers', vi: 'Công việc', items: T2_BANK.work, samples: [] },
-  { id: 'government', name: 'Government and Law', vi: 'Chính phủ & Pháp luật', items: T2_BANK.government, samples: [] },
-  { id: 'technology', name: 'Science and Technology', vi: 'Công nghệ & Khoa học', items: T2_BANK.technology, samples: [] },
-  { id: 'health', name: 'Health', vi: 'Sức khỏe', items: T2_BANK.health, samples: [] },
-  { id: 'food', name: 'Food and Agriculture', vi: 'Thực phẩm & Nông nghiệp', items: T2_BANK.food, samples: [] },
-  { id: 'media', name: 'Media and Advertising', vi: 'Truyền thông & Quảng cáo', items: T2_BANK.media, samples: [] },
-  { id: 'entertainment', name: 'Arts, Sport and Culture', vi: 'Nghệ thuật & Thể thao', items: T2_BANK.entertainment, samples: [] },
-  { id: 'society', name: 'Family and Society', vi: 'Gia đình & Xã hội', items: T2_BANK.society, samples: [] },
-  { id: 'economics', name: 'Economy', vi: 'Kinh tế', items: T2_BANK.economics, samples: [] },
-  { id: 'travel', name: 'Tourism and Transport', vi: 'Du lịch & Giao thông', items: T2_BANK.travel, samples: [] },
-  { id: 'cities', name: 'Cities and the Countryside', vi: 'Đô thị & Nông thôn', items: T2_BANK.cities, samples: [] },
-];
-
-const VB_T1_TOPICS: VocabTopic[] = [
-  { id: 'general', general: true, name: 'General', vi: 'Chung', items: T1_BANK.general, samples: [] },
-  { id: 'trends', name: 'Trends', vi: 'Mô tả xu hướng', items: T1_BANK.trends, samples: [] },
-  { id: 'comparison', name: 'Comparison', vi: 'So sánh số liệu', items: T1_BANK.comparison, samples: [] },
-  { id: 'process', name: 'Process', vi: 'Quy trình', items: T1_BANK.process, samples: [] },
-  { id: 'map', name: 'Maps', vi: 'Bản đồ', items: T1_BANK.map, samples: [] },
-];
+// The phrases of each topic named in nav.ts (the names live there so the app frame's breadcrumbs can use them).
+const BANK: Record<VocabSkillId, Record<string, VocabItem[]>> = { task2: T2_BANK, task1: T1_BANK };
+const topicsOf = (skill: VocabSkillId): VocabTopic[] => VOCAB_TOPICS[skill].map((t) => ({ ...t, items: BANK[skill][t.id] || [], samples: [] }));
+const VB_T2_TOPICS = topicsOf('task2');
+const VB_T1_TOPICS = topicsOf('task1');
 
 export const VB_SKILLS: VocabSkill[] = [
   { id: 'task2', pillar: '#FFF0EB', soft: '#FFF0EB', ill: '/illustrations/person-typing-essay-on-laptop-digital-writing-or-blogging.svg', icon: 'pen', eyebrow: 'Writing Task 2', title: 'Từ vựng Task 2', desc: 'Từ và collocation theo chủ đề nghị luận: giáo dục, môi trường, công nghệ…', topics: VB_T2_TOPICS },
