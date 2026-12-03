@@ -9,7 +9,8 @@ import { chainsOfMacro, MACROS, SECTION_COLOR, SECTION_LABEL, type Box, type Bra
  * leading in (columns that meet in curves, their rows lined up), the centre filled in the panel's colour, then the
  * branches fanning out (a heading, its steps, and for C the outcomes: good ones green, bad ones dashed tomato). C maps
  * start with who acts and what they do. Boxes show her English, examples in brackets on a small grey line under it, and
- * her Vietnamese only when "Hiện tiếng Việt" is on (ViToggle). Rendered on the server.
+ * her Vietnamese only when "Hiện tiếng Việt" is on (ViToggle). Each box and curve carries the flows (mạch) it lies on, so a
+ * click can fade the rest (FlowFocus). Rendered on the server.
  */
 
 const INK = '#171717', MUTED = '#737373', BLUE = '#2F62C4';
@@ -77,23 +78,26 @@ function Stack({ boxes }: { boxes: Box[] }) {
   return <div style={{ display: 'flex', flexDirection: 'column' }}>{boxes.map((b, k) => <div key={k} style={{ display: 'flex', flexDirection: 'column' }}>{k > 0 && <Down />}<BoxCard b={b} /></div>)}</div>;
 }
 
+/** A grid cell, and the flows it lies on (` 0 2 `, for FlowFocus; none when it lies on every flow of its map). */
+type Cell = { n: ReactNode; p?: string } | null;
+
 /**
  * Columns whose rows line up: cell r of every column sits on the same grid row, so boxes at the same depth share a line
  * and a height. Written column by column, so on a phone (a plain stack) each column reads top to bottom in turn.
  */
-function Columns({ cols, wide }: { cols: (ReactNode | null)[][]; /** A lone column holding a row of boxes: let it spread. */ wide?: boolean }) {
+function Columns({ cols, wide }: { cols: Cell[][]; /** A lone column holding a row of boxes: let it spread. */ wide?: boolean }) {
   const n = cols.length;
   return (
     <div className="md-grid" style={{ ['--n' as string]: n, ...(n === 1 ? { maxWidth: wide ? 880 : 520, width: '100%', alignSelf: 'center' } : {}) }}>
       {cols.flatMap((col, c) => col.map((cell, r) => cell == null ? null : (
-        <div key={c + '-' + r} className={r === 0 && c > 0 ? 'md-colstart' : undefined} style={{ gridColumn: c + 1, gridRow: r + 1, display: 'flex', flexDirection: 'column' }}>{cell}</div>
+        <div key={c + '-' + r} data-p={cell.p} className={r === 0 && c > 0 ? 'md-colstart' : undefined} style={{ gridColumn: c + 1, gridRow: r + 1, display: 'flex', flexDirection: 'column' }}>{cell.n}</div>
       )))}
     </div>
   );
 }
 
-/** Interleave arrows between a column's cells. */
-const withArrows = (cells: ReactNode[]) => cells.flatMap((x, k) => (k ? [<Down key={'d' + k} />, x] : [x]));
+/** Interleave arrows between a column's cells; an arrow lies on the flows of the cell it points to. */
+const withArrows = (cells: Exclude<Cell, null>[]): Cell[] => cells.flatMap((x, k) => (k ? [{ n: <Down />, p: x.p }, x] : [x]));
 
 function leadCell(x: LeadItem, th: Theme) {
   if (Array.isArray(x)) return <BoxCard b={x} />;
@@ -116,32 +120,34 @@ function Head({ b, color }: { b: Box; color: string }) {
   );
 }
 
-function branchCells(b: Branch, th: Theme, withHeadRow: boolean): (ReactNode | null)[] {
-  const cells: (ReactNode | null)[] = withHeadRow ? [b.head ? <Head b={b.head} color={headColor(b.tone, th)} /> : null] : [];
-  const body: ReactNode[] = (b.steps || []).map((s, k) => <BoxCard key={'s' + k} b={s} />);
-  if (b.kids?.length) body.push(
-    <div key="kids" className="md-kids" style={{ ['--n' as string]: b.kids.length }}>
+/** A branch's cells: its heading, steps, then its sub-branches or outcomes, each of those its own flow (`ids`, one per end). */
+function branchCells(b: Branch, th: Theme, withHeadRow: boolean, ids: number[], tag: (ids: number[]) => string | undefined): Cell[] {
+  const p = tag(ids);
+  const cells: Cell[] = withHeadRow ? [b.head ? { n: <Head b={b.head} color={headColor(b.tone, th)} />, p } : null] : [];
+  const body = (b.steps || []).map((s, k) => ({ n: <BoxCard key={'s' + k} b={s} />, p }));
+  if (b.kids?.length) body.push({ p, n: (
+    <div className="md-kids" style={{ ['--n' as string]: b.kids.length }}>
       {b.kids.map((kid, k) => (
-        <div key={k} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <div key={k} data-p={tag([ids[k]])} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <span style={{ fontSize: 13, fontWeight: 600, color: headColor(kid.tone, th) }}>{kid.label}</span>
           <Stack boxes={kid.steps} />
         </div>
       ))}
-    </div>,
-  );
-  for (const [k, o] of (b.out || []).entries()) body.push(<BoxCard key={'o' + k} b={o.n} outcome={o.good ? 'good' : 'bad'} />);
+    </div>
+  ) });
+  for (const [k, o] of (b.out || []).entries()) body.push({ n: <BoxCard b={o.n} outcome={o.good ? 'good' : 'bad'} />, p: tag([ids[k]]) });
   return [...cells, ...withArrows(body)];
 }
 
-/** Curves between one point and n columns: `meet` from each column down into the centre, `fan` from the centre out. A plain arrow on a phone. */
-function Curves({ n, dir, color }: { n: number; dir: 'meet' | 'fan'; color: string }) {
+/** Curves between one point and n columns: `meet` from each column down into the centre, `fan` from the centre out. A plain arrow on a phone. `ps`: each curve's flows. */
+function Curves({ n, dir, color, ps }: { n: number; dir: 'meet' | 'fan'; color: string; ps?: (string | undefined)[] }) {
   if (n < 1) return null;
   if (n === 1) return <Down />;
   const xs = Array.from({ length: n }, (_, k) => ((k + 0.5) / n) * 100);
   return (
     <>
       <svg className="md-curves" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true" style={{ display: 'block', width: '100%', height: 32 }}>
-        {xs.map((x, k) => <path key={k} d={dir === 'meet' ? `M${x} 0 C${x} 18 50 14 50 32` : `M50 0 C50 18 ${x} 14 ${x} 32`} fill="none" stroke={color} strokeWidth={1.5} vectorEffect="non-scaling-stroke" />)}
+        {xs.map((x, k) => <path key={k} data-p={ps?.[k]} d={dir === 'meet' ? `M${x} 0 C${x} 18 50 14 50 32` : `M50 0 C50 18 ${x} 14 ${x} 32`} fill="none" stroke={color} strokeWidth={1.5} vectorEffect="non-scaling-stroke" />)}
       </svg>
       <span className="md-phone"><Down /></span>
     </>
@@ -153,6 +159,15 @@ function MapChart({ map, anchor, section }: { map: MacroMap; anchor: string; sec
   const leads: LeadItem[][] = map.leads || (map.lead ? [map.lead] : []);
   const top = map.actor && map.action;
   const headRow = map.branches.some((b) => b.head);
+  // The flows through this map, for FlowFocus: one per end (a sub-branch, an outcome, or a plain branch), or with no
+  // branches one per lead column. Lead columns paired with branches lie on their branch's flows; a lone column, the
+  // actor, the mechanism and the centre lie on all of them and are left untagged (never faded).
+  let next = 0;
+  const br = map.branches.map((b) => Array.from({ length: b.kids?.length || b.out?.length || 1 }, () => next++));
+  const total = map.branches.length ? next : leads.length;
+  const tag = (ids: number[]) => (ids.length && ids.length < total ? ' ' + ids.join(' ') + ' ' : undefined);
+  const paired = leads.length > 1 && leads.length === map.branches.length;
+  const leadTag = (c: number) => (!map.branches.length ? tag([c]) : paired ? tag(br[c]) : undefined);
   return (
     <section id={anchor} className="md-map" style={{ background: th.bg, border: '1px solid ' + th.border }}>
       {map.name && (
@@ -171,17 +186,17 @@ function MapChart({ map, anchor, section }: { map: MacroMap; anchor: string; sec
             {map.mech?.length ? <><Down /><Row boxes={map.mech} /></> : null}
           </>
         )}
-        {leads.length > 0 && <Columns wide={leads.some((c) => c.some((x) => !Array.isArray(x)))} cols={leads.map((c) => withArrows(c.map((x, k) => <div key={k} style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>{leadCell(x, th)}</div>)))} />}
+        {leads.length > 0 && <Columns wide={leads.some((c) => c.some((x) => !Array.isArray(x)))} cols={leads.map((c, ci) => withArrows(c.map((x, k) => ({ p: leadTag(ci), n: <div key={k} style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>{leadCell(x, th)}</div> }))))} />}
         {map.core && (
           <>
-            {leads.length > 0 && <Curves n={leads.length} dir="meet" color={th.line} />}
+            {leads.length > 0 && <Curves n={leads.length} dir="meet" color={th.line} ps={leads.map((_, c) => leadTag(c))} />}
             <Solid b={map.core} th={th} wide />
           </>
         )}
         {map.branches.length > 0 && (
           <>
-            {map.core || top ? <Curves n={map.branches.length} dir="fan" color={th.line} /> : null}
-            <Columns cols={map.branches.map((b) => branchCells(b, th, headRow))} />
+            {map.core || top ? <Curves n={map.branches.length} dir="fan" color={th.line} ps={br.map(tag)} /> : null}
+            <Columns cols={map.branches.map((b, i) => branchCells(b, th, headRow, br[i], tag))} />
           </>
         )}
       </div>
@@ -248,6 +263,8 @@ html[data-md-vi] .md-vi{display:block}
 .md-row{display:flex;align-items:stretch;gap:8px}
 .md-right{align-self:center;color:#77A1DD;font-size:12px;line-height:1}
 .md-phone{display:none}
+.md-map [data-p]{cursor:pointer;transition:opacity .2s ease}
+.md-map .md-dim{opacity:.15}
 .md-nav{display:none}
 .md-navmini{display:block}
 @media (min-width:1180px){.md-nav{display:block}.md-navmini{display:none}}
