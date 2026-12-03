@@ -3,6 +3,7 @@
  * sets are imported and paragraphs are generated on demand from the phrases the student ticks.
  */
 import type { GuidedSample } from '../task2/guided/data';
+import T2_BANK from './bank/task2.json';
 
 export interface VocabItem {
   en: string;
@@ -45,41 +46,8 @@ const vbMk = (en: string, ipa: string, pos: string, vi: string, deep: string, co
 const VB_T2_TOPICS: VocabTopic[] = [
   {
     id: 'education', name: 'Education', vi: 'Giáo dục', ill: 'il-study',
-    items: [
-      vbMk('equip students with', '/ɪˈkwɪp ˈstjuːdnts wɪð/', 'verb phrase', 'trang bị cho học sinh / sinh viên', 'Equip nghĩa gốc là trang bị đồ dùng; trong bài viết thường dùng nghĩa bóng: trang bị kỹ năng, kiến thức. Hai cấu trúc hay gặp: equip sb with sth và equip sb to do sth.', ['equip students with skills', 'be well equipped for', 'equip sb for life'], ['Schools should equip students with the skills they need for everyday life.', 'Many graduates feel poorly equipped for the workplace.']),
-      vbMk('bridge the gap', '/brɪdʒ ðə ɡæp/', 'idiom', 'thu hẹp khoảng cách', 'Hình ảnh "bắc cầu qua khoảng trống". Thường đi với between A and B. Tự nhiên hơn "reduce the difference" trong văn viết học thuật.', ['bridge the gap between A and B', 'bridge the skills gap', 'the gap widens'], ['Internships can help bridge the gap between university and work.', 'Online courses may bridge the gap for students in rural areas.']),
-      vbMk('rote learning', '/rəʊt ˈlɜːnɪŋ/', 'noun', 'học vẹt', 'Học thuộc mà không hiểu. Hay dùng để phê phán hệ thống thi cử, đặt đối lập với critical thinking hoặc deep understanding.', ['rely on rote learning', 'learn by rote', 'rote memorisation'], ['Exam-focused systems often rely on rote learning.', 'Students who learn by rote may forget everything after the test.']),
-      vbMk('critical thinking', '/ˈkrɪtɪkl ˈθɪŋkɪŋ/', 'noun', 'tư duy phản biện', 'Không phải "chỉ trích" (criticise). Là khả năng đánh giá thông tin và lập luận trước khi tin. Danh từ không đếm được, không thêm "a".', ['develop critical thinking', 'critical thinking skills', 'encourage critical thinking'], ['Debates help students develop critical thinking.', 'Employers value critical thinking more than memorised facts.']),
-      vbMk('a well-rounded education', '/ə ˌwel ˈraʊndɪd ˌedʒuˈkeɪʃn/', 'noun phrase', 'nền giáo dục toàn diện', 'Well-rounded = phát triển đều nhiều mặt: học thuật, nghệ thuật, thể thao, kỹ năng sống. Cũng dùng cho người: a well-rounded student.', ['receive a well-rounded education', 'a well-rounded individual'], ['Art and music are part of a well-rounded education.', 'Universities look for well-rounded applicants.']),
-      vbMk('lifelong learning', '/ˌlaɪflɒŋ ˈlɜːnɪŋ/', 'noun', 'học tập suốt đời', 'Tiếp tục học sau khi rời trường, thường để theo kịp thay đổi của công việc và công nghệ. Hợp với lập luận Dài hạn.', ['promote lifelong learning', 'a culture of lifelong learning'], ['Fast technological change makes lifelong learning essential.', 'Governments should fund lifelong learning for older workers.']),
-      vbMk('tuition fees', '/tjuˈɪʃn fiːz/', 'noun', 'học phí', 'Thường ở dạng số nhiều. Phân biệt với living costs (chi phí sinh hoạt). Abolish / scrap tuition fees = bỏ học phí.', ['pay tuition fees', 'abolish tuition fees', 'rising tuition fees'], ['Rising tuition fees discourage poorer students.', 'Some countries have abolished tuition fees altogether.']),
-      vbMk('widen inequality', '/ˈwaɪdn ˌɪnɪˈkwɒləti/', 'verb phrase', 'làm gia tăng bất bình đẳng', 'Widen = làm rộng ra. Cặp đối: widen ↔ narrow / reduce inequality. Hay đi với between rich and poor.', ['widen the gap', 'narrow inequality', 'social inequality'], ['Private tutoring can widen inequality between rich and poor families.', 'Free schooling helps narrow inequality.']),
-      vbMk('vocational training', '/vəʊˈkeɪʃənl ˈtreɪnɪŋ/', 'noun', 'đào tạo nghề', 'Đào tạo kỹ năng cho một nghề cụ thể (thợ điện, đầu bếp…), khác với học thuật đại học. Vocational school = trường nghề.', ['vocational training programmes', 'vocational school', 'vocational qualifications'], ['Vocational training offers a faster route into work.', 'Good vocational training can lead to well-paid, secure jobs.']),
-      vbMk('academic performance', '/ˌækəˈdemɪk pəˈfɔːməns/', 'noun', 'kết quả học tập', 'Trang trọng hơn grades. Thường đi với improve, affect, harm.', ['improve academic performance', 'poor academic performance', 'affect academic performance'], ['Lack of sleep can harm academic performance.', 'Smaller classes often improve academic performance.']),
-    ],
-    samples: [
-      {
-        id: 'edu-1',
-        prompt: 'Some people think universities should provide graduates with the knowledge and skills needed in the workplace. Others think the true function of a university is to give access to knowledge for its own sake. Discuss both views and give your opinion.',
-        paragraphs: [[
-          { vocab: ['equip students with'], en: 'Many argue that universities should equip students with practical skills that employers value.', vi: 'Nhiều người cho rằng các trường đại học nên trang bị cho sinh viên những kỹ năng thực tế mà nhà tuyển dụng coi trọng.' },
-          { vocab: ['bridge the gap'], en: 'In many countries, graduates learn very different things from what companies need, and courses linked to real jobs can help bridge the gap.', vi: 'Ở nhiều nước, những gì sinh viên học rất khác với những gì doanh nghiệp cần, và các khoá học gắn với công việc thực tế có thể giúp thu hẹp khoảng cách đó.' },
-          { vocab: ['rote learning', 'critical thinking'], en: 'However, a degree built only around job skills may encourage rote learning rather than critical thinking.', vi: 'Tuy nhiên, một tấm bằng chỉ xoay quanh kỹ năng nghề có thể khuyến khích học vẹt thay vì tư duy phản biện.' },
-          { vocab: ['a well-rounded education'], en: 'A well-rounded education, by contrast, prepares people for jobs that do not exist yet.', vi: 'Ngược lại, một nền giáo dục toàn diện chuẩn bị cho con người những công việc hiện chưa tồn tại.' },
-          { vocab: ['lifelong learning'], en: 'For this reason, universities should treat practical skills as one part of lifelong learning, not as their only goal.', vi: 'Vì vậy, các trường đại học nên coi kỹ năng thực tế là một phần của việc học tập suốt đời, chứ không phải mục tiêu duy nhất.' },
-        ]],
-      },
-      {
-        id: 'edu-2',
-        prompt: 'In some countries, university education is free for all students. Do the advantages of this outweigh the disadvantages?',
-        paragraphs: [[
-          { vocab: ['tuition fees'], en: 'Removing tuition fees would allow talented students from poor families to attend university.', vi: 'Bỏ học phí sẽ giúp những sinh viên giỏi từ gia đình nghèo được vào đại học.' },
-          { vocab: ['widen inequality'], en: 'Without this support, rising costs could widen inequality, because only wealthy families could afford a degree.', vi: 'Nếu không có sự hỗ trợ này, chi phí tăng có thể làm gia tăng bất bình đẳng, vì chỉ những gia đình giàu mới đủ tiền cho con học đại học.' },
-          { vocab: ['vocational training'], en: 'However, free places may lead many students to choose university even when vocational training would suit them better.', vi: 'Tuy nhiên, học miễn phí có thể khiến nhiều học sinh chọn đại học ngay cả khi đào tạo nghề phù hợp với họ hơn.' },
-          { vocab: ['academic performance'], en: 'If too many students enrol, classes grow larger and the academic performance of the whole group may fall.', vi: 'Nếu quá nhiều sinh viên nhập học, lớp học đông hơn và kết quả học tập của cả nhóm có thể đi xuống.' },
-        ]],
-      },
-    ],
+    items: T2_BANK.education,
+    samples: [],
   },
   {
     id: 'environment', name: 'Environment', vi: 'Môi trường', ill: 'il-knowledge',
