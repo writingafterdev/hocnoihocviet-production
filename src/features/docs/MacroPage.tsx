@@ -120,22 +120,22 @@ function Head({ b, color }: { b: Box; color: string }) {
   );
 }
 
-/** A branch's cells: its heading, steps, then its sub-branches or outcomes, each of those its own flow (`ids`, one per end). */
-function branchCells(b: Branch, th: Theme, withHeadRow: boolean, ids: number[], tag: (ids: number[]) => string | undefined): Cell[] {
-  const p = tag(ids);
+/** A branch's cells: its heading, steps, then its sub-branches or outcomes, each of those an end of its own (`ends`: the flows through each end). */
+function branchCells(b: Branch, th: Theme, withHeadRow: boolean, ends: number[][], tag: (ids: number[]) => string | undefined): Cell[] {
+  const p = tag(ends.flat());
   const cells: Cell[] = withHeadRow ? [b.head ? { n: <Head b={b.head} color={headColor(b.tone, th)} />, p } : null] : [];
   const body = (b.steps || []).map((s, k) => ({ n: <BoxCard key={'s' + k} b={s} />, p }));
   if (b.kids?.length) body.push({ p, n: (
     <div className="md-kids" style={{ ['--n' as string]: b.kids.length }}>
       {b.kids.map((kid, k) => (
-        <div key={k} data-p={tag([ids[k]])} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <div key={k} data-p={tag(ends[k])} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <span style={{ fontSize: 13, fontWeight: 600, color: headColor(kid.tone, th) }}>{kid.label}</span>
           <Stack boxes={kid.steps} />
         </div>
       ))}
     </div>
   ) });
-  for (const [k, o] of (b.out || []).entries()) body.push({ n: <BoxCard b={o.n} outcome={o.good ? 'good' : 'bad'} />, p: tag([ids[k]]) });
+  for (const [k, o] of (b.out || []).entries()) body.push({ n: <BoxCard b={o.n} outcome={o.good ? 'good' : 'bad'} />, p: tag(ends[k]) });
   return [...cells, ...withArrows(body)];
 }
 
@@ -159,15 +159,19 @@ function MapChart({ map, anchor, section }: { map: MacroMap; anchor: string; sec
   const leads: LeadItem[][] = map.leads || (map.lead ? [map.lead] : []);
   const top = map.actor && map.action;
   const headRow = map.branches.some((b) => b.head);
-  // The flows through this map, for FlowFocus: one per end (a sub-branch, an outcome, or a plain branch), or with no
-  // branches one per lead column. Lead columns paired with branches lie on their branch's flows; a lone column, the
-  // actor, the mechanism and the centre lie on all of them and are left untagged (never faded).
-  let next = 0;
-  const br = map.branches.map((b) => Array.from({ length: b.kids?.length || b.out?.length || 1 }, () => next++));
-  const total = map.branches.length ? next : leads.length;
-  const tag = (ids: number[]) => (ids.length && ids.length < total ? ' ' + ids.join(' ') + ' ' : undefined);
+  // The flows through this map, for FlowFocus. Each branch has one end per sub-branch or outcome (or one). Lead columns
+  // paired with branches lie on their branch's flows; several lead columns that all meet before the branches each start
+  // their own flows (one per column and end); with no branches, each column is a flow. A lone column, the actor, the
+  // mechanism and the centre lie on every flow and are left untagged (never faded).
   const paired = leads.length > 1 && leads.length === map.branches.length;
-  const leadTag = (c: number) => (!map.branches.length ? tag([c]) : paired ? tag(br[c]) : undefined);
+  const cross = leads.length > 1 && !paired && map.branches.length > 0;
+  let L = 0;
+  const leafs = map.branches.map((b) => Array.from({ length: b.kids?.length || b.out?.length || 1 }, () => L++));
+  const C = cross ? leads.length : 1;
+  const ends = leafs.map((ls) => ls.map((j) => Array.from({ length: C }, (_, c) => c * L + j)));
+  const total = map.branches.length ? L * C : leads.length;
+  const tag = (ids: number[]) => (ids.length && ids.length < total ? ' ' + ids.join(' ') + ' ' : undefined);
+  const leadTag = (c: number) => (!map.branches.length ? tag([c]) : paired ? tag(ends[c].flat()) : cross ? tag(Array.from({ length: L }, (_, j) => c * L + j)) : undefined);
   return (
     <section id={anchor} className="md-map" style={{ background: th.bg, border: '1px solid ' + th.border }}>
       {map.name && (
@@ -195,8 +199,8 @@ function MapChart({ map, anchor, section }: { map: MacroMap; anchor: string; sec
         )}
         {map.branches.length > 0 && (
           <>
-            {map.core || top ? <Curves n={map.branches.length} dir="fan" color={th.line} ps={br.map(tag)} /> : null}
-            <Columns cols={map.branches.map((b, i) => branchCells(b, th, headRow, br[i], tag))} />
+            {map.core || top ? <Curves n={map.branches.length} dir="fan" color={th.line} ps={ends.map((e) => tag(e.flat()))} /> : null}
+            <Columns cols={map.branches.map((b, i) => branchCells(b, th, headRow, ends[i], tag))} />
           </>
         )}
       </div>
