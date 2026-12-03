@@ -24,8 +24,8 @@ const Bend = ({ back }: { back?: boolean }) => (
 );
 
 /**
- * "Trên trang này": every macro on the Input page, the one being read marked with a tomato bar; under it, its maps,
- * the rail jogging right with a curve. Follows the scroll of the app's main area; a click scrolls there and puts the
+ * "Trên trang này": every macro on the Input page, the one being read marked with a tomato bar; under each macro with
+ * several maps, its maps (always shown), the rail jogging right with a curve. Follows the scroll of the app's main area; a click scrolls there and puts the
  * macro in the address (#A1), and an address with one scrolls there on arrival.
  */
 export function OnThisPage({ toc }: { toc: TocSection[] }) {
@@ -75,7 +75,7 @@ export function OnThisPage({ toc }: { toc: TocSection[] }) {
         <div key={t.s} style={{ marginBottom: 14 }}>
           <a href={'#phan-' + t.s} onClick={go('phan-' + t.s)} style={{ display: 'block', padding: '4px 0 6px', fontSize: 12.5, fontWeight: 600, color: '#737373', textDecoration: 'none' }}>{t.s} · {t.label}</a>
           {t.macros.map((m) => {
-            const cur = m.code === at.macro, showMaps = cur && m.maps.length > 1;
+            const cur = m.code === at.macro, showMaps = m.maps.length > 1;
             const on = cur && (!showMaps || !at.map);
             return (
               <div key={m.code}>
@@ -87,7 +87,7 @@ export function OnThisPage({ toc }: { toc: TocSection[] }) {
                   <div>
                     <Bend />
                     {m.maps.map((mp) => {
-                      const mon = at.map === mp.id;
+                      const mon = cur && at.map === mp.id;
                       return (
                         <div key={mp.id} style={{ position: 'relative' }} data-on={mon ? '1' : undefined}>
                           <Rail x={12} on={mon} />
