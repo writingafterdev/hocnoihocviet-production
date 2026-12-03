@@ -1,0 +1,45 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { findMacro, MACROS } from '@/content/macros';
+import { MACRO_DOC_CSS, MacroChart } from '@/features/docs/MacroPage';
+import { MacroNav } from '@/features/docs/MacroNav';
+import { ViToggle } from '@/features/docs/ViToggle';
+
+export function generateStaticParams() {
+  return MACROS.map((m) => ({ code: m.code }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ code: string }> }): Promise<Metadata> {
+  const m = findMacro((await params).code);
+  return { title: m ? `${m.code} · ${m.title} · Input · hocnoihocviet` : 'Input · hocnoihocviet' };
+}
+
+/** Input, one macro of missbacxiu's per page (/tai-lieu/B1), with the list of all of them on the right. Drawn on the server. */
+export default async function Page({ params }: { params: Promise<{ code: string }> }) {
+  const m = findMacro((await params).code);
+  if (!m) notFound();
+  return (
+    <div className="md-page" style={{ maxWidth: 1320, margin: '0 auto', fontFamily: 'var(--font-sans)', color: '#171717' }}>
+      <style>{MACRO_DOC_CSS}</style>
+      {/* The app's page header (as HistoryHeader), with "Hiện tiếng Việt" on the right. */}
+      <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '16px 24px', paddingBottom: 24, marginBottom: 24, borderBottom: '1px solid rgba(0,0,0,0.1)' }}>
+        <div style={{ width: 96, height: 96, borderRadius: 12, background: '#FFF6DE', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/illustrations/woman-in-a-window-drinking-tea.svg" style={{ width: 84, height: 84, objectFit: 'contain', mixBlendMode: 'multiply' }} alt="" />
+        </div>
+        <h1 style={{ fontSize: 32, fontWeight: 600, letterSpacing: '-0.01em', margin: 0 }}>Input</h1>
+        <div style={{ marginLeft: 'auto' }}><ViToggle /></div>
+      </div>
+      <details className="md-navmini" style={{ marginBottom: 20 }}>
+        <summary style={{ cursor: 'pointer', fontSize: 14, fontWeight: 500, color: '#2F62C4' }}>Tất cả macro</summary>
+        <div style={{ paddingTop: 12 }}><MacroNav m={m} /></div>
+      </details>
+      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 48 }}>
+        <div style={{ flex: 1, minWidth: 0 }}><MacroChart m={m} /></div>
+        <aside className="md-nav cl-scroll" style={{ width: 260, flexShrink: 0, position: 'sticky', top: 24, maxHeight: 'calc(100vh - 48px)', overflowY: 'auto' }}>
+          <MacroNav m={m} />
+        </aside>
+      </div>
+    </div>
+  );
+}

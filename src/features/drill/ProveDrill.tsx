@@ -212,7 +212,7 @@ export function ProveDrill() {
       <WorkspaceHeader />
       <div style={{ flex: 1, minHeight: 0, width: '100%', maxWidth: 1560, margin: '0 auto', padding: '24px 32px 24px', display: 'flex', flexDirection: 'column' }}>
         {!deck ? <StatementLibrary view={view} setView={setView} done={done} onOpen={open} onRandom={choose} onMacro={startRun} />
-          : finished && run ? <RunDone code={run} total={deck.length} onNext={startRun} onReread={() => router.push('/tai-lieu#' + run)} onLibrary={backToPick} />
+          : finished && run ? <RunDone code={run} total={deck.length} onNext={startRun} onReread={() => router.push('/tai-lieu/' + run)} onLibrary={backToPick} />
           : para && s && prompt ? <DrillParagraph key={s.id + para} s={s} prompt={prompt} steps={steps} guided={para === 'guided'} onReviewed={onReviewed} onBack={() => setPara(null)} onNext={() => { nextAfter.current = true; setPara(null); }}
           saved={drafts.current.get([s.id, para, ...steps.map((x) => x.trim()).filter(Boolean)].join('|'))}
           onSave={(d) => drafts.current.set([s.id, para, ...steps.map((x) => x.trim()).filter(Boolean)].join('|'), d)} /> : <>
