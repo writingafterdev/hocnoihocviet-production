@@ -143,8 +143,9 @@ export function AppSidebar({ children }: { children: React.ReactNode }) {
           <nav aria-label="Vị trí" className="min-w-0">
             <h1 className="m-0 truncate text-[15px] font-medium tracking-[-0.01em] text-ink">
               {trail.map((c, i) => (i < trail.length - 1
-                ? <span key={c.href}><Link href={c.href} className="font-normal text-ink-soft transition-colors hover:text-ink">{c.label}</Link><span className="font-normal text-ink-soft"> / </span></span>
-                : <Link key={c.href} href={c.href} aria-current="page" className="text-ink">{c.label}</Link>))}
+                ? <span key={i + c.label}><Link href={c.href} className="font-normal text-ink-soft transition-colors hover:text-ink">{c.label}</Link><span className="font-normal text-ink-soft"> / </span></span>
+                // Keyed by place and name: two steps can share a link (Task 1 / Thư viện đề both go to /task1), and duplicate keys left old steps behind.
+                : <Link key={i + c.label} href={c.href} aria-current="page" className="text-ink">{c.label}</Link>))}
             </h1>
           </nav>
           <div className={cn('ml-auto flex items-center gap-3', open && 'md:hidden')}><UserMenu /></div>

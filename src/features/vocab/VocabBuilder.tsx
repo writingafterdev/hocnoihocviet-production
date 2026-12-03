@@ -67,20 +67,26 @@ const TOPIC_DRAWING: Record<string, string> = {
 };
 const drawingOf = (skill: string, id: string) => TOPIC_DRAWING[skill + ':' + id] || TOPIC_DRAWING[id] || TOPIC_DRAWING.saved;
 
-/** A skill's topics as cards: "Chung" first, then the topics, then the phrases the student saved. */
-function TopicGrid({ skill, saved, practiced, onOpen }: { skill: VocabSkill; saved: number; practiced: (t: VocabTopic) => number; onOpen: (id: string) => void }) {
-  const topics = [...skill.topics.filter((t) => t.general), ...skill.topics.filter((t) => !t.general)];
-  const card = (id: string, title: string, meta: string) => (
-    <button type="button" key={id} onClick={() => onOpen(id)} className="group m-0 flex cursor-pointer flex-col overflow-hidden rounded-xl border-0 bg-white p-0 text-left font-[inherit] shadow-ring t-card-hover hover:shadow-ring-hover focus-visible:shadow-[0_0_0_2px_var(--brand-blue-deep)] focus-visible:outline-none">
-      <div className="grid h-36 w-full place-items-center" style={{ background: skill.pillar }}>
-        <img src={'/illustrations/' + drawingOf(skill.id, id) + '.svg'} alt="" className="h-28 w-auto object-contain mix-blend-multiply" />
+/** A card laid out like the prompt cards of Luyện viết and Chép mẫu: the drawing on the left, the text beside it. No hover motion. */
+function HCard({ drawing, tint, title, desc, meta, onClick }: { drawing: string; tint: string; title: string; desc?: string; meta: string; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className="pl-card" style={{ display: 'flex', alignItems: 'center', gap: 14, padding: 10, width: '100%', textAlign: 'left', font: 'inherit', color: VB.ink, cursor: 'pointer', border: 'none', borderRadius: 12, background: '#fff', boxShadow: '0 0 0 1px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.05)' }}>
+      <div style={{ width: 84, height: 84, borderRadius: 8, background: tint, flexShrink: 0, display: 'grid', placeItems: 'center' }}>
+        <img src={'/illustrations/' + drawing + '.svg'} alt="" style={{ width: 70, height: 70, objectFit: 'contain', mixBlendMode: 'multiply' }} />
       </div>
-      <div className="flex flex-1 flex-col gap-1 px-4 pb-4 pt-3">
-        <h3 className="m-0 text-base font-semibold tracking-[-0.01em] text-ink">{title}</h3>
-        <span className="text-[13px] text-ink-soft">{meta}</span>
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <span style={{ fontFamily: VB.sans, fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em', lineHeight: 1.35 }}>{title}</span>
+        {desc && <span style={{ fontFamily: VB.sans, fontSize: 13.5, lineHeight: 1.5, color: VB.ink2, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{desc}</span>}
+        <span style={{ fontFamily: VB.sans, fontSize: 13, color: VB.ink3 }}>{meta}</span>
       </div>
     </button>
   );
+}
+
+/** A skill's topics as cards: "Chung" first, then the topics, then the phrases the student saved. */
+function TopicGrid({ skill, saved, practiced, onOpen }: { skill: VocabSkill; saved: number; practiced: (t: VocabTopic) => number; onOpen: (id: string) => void }) {
+  const topics = [...skill.topics.filter((t) => t.general), ...skill.topics.filter((t) => !t.general)];
+  const card = (id: string, title: string, meta: string) => <HCard key={id} drawing={drawingOf(skill.id, id)} tint={skill.pillar} title={title} meta={meta} onClick={() => onOpen(id)} />;
   return (
     <main style={{ maxWidth: 1560, margin: '0 auto', padding: '24px 32px 24px', fontFamily: VB.sans, color: VB.ink }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 20, paddingBottom: 24, borderBottom: '1px solid rgba(0,0,0,0.1)' }}>
@@ -92,7 +98,7 @@ function TopicGrid({ skill, saved, practiced, onOpen }: { skill: VocabSkill; sav
           <h1 style={{ margin: '6px 0 0', fontSize: 32, fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.15 }}>{skill.title}</h1>
         </div>
       </div>
-      <div style={{ paddingTop: 24, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 18 }}>
+      <div style={{ paddingTop: 24, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 420px), 1fr))', gap: 12 }}>
         {topics.map((t) => { const p = practiced(t); return card(t.id, t.general ? 'Chung' : t.vi, t.items.length + ' cụm' + (p ? ' · đã luyện ' + p : '')); })}
         {card('saved', 'Từ đã lưu', saved + ' cụm')}
       </div>
@@ -117,23 +123,10 @@ function Landing({ savedCount, onOpen }: { savedCount: (sk: VocabSkill) => numbe
       </section>
       <section style={{ paddingTop: 24 }}>
         <h2 style={{ fontSize: 15, fontWeight: 700, letterSpacing: '-0.01em', margin: '0 0 22px' }}>Bộ từ vựng</h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 18 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 420px), 1fr))', gap: 12 }}>
           {VB_SKILLS.map((sk) => {
             const words = sk.topics.reduce((n, t) => n + t.items.length, 0);
-            return (
-              <button type="button" key={sk.id} onClick={() => onOpen(sk.id)} className="group m-0 flex cursor-pointer flex-col overflow-hidden rounded-xl border-0 bg-white p-0 text-left font-[inherit] shadow-ring t-card-hover hover:shadow-ring-hover focus-visible:shadow-[0_0_0_2px_var(--brand-blue-deep)] focus-visible:outline-none">
-                <div className="relative grid h-48 w-full place-items-center" style={{ background: sk.pillar }}>
-                  <img src={sk.ill} alt="" className="h-40 w-auto object-contain mix-blend-multiply" />
-                  <span className="absolute right-3 top-3 rounded-md bg-white px-2 py-0.5 text-xs font-medium text-ink-soft">{words} cụm</span>
-                </div>
-                <div className="flex flex-1 flex-col gap-1.5 px-5 pb-5 pt-4">
-                  <span className="text-xs font-medium text-ink-soft">{sk.eyebrow}</span>
-                  <h3 className="m-0 text-lg font-semibold tracking-[-0.02em] text-ink">{sk.title}</h3>
-                  <p className="m-0 text-sm leading-[1.55] text-ink-soft">{sk.desc}</p>
-                  <span className="mt-auto pt-3 text-[13px] font-medium text-blue-deep">{sk.topics.length} chủ đề{savedCount(sk) ? ' · ' + savedCount(sk) + ' đã lưu' : ''} ›</span>
-                </div>
-              </button>
-            );
+            return <HCard key={sk.id} drawing={sk.ill.replace(/^\/illustrations\/|\.svg$/g, '')} tint={sk.pillar} title={sk.title} desc={sk.desc} meta={words + ' cụm · ' + sk.topics.length + ' chủ đề' + (savedCount(sk) ? ' · ' + savedCount(sk) + ' đã lưu' : '')} onClick={() => onOpen(sk.id)} />;
           })}
         </div>
       </section>
