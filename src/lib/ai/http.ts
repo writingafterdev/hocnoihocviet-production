@@ -1,4 +1,5 @@
 /** Reading the coaching requests: a known prompt plus one chain (Gợi ý, Kiểm tra…) or all the chains (plans, grading). */
+import { macroPrompt } from '@/content/macros';
 import { findMbxPrompt } from '@/content/missbacxiu';
 import { findPrompt, type Prompt } from '@/content/prompts';
 import { aiReply, fail, readJson } from '@/lib/http';
@@ -6,8 +7,9 @@ import { validChains } from '@/lib/ai/describe';
 import type { Chain } from '@/features/task2/chainlab/types';
 import { readChain, type ChainIn } from './chain-coach';
 
-/** A prompt by id: one from the library, or one of missbacxiu's ("mbx-…", Nghĩ ý), which the coach reads by its text only. */
+/** A prompt by id: one from the library, one of missbacxiu's ("mbx-…", Nghĩ ý), which the coach reads by its text only, or one of her macros ("mac-A1", Phát triển ý). */
 export function coachPrompt(id: string): Prompt | null {
+  if (id.startsWith('mac-')) return macroPrompt(id);
   if (!id.startsWith('mbx-')) return findPrompt(id);
   const p = findMbxPrompt(id);
   return p ? { id: p.id, text: p.text, questions: [], task: 'task2', category: 'Causes, Problems and Solutions', topic: 'Other Topics', source: 'missbacxiu', reqs: [], driver: '', stakeholders: [] } : null;

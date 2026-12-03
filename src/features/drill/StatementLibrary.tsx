@@ -1,11 +1,14 @@
 'use client';
 
+import { Checkbox } from '@/components/base/checkbox/checkbox';
 import { Pagination } from '@/components/base/pagination/pagination';
+import { chainsOfMacro, MACROS, SECTION_LABEL, type Macro, type Section } from '@/content/macros';
 import { findPrompt, TOPIC_ILLUSTRATION, TOPICS_TASK2, type Topic } from '@/content/prompts';
-import { KIND_LABEL, sentenceParts, STATEMENTS, type Statement, type StatementKind } from '@/content/statements';
+import { sentenceParts, STATEMENTS, type Statement, type StatementKind } from '@/content/statements';
 import { Filter } from '../library/PromptLibrary';
 import { RandomCard } from '../library/RandomCard';
 import { kindChip } from './kind';
+import { MacroChip } from './MacroRun';
 
 const PAGE = 20;
 export const KINDS: StatementKind[] = ['cause', 'impact', 'solution'];
@@ -14,6 +17,43 @@ export const KIND_ICON: Record<string, string> = { cause: 'two-part-question', i
 export const topicOf = (s: Statement) => findPrompt(s.promptId)?.topic as Topic | undefined;
 /** Only the topics some statement belongs to, in the library's order. */
 const TOPICS = TOPICS_TASK2.filter((t) => STATEMENTS.some((s) => topicOf(s) === t));
+const SECTIONS: Section[] = ['A', 'B', 'C'];
+/** Each section of missbacxiu's macros shown with the icon of the type it practises, and a picture on its rows. */
+const SECTION_ICON: Record<Section, string> = { A: 'two-part-question', B: 'positive-or-negative-development', C: 'causes-problems-and-solutions' };
+const SECTION_ART: Record<Section, string> = { A: 'man-sitting-on-question-mark-and-thinking', B: 'strategy-planning-and-the-cascading-effects-of-decisions', C: 'man-coming-up-with-innovative-idea' };
+const HNHV = 'hnhv';
+
+const FilterIcon = ({ src }: { src: string }) => <img src={src} alt="" width={24} height={24} draggable={false} style={{ flexShrink: 0 }} />; // eslint-disable-line @next/next/no-img-element
+const filterText: React.CSSProperties = { fontFamily: 'var(--font-sans)', fontSize: 15, fontWeight: 500, color: 'rgba(44,51,56,0.8)', lineHeight: 1.3 };
+
+/**
+ * "Tài liệu": whose statements. missbacxiu (her macros, with A / B / C under it) and hocnoihocviet (the app's own
+ * statements). `src` holds the sections and/or "hnhv"; ticking missbacxiu ticks all three sections.
+ */
+function SourceFilter({ src, setSrc }: { src: string[]; setSrc: (v: string[]) => void }) {
+  const mine = SECTIONS.filter((x) => src.includes(x));
+  const flip = (v: string) => setSrc(src.includes(v) ? src.filter((x) => x !== v) : [...src, v]);
+  return (
+    <fieldset style={{ marginBottom: 32, border: 'none', padding: 0, minWidth: 0 }}>
+      <legend style={{ fontFamily: 'var(--font-sans)', fontSize: 18, fontWeight: 600, color: '#171717', marginBottom: 20, padding: 0 }}>Tài liệu</legend>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <Checkbox isSelected={mine.length === 3} isIndeterminate={mine.length > 0 && mine.length < 3} onChange={() => setSrc(mine.length === 3 ? src.filter((x) => !SECTIONS.includes(x as Section)) : [...new Set([...src, ...SECTIONS])])} className="items-center">
+          <span className="flex items-center gap-3"><FilterIcon src="/icons/cafe.png" /><span style={filterText}>missbacxiu</span></span>
+        </Checkbox>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14, paddingLeft: 28 }}>
+          {SECTIONS.map((x) => (
+            <Checkbox key={x} isSelected={src.includes(x)} onChange={() => flip(x)} className="items-center">
+              <span className="flex items-center gap-3"><FilterIcon src={'/icons/filters/' + SECTION_ICON[x] + '.png'} /><span style={filterText}>{x} · {SECTION_LABEL[x]}</span></span>
+            </Checkbox>
+          ))}
+        </div>
+        <Checkbox isSelected={src.includes(HNHV)} onChange={() => flip(HNHV)} className="items-center">
+          <span className="flex items-center gap-3"><FilterIcon src="/icons/drill.png" /><span style={filterText}>hocnoihocviet</span></span>
+        </Checkbox>
+      </div>
+    </fieldset>
+  );
+}
 
 /** The statement with its starting point in green and its ending point in red, as the drill shows it. */
 export function Sentence({ s }: { s: Statement }) {
@@ -27,12 +67,13 @@ export function Sentence({ s }: { s: Statement }) {
 }
 
 /**
- * Phát triển ý, before a statement is picked: every statement in the layout of the prompt library (Luyện viết), with
- * type and topic filters, "Câu ngẫu nhiên" (a random one from the filtered list, with the reel) and one row per statement.
+ * Phát triển ý, before a statement is picked: missbacxiu's macros (one row each, opening that macro's run) and every
+ * statement, in the layout of the prompt library (Luyện viết), with Tài liệu / topic / progress filters, "Câu ngẫu
+ * nhiên" (a random one from the filtered list, with the reel) and one row per statement.
  * `onOpen` gets the statement and the filtered list (what "Câu tiếp" goes on to); `onRandom` gets the filtered list.
  */
-export interface LibraryView { kinds: string[]; topics: string[]; status: string[]; page: number }
-export const EMPTY_VIEW: LibraryView = { kinds: [], topics: [], status: [], page: 0 };
+export interface LibraryView { src: string[]; topics: string[]; status: string[]; page: number }
+export const EMPTY_VIEW: LibraryView = { src: [], topics: [], status: [], page: 0 };
 const STATUS = ['todo', 'done'];
 const STATUS_LABEL: Record<string, string> = { todo: 'Chưa làm', done: 'Đã làm' };
 /** The progress filter has no icons. */
@@ -42,12 +83,19 @@ const STATUS_ICON: Record<string, string> = { todo: '', done: '' };
  * `view`/`setView`: the filters and page, kept by the drill so "Thư viện" comes back to the same list. `done`: the
  * statements the student has finished (✓ on their rows, and the Tiến độ filter).
  */
-export function StatementLibrary({ view, setView, done, onOpen, onRandom }: { view: LibraryView; setView: (v: LibraryView) => void; done: ReadonlySet<string>; onOpen: (s: Statement, pool: Statement[]) => void; onRandom: (pool: Statement[]) => void }) {
-  const { kinds, topics, status, page } = view;
+export function StatementLibrary({ view, setView, done, onOpen, onRandom, onMacro }: { view: LibraryView; setView: (v: LibraryView) => void; done: ReadonlySet<string>; onOpen: (s: Statement, pool: Statement[]) => void; onRandom: (pool: Statement[]) => void; onMacro: (code: string) => void }) {
+  const { src, topics, status, page } = view;
   const setPage = (n: number) => setView({ ...view, page: n });
-  const toggle = (key: 'kinds' | 'topics' | 'status', v: string) => { const arr = view[key]; setView({ ...view, [key]: arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v], page: 0 }); };
-  const filtered = STATEMENTS.filter((s) => (!kinds.length || kinds.includes(s.kind)) && (!topics.length || topics.includes(topicOf(s) || '')) && (!status.length || status.includes(done.has(s.id) ? 'done' : 'todo')));
-  const pages = Math.ceil(filtered.length / PAGE);
+  const toggle = (key: 'topics' | 'status', v: string) => { const arr = view[key]; setView({ ...view, [key]: arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v], page: 0 }); };
+  const doneOf = (m: Macro) => chainsOfMacro(m.code).filter((c) => done.has(c.id)).length;
+  // Her macros have no topic of the app's, so picking a topic shows only the app's statements.
+  const macros = topics.length ? [] : MACROS.filter((m) => (!src.length || src.includes(m.section)) && (!status.length || status.includes(doneOf(m) === chainsOfMacro(m.code).length ? 'done' : 'todo')));
+  const statements = src.length && !src.includes(HNHV) ? [] : STATEMENTS.filter((s) => (!topics.length || topics.includes(topicOf(s) || '')) && (!status.length || status.includes(done.has(s.id) ? 'done' : 'todo')));
+  const items: ({ m: Macro } | { s: Statement })[] = [...macros.map((m) => ({ m })), ...statements.map((s) => ({ s }))];
+  /** "Câu ngẫu nhiên" draws from the statements and every chain of the macros listed. */
+  const pool: Statement[] = [...macros.flatMap((m) => chainsOfMacro(m.code)), ...statements];
+  const filtered = statements;
+  const pages = Math.ceil(items.length / PAGE);
   const pager = (className: string) => <Pagination className={className} previousLabel="Trang trước" nextLabel="Trang sau" aria-label="Chọn trang" page={page + 1} totalPages={pages} onChange={(n) => { setPage(n - 1); document.querySelector('main')?.scrollTo({ top: 0 }); }} />;
 
   return (
@@ -64,19 +112,21 @@ export function StatementLibrary({ view, setView, done, onOpen, onRandom }: { vi
 
       <div className="pl-grid" style={{ display: 'flex', alignItems: 'flex-start', gap: 32 }}>
         <aside className="cl-scroll" style={{ width: 260, flexShrink: 0, position: 'sticky', top: 0, alignSelf: 'flex-start' }}>
-          <Filter title="Loại" options={KINDS} labels={KIND_LABEL} icons={KIND_ICON} selected={kinds} onToggle={(v) => toggle('kinds', v)} />
+          <SourceFilter src={src} setSrc={(v) => setView({ ...view, src: v, page: 0 })} />
           <div style={{ height: 1, background: 'rgba(0,0,0,0.05)', marginBottom: 32 }} />
           <Filter title="Chủ đề" options={TOPICS} selected={topics} onToggle={(v) => toggle('topics', v)} />
           <div style={{ height: 1, background: 'rgba(0,0,0,0.05)', marginBottom: 32 }} />
           <Filter title="Tiến độ" options={STATUS} labels={STATUS_LABEL} icons={STATUS_ICON} selected={status} onToggle={(v) => toggle('status', v)} />
         </aside>
         <div style={{ flex: 1, minWidth: 0, width: '100%', display: 'flex', flexDirection: 'column', gap: 12 }}>
-          {filtered.length > 0 ? (
+          {items.length > 0 ? (
             <>
-              <p style={{ fontFamily: 'var(--font-sans)', fontSize: 13, color: '#737373', margin: '0 0 4px' }}>{filtered.length} câu</p>
+              <p style={{ fontFamily: 'var(--font-sans)', fontSize: 13, color: '#737373', margin: '0 0 4px' }}>{[macros.length && `${macros.length} macro`, filtered.length && `${filtered.length} câu`].filter(Boolean).join(' · ')}</p>
               {pages > 1 && pager('mb-1')}
-              <RandomCard label="Câu ngẫu nhiên" onClick={() => onRandom(filtered)} />
-              {filtered.slice(page * PAGE, (page + 1) * PAGE).map((s) => {
+              <RandomCard label="Câu ngẫu nhiên" onClick={() => onRandom(pool)} />
+              {items.slice(page * PAGE, (page + 1) * PAGE).map((it) => {
+                if ('m' in it) return <MacroRow key={it.m.code} m={it.m} done={doneOf(it.m)} onOpen={() => onMacro(it.m.code)} />;
+                const s = it.s;
                 const chip = kindChip(s), topic = topicOf(s);
                 return (
                   <button key={s.id} type="button" onClick={() => onOpen(s, filtered)} className="pl-card" style={{ display: 'flex', alignItems: 'center', gap: 14, padding: 10, width: '100%', textAlign: 'left', font: 'inherit', color: '#171717', cursor: 'pointer', border: 'none', borderRadius: 12, background: '#fff', boxShadow: '0 0 0 1px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.05)' }}>
@@ -104,5 +154,27 @@ export function StatementLibrary({ view, setView, done, onOpen, onRandom }: { vi
         </div>
       </div>
     </div>
+  );
+}
+
+/** One of missbacxiu's macros: its code, how many chains, its title, and how many of them the student has done. */
+function MacroRow({ m, done, onOpen }: { m: Macro; done: number; onOpen: () => void }) {
+  const total = chainsOfMacro(m.code).length;
+  return (
+    <button type="button" onClick={onOpen} className="pl-card" style={{ display: 'flex', alignItems: 'center', gap: 14, padding: 10, width: '100%', textAlign: 'left', font: 'inherit', color: '#171717', cursor: 'pointer', border: 'none', borderRadius: 12, background: '#fff', boxShadow: '0 0 0 1px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.05)' }}>
+      <div style={{ width: 84, height: 84, borderRadius: 8, background: '#F5F5F5', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <img src={'/illustrations/' + SECTION_ART[m.section] + '.svg'} alt="" style={{ width: 70, height: 70, objectFit: 'contain', mixBlendMode: 'multiply' }} />
+      </div>
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+          <MacroChip m={m} size={11.5} />
+          <span style={{ borderRadius: 4, background: '#F5F5F5', padding: '2px 7px', fontSize: 11.5, fontWeight: 600, color: '#525252' }}>{total} mạch</span>
+        </div>
+        <p style={{ fontFamily: 'var(--font-sans)', fontSize: 14, fontWeight: 500, lineHeight: 1.5, margin: 0 }}>{m.title}{m.sub && <span style={{ color: '#737373' }}> · {m.sub}</span>}</p>
+      </div>
+      {done >= total
+        ? <span aria-label="Đã làm" style={{ flexShrink: 0, width: 24, marginRight: 8, textAlign: 'center', fontSize: 15, fontWeight: 700, color: '#2D6E1E' }}>✓</span>
+        : done > 0 && <span style={{ flexShrink: 0, marginRight: 8, fontSize: 13, fontWeight: 600, color: '#737373', fontVariantNumeric: 'tabular-nums' }}>{done}/{total}</span>}
+    </button>
   );
 }

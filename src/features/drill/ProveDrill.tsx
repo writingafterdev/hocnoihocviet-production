@@ -6,8 +6,9 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { sfx } from '@/lib/sfx';
 import { WorkspaceHeader } from '@/components/shell/BrandHeader';
-import { findPrompt } from '@/content/prompts';
-import { findStatement, sentenceParts, plainSentence, STATEMENTS, type Statement } from '@/content/statements';
+import { chainsOfMacro, drillPrompt, findDrillStatement } from '@/content/drill';
+import { findMacro, type MacroChain } from '@/content/macros';
+import { sentenceParts, plainSentence, STATEMENTS, type Statement } from '@/content/statements';
 import { toast } from '@/components/ui/toast';
 import { CL } from '../task2/chainlab/constants';
 import { ClIcon, ClLabel, toolbarBtn } from '../task2/chainlab/ui/primitives';
@@ -26,6 +27,7 @@ import { ENDS } from '../task2/coach/ends';
 import { Sentence, sentenceStyle } from './Sentence';
 import { useDrillSave } from './useDrillSave';
 import { useDrillSounds } from './useDrillSounds';
+import { HersChain, MacroChip, RunDone, RunProgress } from './MacroRun';
 
 const shuffle = <T,>(xs: T[]) => { const a = [...xs]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -37,6 +39,10 @@ interface Reel { items: string[]; target: Statement; startH: number; endH: numbe
  * "Phát triển ý": a ready-made statement, picked in the library (or "Câu ngẫu nhiên"), with its two ends given; the
  * student writes the middle, checks it, then moves on. "Đổi câu" / "Câu tiếp" spin the statement like a reel and land on another one.
  * A statement whose mạch ý passes Kiểm tra is saved as finished (✓ in the library).
+ *
+ * A macro of missbacxiu's (from its row in the library, or "Luyện A1" on the Input page: /prove?m=A1) is a run: its
+ * chains in her order, a progress bar, her own chain after each Kiểm tra, "Mạch tiếp theo", then "Chúc mừng bạn!" and
+ * the next macro.
  */
 export function ProveDrill() {
   const [deck, setDeck] = useState<Statement[] | null>(null);
@@ -47,6 +53,9 @@ export function ProveDrill() {
   useEffect(() => {
     fetch('/api/drill/done', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((d: { ids?: string[] } | null) => { if (d?.ids) setDone(new Set(d.ids)); }).catch(() => {});
   }, []);
+  /** The macro being practised as a run (its code), and whether its last chain is done. */
+  const [run, setRun] = useState<string | null>(null);
+  const [finished, setFinished] = useState(false);
   const [i, setI] = useState(0);
   const [steps, setSteps] = useState<string[]>(['']);
   const [active, setActive] = useState<number | null>(null);
@@ -62,7 +71,8 @@ export function ProveDrill() {
 
   // The deck is shuffled when a kind is picked (in the browser only), so server and client renders agree.
   const s = deck && deck.length ? deck[i % deck.length] : null;
-  const prompt = s ? findPrompt(s.promptId) : null;
+  const prompt = s ? drillPrompt(s.promptId) : null;
+  const hers = s && 'hers' in s ? (s as MacroChain).hers : null;
   const coach = useCoach(s?.promptId || '', { kind: s?.kind || 'impact', tone: s?.tone || null, start: s?.start || '', end: s?.end || '', steps, sentence: s ? plainSentence(s.sentence) : '', stakeholder: s?.stakeholder });
   const rolling = !!reel;
   /** Per-step help: vocabulary when asked, then a rewording panel and the next question after each Enter. */
@@ -106,12 +116,25 @@ export function ProveDrill() {
     setDeck([target, ...shuffle(filtered.filter((x) => x.id !== target.id))]);
     land(0);
   };
-  const backToPick = () => { if (rolling) return; setDeck(null); setI(0); setSteps(['']); setActive(null); coach.reset(); };
+  /** A macro's run: its chains in her order, from the first. */
+  const startRun = (code: string) => {
+    if (rolling) return;
+    const chains = chainsOfMacro(code);
+    if (!chains.length) return;
+    setRun(code); setFinished(false); setDeck(chains); land(0);
+  };
+  const backToPick = () => { if (rolling) return; setRun(null); setFinished(false); setDeck(null); setI(0); setSteps(['']); setActive(null); coach.reset(); };
 
   /** Spin to the next statement: other statements slide past, slow down, and the new one eases into place. */
   /** "Câu tiếp" on the paragraph screen: back to the drill, then spin to the next statement once it's on screen. */
   const nextAfter = useRef(false);
-  useEffect(() => { if (!para && nextAfter.current) { nextAfter.current = false; go(); } }, [para]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!para && nextAfter.current) { nextAfter.current = false; next(); } }, [para]); // eslint-disable-line react-hooks/exhaustive-deps
+  /** "Câu tiếp" / "Mạch tiếp theo": the next statement; in a run, after its last chain, the congratulations. */
+  const lastOfRun = !!run && !!deck && i + 1 >= deck.length;
+  const next = () => {
+    if (lastOfRun) { setFinished(true); setPara(null); sfx.success(); collapseSidebar(); return; }
+    go();
+  };
   const go = () => {
     if (!deck || !s || rolling) return;
     const k = i + 1, target = deck[k % deck.length];
@@ -163,32 +186,45 @@ export function ProveDrill() {
   const router = useRouter();
   const params = useSearchParams();
   const wanted = params.get('s');
+  const wantedMacro = params.get('m');
   const opened = useRef<string | null>(null);
   useEffect(() => {
-    const target = wanted ? findStatement(wanted) : null;
+    const target = wanted ? findDrillStatement(wanted) : null;
     if (!target || opened.current === target.id) return;
     opened.current = target.id;
     open(target, STATEMENTS);
     router.replace('/prove', { scroll: false });
   }, [wanted]); // eslint-disable-line react-hooks/exhaustive-deps
+  // "Luyện A1" on the Input page: /prove?m=A1 starts that macro's run.
+  useEffect(() => {
+    if (!wantedMacro || !findMacro(wantedMacro) || opened.current === 'm:' + wantedMacro) return;
+    opened.current = 'm:' + wantedMacro;
+    startRun(wantedMacro);
+    router.replace('/prove', { scroll: false });
+  }, [wantedMacro]); // eslint-disable-line react-hooks/exhaustive-deps
+  const runMacro = run ? findMacro(run) : null;
   const chip = s ? kindChip(s) : null;
 
   return (
     <div style={{ height: '100%', background: '#fff', display: 'flex', flexDirection: 'column' }}>
       <WorkspaceHeader />
       <div style={{ flex: 1, minHeight: 0, width: '100%', maxWidth: 1560, margin: '0 auto', padding: '24px 32px 24px', display: 'flex', flexDirection: 'column' }}>
-        {!deck ? <StatementLibrary view={view} setView={setView} done={done} onOpen={open} onRandom={choose} /> : para && s && prompt ? <DrillParagraph key={s.id + para} s={s} prompt={prompt} steps={steps} guided={para === 'guided'} onReviewed={onReviewed} onBack={() => setPara(null)} onNext={() => { nextAfter.current = true; setPara(null); }}
+        {!deck ? <StatementLibrary view={view} setView={setView} done={done} onOpen={open} onRandom={choose} onMacro={startRun} />
+          : finished && run ? <RunDone code={run} total={deck.length} onNext={startRun} onReread={() => router.push('/tai-lieu#' + run)} onLibrary={backToPick} />
+          : para && s && prompt ? <DrillParagraph key={s.id + para} s={s} prompt={prompt} steps={steps} guided={para === 'guided'} onReviewed={onReviewed} onBack={() => setPara(null)} onNext={() => { nextAfter.current = true; setPara(null); }}
           saved={drafts.current.get([s.id, para, ...steps.map((x) => x.trim()).filter(Boolean)].join('|'))}
           onSave={(d) => drafts.current.set([s.id, para, ...steps.map((x) => x.trim()).filter(Boolean)].join('|'), d)} /> : <>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, minHeight: 42, paddingBottom: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             {s && <button type="button" className="cl-btn" onClick={backToPick} disabled={rolling} style={{ ...toolbarBtn(false), opacity: rolling ? 0.5 : 1 }}>Thư viện</button>}
-            <button type="button" className="cl-btn" onClick={() => go()} disabled={rolling || !s} style={{ ...toolbarBtn(false), opacity: rolling || !s ? 0.5 : 1 }}><span className={'co-dice' + (rolling ? ' on' : '')} aria-hidden="true">⟳</span> Đổi câu</button>
+            {runMacro && deck
+              ? <><MacroChip m={runMacro} /><RunProgress at={Math.min(i + 1, deck.length)} total={deck.length} /></>
+              : <button type="button" className="cl-btn" onClick={() => go()} disabled={rolling || !s} style={{ ...toolbarBtn(false), opacity: rolling || !s ? 0.5 : 1 }}><span className={'co-dice' + (rolling ? ' on' : '')} aria-hidden="true">⟳</span> Đổi câu</button>}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <button type="button" className="cl-btn" onClick={toggleSound} aria-pressed={sound} aria-label={sound ? 'Tắt âm thanh' : 'Bật âm thanh'} title={sound ? 'Tắt âm thanh' : 'Bật âm thanh'} style={{ ...toolbarBtn(false), width: 36, padding: 0, color: sound ? CL.ink7 : CL.ink4 }}>{sound ? <Volume2 size={16} strokeWidth={1.75} /> : <VolumeX size={16} strokeWidth={1.75} />}</button>
             <button type="button" className="cl-btn" onClick={() => setChat(!chat)} aria-pressed={chat} style={toolbarBtn(chat)}>Dịch</button>
-            {checked && <button type="button" className="cl-btn cl-primary" onClick={() => go()} disabled={rolling} style={primaryBtn}>Câu tiếp<ClIcon name="right" size={13} /></button>}
+            {checked && <button type="button" className="cl-btn cl-primary" onClick={next} disabled={rolling} style={primaryBtn}>{run ? (lastOfRun ? 'Hoàn thành' : 'Mạch tiếp theo') : 'Câu tiếp'}<ClIcon name="right" size={13} /></button>}
           </div>
         </div>
 
@@ -227,6 +263,7 @@ export function ProveDrill() {
                         blockPaste={help.isSamplePaste} onBlockedPaste={() => toast('Không dán được câu mẫu: hãy gõ lại bằng tay.')}
                         stepQuestion={help.stepQuestion} onSubmitStep={help.onSubmitStep} belowStep={help.belowStep}
                       />
+                      {checked && hers && <HersChain boxes={hers} />}
                     </div>
                     {/* The bottom of the chain: Kiểm tra where the student finishes writing; once checked, the paragraph comes next. */}
                     {!rolling && (

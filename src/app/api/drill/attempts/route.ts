@@ -1,6 +1,6 @@
 import { getUser } from '@/lib/auth';
 import { findMbxPrompt } from '@/content/missbacxiu';
-import { findStatement } from '@/content/statements';
+import { findDrillStatement } from '@/content/drill';
 import type { DrillErr } from '@/features/drill/drill-attempts';
 import { addDrillAttempt, listDrillAttempts, setDrillParagraph } from '@/lib/db/drill';
 import { fail, json, readJson } from '@/lib/http';
@@ -20,8 +20,8 @@ export async function POST(request: Request) {
   const r = await readJson<{ statementId?: unknown; steps?: unknown; errs?: unknown }>(request);
   if (r instanceof Response) return r;
   const sid = str(r.body.statementId, 80);
-  // A Phát triển ý statement, or one of missbacxiu's prompts done in Nghĩ ý.
-  if (!findStatement(sid) && !findMbxPrompt(sid)) return fail('invalid', 400);
+  // A Phát triển ý statement (ours or a chain of her macros), or one of missbacxiu's prompts done in Nghĩ ý.
+  if (!findDrillStatement(sid) && !findMbxPrompt(sid)) return fail('invalid', 400);
   const steps = Array.isArray(r.body.steps) ? r.body.steps.slice(0, 12).map((x) => str(x, 600)).filter(Boolean) : [];
   return json({ id: await addDrillAttempt(r.user.id, sid, steps, errsOf(r.body.errs)) });
 }

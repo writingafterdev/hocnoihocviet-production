@@ -18,12 +18,12 @@ const drill = (disabled?: boolean): Item => ({ label: 'Phát triển ý', href: 
 const write = (disabled?: boolean): Item => ({ label: 'Luyện viết', href: '/writing', match: disabled ? [] : ['/writing', '/write'], icon: <NavIcon name="write" />, disabled });
 const copy = (disabled?: boolean): Item => ({ label: 'Chép mẫu', href: '/copy', match: disabled ? [] : ['/copy'], icon: <NavIcon name="copy" />, disabled });
 
-// Tài liệu missbacxiu (her doc) comes first; Writing holds Task 2 (quick drill, writing practice, copying a sample) and Task 1 (writing practice, copying a sample later; no drill); vocab and the student's own essays stand apart.
+// Input (missbacxiu's macros) comes first; Writing holds Task 2 (quick drill, writing practice, copying a sample) and Task 1 (writing practice, copying a sample later; no drill); vocab and the student's own essays stand apart.
 /** Task 1 is open to admins only for now (the rest of the section stays "Sắp có"). */
 const task1Write = (open: boolean): Item => ({ label: 'Luyện viết', href: '/task1', match: open ? ['/task1'] : [], icon: <NavIcon name="write" />, disabled: !open });
 const groupsFor = (task1: boolean): Group[] => [
   { items: [{ label: 'Trang chủ', href: '/home', match: ['/home'], icon: <NavIcon name="home" /> }] },
-  { label: 'Tài liệu missbacxiu', items: [{ label: 'Tài liệu', href: '/tai-lieu', match: ['/tai-lieu'], icon: <NavIcon name="cafe" /> }] },
+  { label: 'Input', items: [{ label: 'Tài liệu', href: '/tai-lieu', match: ['/tai-lieu'], icon: <NavIcon name="cafe" /> }] },
   { label: 'Writing', sections: [
     { label: 'Task 2', items: [drill(), write(), copy()] },
     { label: 'Task 1', soon: !task1, items: [task1Write(task1), copy(true)] },
@@ -47,7 +47,7 @@ const SIDEBAR_W = 232;
 interface Crumb { label: string; href: string }
 function titleOf(path: string): { section?: Crumb; page: Crumb } {
   const task2: Crumb = { label: 'Task 2', href: '/writing' };
-  const mbx: Crumb = { label: 'Tài liệu missbacxiu', href: '/tai-lieu' };
+  const mbx: Crumb = { label: 'Input', href: '/tai-lieu' };
   if (inside(path, '/task1')) return { section: { label: 'Task 1', href: '/task1' }, page: path === '/task1' ? { label: 'Thư viện đề', href: '/task1' } : { label: 'Luyện viết', href: '/task1' } };
   if (inside(path, '/prove')) return { section: task2, page: { label: 'Phát triển ý', href: '/prove' } };
   if (inside(path, '/copy')) return { section: task2, page: { label: 'Chép mẫu', href: '/copy' } };

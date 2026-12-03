@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { TOPIC_ILLUSTRATION, TOPICS_TASK2 } from '@/content/prompts';
-import { findStatement, KIND_LABEL, type Statement } from '@/content/statements';
+import { findDrillStatement } from '@/content/drill';
+import { KIND_LABEL, type Statement } from '@/content/statements';
 import { NOTE_STYLE } from '../task2/coach/useCoach';
 import { Filter } from '../library/PromptLibrary';
 import { Chip, dayMonth, HistoryBone, HistoryCard, HistoryHeader, HistoryLayout, primaryLink } from '../attempts/HistoryUI';
@@ -65,7 +66,7 @@ export function DrillHistory({ ideas = {} }: { ideas?: Record<string, IdeaRef> }
   for (const a of list || []) {
     const g = groups.find((x) => x.id === a.statementId);
     if (g) { g.tries.push(a); continue; }
-    const s = findStatement(a.statementId), idea = ideas[a.statementId];
+    const s = findDrillStatement(a.statementId), idea = ideas[a.statementId];
     if (s) groups.push({ id: s.id, source: 'prove', kind: s.kind, topic: topicOf(s) || null, s, tries: [a] });
     else if (idea) groups.push({ id: a.statementId, source: 'idea', kind: MACRO_KIND[idea.macro], topic: null, idea, tries: [a] });
   }

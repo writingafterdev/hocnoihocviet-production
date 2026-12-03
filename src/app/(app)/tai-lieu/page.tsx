@@ -1,32 +1,40 @@
 import type { Metadata } from 'next';
-import { MBX_MACROS } from '@/content/missbacxiu';
-import { DocView, type TocMacro } from '@/features/docs/DocView';
+import { MACROS, SECTION_LABEL, type Section } from '@/content/macros';
+import { HistoryHeader } from '@/features/attempts/HistoryUI';
+import { MACRO_DOC_CSS, MacroChart, mapAnchor, SectionHeading } from '@/features/docs/MacroChart';
+import { OnThisPage, type TocSection } from '@/features/docs/OnThisPage';
 
-export const metadata: Metadata = { title: 'Tài liệu missbacxiu · hocnoihocviet' };
+export const metadata: Metadata = { title: 'Input · hocnoihocviet' };
+
+const SECTIONS: Section[] = ['A', 'B', 'C'];
 
 /**
- * Tài liệu missbacxiu: one part of her doc at a time (?p=A-1). The server picks the part, so the page ships only that
- * part's text and the table of contents, not the whole document.
+ * Input: missbacxiu's macros as her flowcharts, A (nguyên nhân gốc), B (tác động), C (giải pháp), one after another,
+ * each ending in "Luyện A1 · 3 mạch". "Trên trang này" on the right follows the scroll. Drawn on the server; only the
+ * side list runs in the browser.
  */
-export default async function Page({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
-  const { p } = await searchParams;
-  const toc: TocMacro[] = MBX_MACROS.map((m) => ({ id: m.id, name: m.name, parts: m.parts.filter((pt) => pt.title).map((pt) => ({ id: pt.id, title: pt.title as string })) }));
-  const flat = toc.flatMap((m) => m.parts.map((pt) => ({ macro: m.id, id: pt.id })));
-  const at = Math.max(0, flat.findIndex((x) => x.id === p));
-  const macro = MBX_MACROS.find((m) => m.id === flat[at].macro)!;
-  const part = macro.parts.find((pt) => pt.id === flat[at].id)!;
-  // The macro's untitled intro shows above its first part.
-  const first = macro.parts.find((pt) => pt.title)?.id === part.id;
-  const intro = first ? macro.parts.filter((pt) => !pt.title).flatMap((pt) => pt.blocks) : [];
-  const next = flat[at + 1];
-  const nextTitle = next && toc.find((m) => m.id === next.macro)!.parts.find((pt) => pt.id === next.id)!.title;
+export default function Page() {
+  const toc: TocSection[] = SECTIONS.map((s) => ({
+    s, label: SECTION_LABEL[s],
+    macros: MACROS.filter((m) => m.section === s).map((m) => ({ code: m.code, title: m.title, maps: m.maps.flatMap((mp, k) => (mp.name ? [{ id: mapAnchor(m.code, k), name: mp.name }] : [])) })),
+  }));
   return (
-    <DocView
-      macro={{ id: macro.id, name: macro.name, title: macro.title }}
-      part={part}
-      intro={intro}
-      toc={toc}
-      next={next ? { id: next.id, title: next.macro === macro.id ? nextTitle : `${next.macro} · ${nextTitle}` } : null}
-    />
+    <div className="md-page" style={{ maxWidth: 1320, margin: '0 auto', fontFamily: 'var(--font-sans)', color: '#171717' }}>
+      <style>{MACRO_DOC_CSS}</style>
+      <HistoryHeader img="woman-in-a-window-drinking-tea" tint="#FFF6DE" title="Input" />
+      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 48 }}>
+        <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 40 }}>
+          {SECTIONS.map((s) => (
+            <div key={s} style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
+              <SectionHeading s={s} />
+              {MACROS.filter((m) => m.section === s).map((m) => <MacroChart key={m.code} m={m} />)}
+            </div>
+          ))}
+        </div>
+        <aside className="md-nav" style={{ width: 240, flexShrink: 0, position: 'sticky', top: 24 }}>
+          <OnThisPage toc={toc} />
+        </aside>
+      </div>
+    </div>
   );
 }
