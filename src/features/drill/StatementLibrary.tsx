@@ -21,14 +21,13 @@ const SECTIONS: Section[] = ['A', 'B', 'C'];
 /** Each section of missbacxiu's macros shown with the icon of the type it practises, and a picture on its rows. */
 const SECTION_ICON: Record<Section, string> = { A: 'two-part-question', B: 'positive-or-negative-development', C: 'causes-problems-and-solutions' };
 const SECTION_ART: Record<Section, string> = { A: 'man-sitting-on-question-mark-and-thinking', B: 'strategy-planning-and-the-cascading-effects-of-decisions', C: 'man-coming-up-with-innovative-idea' };
-const HNHV = 'hnhv';
 
 const FilterIcon = ({ src }: { src: string }) => <img src={src} alt="" width={24} height={24} draggable={false} style={{ flexShrink: 0 }} />; // eslint-disable-line @next/next/no-img-element
 const filterText: React.CSSProperties = { fontFamily: 'var(--font-sans)', fontSize: 15, fontWeight: 500, color: 'rgba(44,51,56,0.8)', lineHeight: 1.3 };
 
 /**
- * "Tài liệu": whose statements. missbacxiu (her macros, with A / B / C under it) and hocnoihocviet (the app's own
- * statements). `src` holds the sections and/or "hnhv"; ticking missbacxiu ticks all three sections.
+ * "Tài liệu": missbacxiu's macros, with A / B / C under it. `src` holds the sections ticked; ticking missbacxiu ticks
+ * all three. With any ticked, only her macros show; with none, her macros and the app's own statements.
  */
 function SourceFilter({ src, setSrc }: { src: string[]; setSrc: (v: string[]) => void }) {
   const mine = SECTIONS.filter((x) => src.includes(x));
@@ -47,9 +46,6 @@ function SourceFilter({ src, setSrc }: { src: string[]; setSrc: (v: string[]) =>
             </Checkbox>
           ))}
         </div>
-        <Checkbox isSelected={src.includes(HNHV)} onChange={() => flip(HNHV)} className="items-center">
-          <span className="flex items-center gap-3"><FilterIcon src="/icons/drill.png" /><span style={filterText}>hocnoihocviet</span></span>
-        </Checkbox>
       </div>
     </fieldset>
   );
@@ -90,7 +86,7 @@ export function StatementLibrary({ view, setView, done, onOpen, onRandom, onMacr
   const doneOf = (m: Macro) => chainsOfMacro(m.code).filter((c) => done.has(c.id)).length;
   // Her macros have no topic of the app's, so picking a topic shows only the app's statements.
   const macros = topics.length ? [] : MACROS.filter((m) => (!src.length || src.includes(m.section)) && (!status.length || status.includes(doneOf(m) === chainsOfMacro(m.code).length ? 'done' : 'todo')));
-  const statements = src.length && !src.includes(HNHV) ? [] : STATEMENTS.filter((s) => (!topics.length || topics.includes(topicOf(s) || '')) && (!status.length || status.includes(done.has(s.id) ? 'done' : 'todo')));
+  const statements = src.length ? [] : STATEMENTS.filter((s) => (!topics.length || topics.includes(topicOf(s) || '')) && (!status.length || status.includes(done.has(s.id) ? 'done' : 'todo')));
   const items: ({ m: Macro } | { s: Statement })[] = [...macros.map((m) => ({ m })), ...statements.map((s) => ({ s }))];
   /** "Câu ngẫu nhiên" draws from the statements and every chain of the macros listed. */
   const pool: Statement[] = [...macros.flatMap((m) => chainsOfMacro(m.code)), ...statements];
