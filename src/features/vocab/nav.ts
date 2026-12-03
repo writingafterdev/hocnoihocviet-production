@@ -24,7 +24,6 @@ export const VOCAB_TOPICS: Record<VocabSkillId, VocabTopicName[]> = {
     { id: 'cities', name: 'Cities and the Countryside', vi: 'Đô thị & Nông thôn' },
   ],
   task1: [
-    { id: 'general', name: 'General', vi: 'Chung', general: true },
     { id: 'trends', name: 'Trends', vi: 'Mô tả xu hướng' },
     { id: 'comparison', name: 'Comparison', vi: 'So sánh số liệu' },
     { id: 'process', name: 'Process', vi: 'Quy trình' },

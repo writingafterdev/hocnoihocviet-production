@@ -4,7 +4,7 @@
  * are written on demand from the phrases the student ticks.
  */
 import type { GuidedSample } from '../task2/guided/data';
-import T1_BANK from './bank/task1.json';
+import T1_BANK from './bank/task1-types.json';
 import { VOCAB_TOPICS, type VocabSkillId } from './nav';
 import T2_BANK from './bank/task2.json';
 

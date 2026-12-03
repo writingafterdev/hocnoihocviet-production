@@ -45,7 +45,6 @@ const speak = (t: string) => {
 /** A brand drawing for each topic (and for the saved list), on its card and beside the title of the topic page. `skill:id` wins over `id`. */
 const TOPIC_DRAWING: Record<string, string> = {
   'task2:general': 'woman-brainstorming-and-choosing-ideas',
-  'task1:general': 'hands-holding-different-charts',
   education: 'person-reaching-for-star-on-podium-using-books-achievement-through-education-personal-growth-and-learning-motivation',
   environment: 'sad-woman-with-rain-cloud',
   work: 'office-worker-balancing-projects-and-priorities',
