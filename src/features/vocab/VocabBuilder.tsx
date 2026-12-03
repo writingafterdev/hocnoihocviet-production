@@ -143,112 +143,77 @@ function Landing({ savedCount, onOpen }: { savedCount: (sk: VocabSkill) => numbe
 
 interface MinePhrase { id: string; skill: string; topic: string; en: string; vi: string; createdAt: number; detail: Omit<VocabItem, 'en' | 'vi'> | null }
 
-/** One saved phrase, with the same columns as the built-in sets. Click the row to expand the clamped columns. */
-function SavedRow({ it, topics, onTopic, onDelete, onEnrich }: { it: MinePhrase; topics: readonly string[]; onTopic: (id: string, topic: string) => void; onDelete: (id: string) => void; onEnrich: (id: string) => Promise<boolean> }) {
-  const [open, setOpen] = useState(false);
-  const [filling, setFilling] = useState<'idle' | 'busy' | 'error'>('idle');
-  const d = it.detail;
-  const clamp: React.CSSProperties = open ? {} : { display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' };
-  const td: React.CSSProperties = { padding: '16px 14px', verticalAlign: 'top', borderTop: '1px solid ' + VB.line, fontFamily: VB.sans };
-  const stop = (e: React.SyntheticEvent) => e.stopPropagation();
-  const fill = async (e: React.SyntheticEvent) => {
-    stop(e);
-    setFilling('busy');
-    setFilling((await onEnrich(it.id)) ? 'idle' : 'error');
-  };
-  const dash = <span style={{ color: VB.ink4 }}>–</span>;
-  return (
-    <tr className="vb-row" onClick={() => setOpen(!open)} aria-expanded={open} style={{ cursor: 'pointer' }}>
-      <td style={td}>
-        <div style={{ fontSize: 15, fontWeight: 600, color: VB.ink, lineHeight: 1.35, overflowWrap: 'anywhere' }}>{it.en}</div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 3 }}>
-          {d?.ipa && <span style={{ fontSize: 12.5, color: VB.ink4 }}>{d.ipa}</span>}
-          <button type="button" className="cl-btn vb-icon" onClick={(e) => { stop(e); speak(it.en); }} aria-label="Nghe phát âm" style={{ width: 24, height: 24, borderRadius: 999, display: 'grid', placeItems: 'center', color: VB.ink4 }}><Volume2 size={14} strokeWidth={2} /></button>
-        </div>
-      </td>
-      <td style={{ ...td, fontSize: 13.5, color: VB.ink2 }}>{d?.pos || dash}</td>
-      <td style={{ ...td, fontSize: 13.5, lineHeight: 1.55, color: VB.ink, overflowWrap: 'anywhere' }}>{it.vi}</td>
-      {d ? (<>
-        <td style={td}><div style={{ ...clamp, fontSize: 13.5, lineHeight: 1.6, color: VB.ink2 }}><b style={{ fontWeight: 600, color: VB.ink }}>{it.en}</b> ({d.pos}): {d.deep}</div></td>
-        <td style={td}><div style={{ ...clamp, fontSize: 13.5, lineHeight: 1.6, color: VB.ink2 }}>{d.colls.length ? d.colls.join(', ') : dash}</div></td>
-        <td style={td}>
-          <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {d.ex.map((e) => (
-              <li key={e} style={{ display: 'flex', gap: 9 }}>
-                <span style={{ marginTop: 9, width: 5, height: 5, borderRadius: 999, background: VB.ink, flexShrink: 0 }} />
-                <span style={{ ...(open ? {} : { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }), fontSize: 13.5, lineHeight: 1.6, color: VB.ink2 }}><Example text={e} phrase={it.en} /></span>
-              </li>
-            ))}
-          </ul>
-        </td>
-      </>) : filling === 'busy' ? (<>
-        {/* Being written: the shape of the meaning, collocations and examples. */}
-        <td style={td} aria-busy="true"><SkeletonText lines={3} lineClassName="h-3" /></td>
-        <td style={td} aria-busy="true"><SkeletonText lines={2} lineClassName="h-3" /></td>
-        <td style={td} aria-busy="true"><span role="status" className="sr-only">Đang viết</span><SkeletonText lines={3} lineClassName="h-3" /></td>
-      </>) : (
-        <td style={td} colSpan={3}>
-          <button type="button" className="cl-btn cl-link" onClick={fill} style={{ fontSize: 13, fontWeight: 600, color: '#2B6BE8' }}>{filling === 'error' ? 'Chưa được, thử lại' : 'Bổ sung chi tiết'}</button>
-          <span style={{ marginLeft: 10, fontSize: 12.5, color: VB.ink4 }}>IPA, loại từ, cách dùng, collocation và ví dụ</span>
-        </td>
-      )}
-      <td style={td} onClick={stop}>
-        <select value={it.topic} onChange={(e) => onTopic(it.id, e.target.value)} aria-label={'Chủ đề của ' + it.en} style={{ width: '100%', height: 34, borderRadius: 8, border: '1px solid ' + VB.border, background: '#fff', padding: '0 8px', fontFamily: VB.sans, fontSize: 13, color: VB.ink2 }}>
-          {(topics.includes(it.topic) ? topics : [...topics, it.topic]).map((t) => <option key={t} value={t}>{t}</option>)}
-        </select>
-      </td>
-      <td style={td} onClick={stop}><button type="button" className="cl-btn vb-icon" onClick={() => onDelete(it.id)} aria-label={'Xoá ' + it.en} style={{ width: 30, height: 30, marginTop: -2, borderRadius: 999, display: 'grid', placeItems: 'center', color: VB.ink4 }}><Trash2 size={15} strokeWidth={2} /></button></td>
-    </tr>
-  );
-}
+/** A saved phrase as a phrase of the built-in sets; before its details are written, only the phrase and its meaning. */
+const asItem = (m: MinePhrase): VocabItem => ({ en: m.en, vi: m.vi, ipa: '', pos: '', deep: '', colls: [], ex: [], ...(m.detail || {}) });
 
-/** "Đã lưu" of one skill: phrases saved from the translator, filed by topic. The topic can be changed here. */
-function SavedList({ skill, items, loaded, onTopic, onDelete, onEnrich }: { skill: VocabSkill; items: MinePhrase[]; loaded: boolean; onTopic: (id: string, topic: string) => void; onDelete: (id: string) => void; onEnrich: (id: string) => Promise<boolean> }) {
+/**
+ * "Từ đã lưu" of one skill: phrases saved from the translator, laid out like a topic page (the list on the left,
+ * the phrase in full on the right). The topic filter sits above the list; the topic of a phrase is changed on its card.
+ */
+function SavedList({ skill, items, loaded, focus, onFocus, onTopic, onDelete, onEnrich }: { skill: VocabSkill; items: MinePhrase[]; loaded: boolean; focus: string | undefined; onFocus: (id: string) => void; onTopic: (id: string, topic: string) => void; onDelete: (id: string) => void; onEnrich: (id: string) => Promise<boolean> }) {
   const [topic, setTopic] = useState<string>('');
   const [q, setQ] = useState('');
+  const [filling, setFilling] = useState<Record<string, 'busy' | 'error'>>({});
   const topics = topicsFor(skill.id);
   const counts = new Map<string, number>();
   items.forEach((it) => counts.set(it.topic, (counts.get(it.topic) || 0) + 1));
   const shown = items.filter((it) => (!topic || it.topic === topic) && (!q.trim() || (it.en + ' ' + it.vi).toLowerCase().includes(q.trim().toLowerCase())));
+  const focused = shown.find((it) => it.id === focus) || shown[0] || null;
+  const fill = async (id: string) => {
+    setFilling((f) => ({ ...f, [id]: 'busy' }));
+    const ok = await onEnrich(id);
+    setFilling((f) => { const n = { ...f }; if (ok) delete n[id]; else n[id] = 'error'; return n; });
+  };
   const chip = (id: string, label: string, n: number) => (
     <button key={id} type="button" className="cl-btn" aria-pressed={topic === id} onClick={() => setTopic(id)} style={{ borderRadius: 8, border: 'none', boxShadow: topic === id ? 'none' : '0 0 0 1px rgba(0,0,0,0.1)', background: topic === id ? '#EEF3FC' : '#fff', color: topic === id ? '#2F62C4' : VB.ink2, padding: '5px 11px', fontFamily: VB.sans, fontSize: 12.5, fontWeight: 600, whiteSpace: 'nowrap' }}>{label} <span style={{ opacity: 0.7 }}>{n}</span></button>
   );
+  const empty = (text: ReactNode) => <div style={{ padding: '40px 24px 48px', fontFamily: VB.sans, fontSize: 14, lineHeight: 1.6, color: VB.ink3 }}>{text}</div>;
+  const state = focused ? filling[focused.id] : undefined;
   return (
-    <section style={{ minWidth: 0, borderRadius: 12, border: '1px solid ' + VB.border, background: '#fff', overflow: 'hidden' }}>
-      <div style={{ display: 'flex', alignItems: 'flex-end', gap: 20, flexWrap: 'wrap', padding: '22px 24px 16px' }}>
-        <div style={{ flex: 1, minWidth: 240 }}>
-          <VbLabel>Đã lưu</VbLabel>
-          <h1 style={{ margin: '8px 0 0', fontFamily: VB.sans, fontSize: 28, fontWeight: 600, letterSpacing: '-0.01em', color: VB.ink }}>Từ đã lưu<span style={{ fontWeight: 400, color: VB.ink3 }}> · {skill.title}</span></h1>
-          <p style={{ margin: '6px 0 0', fontFamily: VB.sans, fontSize: 13.5, color: VB.ink3 }}>{items.length} cụm · Lưu thêm bằng nút "Lưu từ" trong mục Dịch. Chủ đề do AI gán, bạn đổi được.</p>
-        </div>
-        {items.length > 8 && <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm trong từ đã lưu…" aria-label="Tìm trong từ đã lưu" style={{ width: 240, height: 40, borderRadius: 10, border: '1px solid ' + VB.border, padding: '0 12px', fontFamily: VB.sans, fontSize: 13.5, outline: 'none' }} />}
-      </div>
-      {items.length > 0 && (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, padding: '0 24px 16px' }}>
-          {chip('', 'Tất cả', items.length)}
-          {[...counts.keys()].sort((a, b) => topics.indexOf(a) - topics.indexOf(b)).map((t) => chip(t, t, counts.get(t)))}
-        </div>
+    <div className="vb-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 440px', gap: 22, alignItems: 'start' }}>
+      <section aria-label="Từ đã lưu" style={{ minWidth: 0, borderRadius: 12, border: '1px solid ' + VB.border, background: '#fff' }}>
+        {items.length > 0 && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '11px 14px', borderBottom: '1px solid ' + VB.line, borderRadius: '12px 12px 0 0', background: '#FAFAFA' }}>
+            {chip('', 'Tất cả', items.length)}
+            {[...counts.keys()].sort((a, b) => topics.indexOf(a) - topics.indexOf(b)).map((t) => chip(t, t, counts.get(t) || 0))}
+            {items.length > 8 && <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm trong từ đã lưu…" aria-label="Tìm trong từ đã lưu" style={{ marginLeft: 'auto', width: 220, height: 32, borderRadius: 8, border: '1px solid ' + VB.border, background: '#fff', padding: '0 10px', fontFamily: VB.sans, fontSize: 13, outline: 'none' }} />}
+          </div>
+        )}
+        {!loaded ? (
+          <div style={{ padding: '24px' }}><SkeletonText lines={4} lineClassName="h-5" /></div>
+        ) : shown.length ? (
+          <ul className="vb-list" style={{ listStyle: 'none', margin: 0, padding: 6, display: 'flex', flexDirection: 'column' }}>
+            {shown.map((it) => (
+              <li key={it.id} className="vb-row" onClick={() => onFocus(it.id)} aria-current={focused === it || undefined} style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto', alignItems: 'center', gap: 12, padding: '12px 12px 12px 14px', borderRadius: 12, cursor: 'pointer', background: focused === it ? '#FAFAFA' : 'transparent', transition: 'background-color .2s' }}>
+                <span style={{ minWidth: 0 }}>
+                  <span style={{ display: 'block', fontFamily: 'var(--font-sans)', fontSize: 17, fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.35, color: VB.ink, overflowWrap: 'anywhere' }}>{it.en}</span>
+                  <span style={{ display: 'block', marginTop: 2, fontFamily: VB.sans, fontSize: 13, lineHeight: 1.45, color: VB.ink3 }}>{it.vi}</span>
+                </span>
+                {it.detail?.pos && <Chip variant="caption" color="gray">{it.detail.pos}</Chip>}
+              </li>
+            ))}
+          </ul>
+        ) : empty(items.length ? 'Không có cụm nào khớp.' : 'Chưa có từ nào. Khi lập ý hoặc viết bài, mở Dịch, dịch một từ hay cụm, rồi bấm "Lưu từ".')}
+      </section>
+      {focused && (
+        <aside aria-live="polite" className="vb-detail" style={{ position: 'sticky', top: 16, minWidth: 0, borderRadius: 12, border: '1px solid ' + VB.border, background: '#fff', overflow: 'hidden' }}>
+          <PhraseCard item={asItem(focused)} drawing={drawingOf(skill.id, 'saved')} tint={skill.pillar}>
+            {!focused.detail && (state === 'busy'
+              ? <div aria-busy="true"><span role="status" className="sr-only">Đang viết</span><SkeletonText lines={4} lineClassName="h-3" /></div>
+              : <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-start' }}>
+                  <p style={{ margin: 0, fontFamily: VB.sans, fontSize: 13.5, lineHeight: 1.6, color: VB.ink3 }}>Cụm này chưa có IPA, cách dùng, collocation và ví dụ.</p>
+                  <button type="button" className="cl-btn" onClick={() => fill(focused.id)} style={{ height: 36, borderRadius: 8, border: '1px solid ' + VB.border, background: '#fff', padding: '0 14px', fontFamily: VB.sans, fontSize: 14, fontWeight: 500, color: '#2F62C4' }}>{state === 'error' ? 'Chưa được, thử lại' : 'Bổ sung chi tiết'}</button>
+                </div>)}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingTop: 16, borderTop: '1px solid ' + VB.line }}>
+              <select value={focused.topic} onChange={(e) => onTopic(focused.id, e.target.value)} aria-label={'Chủ đề của ' + focused.en} style={{ flex: 1, minWidth: 0, height: 36, borderRadius: 8, border: '1px solid ' + VB.border, background: '#fff', padding: '0 10px', fontFamily: VB.sans, fontSize: 14, color: VB.ink2 }}>
+                {(topics.includes(focused.topic) ? topics : [...topics, focused.topic]).map((t) => <option key={t} value={t}>{t}</option>)}
+              </select>
+              <button type="button" className="cl-btn vb-say" onClick={() => onDelete(focused.id)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 36, borderRadius: 8, border: '1px solid ' + VB.border, background: '#fff', padding: '0 12px', fontFamily: VB.sans, fontSize: 14, fontWeight: 500, color: VB.ink2 }}><Trash2 size={15} strokeWidth={2} />Xoá</button>
+            </div>
+          </PhraseCard>
+        </aside>
       )}
-      {!loaded ? (
-        <div style={{ padding: '32px 24px 40px', borderTop: '1px solid ' + VB.line, fontFamily: VB.sans, fontSize: 14, color: VB.ink3 }}><SkeletonText lines={4} lineClassName="h-5" /></div>
-      ) : shown.length ? (
-        <div className="cl-scroll" style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', minWidth: 1180, tableLayout: 'fixed', borderCollapse: 'collapse' }}>
-            <colgroup><col style={{ width: '16%' }} /><col style={{ width: '8%' }} /><col style={{ width: '12%' }} /><col style={{ width: '19%' }} /><col style={{ width: '14%' }} /><col style={{ width: '20%' }} /><col style={{ width: 160 }} /><col style={{ width: 48 }} /></colgroup>
-            <thead>
-              <tr style={{ background: VB.head }}>
-                {['Từ vựng', 'Loại từ', 'Nghĩa', 'Hiểu sâu', 'Collocation', 'Ví dụ', 'Chủ đề', ''].map((h, k) => <th key={k} style={{ padding: '12px 14px', textAlign: 'left', fontFamily: VB.sans, fontSize: 13, fontWeight: 600, color: VB.ink }}>{h}</th>)}
-              </tr>
-            </thead>
-            <tbody>
-              {shown.map((it) => <SavedRow key={it.id} it={it} topics={topics} onTopic={onTopic} onDelete={onDelete} onEnrich={onEnrich} />)}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <div style={{ padding: '32px 24px 40px', borderTop: '1px solid ' + VB.line, fontFamily: VB.sans, fontSize: 14, lineHeight: 1.6, color: VB.ink3 }}>{items.length ? 'Không có cụm nào khớp.' : 'Chưa có từ nào. Khi lập ý hoặc viết bài, mở Dịch, dịch một từ hay cụm, rồi bấm "Lưu từ".'}</div>
-      )}
-    </section>
+    </div>
   );
 }
 
@@ -276,7 +241,7 @@ function PhraseRow({ item, selected, focused, practiced, onSelect, onFocus }: { 
 const cardLabel: React.CSSProperties = { fontFamily: VB.sans, fontSize: 12, fontWeight: 500, color: VB.ink3 };
 
 /** The focused phrase in full: pronunciation, meaning, usage notes, collocations and examples. */
-function PhraseCard({ item, drawing, tint }: { item: VocabItem; drawing: string; tint: string }) {
+function PhraseCard({ item, drawing, tint, children }: { item: VocabItem; drawing: string; tint: string; children?: ReactNode }) {
   return (
     <>
     <div style={{ height: 132, background: tint, display: 'grid', placeItems: 'center' }}>
@@ -284,7 +249,7 @@ function PhraseCard({ item, drawing, tint }: { item: VocabItem; drawing: string;
     </div>
     <div key={item.en} className="vb-card-in" style={{ padding: '22px 24px 24px', display: 'flex', flexDirection: 'column', gap: 18 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <span style={cardLabel}>{item.pos}</span>
+        {item.pos && <span style={cardLabel}>{item.pos}</span>}
         <h2 style={{ margin: 0, fontFamily: 'var(--font-sans)', fontSize: 28, fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.2, color: VB.ink, textWrap: 'balance' }}>{item.en}</h2>
         <span style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', fontFamily: VB.sans, fontSize: 13, color: VB.ink3 }}>
           {item.ipa}
@@ -292,10 +257,12 @@ function PhraseCard({ item, drawing, tint }: { item: VocabItem; drawing: string;
         </span>
       </div>
       <div style={{ fontFamily: VB.sans, fontSize: 16, fontWeight: 600, color: VB.ink }}>{item.vi}</div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <span style={cardLabel}>Hiểu sâu</span>
-        <p style={{ margin: 0, fontFamily: VB.sans, fontSize: 13.5, lineHeight: 1.65, color: VB.ink2 }}>{item.deep}</p>
-      </div>
+      {item.deep && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <span style={cardLabel}>Hiểu sâu</span>
+          <p style={{ margin: 0, fontFamily: VB.sans, fontSize: 13.5, lineHeight: 1.65, color: VB.ink2 }}>{item.deep}</p>
+        </div>
+      )}
       {item.colls.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <span style={cardLabel}>Hay đi với</span>
@@ -310,6 +277,7 @@ function PhraseCard({ item, drawing, tint }: { item: VocabItem; drawing: string;
           </ul>
         </div>
       )}
+      {children}
     </div>
     </>
   );
@@ -392,7 +360,8 @@ export function VocabBuilder({ skillId, topicId }: { skillId: VocabSkillId | nul
   const shell = (body: ReactNode) => (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: '#fff' }}>
       <PageHeader />
-      <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }} className="cl-scroll">{body}</div>
+      {/* relative: the checkboxes' hidden inputs are absolutely placed, and without it they hang off the app frame and stretch it past the last phrase. */}
+      <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', position: 'relative' }} className="cl-scroll">{body}</div>
     </div>
   );
 
@@ -492,7 +461,7 @@ export function VocabBuilder({ skillId, topicId }: { skillId: VocabSkillId | nul
         </div>
       </div>
 
-      {isSaved ? <SavedList skill={skill} items={mine.filter((m) => m.skill === skill.id)} loaded={mineLoaded} onTopic={changeTopic} onDelete={deleteMine} onEnrich={enrichMine} /> : (
+      {isSaved ? <SavedList skill={skill} items={mine.filter((m) => m.skill === skill.id)} loaded={mineLoaded} focus={focus[key]} onFocus={(id) => setFocus((f) => ({ ...f, [key]: id }))} onTopic={changeTopic} onDelete={deleteMine} onEnrich={enrichMine} /> : (
         <div className="vb-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 440px', gap: 22, alignItems: 'start' }}>
           <section aria-label="Danh sách cụm từ" style={{ minWidth: 0, borderRadius: 12, border: '1px solid ' + VB.border, background: '#fff' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 18px', borderBottom: '1px solid ' + VB.line, borderRadius: '18px 18px 0 0', background: '#FAFAFA', fontSize: 12.5, color: VB.ink3 }}>
