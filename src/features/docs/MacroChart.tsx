@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ProBeam } from '@/components/ui/pro-beam';
 import { chainsOfMacro, SECTION_COLOR, type Box, type Branch, type LeadItem, type Macro, type MacroMap, type Tone } from '@/content/macros';
 
 /**
@@ -164,7 +165,7 @@ export function SectionHeading({ s }: { s: 'A' | 'B' | 'C' }) {
   );
 }
 
-/** A macro: its code and title, each of its maps, and "Luyện A1 · 3 mạch" (its chains, one by one, in Phát triển ý). */
+/** A macro: its code and title, each of its maps, and "Luyện A1 · 3 mạch" (in the Pro look for Pro students) (its chains, one by one, in Phát triển ý). */
 export function MacroChart({ m }: { m: Macro }) {
   const c = SECTION_COLOR[m.section], n = chainsOfMacro(m.code).length;
   return (
@@ -176,10 +177,10 @@ export function MacroChart({ m }: { m: Macro }) {
       </div>
       {m.maps.map((map, k) => <MapChart key={k} map={map} anchor={mapAnchor(m.code, k)} />)}
       {n > 0 && (
-        <Link href={'/prove?m=' + m.code} style={{ alignSelf: 'flex-start', height: 36, display: 'inline-flex', alignItems: 'center', gap: 8, padding: '0 14px', borderRadius: 8, background: BLUE, color: '#fff', fontSize: 14, fontWeight: 500, textDecoration: 'none' }}>
+        <div style={{ alignSelf: 'flex-start', display: 'flex' }}><ProBeam><Link href={'/prove?m=' + m.code} style={{ height: 36, display: 'inline-flex', alignItems: 'center', gap: 8, padding: '0 14px', borderRadius: 8, background: BLUE, color: '#fff', fontSize: 14, fontWeight: 500, textDecoration: 'none' }}>
           Luyện {m.code} · {n} mạch
           <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-        </Link>
+        </Link></ProBeam></div>
       )}
     </section>
   );
