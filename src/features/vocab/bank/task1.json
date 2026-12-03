@@ -1,0 +1,1020 @@
+{
+ "general": [
+  {
+   "en": "the chart illustrates",
+   "ipa": "/ðə tʃɑːt ˈɪləstreɪts/",
+   "pos": "collocation",
+   "vi": "biểu đồ minh hoạ",
+   "deep": "Câu mở bài Task 1. Thay shows bằng illustrates, compares, gives information about để paraphrase đề. Chart là số ít nên động từ thêm s.",
+   "colls": [
+    "the bar chart illustrates",
+    "the line graph compares",
+    "the table gives information about"
+   ],
+   "ex": [
+    "The bar chart illustrates the proportion of people who used public transport in four cities.",
+    "The line graph compares the number of visitors to three museums between 2000 and 2020."
+   ]
+  },
+  {
+   "en": "the proportion of",
+   "ipa": "/ðə prəˈpɔːʃn əv/",
+   "pos": "noun phrase",
+   "vi": "tỉ lệ của",
+   "deep": "Dùng khi số liệu là phần trăm. Đồng nghĩa the percentage of, the share of. Không nói \"the percent of\".",
+   "colls": [
+    "the proportion of people aged",
+    "the percentage of households",
+    "the share of"
+   ],
+   "ex": [
+    "The proportion of people aged over 65 rose steadily.",
+    "The percentage of households with internet access doubled."
+   ]
+  },
+  {
+   "en": "overall",
+   "ipa": "/ˌəʊvərˈɔːl/",
+   "pos": "adverb",
+   "vi": "nhìn chung",
+   "deep": "Mở đầu đoạn tổng quan (overview). Đoạn này nêu xu hướng chính và điểm nổi bật nhất, không đưa số liệu chi tiết.",
+   "colls": [
+    "overall, it is clear that",
+    "it is evident that",
+    "the most striking feature is"
+   ],
+   "ex": [
+    "Overall, it is clear that car ownership increased in all four countries.",
+    "Overall, the most striking feature is the sharp rise in renewable energy."
+   ]
+  },
+  {
+   "en": "over the period shown",
+   "ipa": "/ˈəʊvə ðə ˈpɪəriəd ʃəʊn/",
+   "pos": "collocation",
+   "vi": "trong suốt giai đoạn được đưa ra",
+   "deep": "Dùng để tránh lặp năm. Đồng nghĩa throughout the period, over the ten-year period.",
+   "colls": [
+    "throughout the period",
+    "over the ten-year period",
+    "during the same period"
+   ],
+   "ex": [
+    "The figure for Japan remained stable throughout the period.",
+    "Sales doubled over the ten-year period."
+   ]
+  },
+  {
+   "en": "by the end of the period",
+   "ipa": "/baɪ ði end əv ðə ˈpɪəriəd/",
+   "pos": "collocation",
+   "vi": "đến cuối giai đoạn",
+   "deep": "Cụm hay gặp nhất trong bài mẫu Task 1. Thường đi với thì quá khứ hoàn thành khi mô tả kết quả: had risen to.",
+   "colls": [
+    "by the end of the period",
+    "at the beginning of the period",
+    "towards the end of the period"
+   ],
+   "ex": [
+    "By the end of the period, the figure had risen to 40%.",
+    "At the beginning of the period, fewer than 10% of homes had a computer."
+   ]
+  },
+  {
+   "en": "respectively",
+   "ipa": "/rɪˈspektɪvli/",
+   "pos": "adverb",
+   "vi": "lần lượt",
+   "deep": "Đặt cuối câu để ghép nhiều số liệu với nhiều đối tượng theo đúng thứ tự. Giúp câu gọn hơn.",
+   "colls": [
+    "at 20% and 35% respectively",
+    "million tonnes respectively",
+    "accounted for … respectively"
+   ],
+   "ex": [
+    "The figures for France and Germany were 20% and 35% respectively.",
+    "Coal and gas produced 60 and 40 million tonnes respectively."
+   ]
+  },
+  {
+   "en": "account for",
+   "ipa": "/əˈkaʊnt fə/",
+   "pos": "verb phrase",
+   "vi": "chiếm (bao nhiêu phần)",
+   "deep": "Rất hay dùng cho biểu đồ tròn. Không dùng bị động. Đồng nghĩa make up, constitute.",
+   "colls": [
+    "account for the largest proportion",
+    "make up a quarter of",
+    "constitute"
+   ],
+   "ex": [
+    "Housing accounted for the largest proportion of spending.",
+    "Students made up a quarter of all visitors."
+   ]
+  },
+  {
+   "en": "per capita",
+   "ipa": "/pə ˈkæpɪtə/",
+   "pos": "adverb",
+   "vi": "tính theo đầu người",
+   "deep": "Từ Latin, trang trọng. Đồng nghĩa per person. Hay đi với consumption, income, emissions.",
+   "colls": [
+    "consumption per capita",
+    "per person",
+    "per day"
+   ],
+   "ex": [
+    "Meat consumption per capita was highest in Argentina.",
+    "Each person ate about 300 grams of fruit and vegetables per day."
+   ]
+  },
+  {
+   "en": "age groups",
+   "ipa": "/ˈeɪdʒ ɡruːps/",
+   "pos": "noun",
+   "vi": "các nhóm tuổi",
+   "deep": "Đồng nghĩa age brackets, age cohorts. Đi với people aged between X and Y.",
+   "colls": [
+    "different age groups",
+    "people aged between 25 and 34",
+    "the oldest age bracket"
+   ],
+   "ex": [
+    "Social media use was highest among younger age groups.",
+    "People aged between 18 and 24 were the most frequent cinema-goers."
+   ]
+  },
+  {
+   "en": "in terms of",
+   "ipa": "/ɪn tɜːmz əv/",
+   "pos": "collocation",
+   "vi": "xét về mặt",
+   "deep": "Dùng để nói tiêu chí so sánh: in terms of spending, in terms of access.",
+   "colls": [
+    "in terms of spending",
+    "in terms of size",
+    "with regard to"
+   ],
+   "ex": [
+    "In terms of spending, the USA ranked first.",
+    "In terms of access, the new hospital is much easier to reach."
+   ]
+  },
+  {
+   "en": "approximately",
+   "ipa": "/əˈprɒksɪmətli/",
+   "pos": "adverb",
+   "vi": "xấp xỉ, khoảng",
+   "deep": "Dùng khi số liệu không tròn. Thay phiên với around, roughly, nearly, just over, just under để tránh lặp.",
+   "colls": [
+    "approximately 2 million",
+    "just over half",
+    "nearly a third"
+   ],
+   "ex": [
+    "Approximately 2 million tourists visited the city in 2010.",
+    "Just over half of all students chose science subjects."
+   ]
+  },
+  {
+   "en": "a quarter",
+   "ipa": "/ə ˈkwɔːtə/",
+   "pos": "noun",
+   "vi": "một phần tư",
+   "deep": "Dùng phân số để paraphrase phần trăm: a quarter (25%), one-fifth (20%), two-thirds (67%), one in ten (10%).",
+   "colls": [
+    "a quarter of",
+    "one-fifth of",
+    "two-thirds of"
+   ],
+   "ex": [
+    "A quarter of households owned a car in 1990.",
+    "Two-thirds of the respondents were women."
+   ]
+  }
+ ],
+ "trends": [
+  {
+   "en": "an upward trend",
+   "ipa": "/ən ˈʌpwəd trend/",
+   "pos": "noun phrase",
+   "vi": "xu hướng tăng",
+   "deep": "Đi với show, experience, follow. Đối lập với a downward trend. Hay dùng ở overview.",
+   "colls": [
+    "show an upward trend",
+    "a downward trend",
+    "a similar upward trend"
+   ],
+   "ex": [
+    "Car sales showed an upward trend throughout the period.",
+    "Both countries followed a similar downward trend."
+   ]
+  },
+  {
+   "en": "rise steadily",
+   "ipa": "/raɪz ˈstedɪli/",
+   "pos": "verb phrase",
+   "vi": "tăng đều đặn",
+   "deep": "Rise là nội động từ (rose, risen): không có tân ngữ. Trạng từ đi kèm: steadily, gradually, sharply, slightly.",
+   "colls": [
+    "rise steadily",
+    "increase gradually",
+    "grow sharply"
+   ],
+   "ex": [
+    "The number of students rose steadily from 1990 to 2010.",
+    "Internet use increased gradually over the decade."
+   ]
+  },
+  {
+   "en": "rise sharply",
+   "ipa": "/raɪz ˈʃɑːpli/",
+   "pos": "verb phrase",
+   "vi": "tăng mạnh",
+   "deep": "Đồng nghĩa soar, surge, rocket (rất mạnh). Danh từ: a sharp rise, a dramatic increase.",
+   "colls": [
+    "rise sharply to",
+    "a sharp rise in",
+    "soar to"
+   ],
+   "ex": [
+    "The figure rose sharply to 60% in 2015.",
+    "There was a dramatic increase in online sales."
+   ]
+  },
+  {
+   "en": "a slight increase",
+   "ipa": "/ə slaɪt ˈɪnkriːs/",
+   "pos": "noun phrase",
+   "vi": "sự tăng nhẹ",
+   "deep": "Cấu trúc danh từ giúp đa dạng câu: there was a slight increase in… Tính từ khác: modest, marginal, gradual.",
+   "colls": [
+    "a slight increase in",
+    "a modest rise",
+    "a gradual increase"
+   ],
+   "ex": [
+    "There was a slight increase in the number of visitors in 2005.",
+    "Spending saw a modest rise of 2%."
+   ]
+  },
+  {
+   "en": "decline steadily",
+   "ipa": "/dɪˈklaɪn ˈstedɪli/",
+   "pos": "verb phrase",
+   "vi": "giảm đều đặn",
+   "deep": "Đồng nghĩa decrease, fall, drop. Danh từ: a steady decline, a gradual decrease.",
+   "colls": [
+    "decline steadily",
+    "a gradual decrease",
+    "fall slightly"
+   ],
+   "ex": [
+    "The use of landline phones declined steadily.",
+    "There was a gradual decrease in coal consumption."
+   ]
+  },
+  {
+   "en": "plummet",
+   "ipa": "/ˈplʌmɪt/",
+   "pos": "verb",
+   "vi": "giảm mạnh, lao dốc",
+   "deep": "Giảm rất mạnh và nhanh. Đồng nghĩa plunge, drop dramatically. Không cần trạng từ đi kèm.",
+   "colls": [
+    "plummet to",
+    "drop dramatically",
+    "a significant decline"
+   ],
+   "ex": [
+    "The figure then plummeted to just 5% in 2010.",
+    "Sales dropped dramatically after the new law."
+   ]
+  },
+  {
+   "en": "remain stable",
+   "ipa": "/rɪˈmeɪn ˈsteɪbl/",
+   "pos": "verb phrase",
+   "vi": "giữ ổn định",
+   "deep": "Đồng nghĩa remain unchanged, stay constant, stabilise. Thêm at để nói mức: remained stable at around 30%.",
+   "colls": [
+    "remain stable at around",
+    "remain unchanged",
+    "remain relatively stable"
+   ],
+   "ex": [
+    "The unemployment rate remained stable at around 5%.",
+    "Prices remained unchanged for the next three years."
+   ]
+  },
+  {
+   "en": "level off",
+   "ipa": "/ˈlevl ɒf/",
+   "pos": "phrasal verb",
+   "vi": "chững lại (sau khi tăng/giảm)",
+   "deep": "Dùng sau một giai đoạn thay đổi. Đồng nghĩa plateau, stabilise. Hay đi với before: rose before levelling off.",
+   "colls": [
+    "before levelling off",
+    "level off at",
+    "reach a plateau"
+   ],
+   "ex": [
+    "Sales grew rapidly before levelling off at 2 million.",
+    "The number of users reached a plateau in 2018."
+   ]
+  },
+  {
+   "en": "reach a peak",
+   "ipa": "/riːtʃ ə piːk/",
+   "pos": "verb phrase",
+   "vi": "đạt đỉnh",
+   "deep": "Đi với of + số liệu, in + năm. Đồng nghĩa peak at, hit a high of. Có thể dùng mệnh đề rút gọn: reaching a peak of…",
+   "colls": [
+    "reach a peak of",
+    "peak at",
+    "reaching a peak in"
+   ],
+   "ex": [
+    "The figure reached a peak of 45% in 2008.",
+    "Visitor numbers peaked at 3 million before falling."
+   ]
+  },
+  {
+   "en": "hit the lowest point",
+   "ipa": "/hɪt ðə ˈləʊɪst pɔɪnt/",
+   "pos": "verb phrase",
+   "vi": "chạm mức thấp nhất",
+   "deep": "Đối lập với reach a peak. Đồng nghĩa bottom out, hit a low of.",
+   "colls": [
+    "hit the lowest point of",
+    "hit a low of",
+    "bottom out"
+   ],
+   "ex": [
+    "Sales hit the lowest point of 200 units in 2009.",
+    "The rate hit a low of 3% before recovering."
+   ]
+  },
+  {
+   "en": "fluctuate",
+   "ipa": "/ˈflʌktʃueɪt/",
+   "pos": "verb",
+   "vi": "dao động",
+   "deep": "Lên xuống không đều. Danh từ: fluctuations. Đi với around, between.",
+   "colls": [
+    "fluctuate around",
+    "fluctuate between X and Y",
+    "minor fluctuations"
+   ],
+   "ex": [
+    "The price of oil fluctuated between 50 and 80 dollars.",
+    "Despite minor fluctuations, the figure remained around 20%."
+   ]
+  },
+  {
+   "en": "before recovering",
+   "ipa": "/bɪˈfɔː rɪˈkʌvərɪŋ/",
+   "pos": "collocation",
+   "vi": "trước khi phục hồi",
+   "deep": "Dùng mô tả giảm rồi tăng lại. Cấu trúc before + V-ing giúp nối hai xu hướng trong một câu.",
+   "colls": [
+    "dip before recovering to",
+    "before rising again",
+    "rebound to"
+   ],
+   "ex": [
+    "The figure dipped to 10% before recovering to 25%.",
+    "Sales fell in 2009 before rebounding the following year."
+   ]
+  },
+  {
+   "en": "experience a significant growth",
+   "ipa": "/ɪkˈspɪəriəns ə sɪɡˈnɪfɪkənt ɡrəʊθ/",
+   "pos": "verb phrase",
+   "vi": "tăng trưởng đáng kể",
+   "deep": "Chủ ngữ là đối tượng (the UK, sales). Đồng nghĩa see / witness a significant rise.",
+   "colls": [
+    "experience significant growth",
+    "see a significant rise",
+    "witness a sharp increase"
+   ],
+   "ex": [
+    "The tourism sector experienced significant growth after 2010.",
+    "China saw a significant rise in car ownership."
+   ]
+  },
+  {
+   "en": "continue to rise",
+   "ipa": "/kənˈtɪnjuː tə raɪz/",
+   "pos": "verb phrase",
+   "vi": "tiếp tục tăng",
+   "deep": "Dùng để nối giai đoạn sau. Với số liệu dự đoán dùng is expected / projected to.",
+   "colls": [
+    "continue to rise",
+    "is expected to increase",
+    "is projected to reach"
+   ],
+   "ex": [
+    "The figure continued to rise until 2020.",
+    "The population is expected to reach 10 million by 2050."
+   ]
+  },
+  {
+   "en": "double",
+   "ipa": "/ˈdʌbl/",
+   "pos": "verb",
+   "vi": "tăng gấp đôi",
+   "deep": "Gọn hơn increase by 100%. Cùng nhóm triple, halve (giảm một nửa).",
+   "colls": [
+    "double in size",
+    "triple",
+    "halve"
+   ],
+   "ex": [
+    "The number of internet users doubled between 2005 and 2010.",
+    "Coal production halved over the period."
+   ]
+  }
+ ],
+ "comparison": [
+  {
+   "en": "significantly higher than",
+   "ipa": "/sɪɡˈnɪfɪkəntli ˈhaɪə ðən/",
+   "pos": "collocation",
+   "vi": "cao hơn đáng kể so với",
+   "deep": "Trạng từ trước so sánh hơn: significantly, considerably, far, slightly. Không nói \"very higher\".",
+   "colls": [
+    "considerably higher than",
+    "slightly lower than",
+    "far higher than"
+   ],
+   "ex": [
+    "The figure for men was significantly higher than that for women.",
+    "Spending in the UK was slightly lower than in France."
+   ]
+  },
+  {
+   "en": "the figure for",
+   "ipa": "/ðə ˈfɪɡə fə/",
+   "pos": "noun phrase",
+   "vi": "số liệu của",
+   "deep": "Dùng để tránh lặp danh từ chính. Khi so sánh dùng that for / those for thay cho the figure lần hai.",
+   "colls": [
+    "the figure for Japan",
+    "higher than that for",
+    "the figures for both countries"
+   ],
+   "ex": [
+    "The figure for Japan was the lowest among the four countries.",
+    "The rate in Italy was double that for Spain."
+   ]
+  },
+  {
+   "en": "times higher",
+   "ipa": "/taɪmz ˈhaɪə/",
+   "pos": "collocation",
+   "vi": "cao hơn … lần",
+   "deep": "Cấu trúc three times higher than hoặc three times as high as. Dùng khi chênh lệch lớn.",
+   "colls": [
+    "three times higher than",
+    "twice as many as",
+    "half as much as"
+   ],
+   "ex": [
+    "Meat consumption in the USA was three times higher than in India.",
+    "Twice as many women as men chose part-time work."
+   ]
+  },
+  {
+   "en": "by far the highest",
+   "ipa": "/baɪ fɑː ðə ˈhaɪɪst/",
+   "pos": "collocation",
+   "vi": "cao nhất, bỏ xa",
+   "deep": "By far nhấn mạnh so sánh nhất. Hay dùng ở overview.",
+   "colls": [
+    "by far the highest",
+    "by far the most popular",
+    "the lowest among"
+   ],
+   "ex": [
+    "The USA had by far the highest level of emissions.",
+    "Football was by far the most popular sport among boys."
+   ]
+  },
+  {
+   "en": "the second highest",
+   "ipa": "/ðə ˈsekənd ˈhaɪɪst/",
+   "pos": "noun phrase",
+   "vi": "cao thứ hai",
+   "deep": "Dùng để xếp hạng. Cùng nhóm the third largest, ranked second.",
+   "colls": [
+    "the second highest figure",
+    "rank second",
+    "followed closely by"
+   ],
+   "ex": [
+    "Germany recorded the second highest figure, at 30%.",
+    "Italy ranked first, followed closely by Spain."
+   ]
+  },
+  {
+   "en": "followed closely by",
+   "ipa": "/ˈfɒləʊd ˈkləʊsli baɪ/",
+   "pos": "collocation",
+   "vi": "theo sát phía sau là",
+   "deep": "Dùng khi hai đối tượng có số liệu gần nhau. Cấu trúc rút gọn giúp câu gọn.",
+   "colls": [
+    "followed closely by",
+    "trailed by",
+    "lagging behind"
+   ],
+   "ex": [
+    "Coal was the main energy source, followed closely by gas.",
+    "Canada came first, followed closely by Australia."
+   ]
+  },
+  {
+   "en": "in stark contrast",
+   "ipa": "/ɪn stɑːk ˈkɒntrɑːst/",
+   "pos": "collocation",
+   "vi": "trái ngược hoàn toàn",
+   "deep": "Nối hai đối tượng có xu hướng ngược nhau. Đồng nghĩa by contrast, whereas.",
+   "colls": [
+    "in stark contrast",
+    "by contrast",
+    "whereas the opposite was true"
+   ],
+   "ex": [
+    "Sales in Asia rose; in stark contrast, those in Europe fell.",
+    "Men preferred football, whereas the opposite was true for women."
+   ]
+  },
+  {
+   "en": "follow a similar pattern",
+   "ipa": "/ˈfɒləʊ ə ˈsɪmələ ˈpætn/",
+   "pos": "verb phrase",
+   "vi": "có xu hướng tương tự",
+   "deep": "Dùng để gộp hai đường có cùng xu hướng. Thêm albeit at a lower level nếu mức khác nhau.",
+   "colls": [
+    "follow a similar trend",
+    "albeit at a lower level",
+    "mirror"
+   ],
+   "ex": [
+    "The figures for France followed a similar pattern, albeit at a lower level.",
+    "The number of female students almost exactly mirrored that of males."
+   ]
+  },
+  {
+   "en": "albeit",
+   "ipa": "/ɔːlˈbiːɪt/",
+   "pos": "conjunction",
+   "vi": "mặc dù",
+   "deep": "Từ trang trọng, theo sau là cụm từ, không phải mệnh đề: albeit at a slower rate.",
+   "colls": [
+    "albeit at a lower level",
+    "albeit at a slower rate",
+    "albeit slightly"
+   ],
+   "ex": [
+    "Sales in Japan also rose, albeit at a slower rate.",
+    "Both countries saw growth, albeit to a lesser extent in Canada."
+   ]
+  },
+  {
+   "en": "to a lesser extent",
+   "ipa": "/tʊ ə ˈlesər ɪkˈstent/",
+   "pos": "collocation",
+   "vi": "ở mức độ ít hơn",
+   "deep": "Dùng để nói đối tượng thứ hai cũng thay đổi nhưng ít hơn.",
+   "colls": [
+    "to a lesser extent",
+    "to a greater extent",
+    "to some extent"
+   ],
+   "ex": [
+    "Coffee, and to a lesser extent tea, became more popular.",
+    "Both regions benefited, though the north did so to a lesser extent."
+   ]
+  },
+  {
+   "en": "the gender gap",
+   "ipa": "/ðə ˈdʒendə ɡæp/",
+   "pos": "noun phrase",
+   "vi": "chênh lệch giữa hai giới",
+   "deep": "Dùng khi biểu đồ chia nam và nữ. Đi với narrow, widen. Tránh lặp men/women bằng males/females, their male counterparts.",
+   "colls": [
+    "narrow the gender gap",
+    "their male counterparts",
+    "males and females"
+   ],
+   "ex": [
+    "The gender gap in employment narrowed over the period.",
+    "Women earned less than their male counterparts in every sector."
+   ]
+  },
+  {
+   "en": "the least popular",
+   "ipa": "/ðə liːst ˈpɒpjələ/",
+   "pos": "collocation",
+   "vi": "ít phổ biến nhất",
+   "deep": "Dùng cho biểu đồ lựa chọn, sở thích. Đối lập với the most popular.",
+   "colls": [
+    "the least popular option",
+    "the most popular choice",
+    "remained the least common"
+   ],
+   "ex": [
+    "Cycling was the least popular way to travel to work.",
+    "Science remained the least common choice among female students."
+   ]
+  },
+  {
+   "en": "share the same",
+   "ipa": "/ʃeə ðə seɪm/",
+   "pos": "verb phrase",
+   "vi": "có cùng (số liệu)",
+   "deep": "Dùng khi hai đối tượng bằng nhau. Đồng nghĩa be identical, stand at the same level.",
+   "colls": [
+    "share the same percentage",
+    "be identical",
+    "the same figure"
+   ],
+   "ex": [
+    "Spain and Italy shared the same percentage in 2010.",
+    "The two cities had identical figures in the final year."
+   ]
+  }
+ ],
+ "process": [
+  {
+   "en": "the diagram illustrates",
+   "ipa": "/ðə ˈdaɪəɡræm ˈɪləstreɪts/",
+   "pos": "collocation",
+   "vi": "sơ đồ minh hoạ",
+   "deep": "Mở bài Process. Đồng nghĩa depicts, shows how. Thêm the process of / the steps involved in.",
+   "colls": [
+    "the diagram illustrates the process of",
+    "the steps involved in",
+    "the diagram depicts how"
+   ],
+   "ex": [
+    "The diagram illustrates the process of making glass bottles.",
+    "The diagram depicts the steps involved in producing concrete."
+   ]
+  },
+  {
+   "en": "main stages",
+   "ipa": "/meɪn ˈsteɪdʒɪz/",
+   "pos": "noun phrase",
+   "vi": "các giai đoạn chính",
+   "deep": "Dùng ở overview: there are six main stages, beginning with… and ending with…",
+   "colls": [
+    "involve six main stages",
+    "beginning with … and ending with",
+    "a linear process"
+   ],
+   "ex": [
+    "There are seven main stages in this process.",
+    "The process involves six main stages, beginning with harvesting and ending with packaging."
+   ]
+  },
+  {
+   "en": "life cycle",
+   "ipa": "/ˈlaɪf ˌsaɪkl/",
+   "pos": "noun",
+   "vi": "vòng đời",
+   "deep": "Dùng cho process tự nhiên (vòng đời con vật, cây). Natural process thường có tính chu kỳ: the cycle starts again.",
+   "colls": [
+    "the life cycle of",
+    "a cyclical process",
+    "the cycle starts again"
+   ],
+   "ex": [
+    "The diagram shows the life cycle of a salmon.",
+    "Once the adult lays eggs, the cycle starts again."
+   ]
+  },
+  {
+   "en": "raw materials",
+   "ipa": "/ˌrɔː məˈtɪəriəlz/",
+   "pos": "noun",
+   "vi": "nguyên liệu thô",
+   "deep": "Bước đầu của process sản xuất. Đi với such as, are excavated / collected.",
+   "colls": [
+    "raw materials such as clay",
+    "be excavated from the ground",
+    "ingredients"
+   ],
+   "ex": [
+    "Raw materials such as limestone and clay are excavated from the ground.",
+    "The four ingredients are then mixed together."
+   ]
+  },
+  {
+   "en": "be mixed with",
+   "ipa": "/biː mɪkst wɪð/",
+   "pos": "verb phrase",
+   "vi": "được trộn với",
+   "deep": "Process dùng bị động vì người thực hiện không quan trọng. Các động từ khác: heated, cooled, crushed, transported.",
+   "colls": [
+    "be mixed with water",
+    "be heated to",
+    "be crushed into small pieces"
+   ],
+   "ex": [
+    "The powder is mixed with sand and water.",
+    "The mixture is then heated to 1,500 degrees Celsius."
+   ]
+  },
+  {
+   "en": "subsequently",
+   "ipa": "/ˈsʌbsɪkwəntli/",
+   "pos": "adverb",
+   "vi": "sau đó",
+   "deep": "Từ nối trình tự. Đổi phiên với then, next, following this, after that, once… để tránh lặp.",
+   "colls": [
+    "subsequently",
+    "following this",
+    "once this is done"
+   ],
+   "ex": [
+    "The bottles are subsequently washed and sorted.",
+    "Following this, the mixture is poured into moulds."
+   ]
+  },
+  {
+   "en": "finally",
+   "ipa": "/ˈfaɪnəli/",
+   "pos": "adverb",
+   "vi": "cuối cùng",
+   "deep": "Mở bước cuối. Đồng nghĩa in the final stage, lastly. Thường đi với packaged, delivered, sold.",
+   "colls": [
+    "in the final stage",
+    "be packaged and sold",
+    "be delivered to"
+   ],
+   "ex": [
+    "Finally, the finished product is packaged and sent to shops.",
+    "In the final stage, the bottles are delivered to supermarkets."
+   ]
+  },
+  {
+   "en": "the finished product",
+   "ipa": "/ðə ˈfɪnɪʃt ˈprɒdʌkt/",
+   "pos": "noun phrase",
+   "vi": "thành phẩm",
+   "deep": "Kết quả cuối của process sản xuất. Đối lập với raw materials.",
+   "colls": [
+    "the finished product",
+    "packaging and sale of",
+    "be ready for sale"
+   ],
+   "ex": [
+    "The finished product is stored before being sold.",
+    "The process ends with the packaging and sale of the oil."
+   ]
+  },
+  {
+   "en": "be transported to",
+   "ipa": "/biː trænˈspɔːtɪd tə/",
+   "pos": "verb phrase",
+   "vi": "được vận chuyển đến",
+   "deep": "Bị động hay dùng giữa các bước. Đồng nghĩa be taken to, be delivered to, be loaded onto.",
+   "colls": [
+    "be transported to a factory",
+    "be loaded onto trucks",
+    "by conveyor belt"
+   ],
+   "ex": [
+    "The used bottles are transported to a recycling plant.",
+    "The bags are loaded onto trucks for delivery."
+   ]
+  },
+  {
+   "en": "thereby completing the process",
+   "ipa": "/ˌðeəˈbaɪ kəmˈpliːtɪŋ ðə ˈprəʊses/",
+   "pos": "collocation",
+   "vi": "qua đó hoàn tất quy trình",
+   "deep": "Thereby + V-ing nêu kết quả của hành động trước. Câu kết đẹp cho bài Process.",
+   "colls": [
+    "thereby completing the process",
+    "at which point",
+    "which marks the end of"
+   ],
+   "ex": [
+    "The water is returned to the river, thereby completing the cycle.",
+    "The bottles are refilled and sold again, which marks the end of the process."
+   ]
+  },
+  {
+   "en": "a linear process",
+   "ipa": "/ə ˈlɪniə ˈprəʊses/",
+   "pos": "noun phrase",
+   "vi": "quy trình tuyến tính",
+   "deep": "Quy trình có điểm đầu và điểm cuối, khác cyclical process (lặp lại). Dùng ở overview.",
+   "colls": [
+    "a linear process with seven stages",
+    "a cyclical process",
+    "a man-made process"
+   ],
+   "ex": [
+    "Cement production is a linear process with six stages.",
+    "Unlike glass recycling, this is a linear process."
+   ]
+  }
+ ],
+ "map": [
+  {
+   "en": "undergo significant changes",
+   "ipa": "/ˌʌndəˈɡəʊ sɪɡˈnɪfɪkənt ˈtʃeɪndʒɪz/",
+   "pos": "verb phrase",
+   "vi": "trải qua nhiều thay đổi đáng kể",
+   "deep": "Câu overview kinh điển cho bài Map. Đồng nghĩa witness substantial changes.",
+   "colls": [
+    "undergo significant changes",
+    "witness substantial changes",
+    "be transformed"
+   ],
+   "ex": [
+    "The town centre underwent significant changes between 1990 and 2020.",
+    "The area witnessed substantial changes over the period."
+   ]
+  },
+  {
+   "en": "be demolished to make way for",
+   "ipa": "/biː dɪˈmɒlɪʃt tə meɪk weɪ fɔː/",
+   "pos": "verb phrase",
+   "vi": "bị phá bỏ để nhường chỗ cho",
+   "deep": "Bị động vì không quan trọng ai làm. Đồng nghĩa be knocked down, be cleared.",
+   "colls": [
+    "be demolished to make way for",
+    "be knocked down",
+    "be replaced by"
+   ],
+   "ex": [
+    "The old houses were demolished to make way for a shopping mall.",
+    "The factory was replaced by apartment blocks."
+   ]
+  },
+  {
+   "en": "be replaced by",
+   "ipa": "/biː rɪˈpleɪst baɪ/",
+   "pos": "verb phrase",
+   "vi": "được thay thế bằng",
+   "deep": "Chú ý chiều: cái cũ be replaced by cái mới. Đồng nghĩa give way to, make way for.",
+   "colls": [
+    "be replaced by a car park",
+    "give way to",
+    "be converted into"
+   ],
+   "ex": [
+    "The farmland was replaced by a residential area.",
+    "The playing fields gave way to new classrooms."
+   ]
+  },
+  {
+   "en": "be converted into",
+   "ipa": "/biː kənˈvɜːtɪd ˈɪntə/",
+   "pos": "verb phrase",
+   "vi": "được chuyển đổi thành",
+   "deep": "Dùng khi toà nhà đổi chức năng. Đồng nghĩa be turned into, be transformed into.",
+   "colls": [
+    "be converted into a museum",
+    "be turned into",
+    "be transformed into"
+   ],
+   "ex": [
+    "The old warehouse was converted into a museum.",
+    "The car park was turned into a public garden."
+   ]
+  },
+  {
+   "en": "be constructed",
+   "ipa": "/biː kənˈstrʌktɪd/",
+   "pos": "verb phrase",
+   "vi": "được xây dựng",
+   "deep": "Đồng nghĩa be built, be erected, be added. Với dự định dùng is proposed to be built.",
+   "colls": [
+    "a new bridge was constructed",
+    "be proposed to be built",
+    "the addition of new facilities"
+   ],
+   "ex": [
+    "A new bridge was constructed across the river.",
+    "A sports centre is proposed to be built north of the school."
+   ]
+  },
+  {
+   "en": "remain unchanged",
+   "ipa": "/rɪˈmeɪn ʌnˈtʃeɪndʒd/",
+   "pos": "verb phrase",
+   "vi": "giữ nguyên",
+   "deep": "Dùng cho chi tiết không đổi. Đồng nghĩa remain intact, stay the same.",
+   "colls": [
+    "remain unchanged",
+    "remain intact",
+    "the office remains in the same position"
+   ],
+   "ex": [
+    "The main road remained unchanged.",
+    "The church remained intact throughout the period."
+   ]
+  },
+  {
+   "en": "be situated near",
+   "ipa": "/biː ˈsɪtʃueɪtɪd nɪə/",
+   "pos": "verb phrase",
+   "vi": "nằm gần",
+   "deep": "Mô tả vị trí. Đồng nghĩa be located, lie. Kết hợp với hướng: to the north of, in the northwest corner.",
+   "colls": [
+    "be situated near the town centre",
+    "be located to the west of",
+    "in the northwest corner"
+   ],
+   "ex": [
+    "The school is situated near the town's residential area.",
+    "A golf course was located to the west of the village."
+   ]
+  },
+  {
+   "en": "in close proximity to",
+   "ipa": "/ɪn kləʊs prɒkˈsɪməti tə/",
+   "pos": "collocation",
+   "vi": "ở rất gần",
+   "deep": "Trang trọng hơn near. Dùng cho mô tả vị trí và lý do chọn địa điểm.",
+   "colls": [
+    "in close proximity to the housing area",
+    "adjacent to",
+    "next to"
+   ],
+   "ex": [
+    "The new hospital is in close proximity to the motorway.",
+    "The car park is adjacent to the main entrance."
+   ]
+  },
+  {
+   "en": "residential area",
+   "ipa": "/ˌrezɪˈdenʃl ˈeəriə/",
+   "pos": "noun phrase",
+   "vi": "khu dân cư",
+   "deep": "Từ chung cho nhà ở trên bản đồ. Đồng nghĩa housing area, housing estate.",
+   "colls": [
+    "a new residential area",
+    "housing estate",
+    "expand into"
+   ],
+   "ex": [
+    "The residential area expanded towards the east.",
+    "A housing estate was built on the former farmland."
+   ]
+  },
+  {
+   "en": "be extended",
+   "ipa": "/biː ɪkˈstendɪd/",
+   "pos": "verb phrase",
+   "vi": "được mở rộng",
+   "deep": "Dùng cho đường, toà nhà. Đối lập với be reduced in size. Đồng nghĩa be expanded, be enlarged.",
+   "colls": [
+    "be extended to the north",
+    "be reduced in size",
+    "be enlarged"
+   ],
+   "ex": [
+    "The railway line was extended to the airport.",
+    "The park was reduced in size to make room for parking."
+   ]
+  },
+  {
+   "en": "be relocated to",
+   "ipa": "/biː ˌriːləʊˈkeɪtɪd tə/",
+   "pos": "verb phrase",
+   "vi": "được dời đến",
+   "deep": "Dùng khi một công trình chuyển vị trí. Đồng nghĩa be moved to.",
+   "colls": [
+    "be relocated to the town centre",
+    "be moved closer to",
+    "previously situated"
+   ],
+   "ex": [
+    "The library was relocated to the town centre.",
+    "The reception, previously situated at the back, was moved closer to the entrance."
+   ]
+  },
+  {
+   "en": "be accessed via",
+   "ipa": "/biː ˈæksest ˈvaɪə/",
+   "pos": "verb phrase",
+   "vi": "được tiếp cận qua",
+   "deep": "Mô tả lối vào. Via = qua, bằng đường. Cùng nhóm terms of access, roads connecting.",
+   "colls": [
+    "be accessed via a new road",
+    "in terms of access",
+    "roads connecting"
+   ],
+   "ex": [
+    "The new car park can be accessed via Hill Road.",
+    "In terms of access, a footpath now connects the two buildings."
+   ]
+  }
+ ]
+}

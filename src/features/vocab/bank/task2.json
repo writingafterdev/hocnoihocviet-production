@@ -1,46 +1,5086 @@
 {
-  "education": [
-    { "en": "higher education", "ipa": "/ˌhaɪər ˌedʒuˈkeɪʃn/", "pos": "noun", "vi": "giáo dục bậc cao (đại học, cao đẳng)", "deep": "Chỉ cả hệ thống sau phổ thông, không chỉ một trường. Danh từ không đếm được: không nói \"a higher education\" khi nói về hệ thống. Hay đi với access to, invest in.", "colls": ["access to higher education", "invest in higher education", "institutions of higher education"], "ex": ["Higher education should be judged by what graduates can do, not by how many enrol.", "Many governments see higher education as a driver of economic growth."] },
-    { "en": "tertiary education", "ipa": "/ˈtɜːʃəri ˌedʒuˈkeɪʃn/", "pos": "noun", "vi": "giáo dục bậc ba (sau phổ thông)", "deep": "Đồng nghĩa trang trọng của higher education, dùng để tránh lặp từ. Cặp đi kèm: primary (tiểu học), secondary (trung học), tertiary.", "colls": ["enter tertiary education", "tertiary education sector", "fund tertiary education"], "ex": ["Not every school leaver is suited to tertiary education.", "Free tertiary education places a heavy burden on public finances."] },
-    { "en": "academic performance", "ipa": "/ˌækəˈdemɪk pəˈfɔːməns/", "pos": "noun", "vi": "kết quả học tập", "deep": "Trang trọng hơn grades hay results. Thường làm tân ngữ của improve, affect, harm. Không đếm được, không thêm s.", "colls": ["improve academic performance", "poor academic performance", "have an impact on academic performance"], "ex": ["Lack of sleep can seriously harm academic performance.", "Students who read for pleasure tend to show better academic performance."] },
-    { "en": "tuition fees", "ipa": "/tjuˈɪʃn fiːz/", "pos": "noun", "vi": "học phí", "deep": "Gần như luôn ở số nhiều. Phân biệt với living costs (chi phí sinh hoạt). Abolish / scrap tuition fees = bỏ học phí, cụm rất hay gặp trong đề đại học miễn phí.", "colls": ["pay tuition fees", "abolish tuition fees", "rising tuition fees"], "ex": ["Rising tuition fees discourage students from low-income families.", "Several European countries have abolished tuition fees altogether."] },
-    { "en": "online learning", "ipa": "/ˌɒnlaɪn ˈlɜːnɪŋ/", "pos": "noun", "vi": "học trực tuyến", "deep": "Danh từ không đếm được, chỉ hình thức học. Khi nói một khoá cụ thể dùng an online course. Hay được đặt đối lập với traditional classroom.", "colls": ["the rise of online learning", "online learning platforms", "switch to online learning"], "ex": ["Online learning gives working adults the chance to study in the evening.", "Despite its convenience, online learning offers little face-to-face interaction."] },
-    { "en": "distance learning", "ipa": "/ˈdɪstəns ˌlɜːnɪŋ/", "pos": "noun", "vi": "học từ xa", "deep": "Nhấn vào việc người học ở xa trường, có từ trước khi có internet (học qua thư, truyền hình). Dùng thay online learning để tránh lặp.", "colls": ["distance learning programmes", "study through distance learning", "a distance learning degree"], "ex": ["Distance learning allows students in remote areas to earn a degree.", "Many universities now offer distance learning programmes."] },
-    { "en": "self-discipline", "ipa": "/ˌself ˈdɪsəplɪn/", "pos": "noun", "vi": "tính kỷ luật tự giác", "deep": "Khả năng tự ép mình làm việc cần làm khi không ai giám sát. Luôn có gạch nối. Hay dùng khi bàn nhược điểm của học online: requires a great deal of self-discipline.", "colls": ["require self-discipline", "a lack of self-discipline", "develop self-discipline"], "ex": ["Studying at home requires a great deal of self-discipline.", "A lack of self-discipline is the main reason many online learners drop out."] },
-    { "en": "time management skills", "ipa": "/ˈtaɪm ˌmænɪdʒmənt skɪlz/", "pos": "noun phrase", "vi": "kỹ năng quản lý thời gian", "deep": "Hay dùng làm lợi ích của việc đi làm thêm, học online hay học xa nhà. Có thể rút gọn thành time management.", "colls": ["develop time management skills", "good time management skills", "improve time management"], "ex": ["Part-time jobs help students develop time management skills.", "Without strong time management skills, students fall behind quickly."] },
-    { "en": "provide students with sth", "ipa": "/prəˈvaɪd ˈstjuːdnts wɪð/", "pos": "verb phrase", "vi": "cung cấp cho học sinh cái gì", "deep": "Cấu trúc provide sb with sth hoặc provide sth for sb. Lỗi hay gặp: \"provide students sth\" (thiếu with).", "colls": ["provide students with opportunities", "provide students with practical skills", "provide sth for students"], "ex": ["Internships provide students with real experience of the workplace.", "Schools should provide students with accurate information about careers."] },
-    { "en": "equip students with sth", "ipa": "/ɪˈkwɪp ˈstjuːdnts wɪð/", "pos": "verb phrase", "vi": "trang bị cho học sinh cái gì", "deep": "Equip nghĩa gốc là trang bị đồ dùng; trong bài viết dùng nghĩa bóng: trang bị kỹ năng, kiến thức. Hai cấu trúc: equip sb with sth và equip sb to do sth.", "colls": ["equip students with skills", "be well equipped for", "equip sb to do sth"], "ex": ["Schools should equip students with the skills they need for adult life.", "Many graduates feel poorly equipped for the job market."] },
-    { "en": "prepare students for sth", "ipa": "/prɪˈpeə ˈstjuːdnts fɔː/", "pos": "verb phrase", "vi": "chuẩn bị cho học sinh (để làm gì)", "deep": "Luôn đi với for + danh từ (for work, for life) hoặc to + động từ. Hợp với lập luận về mục đích của giáo dục.", "colls": ["prepare students for the workplace", "prepare students for adult life", "be prepared for"], "ex": ["The main purpose of school is to prepare students for adult life.", "Few courses truly prepare students for the realities of work."] },
-    { "en": "group projects", "ipa": "/ˈɡruːp ˌprɒdʒekts/", "pos": "noun", "vi": "bài tập nhóm, dự án nhóm", "deep": "Ví dụ cụ thể rất tốt cho lợi ích teamwork, communication skills. Đi với work on, take part in.", "colls": ["work on group projects", "take part in group projects", "collaborate on a group project"], "ex": ["Group projects teach students how to cooperate and resolve disagreements.", "Working on group projects is difficult to organise in online courses."] },
-    { "en": "career prospects", "ipa": "/kəˈrɪə ˌprɒspekts/", "pos": "noun", "vi": "triển vọng nghề nghiệp", "deep": "Prospects (số nhiều) = cơ hội trong tương lai. Hay đi với improve, enhance, better. Tự nhiên hơn \"future job chances\".", "colls": ["improve career prospects", "better career prospects", "limited career prospects"], "ex": ["A degree in engineering can greatly improve a graduate's career prospects.", "Many young people choose their major based on career prospects rather than interest."] },
-    { "en": "financial background", "ipa": "/faɪˈnænʃl ˈbækɡraʊnd/", "pos": "noun phrase", "vi": "hoàn cảnh tài chính (gia đình)", "deep": "Dùng khi bàn công bằng trong giáo dục: regardless of their financial background = bất kể giàu nghèo. Có thể thay bằng family background, socio-economic background.", "colls": ["regardless of their financial background", "students from disadvantaged backgrounds", "socio-economic background"], "ex": ["Every child should have access to good schools regardless of their financial background.", "Scholarships help students whose financial background would otherwise keep them out of university."] },
-    { "en": "teaching methods", "ipa": "/ˈtiːtʃɪŋ ˌmeθədz/", "pos": "noun", "vi": "phương pháp giảng dạy", "deep": "Hay đi với traditional, modern, interactive, effective. Có thể thay bằng teaching approaches để tránh lặp.", "colls": ["traditional teaching methods", "adopt new teaching methods", "interactive teaching methods"], "ex": ["Interactive teaching methods keep young learners engaged.", "Some teachers are reluctant to change their traditional teaching methods."] },
-    { "en": "traditional classroom", "ipa": "/trəˈdɪʃənl ˈklɑːsruːm/", "pos": "noun phrase", "vi": "lớp học truyền thống", "deep": "Dùng để đối lập với online learning. Có thể nói face-to-face learning hoặc in-person classes thay thế.", "colls": ["in a traditional classroom", "replace the traditional classroom", "traditional classroom setting"], "ex": ["In a traditional classroom, teachers can notice when a student is struggling.", "Online courses are unlikely to replace the traditional classroom completely."] },
-    { "en": "academic success", "ipa": "/ˌækəˈdemɪk səkˈses/", "pos": "noun", "vi": "thành công trong học tập", "deep": "Gần nghĩa academic performance nhưng nhấn vào kết quả tốt. Hay đi với key to, achieve, contribute to.", "colls": ["achieve academic success", "the key to academic success", "contribute to academic success"], "ex": ["Parental support is often the key to academic success.", "Academic success does not always lead to success in life."] },
-    { "en": "learning materials", "ipa": "/ˈlɜːnɪŋ məˌtɪəriəlz/", "pos": "noun", "vi": "tài liệu học tập", "deep": "Danh từ số nhiều, chỉ sách, video, bài tập… Dùng thay cho \"documents\" (lỗi hay gặp của người Việt khi nói \"tài liệu\").", "colls": ["access learning materials", "high-quality learning materials", "online learning materials"], "ex": ["The internet gives students free access to a wide range of learning materials.", "Schools in poor areas often lack basic learning materials."] },
-    { "en": "extracurricular activities", "ipa": "/ˌekstrəkəˈrɪkjələr ækˈtɪvətiz/", "pos": "noun", "vi": "hoạt động ngoại khoá", "deep": "Các hoạt động ngoài giờ học chính (thể thao, câu lạc bộ, tình nguyện). Hay dùng làm ví dụ cho kỹ năng mềm và sự phát triển toàn diện.", "colls": ["take part in extracurricular activities", "a range of extracurricular activities", "participate in extracurricular activities"], "ex": ["Extracurricular activities help children build confidence and social skills.", "Universities increasingly value applicants who take part in extracurricular activities."] },
-    { "en": "problem-solving abilities", "ipa": "/ˈprɒbləm ˌsɒlvɪŋ əˈbɪlətiz/", "pos": "noun phrase", "vi": "khả năng giải quyết vấn đề", "deep": "Problem-solving có gạch nối khi đứng trước danh từ. Có thể dùng problem-solving skills. Hay đi với critical thinking.", "colls": ["develop problem-solving abilities", "problem-solving skills", "critical thinking and problem-solving"], "ex": ["Science experiments develop children's problem-solving abilities.", "Employers look for graduates with strong problem-solving abilities."] },
-    { "en": "learn at their own pace", "ipa": "/lɜːn ət ðeər əʊn peɪs/", "pos": "idiom", "vi": "học theo tốc độ của riêng mình", "deep": "Pace = nhịp, tốc độ. Lợi ích kinh điển của học online. Đổi tính từ sở hữu theo chủ ngữ: at my / his / their own pace.", "colls": ["work at their own pace", "progress at their own pace", "learn at a comfortable pace"], "ex": ["Online courses allow learners to study at their own pace.", "Slower students benefit when they can learn at their own pace."] },
-    { "en": "lifelong learning", "ipa": "/ˌlaɪflɒŋ ˈlɜːnɪŋ/", "pos": "noun", "vi": "học tập suốt đời", "deep": "Tiếp tục học sau khi rời trường, thường để theo kịp thay đổi của công việc và công nghệ. Hợp với lập luận dài hạn.", "colls": ["promote lifelong learning", "a culture of lifelong learning", "lifelong learners"], "ex": ["Rapid technological change makes lifelong learning essential.", "Governments should fund lifelong learning for older workers."] },
-    { "en": "take a gap year", "ipa": "/teɪk ə ˈɡæp jɪə/", "pos": "verb phrase", "vi": "nghỉ một năm trước khi học đại học", "deep": "Gap year = một năm nghỉ giữa phổ thông và đại học để đi làm, du lịch hoặc tình nguyện. Đề Task 2 hay hỏi lợi và hại.", "colls": ["take a gap year", "spend a gap year abroad", "during a gap year"], "ex": ["Students who take a gap year often return to study with clearer goals.", "Taking a gap year can be costly for families with limited income."] },
-    { "en": "single-sex schools", "ipa": "/ˌsɪŋɡl ˈseks skuːlz/", "pos": "noun", "vi": "trường chỉ dành cho một giới", "deep": "Đối lập với mixed schools hoặc co-educational schools. Đề hay hỏi trường nào tốt hơn.", "colls": ["attend single-sex schools", "single-sex versus mixed schools", "co-educational schools"], "ex": ["Some parents believe single-sex schools reduce distractions in class.", "Critics argue that single-sex schools do not reflect the real world."] },
-    { "en": "access to higher education", "ipa": "/ˈækses tə ˌhaɪər ˌedʒuˈkeɪʃn/", "pos": "noun phrase", "vi": "cơ hội tiếp cận giáo dục đại học", "deep": "Access là danh từ đi với to. Hay đi với equal, widen, limit. Lỗi hay gặp: \"access higher education\" khi đã dùng have (phải là have access to).", "colls": ["equal access to higher education", "widen access to higher education", "have access to"], "ex": ["Free tuition would widen access to higher education.", "Students in rural areas still have limited access to higher education."] },
-    { "en": "well-rounded individuals", "ipa": "/ˌwel ˈraʊndɪd ˌɪndɪˈvɪdʒuəlz/", "pos": "noun phrase", "vi": "con người phát triển toàn diện", "deep": "Well-rounded = phát triển đều nhiều mặt: học thuật, nghệ thuật, thể thao, kỹ năng sống. Hay dùng khi bảo vệ các môn nghệ thuật, thể dục.", "colls": ["become well-rounded individuals", "a well-rounded education", "produce well-rounded graduates"], "ex": ["Art and music help children grow into well-rounded individuals.", "Schools should aim to produce well-rounded individuals, not just high scorers."] },
-    { "en": "intrinsic motivation", "ipa": "/ɪnˈtrɪnzɪk ˌməʊtɪˈveɪʃn/", "pos": "noun", "vi": "động lực tự thân", "deep": "Muốn học vì thích, không vì điểm hay phần thưởng. Đối lập với extrinsic motivation. Hợp với lập luận chống thi cử, chống thưởng tiền.", "colls": ["develop intrinsic motivation", "a lack of intrinsic motivation", "extrinsic motivation"], "ex": ["Constant testing can destroy children's intrinsic motivation to learn.", "Students with intrinsic motivation tend to remember what they study for longer."] },
-    { "en": "self-directed learning", "ipa": "/ˌself daɪˈrektɪd ˈlɜːnɪŋ/", "pos": "noun", "vi": "tự học có định hướng", "deep": "Người học tự đặt mục tiêu, chọn tài liệu và tự đánh giá. Hay đi kèm với online learning và lifelong learning.", "colls": ["encourage self-directed learning", "skills for self-directed learning", "self-directed learners"], "ex": ["The internet has made self-directed learning easier than ever.", "Universities should train students in self-directed learning."] },
-    { "en": "blended learning", "ipa": "/ˌblendɪd ˈlɜːnɪŋ/", "pos": "noun", "vi": "học kết hợp (trực tiếp và trực tuyến)", "deep": "Kết hợp lớp học trực tiếp với học online. Rất hữu ích cho kết luận kiểu \"both can be combined\" trong bài cân bằng.", "colls": ["adopt blended learning", "a blended approach", "blended learning model"], "ex": ["A blended learning model combines the flexibility of online study with face-to-face support.", "Many schools adopted blended learning after the pandemic."] },
-    { "en": "immediate feedback", "ipa": "/ɪˈmiːdiət ˈfiːdbæk/", "pos": "noun", "vi": "phản hồi ngay lập tức", "deep": "Feedback không đếm được: không nói \"a feedback\" hay \"feedbacks\". Hay dùng làm ưu điểm của lớp học trực tiếp hoặc ứng dụng học tập.", "colls": ["receive immediate feedback", "give immediate feedback", "constructive feedback"], "ex": ["In class, students receive immediate feedback when they make mistakes.", "Learning apps give immediate feedback, which keeps users motivated."] },
-    { "en": "class sizes", "ipa": "/ˈklɑːs ˌsaɪzɪz/", "pos": "noun", "vi": "sĩ số lớp học", "deep": "Hay đi với reduce, large, small. Dùng khi bàn chất lượng dạy học và đầu tư của chính phủ.", "colls": ["reduce class sizes", "large class sizes", "smaller class sizes"], "ex": ["Reducing class sizes allows teachers to give each pupil more attention.", "Large class sizes make it hard to manage students with different abilities."] },
-    { "en": "study habits", "ipa": "/ˈstʌdi ˌhæbɪts/", "pos": "noun", "vi": "thói quen học tập", "deep": "Hay đi với good, poor, develop. Hữu ích khi bàn về vai trò của phụ huynh hoặc ảnh hưởng của điện thoại.", "colls": ["develop good study habits", "poor study habits", "change study habits"], "ex": ["Parents play a key role in helping children develop good study habits.", "Smartphones have had a negative effect on many teenagers' study habits."] },
-    { "en": "acquire knowledge", "ipa": "/əˈkwaɪə ˈnɒlɪdʒ/", "pos": "verb phrase", "vi": "tiếp thu kiến thức", "deep": "Trang trọng hơn get / learn knowledge (\"learn knowledge\" là lỗi kết hợp từ). Knowledge không đếm được.", "colls": ["acquire knowledge and skills", "acquire practical knowledge", "the acquisition of knowledge"], "ex": ["Students acquire knowledge more effectively when they apply it to real problems.", "The purpose of university is not only to acquire knowledge but to learn how to think."] },
-    { "en": "a deeper understanding of sth", "ipa": "/ə ˈdiːpər ˌʌndəˈstændɪŋ əv/", "pos": "noun phrase", "vi": "hiểu sâu hơn về điều gì", "deep": "Understanding dùng với a khi có tính từ đi trước. Đi với gain, develop, give sb. Hay dùng làm kết quả cuối của một mạch ý.", "colls": ["gain a deeper understanding of", "develop a deeper understanding of", "give students a deeper understanding of"], "ex": ["Studying history gives young people a deeper understanding of their own society.", "Field trips help students gain a deeper understanding of the subject."] },
-    { "en": "procrastinate", "ipa": "/prəˈkræstɪneɪt/", "pos": "verb", "vi": "trì hoãn, chần chừ", "deep": "Nội động từ, không cần tân ngữ. Danh từ: procrastination. Hay dùng khi bàn nhược điểm của học online hoặc tự học.", "colls": ["tend to procrastinate", "avoid procrastination", "procrastinate on assignments"], "ex": ["Without fixed class times, many online learners tend to procrastinate.", "Procrastination is one of the biggest obstacles to academic success."] },
-    { "en": "direct guidance from teachers", "ipa": "/daɪˈrekt ˈɡaɪdns frəm ˈtiːtʃəz/", "pos": "noun phrase", "vi": "sự hướng dẫn trực tiếp của giáo viên", "deep": "Guidance không đếm được. Hay dùng với without để nói nhược điểm của học online: without direct guidance from teachers.", "colls": ["without direct guidance from teachers", "receive guidance", "under the guidance of"], "ex": ["Without direct guidance from teachers, young learners easily lose focus.", "Younger children in particular need direct guidance from teachers."] },
-    { "en": "personal and professional development", "ipa": "/ˈpɜːsənl ən prəˈfeʃənl dɪˈveləpmənt/", "pos": "noun phrase", "vi": "phát triển bản thân và nghề nghiệp", "deep": "Cụm đôi rất hay gặp ở kết bài hoặc câu chủ đề. Contribute to / be essential for + cụm này.", "colls": ["contribute to personal and professional development", "opportunities for personal development", "professional development courses"], "ex": ["Studying abroad contributes to both personal and professional development.", "Companies should support their employees' professional development."] },
-    { "en": "academic institutions", "ipa": "/ˌækəˈdemɪk ˌɪnstɪˈtjuːʃnz/", "pos": "noun", "vi": "cơ sở giáo dục, học viện", "deep": "Từ trang trọng chung cho trường đại học, học viện, viện nghiên cứu. Dùng để tránh lặp universities.", "colls": ["leading academic institutions", "academic institutions and employers", "academic institutions should"], "ex": ["Academic institutions should work more closely with employers.", "Many academic institutions now offer courses entirely online."] },
-    { "en": "quality of education", "ipa": "/ˈkwɒləti əv ˌedʒuˈkeɪʃn/", "pos": "noun phrase", "vi": "chất lượng giáo dục", "deep": "Hay đi với improve, raise, affect. Cũng nói the quality of teaching. Lỗi hay gặp: \"education quality\" đúng nhưng kém tự nhiên trong văn trang trọng.", "colls": ["improve the quality of education", "the quality of teaching", "affect the quality of education"], "ex": ["Higher salaries for teachers would improve the quality of education.", "Overcrowded classrooms lower the quality of education."] },
-    { "en": "expose students to sth", "ipa": "/ɪkˈspəʊz ˈstjuːdnts tə/", "pos": "verb phrase", "vi": "cho học sinh tiếp xúc với điều gì", "deep": "Expose sb to sth = cho ai tiếp xúc, trải nghiệm. Có thể tích cực (new ideas) hoặc tiêu cực (violence). Danh từ: exposure to.", "colls": ["expose students to new ideas", "expose students to different cultures", "exposure to"], "ex": ["Exchange programmes expose students to different cultures and ways of thinking.", "Literature exposes students to perspectives they would never meet otherwise."] },
-    { "en": "mother tongue", "ipa": "/ˌmʌðə ˈtʌŋ/", "pos": "noun", "vi": "tiếng mẹ đẻ", "deep": "Đồng nghĩa native language / first language. Hay dùng khi bàn việc học ngoại ngữ sớm hay giữ gìn bản sắc.", "colls": ["speak their mother tongue", "learn in their mother tongue", "native language"], "ex": ["Children should first become confident in their mother tongue.", "Learning a foreign language too early may weaken a child's mother tongue."] },
-    { "en": "foreign languages", "ipa": "/ˈfɒrən ˈlæŋɡwɪdʒɪz/", "pos": "noun", "vi": "ngoại ngữ", "deep": "Hay đi với learn, master, be fluent in. Dùng khi bàn tuổi bắt đầu học, toàn cầu hoá, cơ hội việc làm.", "colls": ["learn foreign languages", "master a foreign language", "be fluent in a foreign language"], "ex": ["Children who learn foreign languages early often find them easier to master.", "Speaking foreign languages greatly improves a graduate's career prospects."] }
-  ]
+ "general": [
+  {
+   "en": "play a crucial role in",
+   "ipa": "/pleɪ ə ˈkruːʃl rəʊl ɪn/",
+   "pos": "verb phrase",
+   "vi": "đóng vai trò then chốt trong",
+   "deep": "Cụm dùng nhiều nhất trong bài mẫu. Thay crucial bằng vital, pivotal, significant để tránh lặp. Theo sau là danh từ hoặc V-ing.",
+   "colls": [
+    "play a vital role in",
+    "play a pivotal role in",
+    "play a significant role in shaping"
+   ],
+   "ex": [
+    "Parents play a crucial role in shaping their children's values.",
+    "Public transport plays a vital role in reducing traffic congestion."
+   ]
+  },
+  {
+   "en": "in the long term",
+   "ipa": "/ɪn ðə ˈlɒŋ tɜːm/",
+   "pos": "collocation",
+   "vi": "về lâu dài",
+   "deep": "Đối lập với in the short term. Tính từ: long-term (có gạch nối, đứng trước danh từ): long-term benefits.",
+   "colls": [
+    "long-term benefits",
+    "in the short term",
+    "long-term consequences"
+   ],
+   "ex": [
+    "Investing in education pays off in the long term.",
+    "The policy may be costly in the short term but brings long-term benefits."
+   ]
+  },
+  {
+   "en": "quality of life",
+   "ipa": "/ˈkwɒləti əv laɪf/",
+   "pos": "noun phrase",
+   "vi": "chất lượng cuộc sống",
+   "deep": "Hay đi với improve, enhance, affect. Có thể thay bằng living standards hoặc well-being.",
+   "colls": [
+    "improve the quality of life",
+    "a better quality of life",
+    "affect people's quality of life"
+   ],
+   "ex": [
+    "Green spaces greatly improve the quality of life in cities.",
+    "Many people move abroad in search of a better quality of life."
+   ]
+  },
+  {
+   "en": "living standards",
+   "ipa": "/ˈlɪvɪŋ ˌstændədz/",
+   "pos": "noun",
+   "vi": "mức sống",
+   "deep": "Thường ở số nhiều. Đi với raise, improve, rising. Đồng nghĩa standard of living.",
+   "colls": [
+    "raise living standards",
+    "rising living standards",
+    "the standard of living"
+   ],
+   "ex": [
+    "Economic growth has raised living standards across Asia.",
+    "Rising living standards have led to higher consumption."
+   ]
+  },
+  {
+   "en": "well-being",
+   "ipa": "/ˌwel ˈbiːɪŋ/",
+   "pos": "noun",
+   "vi": "sức khoẻ và hạnh phúc (tổng thể)",
+   "deep": "Bao gồm cả thể chất và tinh thần. Có gạch nối. Hay đi với mental, physical, overall.",
+   "colls": [
+    "mental well-being",
+    "overall well-being",
+    "health and well-being"
+   ],
+   "ex": [
+    "Long working hours can harm employees' mental well-being.",
+    "Regular exercise contributes to overall well-being."
+   ]
+  },
+  {
+   "en": "physical and mental health",
+   "ipa": "/ˈfɪzɪkl ən ˈmentl helθ/",
+   "pos": "noun phrase",
+   "vi": "sức khoẻ thể chất và tinh thần",
+   "deep": "Cặp từ dùng trong rất nhiều chủ đề (công nghệ, công việc, thể thao). Mental health không đếm được.",
+   "colls": [
+    "improve physical and mental health",
+    "mental health problems",
+    "be detrimental to mental health"
+   ],
+   "ex": [
+    "Sport benefits both physical and mental health.",
+    "Excessive screen time is linked to mental health problems among teenagers."
+   ]
+  },
+  {
+   "en": "detrimental effects",
+   "ipa": "/ˌdetrɪˈmentl ɪˈfekts/",
+   "pos": "noun phrase",
+   "vi": "tác hại",
+   "deep": "Detrimental = gây hại, trang trọng hơn bad / harmful. Đi với on. Đồng nghĩa adverse effects, negative consequences.",
+   "colls": [
+    "have detrimental effects on",
+    "adverse effects",
+    "negative consequences"
+   ],
+   "ex": [
+    "Fast food has detrimental effects on children's health.",
+    "Deforestation has adverse effects on the local climate."
+   ]
+  },
+  {
+   "en": "do more harm than good",
+   "ipa": "/duː mɔː hɑːm ðən ɡʊd/",
+   "pos": "idiom",
+   "vi": "hại nhiều hơn lợi",
+   "deep": "Dùng cho kết luận rõ ràng trong bài Advantages–Disadvantages hoặc Positive–Negative.",
+   "colls": [
+    "do more harm than good",
+    "the benefits outweigh the drawbacks",
+    "a net loss"
+   ],
+   "ex": [
+    "Banning smartphones in schools may do more harm than good.",
+    "In my view, this trend does more harm than good."
+   ]
+  },
+  {
+   "en": "outweigh the drawbacks",
+   "ipa": "/aʊtˈweɪ ðə ˈdrɔːbæks/",
+   "pos": "verb phrase",
+   "vi": "lợi nhiều hơn hại",
+   "deep": "Câu chốt của bài Do the advantages outweigh the disadvantages? Chủ ngữ là the benefits / the advantages.",
+   "colls": [
+    "the benefits outweigh the drawbacks",
+    "outweigh the disadvantages",
+    "be outweighed by"
+   ],
+   "ex": [
+    "I believe the benefits of tourism far outweigh the drawbacks.",
+    "These problems are outweighed by the long-term advantages."
+   ]
+  },
+  {
+   "en": "a balanced approach",
+   "ipa": "/ə ˈbælənst əˈprəʊtʃ/",
+   "pos": "noun phrase",
+   "vi": "một cách tiếp cận cân bằng",
+   "deep": "Rất hợp kết bài Balanced: không chọn bên nào, đề xuất kết hợp. Đi với adopt, take, require.",
+   "colls": [
+    "adopt a balanced approach",
+    "strike a balance between",
+    "a combination of both"
+   ],
+   "ex": [
+    "A balanced approach that combines both methods would work best.",
+    "Governments must strike a balance between growth and conservation."
+   ]
+  },
+  {
+   "en": "society as a whole",
+   "ipa": "/səˈsaɪəti əz ə həʊl/",
+   "pos": "noun phrase",
+   "vi": "toàn xã hội",
+   "deep": "Dùng để mở rộng lập luận từ cá nhân sang cộng đồng: không chỉ người học mà society as a whole được lợi.",
+   "colls": [
+    "benefit society as a whole",
+    "the community as a whole",
+    "the wider society"
+   ],
+   "ex": [
+    "Free healthcare benefits not only patients but society as a whole.",
+    "Crime affects the community as a whole, not just its victims."
+   ]
+  },
+  {
+   "en": "future generations",
+   "ipa": "/ˈfjuːtʃə ˌdʒenəˈreɪʃnz/",
+   "pos": "noun phrase",
+   "vi": "các thế hệ tương lai",
+   "deep": "Hay đi với for, protect, preserve. Hợp với lập luận dài hạn về môi trường, di sản, tài nguyên.",
+   "colls": [
+    "for future generations",
+    "preserve sth for future generations",
+    "younger generations"
+   ],
+   "ex": [
+    "We must preserve historic buildings for future generations.",
+    "Our choices today will affect future generations."
+   ]
+  },
+  {
+   "en": "a financial burden",
+   "ipa": "/ə faɪˈnænʃl ˈbɜːdn/",
+   "pos": "noun phrase",
+   "vi": "gánh nặng tài chính",
+   "deep": "Burden = gánh nặng. Đi với place / impose on, ease. Dùng khi bàn thuế, học phí, chi tiêu công.",
+   "colls": [
+    "place a financial burden on",
+    "ease the financial burden",
+    "a heavy burden on taxpayers"
+   ],
+   "ex": [
+    "Free university education places a heavy financial burden on taxpayers.",
+    "Subsidies can ease the financial burden on low-income families."
+   ]
+  },
+  {
+   "en": "a growing number of",
+   "ipa": "/ə ˈɡrəʊɪŋ ˈnʌmbər əv/",
+   "pos": "collocation",
+   "vi": "ngày càng nhiều",
+   "deep": "Theo sau là danh từ đếm được số nhiều, động từ chia số nhiều. Đồng nghĩa an increasing number of. Mở bài rất hay dùng.",
+   "colls": [
+    "a growing number of people",
+    "an increasing number of",
+    "become increasingly common"
+   ],
+   "ex": [
+    "A growing number of young people are choosing to work from home.",
+    "It has become increasingly common for couples to have only one child."
+   ]
+  },
+  {
+   "en": "shift towards",
+   "ipa": "/ʃɪft təˈwɔːdz/",
+   "pos": "noun phrase",
+   "vi": "sự chuyển dịch sang",
+   "deep": "Dùng cho xu hướng xã hội. Có thể là danh từ (a shift towards) hoặc động từ (shift towards).",
+   "colls": [
+    "a shift towards online shopping",
+    "a gradual shift towards",
+    "shift away from"
+   ],
+   "ex": [
+    "There has been a shift towards remote working in recent years.",
+    "Consumers are shifting away from plastic packaging."
+   ]
+  },
+  {
+   "en": "contribute significantly to",
+   "ipa": "/kənˈtrɪbjuːt sɪɡˈnɪfɪkəntli tə/",
+   "pos": "verb phrase",
+   "vi": "đóng góp đáng kể vào",
+   "deep": "To là giới từ: theo sau là danh từ hoặc V-ing. Có thể dùng cho cả nguyên nhân xấu: contribute to pollution.",
+   "colls": [
+    "contribute significantly to economic growth",
+    "contribute to the problem",
+    "a major contributor to"
+   ],
+   "ex": [
+    "Tourism contributes significantly to the national economy.",
+    "Private cars are a major contributor to air pollution."
+   ]
+  },
+  {
+   "en": "bridge the gap between",
+   "ipa": "/brɪdʒ ðə ɡæp bɪˈtwiːn/",
+   "pos": "idiom",
+   "vi": "thu hẹp khoảng cách giữa",
+   "deep": "Hình ảnh bắc cầu qua khoảng trống. Đi với rich and poor, theory and practice, urban and rural.",
+   "colls": [
+    "bridge the gap between rich and poor",
+    "narrow the gap",
+    "the gap widens"
+   ],
+   "ex": [
+    "Free internet access could bridge the gap between urban and rural students.",
+    "Internships help bridge the gap between theory and practice."
+   ]
+  },
+  {
+   "en": "take a toll on",
+   "ipa": "/teɪk ə təʊl ɒn/",
+   "pos": "idiom",
+   "vi": "gây tổn hại dần dần cho",
+   "deep": "Chỉ tác hại tích tụ theo thời gian, nhất là với sức khoẻ, tinh thần, môi trường.",
+   "colls": [
+    "take a toll on health",
+    "take a heavy toll on",
+    "take its toll"
+   ],
+   "ex": [
+    "Long working hours take a toll on employees' health.",
+    "Mass tourism has taken a heavy toll on the environment."
+   ]
+  },
+  {
+   "en": "developing countries",
+   "ipa": "/dɪˌveləpɪŋ ˈkʌntriz/",
+   "pos": "noun",
+   "vi": "các nước đang phát triển",
+   "deep": "Đối lập với developed countries. Tránh dùng \"poor countries\" trong văn trang trọng.",
+   "colls": [
+    "in developing countries",
+    "developed nations",
+    "low-income countries"
+   ],
+   "ex": [
+    "Many developing countries lack basic healthcare.",
+    "Developed nations should help developing countries cut emissions."
+   ]
+  },
+  {
+   "en": "financial stability",
+   "ipa": "/faɪˈnænʃl stəˈbɪləti/",
+   "pos": "noun",
+   "vi": "ổn định tài chính",
+   "deep": "Dùng cho cá nhân, gia đình hoặc quốc gia. Hay làm kết quả cuối của mạch ý về công việc, tiết kiệm.",
+   "colls": [
+    "achieve financial stability",
+    "provide financial stability",
+    "financial security"
+   ],
+   "ex": [
+    "A stable job provides financial stability for the whole family.",
+    "Young people today find it harder to achieve financial stability."
+   ]
+  },
+  {
+   "en": "the root cause of",
+   "ipa": "/ðə ruːt kɔːz əv/",
+   "pos": "noun phrase",
+   "vi": "nguyên nhân gốc rễ của",
+   "deep": "Dùng trong bài Causes–Solutions. Address / tackle the root cause = giải quyết tận gốc.",
+   "colls": [
+    "tackle the root cause of",
+    "the primary causes of",
+    "address the underlying problem"
+   ],
+   "ex": [
+    "Poverty is often the root cause of crime.",
+    "Solutions must tackle the root cause of the problem, not just its symptoms."
+   ]
+  },
+  {
+   "en": "tackle the problem",
+   "ipa": "/ˈtækl ðə ˈprɒbləm/",
+   "pos": "verb phrase",
+   "vi": "giải quyết vấn đề",
+   "deep": "Tự nhiên hơn solve the problem trong văn viết. Đồng nghĩa address, deal with, combat.",
+   "colls": [
+    "tackle this problem",
+    "address the issue",
+    "combat the problem"
+   ],
+   "ex": [
+    "Several measures can be taken to tackle this problem.",
+    "Governments and individuals must work together to address the issue."
+   ]
+  },
+  {
+   "en": "take effective measures",
+   "ipa": "/teɪk ɪˈfektɪv ˈmeʒəz/",
+   "pos": "verb phrase",
+   "vi": "áp dụng biện pháp hiệu quả",
+   "deep": "Measures (số nhiều) = biện pháp. Đi với to + động từ. Thay effective bằng drastic, immediate.",
+   "colls": [
+    "take effective measures to",
+    "take immediate action",
+    "implement stricter measures"
+   ],
+   "ex": [
+    "Governments must take effective measures to reduce traffic accidents.",
+    "Schools should take immediate action against bullying."
+   ]
+  },
+  {
+   "en": "pose a threat to",
+   "ipa": "/pəʊz ə θret tə/",
+   "pos": "verb phrase",
+   "vi": "đe doạ, gây nguy hiểm cho",
+   "deep": "Pose = đặt ra (mối đe doạ, thách thức). Cũng nói pose a challenge / a risk to.",
+   "colls": [
+    "pose a serious threat to",
+    "pose a risk to",
+    "pose a challenge"
+   ],
+   "ex": [
+    "Plastic waste poses a serious threat to marine life.",
+    "Artificial intelligence may pose a threat to many jobs."
+   ]
+  },
+  {
+   "en": "have access to",
+   "ipa": "/hæv ˈækses tə/",
+   "pos": "verb phrase",
+   "vi": "được tiếp cận",
+   "deep": "Access là danh từ đi với to. Lỗi hay gặp: \"access to\" làm động từ (động từ access không cần to).",
+   "colls": [
+    "have access to clean water",
+    "equal access to",
+    "gain access to"
+   ],
+   "ex": [
+    "Everyone should have access to basic healthcare.",
+    "Children in rural areas often lack access to good schools."
+   ]
+  },
+  {
+   "en": "from an early age",
+   "ipa": "/frəm ən ˈɜːli eɪdʒ/",
+   "pos": "collocation",
+   "vi": "từ khi còn nhỏ",
+   "deep": "Rất hay dùng trong giải pháp giáo dục: dạy trẻ từ nhỏ. Không nói \"from early age\" (thiếu an).",
+   "colls": [
+    "teach children from an early age",
+    "at a young age",
+    "from childhood"
+   ],
+   "ex": [
+    "Children should be taught to save money from an early age.",
+    "Habits formed at a young age are hard to break."
+   ]
+  },
+  {
+   "en": "it is undeniable that",
+   "ipa": "/ɪt ɪz ˌʌndɪˈnaɪəbl ðæt/",
+   "pos": "collocation",
+   "vi": "không thể phủ nhận rằng",
+   "deep": "Mở câu chủ đề nhượng bộ trong bài Strong: thừa nhận điểm của phía bên kia trước khi phản bác.",
+   "colls": [
+    "admittedly",
+    "it is true that",
+    "there is no denying that"
+   ],
+   "ex": [
+    "It is undeniable that technology has made life more convenient.",
+    "Admittedly, online learning is cheaper, but it cannot replace teachers."
+   ]
+  },
+  {
+   "en": "firmly believe",
+   "ipa": "/ˈfɜːmli bɪˈliːv/",
+   "pos": "verb phrase",
+   "vi": "tin chắc rằng",
+   "deep": "Nêu quan điểm mạnh ở mở bài và kết bài. Thay bằng I am convinced that, I strongly believe.",
+   "colls": [
+    "I firmly believe that",
+    "I am convinced that",
+    "I partly agree"
+   ],
+   "ex": [
+    "I firmly believe that the benefits outweigh the drawbacks.",
+    "I am convinced that governments should fund public transport."
+   ]
+  },
+  {
+   "en": "fast-paced",
+   "ipa": "/ˌfɑːst ˈpeɪst/",
+   "pos": "adjective",
+   "vi": "nhịp sống nhanh, hối hả",
+   "deep": "Hay đi với lifestyle, world, society. Dùng làm nguyên nhân cho stress, ăn đồ ăn nhanh, ít thời gian gia đình.",
+   "colls": [
+    "a fast-paced lifestyle",
+    "the fast-paced modern world",
+    "busy schedules"
+   ],
+   "ex": [
+    "In today's fast-paced world, families rarely eat together.",
+    "A fast-paced lifestyle leaves little time for exercise."
+   ]
+  },
+  {
+   "en": "low-income families",
+   "ipa": "/ˌləʊ ˈɪnkʌm ˈfæməliz/",
+   "pos": "noun phrase",
+   "vi": "các gia đình thu nhập thấp",
+   "deep": "Cách nói trang trọng, tránh \"poor people\". Có gạch nối khi đứng trước danh từ.",
+   "colls": [
+    "children from low-income families",
+    "low-income households",
+    "the less fortunate"
+   ],
+   "ex": [
+    "Scholarships give children from low-income families a fair chance.",
+    "Rising rents hit low-income households hardest."
+   ]
+  },
+  {
+   "en": "job opportunities",
+   "ipa": "/ˈdʒɒb ˌɒpəˈtjuːnətiz/",
+   "pos": "noun",
+   "vi": "cơ hội việc làm",
+   "deep": "Đồng nghĩa employment opportunities. Đi với create, generate, lack of. Dùng trong rất nhiều chủ đề (du lịch, đô thị, công nghệ).",
+   "colls": [
+    "create job opportunities",
+    "employment opportunities",
+    "a lack of job opportunities"
+   ],
+   "ex": [
+    "Tourism creates job opportunities for local people.",
+    "A lack of job opportunities drives young people to the cities."
+   ]
+  },
+  {
+   "en": "economic growth",
+   "ipa": "/ˌiːkəˈnɒmɪk ɡrəʊθ/",
+   "pos": "noun",
+   "vi": "tăng trưởng kinh tế",
+   "deep": "Không đếm được. Đi với drive, boost, sustain. Hay đặt đối lập với environmental protection.",
+   "colls": [
+    "boost economic growth",
+    "drive economic growth",
+    "at the expense of the environment"
+   ],
+   "ex": [
+    "Infrastructure spending can boost economic growth.",
+    "Economic growth should not come at the expense of the environment."
+   ]
+  },
+  {
+   "en": "public health",
+   "ipa": "/ˌpʌblɪk ˈhelθ/",
+   "pos": "noun",
+   "vi": "sức khoẻ cộng đồng",
+   "deep": "Dùng khi lập luận ở cấp xã hội (ô nhiễm, thuốc lá, đồ ăn nhanh). Đi với threat to, improve, protect.",
+   "colls": [
+    "a threat to public health",
+    "protect public health",
+    "public health campaigns"
+   ],
+   "ex": [
+    "Air pollution is a serious threat to public health.",
+    "Taxes on sugary drinks aim to protect public health."
+   ]
+  },
+  {
+   "en": "inevitable",
+   "ipa": "/ɪnˈevɪtəbl/",
+   "pos": "adjective",
+   "vi": "không thể tránh khỏi",
+   "deep": "Hay dùng: It is inevitable that…, an inevitable consequence of… Trạng từ: inevitably.",
+   "colls": [
+    "an inevitable consequence of",
+    "it is inevitable that",
+    "inevitably lead to"
+   ],
+   "ex": [
+    "Job losses are an inevitable consequence of automation.",
+    "Rapid urban growth inevitably leads to traffic congestion."
+   ]
+  },
+  {
+   "en": "entail",
+   "ipa": "/ɪnˈteɪl/",
+   "pos": "verb",
+   "vi": "kéo theo, đòi hỏi",
+   "deep": "Từ trang trọng, thay cho involve / mean. Không dùng dạng tiếp diễn.",
+   "colls": [
+    "entail high costs",
+    "entail risks",
+    "what the job entails"
+   ],
+   "ex": [
+    "Building a new airport would entail enormous costs.",
+    "Moving abroad entails many risks for young families."
+   ]
+  },
+  {
+   "en": "ameliorate",
+   "ipa": "/əˈmiːliəreɪt/",
+   "pos": "verb",
+   "vi": "cải thiện (tình trạng xấu)",
+   "deep": "Rất trang trọng, nghĩa là làm cho điều tệ bớt tệ. Dùng vừa phải, một lần mỗi bài là đủ.",
+   "colls": [
+    "ameliorate the situation",
+    "ameliorate the effects of",
+    "alleviate the problem"
+   ],
+   "ex": [
+    "New housing policies may ameliorate the situation for the homeless.",
+    "Planting trees can ameliorate the effects of urban heat."
+   ]
+  },
+  {
+   "en": "let alone",
+   "ipa": "/let əˈləʊn/",
+   "pos": "collocation",
+   "vi": "huống chi, nói gì đến",
+   "deep": "Dùng sau một mệnh đề phủ định để nói điều sau còn khó hơn. Ví dụ: cannot afford food, let alone education.",
+   "colls": [
+    "cannot afford X, let alone Y",
+    "barely … let alone",
+    "not to mention"
+   ],
+   "ex": [
+    "Many families cannot afford food, let alone private tuition.",
+    "Some villages lack electricity, let alone internet access."
+   ]
+  },
+  {
+   "en": "subsidise",
+   "ipa": "/ˈsʌbsɪdaɪz/",
+   "pos": "verb",
+   "vi": "trợ cấp, bao cấp",
+   "deep": "Chính phủ chi tiền để giảm giá cho người dùng. Danh từ: subsidy. Tiếng Mỹ viết subsidize.",
+   "colls": [
+    "subsidise public transport",
+    "government subsidies",
+    "heavily subsidised"
+   ],
+   "ex": [
+    "The government should subsidise public transport to cut car use.",
+    "Farmers in many countries rely on government subsidies."
+   ]
+  },
+  {
+   "en": "pressing issues",
+   "ipa": "/ˈpresɪŋ ˈɪʃuːz/",
+   "pos": "noun phrase",
+   "vi": "vấn đề cấp bách",
+   "deep": "Pressing = cấp bách, cần giải quyết ngay. Dùng khi bàn chi tiêu công nên ưu tiên gì.",
+   "colls": [
+    "solve pressing social issues",
+    "more pressing problems",
+    "an urgent need"
+   ],
+   "ex": [
+    "Money spent on space exploration could solve more pressing issues on Earth.",
+    "Housing is one of the most pressing issues facing young people."
+   ]
+  }
+ ],
+ "education": [
+  {
+   "en": "higher education",
+   "ipa": "/ˌhaɪər ˌedʒuˈkeɪʃn/",
+   "pos": "noun",
+   "vi": "giáo dục bậc cao (đại học, cao đẳng)",
+   "deep": "Chỉ cả hệ thống sau phổ thông, không chỉ một trường. Danh từ không đếm được: không nói \"a higher education\" khi nói về hệ thống. Hay đi với access to, invest in.",
+   "colls": [
+    "access to higher education",
+    "invest in higher education",
+    "institutions of higher education"
+   ],
+   "ex": [
+    "Higher education should be judged by what graduates can do, not by how many enrol.",
+    "Many governments see higher education as a driver of economic growth."
+   ]
+  },
+  {
+   "en": "tertiary education",
+   "ipa": "/ˈtɜːʃəri ˌedʒuˈkeɪʃn/",
+   "pos": "noun",
+   "vi": "giáo dục bậc ba (sau phổ thông)",
+   "deep": "Đồng nghĩa trang trọng của higher education, dùng để tránh lặp từ. Cặp đi kèm: primary (tiểu học), secondary (trung học), tertiary.",
+   "colls": [
+    "enter tertiary education",
+    "tertiary education sector",
+    "fund tertiary education"
+   ],
+   "ex": [
+    "Not every school leaver is suited to tertiary education.",
+    "Free tertiary education places a heavy burden on public finances."
+   ]
+  },
+  {
+   "en": "academic performance",
+   "ipa": "/ˌækəˈdemɪk pəˈfɔːməns/",
+   "pos": "noun",
+   "vi": "kết quả học tập",
+   "deep": "Trang trọng hơn grades hay results. Thường làm tân ngữ của improve, affect, harm. Không đếm được, không thêm s.",
+   "colls": [
+    "improve academic performance",
+    "poor academic performance",
+    "have an impact on academic performance"
+   ],
+   "ex": [
+    "Lack of sleep can seriously harm academic performance.",
+    "Students who read for pleasure tend to show better academic performance."
+   ]
+  },
+  {
+   "en": "tuition fees",
+   "ipa": "/tjuˈɪʃn fiːz/",
+   "pos": "noun",
+   "vi": "học phí",
+   "deep": "Gần như luôn ở số nhiều. Phân biệt với living costs (chi phí sinh hoạt). Abolish / scrap tuition fees = bỏ học phí, cụm rất hay gặp trong đề đại học miễn phí.",
+   "colls": [
+    "pay tuition fees",
+    "abolish tuition fees",
+    "rising tuition fees"
+   ],
+   "ex": [
+    "Rising tuition fees discourage students from low-income families.",
+    "Several European countries have abolished tuition fees altogether."
+   ]
+  },
+  {
+   "en": "online learning",
+   "ipa": "/ˌɒnlaɪn ˈlɜːnɪŋ/",
+   "pos": "noun",
+   "vi": "học trực tuyến",
+   "deep": "Danh từ không đếm được, chỉ hình thức học. Khi nói một khoá cụ thể dùng an online course. Hay được đặt đối lập với traditional classroom.",
+   "colls": [
+    "the rise of online learning",
+    "online learning platforms",
+    "switch to online learning"
+   ],
+   "ex": [
+    "Online learning gives working adults the chance to study in the evening.",
+    "Despite its convenience, online learning offers little face-to-face interaction."
+   ]
+  },
+  {
+   "en": "distance learning",
+   "ipa": "/ˈdɪstəns ˌlɜːnɪŋ/",
+   "pos": "noun",
+   "vi": "học từ xa",
+   "deep": "Nhấn vào việc người học ở xa trường, có từ trước khi có internet (học qua thư, truyền hình). Dùng thay online learning để tránh lặp.",
+   "colls": [
+    "distance learning programmes",
+    "study through distance learning",
+    "a distance learning degree"
+   ],
+   "ex": [
+    "Distance learning allows students in remote areas to earn a degree.",
+    "Many universities now offer distance learning programmes."
+   ]
+  },
+  {
+   "en": "self-discipline",
+   "ipa": "/ˌself ˈdɪsəplɪn/",
+   "pos": "noun",
+   "vi": "tính kỷ luật tự giác",
+   "deep": "Khả năng tự ép mình làm việc cần làm khi không ai giám sát. Luôn có gạch nối. Hay dùng khi bàn nhược điểm của học online: requires a great deal of self-discipline.",
+   "colls": [
+    "require self-discipline",
+    "a lack of self-discipline",
+    "develop self-discipline"
+   ],
+   "ex": [
+    "Studying at home requires a great deal of self-discipline.",
+    "A lack of self-discipline is the main reason many online learners drop out."
+   ]
+  },
+  {
+   "en": "time management skills",
+   "ipa": "/ˈtaɪm ˌmænɪdʒmənt skɪlz/",
+   "pos": "noun phrase",
+   "vi": "kỹ năng quản lý thời gian",
+   "deep": "Hay dùng làm lợi ích của việc đi làm thêm, học online hay học xa nhà. Có thể rút gọn thành time management.",
+   "colls": [
+    "develop time management skills",
+    "good time management skills",
+    "improve time management"
+   ],
+   "ex": [
+    "Part-time jobs help students develop time management skills.",
+    "Without strong time management skills, students fall behind quickly."
+   ]
+  },
+  {
+   "en": "provide students with sth",
+   "ipa": "/prəˈvaɪd ˈstjuːdnts wɪð/",
+   "pos": "verb phrase",
+   "vi": "cung cấp cho học sinh cái gì",
+   "deep": "Cấu trúc provide sb with sth hoặc provide sth for sb. Lỗi hay gặp: \"provide students sth\" (thiếu with).",
+   "colls": [
+    "provide students with opportunities",
+    "provide students with practical skills",
+    "provide sth for students"
+   ],
+   "ex": [
+    "Internships provide students with real experience of the workplace.",
+    "Schools should provide students with accurate information about careers."
+   ]
+  },
+  {
+   "en": "equip students with sth",
+   "ipa": "/ɪˈkwɪp ˈstjuːdnts wɪð/",
+   "pos": "verb phrase",
+   "vi": "trang bị cho học sinh cái gì",
+   "deep": "Equip nghĩa gốc là trang bị đồ dùng; trong bài viết dùng nghĩa bóng: trang bị kỹ năng, kiến thức. Hai cấu trúc: equip sb with sth và equip sb to do sth.",
+   "colls": [
+    "equip students with skills",
+    "be well equipped for",
+    "equip sb to do sth"
+   ],
+   "ex": [
+    "Schools should equip students with the skills they need for adult life.",
+    "Many graduates feel poorly equipped for the job market."
+   ]
+  },
+  {
+   "en": "prepare students for sth",
+   "ipa": "/prɪˈpeə ˈstjuːdnts fɔː/",
+   "pos": "verb phrase",
+   "vi": "chuẩn bị cho học sinh (để làm gì)",
+   "deep": "Luôn đi với for + danh từ (for work, for life) hoặc to + động từ. Hợp với lập luận về mục đích của giáo dục.",
+   "colls": [
+    "prepare students for the workplace",
+    "prepare students for adult life",
+    "be prepared for"
+   ],
+   "ex": [
+    "The main purpose of school is to prepare students for adult life.",
+    "Few courses truly prepare students for the realities of work."
+   ]
+  },
+  {
+   "en": "group projects",
+   "ipa": "/ˈɡruːp ˌprɒdʒekts/",
+   "pos": "noun",
+   "vi": "bài tập nhóm, dự án nhóm",
+   "deep": "Ví dụ cụ thể rất tốt cho lợi ích teamwork, communication skills. Đi với work on, take part in.",
+   "colls": [
+    "work on group projects",
+    "take part in group projects",
+    "collaborate on a group project"
+   ],
+   "ex": [
+    "Group projects teach students how to cooperate and resolve disagreements.",
+    "Working on group projects is difficult to organise in online courses."
+   ]
+  },
+  {
+   "en": "career prospects",
+   "ipa": "/kəˈrɪə ˌprɒspekts/",
+   "pos": "noun",
+   "vi": "triển vọng nghề nghiệp",
+   "deep": "Prospects (số nhiều) = cơ hội trong tương lai. Hay đi với improve, enhance, better. Tự nhiên hơn \"future job chances\".",
+   "colls": [
+    "improve career prospects",
+    "better career prospects",
+    "limited career prospects"
+   ],
+   "ex": [
+    "A degree in engineering can greatly improve a graduate's career prospects.",
+    "Many young people choose their major based on career prospects rather than interest."
+   ]
+  },
+  {
+   "en": "financial background",
+   "ipa": "/faɪˈnænʃl ˈbækɡraʊnd/",
+   "pos": "noun phrase",
+   "vi": "hoàn cảnh tài chính (gia đình)",
+   "deep": "Dùng khi bàn công bằng trong giáo dục: regardless of their financial background = bất kể giàu nghèo. Có thể thay bằng family background, socio-economic background.",
+   "colls": [
+    "regardless of their financial background",
+    "students from disadvantaged backgrounds",
+    "socio-economic background"
+   ],
+   "ex": [
+    "Every child should have access to good schools regardless of their financial background.",
+    "Scholarships help students whose financial background would otherwise keep them out of university."
+   ]
+  },
+  {
+   "en": "teaching methods",
+   "ipa": "/ˈtiːtʃɪŋ ˌmeθədz/",
+   "pos": "noun",
+   "vi": "phương pháp giảng dạy",
+   "deep": "Hay đi với traditional, modern, interactive, effective. Có thể thay bằng teaching approaches để tránh lặp.",
+   "colls": [
+    "traditional teaching methods",
+    "adopt new teaching methods",
+    "interactive teaching methods"
+   ],
+   "ex": [
+    "Interactive teaching methods keep young learners engaged.",
+    "Some teachers are reluctant to change their traditional teaching methods."
+   ]
+  },
+  {
+   "en": "traditional classroom",
+   "ipa": "/trəˈdɪʃənl ˈklɑːsruːm/",
+   "pos": "noun phrase",
+   "vi": "lớp học truyền thống",
+   "deep": "Dùng để đối lập với online learning. Có thể nói face-to-face learning hoặc in-person classes thay thế.",
+   "colls": [
+    "in a traditional classroom",
+    "replace the traditional classroom",
+    "traditional classroom setting"
+   ],
+   "ex": [
+    "In a traditional classroom, teachers can notice when a student is struggling.",
+    "Online courses are unlikely to replace the traditional classroom completely."
+   ]
+  },
+  {
+   "en": "academic success",
+   "ipa": "/ˌækəˈdemɪk səkˈses/",
+   "pos": "noun",
+   "vi": "thành công trong học tập",
+   "deep": "Gần nghĩa academic performance nhưng nhấn vào kết quả tốt. Hay đi với key to, achieve, contribute to.",
+   "colls": [
+    "achieve academic success",
+    "the key to academic success",
+    "contribute to academic success"
+   ],
+   "ex": [
+    "Parental support is often the key to academic success.",
+    "Academic success does not always lead to success in life."
+   ]
+  },
+  {
+   "en": "learning materials",
+   "ipa": "/ˈlɜːnɪŋ məˌtɪəriəlz/",
+   "pos": "noun",
+   "vi": "tài liệu học tập",
+   "deep": "Danh từ số nhiều, chỉ sách, video, bài tập… Dùng thay cho \"documents\" (lỗi hay gặp của người Việt khi nói \"tài liệu\").",
+   "colls": [
+    "access learning materials",
+    "high-quality learning materials",
+    "online learning materials"
+   ],
+   "ex": [
+    "The internet gives students free access to a wide range of learning materials.",
+    "Schools in poor areas often lack basic learning materials."
+   ]
+  },
+  {
+   "en": "extracurricular activities",
+   "ipa": "/ˌekstrəkəˈrɪkjələr ækˈtɪvətiz/",
+   "pos": "noun",
+   "vi": "hoạt động ngoại khoá",
+   "deep": "Các hoạt động ngoài giờ học chính (thể thao, câu lạc bộ, tình nguyện). Hay dùng làm ví dụ cho kỹ năng mềm và sự phát triển toàn diện.",
+   "colls": [
+    "take part in extracurricular activities",
+    "a range of extracurricular activities",
+    "participate in extracurricular activities"
+   ],
+   "ex": [
+    "Extracurricular activities help children build confidence and social skills.",
+    "Universities increasingly value applicants who take part in extracurricular activities."
+   ]
+  },
+  {
+   "en": "problem-solving abilities",
+   "ipa": "/ˈprɒbləm ˌsɒlvɪŋ əˈbɪlətiz/",
+   "pos": "noun phrase",
+   "vi": "khả năng giải quyết vấn đề",
+   "deep": "Problem-solving có gạch nối khi đứng trước danh từ. Có thể dùng problem-solving skills. Hay đi với critical thinking.",
+   "colls": [
+    "develop problem-solving abilities",
+    "problem-solving skills",
+    "critical thinking and problem-solving"
+   ],
+   "ex": [
+    "Science experiments develop children's problem-solving abilities.",
+    "Employers look for graduates with strong problem-solving abilities."
+   ]
+  },
+  {
+   "en": "learn at their own pace",
+   "ipa": "/lɜːn ət ðeər əʊn peɪs/",
+   "pos": "idiom",
+   "vi": "học theo tốc độ của riêng mình",
+   "deep": "Pace = nhịp, tốc độ. Lợi ích kinh điển của học online. Đổi tính từ sở hữu theo chủ ngữ: at my / his / their own pace.",
+   "colls": [
+    "work at their own pace",
+    "progress at their own pace",
+    "learn at a comfortable pace"
+   ],
+   "ex": [
+    "Online courses allow learners to study at their own pace.",
+    "Slower students benefit when they can learn at their own pace."
+   ]
+  },
+  {
+   "en": "lifelong learning",
+   "ipa": "/ˌlaɪflɒŋ ˈlɜːnɪŋ/",
+   "pos": "noun",
+   "vi": "học tập suốt đời",
+   "deep": "Tiếp tục học sau khi rời trường, thường để theo kịp thay đổi của công việc và công nghệ. Hợp với lập luận dài hạn.",
+   "colls": [
+    "promote lifelong learning",
+    "a culture of lifelong learning",
+    "lifelong learners"
+   ],
+   "ex": [
+    "Rapid technological change makes lifelong learning essential.",
+    "Governments should fund lifelong learning for older workers."
+   ]
+  },
+  {
+   "en": "take a gap year",
+   "ipa": "/teɪk ə ˈɡæp jɪə/",
+   "pos": "verb phrase",
+   "vi": "nghỉ một năm trước khi học đại học",
+   "deep": "Gap year = một năm nghỉ giữa phổ thông và đại học để đi làm, du lịch hoặc tình nguyện. Đề Task 2 hay hỏi lợi và hại.",
+   "colls": [
+    "take a gap year",
+    "spend a gap year abroad",
+    "during a gap year"
+   ],
+   "ex": [
+    "Students who take a gap year often return to study with clearer goals.",
+    "Taking a gap year can be costly for families with limited income."
+   ]
+  },
+  {
+   "en": "single-sex schools",
+   "ipa": "/ˌsɪŋɡl ˈseks skuːlz/",
+   "pos": "noun",
+   "vi": "trường chỉ dành cho một giới",
+   "deep": "Đối lập với mixed schools hoặc co-educational schools. Đề hay hỏi trường nào tốt hơn.",
+   "colls": [
+    "attend single-sex schools",
+    "single-sex versus mixed schools",
+    "co-educational schools"
+   ],
+   "ex": [
+    "Some parents believe single-sex schools reduce distractions in class.",
+    "Critics argue that single-sex schools do not reflect the real world."
+   ]
+  },
+  {
+   "en": "access to higher education",
+   "ipa": "/ˈækses tə ˌhaɪər ˌedʒuˈkeɪʃn/",
+   "pos": "noun phrase",
+   "vi": "cơ hội tiếp cận giáo dục đại học",
+   "deep": "Access là danh từ đi với to. Hay đi với equal, widen, limit. Lỗi hay gặp: \"access higher education\" khi đã dùng have (phải là have access to).",
+   "colls": [
+    "equal access to higher education",
+    "widen access to higher education",
+    "have access to"
+   ],
+   "ex": [
+    "Free tuition would widen access to higher education.",
+    "Students in rural areas still have limited access to higher education."
+   ]
+  },
+  {
+   "en": "well-rounded individuals",
+   "ipa": "/ˌwel ˈraʊndɪd ˌɪndɪˈvɪdʒuəlz/",
+   "pos": "noun phrase",
+   "vi": "con người phát triển toàn diện",
+   "deep": "Well-rounded = phát triển đều nhiều mặt: học thuật, nghệ thuật, thể thao, kỹ năng sống. Hay dùng khi bảo vệ các môn nghệ thuật, thể dục.",
+   "colls": [
+    "become well-rounded individuals",
+    "a well-rounded education",
+    "produce well-rounded graduates"
+   ],
+   "ex": [
+    "Art and music help children grow into well-rounded individuals.",
+    "Schools should aim to produce well-rounded individuals, not just high scorers."
+   ]
+  },
+  {
+   "en": "intrinsic motivation",
+   "ipa": "/ɪnˈtrɪnzɪk ˌməʊtɪˈveɪʃn/",
+   "pos": "noun",
+   "vi": "động lực tự thân",
+   "deep": "Muốn học vì thích, không vì điểm hay phần thưởng. Đối lập với extrinsic motivation. Hợp với lập luận chống thi cử, chống thưởng tiền.",
+   "colls": [
+    "develop intrinsic motivation",
+    "a lack of intrinsic motivation",
+    "extrinsic motivation"
+   ],
+   "ex": [
+    "Constant testing can destroy children's intrinsic motivation to learn.",
+    "Students with intrinsic motivation tend to remember what they study for longer."
+   ]
+  },
+  {
+   "en": "self-directed learning",
+   "ipa": "/ˌself daɪˈrektɪd ˈlɜːnɪŋ/",
+   "pos": "noun",
+   "vi": "tự học có định hướng",
+   "deep": "Người học tự đặt mục tiêu, chọn tài liệu và tự đánh giá. Hay đi kèm với online learning và lifelong learning.",
+   "colls": [
+    "encourage self-directed learning",
+    "skills for self-directed learning",
+    "self-directed learners"
+   ],
+   "ex": [
+    "The internet has made self-directed learning easier than ever.",
+    "Universities should train students in self-directed learning."
+   ]
+  },
+  {
+   "en": "blended learning",
+   "ipa": "/ˌblendɪd ˈlɜːnɪŋ/",
+   "pos": "noun",
+   "vi": "học kết hợp (trực tiếp và trực tuyến)",
+   "deep": "Kết hợp lớp học trực tiếp với học online. Rất hữu ích cho kết luận kiểu \"both can be combined\" trong bài cân bằng.",
+   "colls": [
+    "adopt blended learning",
+    "a blended approach",
+    "blended learning model"
+   ],
+   "ex": [
+    "A blended learning model combines the flexibility of online study with face-to-face support.",
+    "Many schools adopted blended learning after the pandemic."
+   ]
+  },
+  {
+   "en": "immediate feedback",
+   "ipa": "/ɪˈmiːdiət ˈfiːdbæk/",
+   "pos": "noun",
+   "vi": "phản hồi ngay lập tức",
+   "deep": "Feedback không đếm được: không nói \"a feedback\" hay \"feedbacks\". Hay dùng làm ưu điểm của lớp học trực tiếp hoặc ứng dụng học tập.",
+   "colls": [
+    "receive immediate feedback",
+    "give immediate feedback",
+    "constructive feedback"
+   ],
+   "ex": [
+    "In class, students receive immediate feedback when they make mistakes.",
+    "Learning apps give immediate feedback, which keeps users motivated."
+   ]
+  },
+  {
+   "en": "class sizes",
+   "ipa": "/ˈklɑːs ˌsaɪzɪz/",
+   "pos": "noun",
+   "vi": "sĩ số lớp học",
+   "deep": "Hay đi với reduce, large, small. Dùng khi bàn chất lượng dạy học và đầu tư của chính phủ.",
+   "colls": [
+    "reduce class sizes",
+    "large class sizes",
+    "smaller class sizes"
+   ],
+   "ex": [
+    "Reducing class sizes allows teachers to give each pupil more attention.",
+    "Large class sizes make it hard to manage students with different abilities."
+   ]
+  },
+  {
+   "en": "study habits",
+   "ipa": "/ˈstʌdi ˌhæbɪts/",
+   "pos": "noun",
+   "vi": "thói quen học tập",
+   "deep": "Hay đi với good, poor, develop. Hữu ích khi bàn về vai trò của phụ huynh hoặc ảnh hưởng của điện thoại.",
+   "colls": [
+    "develop good study habits",
+    "poor study habits",
+    "change study habits"
+   ],
+   "ex": [
+    "Parents play a key role in helping children develop good study habits.",
+    "Smartphones have had a negative effect on many teenagers' study habits."
+   ]
+  },
+  {
+   "en": "acquire knowledge",
+   "ipa": "/əˈkwaɪə ˈnɒlɪdʒ/",
+   "pos": "verb phrase",
+   "vi": "tiếp thu kiến thức",
+   "deep": "Trang trọng hơn get / learn knowledge (\"learn knowledge\" là lỗi kết hợp từ). Knowledge không đếm được.",
+   "colls": [
+    "acquire knowledge and skills",
+    "acquire practical knowledge",
+    "the acquisition of knowledge"
+   ],
+   "ex": [
+    "Students acquire knowledge more effectively when they apply it to real problems.",
+    "The purpose of university is not only to acquire knowledge but to learn how to think."
+   ]
+  },
+  {
+   "en": "a deeper understanding of sth",
+   "ipa": "/ə ˈdiːpər ˌʌndəˈstændɪŋ əv/",
+   "pos": "noun phrase",
+   "vi": "hiểu sâu hơn về điều gì",
+   "deep": "Understanding dùng với a khi có tính từ đi trước. Đi với gain, develop, give sb. Hay dùng làm kết quả cuối của một mạch ý.",
+   "colls": [
+    "gain a deeper understanding of",
+    "develop a deeper understanding of",
+    "give students a deeper understanding of"
+   ],
+   "ex": [
+    "Studying history gives young people a deeper understanding of their own society.",
+    "Field trips help students gain a deeper understanding of the subject."
+   ]
+  },
+  {
+   "en": "procrastinate",
+   "ipa": "/prəˈkræstɪneɪt/",
+   "pos": "verb",
+   "vi": "trì hoãn, chần chừ",
+   "deep": "Nội động từ, không cần tân ngữ. Danh từ: procrastination. Hay dùng khi bàn nhược điểm của học online hoặc tự học.",
+   "colls": [
+    "tend to procrastinate",
+    "avoid procrastination",
+    "procrastinate on assignments"
+   ],
+   "ex": [
+    "Without fixed class times, many online learners tend to procrastinate.",
+    "Procrastination is one of the biggest obstacles to academic success."
+   ]
+  },
+  {
+   "en": "direct guidance from teachers",
+   "ipa": "/daɪˈrekt ˈɡaɪdns frəm ˈtiːtʃəz/",
+   "pos": "noun phrase",
+   "vi": "sự hướng dẫn trực tiếp của giáo viên",
+   "deep": "Guidance không đếm được. Hay dùng với without để nói nhược điểm của học online: without direct guidance from teachers.",
+   "colls": [
+    "without direct guidance from teachers",
+    "receive guidance",
+    "under the guidance of"
+   ],
+   "ex": [
+    "Without direct guidance from teachers, young learners easily lose focus.",
+    "Younger children in particular need direct guidance from teachers."
+   ]
+  },
+  {
+   "en": "personal and professional development",
+   "ipa": "/ˈpɜːsənl ən prəˈfeʃənl dɪˈveləpmənt/",
+   "pos": "noun phrase",
+   "vi": "phát triển bản thân và nghề nghiệp",
+   "deep": "Cụm đôi rất hay gặp ở kết bài hoặc câu chủ đề. Contribute to / be essential for + cụm này.",
+   "colls": [
+    "contribute to personal and professional development",
+    "opportunities for personal development",
+    "professional development courses"
+   ],
+   "ex": [
+    "Studying abroad contributes to both personal and professional development.",
+    "Companies should support their employees' professional development."
+   ]
+  },
+  {
+   "en": "academic institutions",
+   "ipa": "/ˌækəˈdemɪk ˌɪnstɪˈtjuːʃnz/",
+   "pos": "noun",
+   "vi": "cơ sở giáo dục, học viện",
+   "deep": "Từ trang trọng chung cho trường đại học, học viện, viện nghiên cứu. Dùng để tránh lặp universities.",
+   "colls": [
+    "leading academic institutions",
+    "academic institutions and employers",
+    "academic institutions should"
+   ],
+   "ex": [
+    "Academic institutions should work more closely with employers.",
+    "Many academic institutions now offer courses entirely online."
+   ]
+  },
+  {
+   "en": "quality of education",
+   "ipa": "/ˈkwɒləti əv ˌedʒuˈkeɪʃn/",
+   "pos": "noun phrase",
+   "vi": "chất lượng giáo dục",
+   "deep": "Hay đi với improve, raise, affect. Cũng nói the quality of teaching. Lỗi hay gặp: \"education quality\" đúng nhưng kém tự nhiên trong văn trang trọng.",
+   "colls": [
+    "improve the quality of education",
+    "the quality of teaching",
+    "affect the quality of education"
+   ],
+   "ex": [
+    "Higher salaries for teachers would improve the quality of education.",
+    "Overcrowded classrooms lower the quality of education."
+   ]
+  },
+  {
+   "en": "expose students to sth",
+   "ipa": "/ɪkˈspəʊz ˈstjuːdnts tə/",
+   "pos": "verb phrase",
+   "vi": "cho học sinh tiếp xúc với điều gì",
+   "deep": "Expose sb to sth = cho ai tiếp xúc, trải nghiệm. Có thể tích cực (new ideas) hoặc tiêu cực (violence). Danh từ: exposure to.",
+   "colls": [
+    "expose students to new ideas",
+    "expose students to different cultures",
+    "exposure to"
+   ],
+   "ex": [
+    "Exchange programmes expose students to different cultures and ways of thinking.",
+    "Literature exposes students to perspectives they would never meet otherwise."
+   ]
+  },
+  {
+   "en": "mother tongue",
+   "ipa": "/ˌmʌðə ˈtʌŋ/",
+   "pos": "noun",
+   "vi": "tiếng mẹ đẻ",
+   "deep": "Đồng nghĩa native language / first language. Hay dùng khi bàn việc học ngoại ngữ sớm hay giữ gìn bản sắc.",
+   "colls": [
+    "speak their mother tongue",
+    "learn in their mother tongue",
+    "native language"
+   ],
+   "ex": [
+    "Children should first become confident in their mother tongue.",
+    "Learning a foreign language too early may weaken a child's mother tongue."
+   ]
+  },
+  {
+   "en": "foreign languages",
+   "ipa": "/ˈfɒrən ˈlæŋɡwɪdʒɪz/",
+   "pos": "noun",
+   "vi": "ngoại ngữ",
+   "deep": "Hay đi với learn, master, be fluent in. Dùng khi bàn tuổi bắt đầu học, toàn cầu hoá, cơ hội việc làm.",
+   "colls": [
+    "learn foreign languages",
+    "master a foreign language",
+    "be fluent in a foreign language"
+   ],
+   "ex": [
+    "Children who learn foreign languages early often find them easier to master.",
+    "Speaking foreign languages greatly improves a graduate's career prospects."
+   ]
+  }
+ ],
+ "environment": [
+  {
+   "en": "renewable energy",
+   "ipa": "/rɪˌnjuːəbl ˈenədʒi/",
+   "pos": "noun",
+   "vi": "năng lượng tái tạo",
+   "deep": "Năng lượng từ nguồn không cạn (mặt trời, gió, nước). Đối lập với fossil fuels. Không đếm được; nói renewable energy sources khi cần số nhiều.",
+   "colls": [
+    "invest in renewable energy",
+    "renewable energy sources",
+    "switch to renewable energy"
+   ],
+   "ex": [
+    "Governments should invest more in renewable energy to cut emissions.",
+    "Renewable energy sources such as wind and solar are becoming cheaper every year."
+   ]
+  },
+  {
+   "en": "fossil fuels",
+   "ipa": "/ˈfɒsl ˌfjuːəlz/",
+   "pos": "noun",
+   "vi": "nhiên liệu hoá thạch",
+   "deep": "Than, dầu, khí đốt. Thường ở số nhiều. Cụm rất hay gặp: dependence on fossil fuels, burning of fossil fuels.",
+   "colls": [
+    "burn fossil fuels",
+    "dependence on fossil fuels",
+    "reliance on fossil fuels"
+   ],
+   "ex": [
+    "The burning of fossil fuels is the main cause of global warming.",
+    "Many developing countries still depend heavily on fossil fuels."
+   ]
+  },
+  {
+   "en": "climate change",
+   "ipa": "/ˈklaɪmət tʃeɪndʒ/",
+   "pos": "noun",
+   "vi": "biến đổi khí hậu",
+   "deep": "Không đếm được, không thêm \"the\" khi nói chung. Rộng hơn global warming (chỉ sự nóng lên). Hay đi với tackle, combat, address.",
+   "colls": [
+    "tackle climate change",
+    "the effects of climate change",
+    "combat climate change"
+   ],
+   "ex": [
+    "No country can tackle climate change on its own.",
+    "Coastal cities are already feeling the effects of climate change."
+   ]
+  },
+  {
+   "en": "human activities",
+   "ipa": "/ˈhjuːmən ækˈtɪvətiz/",
+   "pos": "noun phrase",
+   "vi": "các hoạt động của con người",
+   "deep": "Dùng để chỉ nguyên nhân do con người gây ra, đối lập với nguyên nhân tự nhiên. Cũng nói human actions.",
+   "colls": [
+    "caused by human activities",
+    "the impact of human activities",
+    "human activities such as logging"
+   ],
+   "ex": [
+    "Most scientists agree that recent warming is caused by human activities.",
+    "Human activities such as logging and mining destroy natural habitats."
+   ]
+  },
+  {
+   "en": "air pollution",
+   "ipa": "/ˈeə pəˌluːʃn/",
+   "pos": "noun",
+   "vi": "ô nhiễm không khí",
+   "deep": "Không đếm được. Đi với reduce, cause, levels of. Có thể thay bằng poor air quality để tránh lặp.",
+   "colls": [
+    "reduce air pollution",
+    "levels of air pollution",
+    "improve air quality"
+   ],
+   "ex": [
+    "Heavy traffic is the main source of air pollution in big cities.",
+    "Banning old vehicles would quickly improve air quality."
+   ]
+  },
+  {
+   "en": "greenhouse gas emissions",
+   "ipa": "/ˈɡriːnhaʊs ɡæs iˈmɪʃnz/",
+   "pos": "noun phrase",
+   "vi": "khí thải nhà kính",
+   "deep": "Emissions = lượng khí thải ra. Hay đi với cut, reduce, curb. Có thể rút gọn carbon emissions.",
+   "colls": [
+    "cut greenhouse gas emissions",
+    "reduce carbon emissions",
+    "curb emissions"
+   ],
+   "ex": [
+    "Every country must cut greenhouse gas emissions to meet its targets.",
+    "Aviation is responsible for a growing share of carbon emissions."
+   ]
+  },
+  {
+   "en": "natural habitats",
+   "ipa": "/ˌnætʃrəl ˈhæbɪtæts/",
+   "pos": "noun phrase",
+   "vi": "môi trường sống tự nhiên",
+   "deep": "Habitat = nơi một loài sinh sống. Rất hay dùng trong đề động vật, vườn thú, phá rừng.",
+   "colls": [
+    "destroy natural habitats",
+    "protect natural habitats",
+    "in their natural habitat"
+   ],
+   "ex": [
+    "Animals are healthier in their natural habitat than in zoos.",
+    "Urban expansion is destroying the natural habitats of many species."
+   ]
+  },
+  {
+   "en": "habitat destruction",
+   "ipa": "/ˈhæbɪtæt dɪˌstrʌkʃn/",
+   "pos": "noun",
+   "vi": "sự phá huỷ môi trường sống",
+   "deep": "Nguyên nhân hàng đầu khiến các loài tuyệt chủng. Đồng nghĩa habitat loss.",
+   "colls": [
+    "habitat destruction and climate change",
+    "lead to habitat loss",
+    "prevent habitat destruction"
+   ],
+   "ex": [
+    "Habitat destruction is the greatest threat to wildlife today.",
+    "Palm oil farming has led to severe habitat loss in Southeast Asia."
+   ]
+  },
+  {
+   "en": "on the verge of extinction",
+   "ipa": "/ɒn ðə vɜːdʒ əv ɪkˈstɪŋkʃn/",
+   "pos": "idiom",
+   "vi": "đứng trước nguy cơ tuyệt chủng",
+   "deep": "Verge = bờ, mép. Đồng nghĩa on the brink of extinction. Đi với be, push sth.",
+   "colls": [
+    "be on the verge of extinction",
+    "push species to the brink of extinction",
+    "save sth from extinction"
+   ],
+   "ex": [
+    "Poaching has pushed rhinos to the verge of extinction.",
+    "Breeding programmes have saved several species from extinction."
+   ]
+  },
+  {
+   "en": "endangered species",
+   "ipa": "/ɪnˈdeɪndʒəd ˈspiːʃiːz/",
+   "pos": "noun",
+   "vi": "loài có nguy cơ tuyệt chủng",
+   "deep": "Species có số ít và số nhiều giống nhau (a species / many species). Lỗi hay gặp: \"specie\".",
+   "colls": [
+    "protect endangered species",
+    "an endangered species",
+    "endangered animals"
+   ],
+   "ex": [
+    "Zoos play a role in protecting endangered species.",
+    "The tiger remains an endangered species in most of Asia."
+   ]
+  },
+  {
+   "en": "natural resources",
+   "ipa": "/ˌnætʃrəl rɪˈzɔːsɪz/",
+   "pos": "noun",
+   "vi": "tài nguyên thiên nhiên",
+   "deep": "Nước, rừng, khoáng sản… Hay đi với deplete, exploit, conserve. The depletion of natural resources = sự cạn kiệt tài nguyên.",
+   "colls": [
+    "the depletion of natural resources",
+    "conserve natural resources",
+    "exploit natural resources"
+   ],
+   "ex": [
+    "Overconsumption leads to the depletion of natural resources.",
+    "Countries rich in natural resources do not always become wealthy."
+   ]
+  },
+  {
+   "en": "eco-friendly",
+   "ipa": "/ˌiːkəʊ ˈfrendli/",
+   "pos": "adjective",
+   "vi": "thân thiện với môi trường",
+   "deep": "Đồng nghĩa environmentally friendly, green. Có gạch nối khi đứng trước danh từ.",
+   "colls": [
+    "eco-friendly products",
+    "eco-friendly alternatives",
+    "environmentally friendly"
+   ],
+   "ex": [
+    "Consumers are increasingly choosing eco-friendly products.",
+    "Cycling is the most eco-friendly way to get around a city."
+   ]
+  },
+  {
+   "en": "environmental degradation",
+   "ipa": "/ɪnˌvaɪrənˈmentl ˌdeɡrəˈdeɪʃn/",
+   "pos": "noun",
+   "vi": "sự suy thoái môi trường",
+   "deep": "Từ trang trọng bao trùm ô nhiễm, phá rừng, xói mòn đất. Hay đi với lead to, cause, contribute to.",
+   "colls": [
+    "lead to environmental degradation",
+    "prevent environmental degradation",
+    "environmental damage"
+   ],
+   "ex": [
+    "Rapid industrialisation has caused serious environmental degradation.",
+    "Mass tourism often leads to environmental degradation in fragile areas."
+   ]
+  },
+  {
+   "en": "release into the atmosphere",
+   "ipa": "/rɪˈliːs ˈɪntə ði ˈætməsfɪə/",
+   "pos": "verb phrase",
+   "vi": "thải vào bầu khí quyển",
+   "deep": "Thường dùng bị động: be released into the atmosphere. Hữu ích cho cả Task 1 Process.",
+   "colls": [
+    "be released into the atmosphere",
+    "release toxic fumes",
+    "release carbon dioxide"
+   ],
+   "ex": [
+    "Millions of tonnes of carbon dioxide are released into the atmosphere every day.",
+    "Factories should be fined for releasing toxic fumes into the air."
+   ]
+  },
+  {
+   "en": "raise public awareness",
+   "ipa": "/reɪz ˈpʌblɪk əˈweənəs/",
+   "pos": "verb phrase",
+   "vi": "nâng cao nhận thức cộng đồng",
+   "deep": "Giải pháp kinh điển trong mọi đề. Đi với of / about. Lỗi hay gặp: \"increase the awareness\" kém tự nhiên hơn raise awareness.",
+   "colls": [
+    "raise public awareness of",
+    "awareness campaigns",
+    "raise awareness about"
+   ],
+   "ex": [
+    "Campaigns on social media can raise public awareness of plastic waste.",
+    "Schools should raise awareness about environmental issues from an early age."
+   ]
+  },
+  {
+   "en": "animal testing",
+   "ipa": "/ˈænɪml ˌtestɪŋ/",
+   "pos": "noun",
+   "vi": "thử nghiệm trên động vật",
+   "deep": "Đề Task 2 kinh điển. Đồng nghĩa animal experimentation, the use of animals in medical research.",
+   "colls": [
+    "ban animal testing",
+    "animal testing for cosmetics",
+    "medical research on animals"
+   ],
+   "ex": [
+    "Animal testing for cosmetics has been banned in many countries.",
+    "Supporters argue that animal testing is necessary for medical progress."
+   ]
+  },
+  {
+   "en": "captive animals",
+   "ipa": "/ˈkæptɪv ˈænɪmlz/",
+   "pos": "noun phrase",
+   "vi": "động vật bị nuôi nhốt",
+   "deep": "Captive = bị giam giữ. In captivity = trong điều kiện nuôi nhốt. Dùng trong đề vườn thú.",
+   "colls": [
+    "animals kept in captivity",
+    "captive breeding programmes",
+    "release back into the wild"
+   ],
+   "ex": [
+    "Captive animals often show signs of stress and boredom.",
+    "Some species are bred in captivity and released back into the wild."
+   ]
+  },
+  {
+   "en": "animal welfare",
+   "ipa": "/ˈænɪml ˈwelfeə/",
+   "pos": "noun",
+   "vi": "phúc lợi động vật",
+   "deep": "Chỉ việc đối xử nhân đạo với động vật. Gần nghĩa animal rights (quyền động vật) nhưng mềm hơn.",
+   "colls": [
+    "concerns about animal welfare",
+    "animal welfare laws",
+    "animal rights"
+   ],
+   "ex": [
+    "Strict animal welfare laws should apply to farms as well as zoos.",
+    "Concerns about animal welfare have led many people to give up meat."
+   ]
+  },
+  {
+   "en": "environmental regulations",
+   "ipa": "/ɪnˌvaɪrənˈmentl ˌreɡjuˈleɪʃnz/",
+   "pos": "noun phrase",
+   "vi": "quy định về môi trường",
+   "deep": "Giải pháp từ phía chính phủ. Đi với stricter, impose, enforce, comply with.",
+   "colls": [
+    "impose stricter environmental regulations",
+    "enforce environmental laws",
+    "comply with regulations"
+   ],
+   "ex": [
+    "Governments should impose stricter environmental regulations on factories.",
+    "Companies that fail to comply with regulations should face heavy fines."
+   ]
+  },
+  {
+   "en": "extreme weather events",
+   "ipa": "/ɪkˈstriːm ˈweðər ɪˌvents/",
+   "pos": "noun phrase",
+   "vi": "các hiện tượng thời tiết cực đoan",
+   "deep": "Bão, lũ, hạn hán, sóng nhiệt. Hậu quả hay dùng của climate change.",
+   "colls": [
+    "more frequent extreme weather events",
+    "floods and droughts",
+    "rising sea levels"
+   ],
+   "ex": [
+    "Climate change is making extreme weather events more frequent.",
+    "Rising sea levels and floods threaten millions of coastal residents."
+   ]
+  },
+  {
+   "en": "sustainable development",
+   "ipa": "/səˈsteɪnəbl dɪˈveləpmənt/",
+   "pos": "noun",
+   "vi": "phát triển bền vững",
+   "deep": "Phát triển kinh tế mà không làm hại thế hệ sau. Hợp với kết bài cân bằng giữa kinh tế và môi trường.",
+   "colls": [
+    "promote sustainable development",
+    "sustainable practices",
+    "a sustainable future"
+   ],
+   "ex": [
+    "Sustainable development balances economic growth with environmental protection.",
+    "Businesses must adopt sustainable practices to secure a sustainable future."
+   ]
+  },
+  {
+   "en": "environmental protection",
+   "ipa": "/ɪnˌvaɪrənˈmentl prəˈtekʃn/",
+   "pos": "noun",
+   "vi": "bảo vệ môi trường",
+   "deep": "Danh từ không đếm được, trang trọng hơn protecting the environment. Đặt cạnh economic growth trong đề đánh đổi.",
+   "colls": [
+    "environmental protection and economic growth",
+    "invest in environmental protection",
+    "environmental conservation"
+   ],
+   "ex": [
+    "Environmental protection should not be sacrificed for short-term profit.",
+    "Many people believe economic growth and environmental protection can go hand in hand."
+   ]
+  },
+  {
+   "en": "solar power",
+   "ipa": "/ˈsəʊlə ˌpaʊə/",
+   "pos": "noun",
+   "vi": "năng lượng mặt trời",
+   "deep": "Đi với wind power, hydroelectric power. Solar panels = tấm pin mặt trời.",
+   "colls": [
+    "solar and wind power",
+    "install solar panels",
+    "alternative energy sources"
+   ],
+   "ex": [
+    "Solar power is ideal for sunny countries such as Vietnam.",
+    "Households can cut their bills by installing solar panels."
+   ]
+  },
+  {
+   "en": "exhaust fumes",
+   "ipa": "/ɪɡˈzɔːst fjuːmz/",
+   "pos": "noun",
+   "vi": "khói thải (xe cộ)",
+   "deep": "Khí thải từ ống xả xe. Hay dùng khi bàn ô nhiễm đô thị và giao thông.",
+   "colls": [
+    "exhaust fumes from vehicles",
+    "toxic fumes",
+    "breathe in exhaust fumes"
+   ],
+   "ex": [
+    "Exhaust fumes from millions of motorbikes pollute the air in Hanoi.",
+    "Children who breathe in exhaust fumes every day are more likely to develop asthma."
+   ]
+  },
+  {
+   "en": "plastic waste",
+   "ipa": "/ˈplæstɪk weɪst/",
+   "pos": "noun",
+   "vi": "rác thải nhựa",
+   "deep": "Không đếm được. Đi với reduce, single-use plastic, non-biodegradable.",
+   "colls": [
+    "reduce plastic waste",
+    "single-use plastics",
+    "non-biodegradable waste"
+   ],
+   "ex": [
+    "Banning plastic bags is a simple way to reduce plastic waste.",
+    "Most plastic waste ends up in rivers and oceans."
+   ]
+  },
+  {
+   "en": "waste management",
+   "ipa": "/ˈweɪst ˌmænɪdʒmənt/",
+   "pos": "noun",
+   "vi": "quản lý chất thải",
+   "deep": "Gồm thu gom, phân loại, tái chế, xử lý rác. Giải pháp hay dùng cho đề rác thải đô thị.",
+   "colls": [
+    "effective waste management",
+    "waste management systems",
+    "household waste"
+   ],
+   "ex": [
+    "Better waste management would keep plastic out of the ocean.",
+    "Many cities lack proper waste management systems."
+   ]
+  },
+  {
+   "en": "ecological balance",
+   "ipa": "/ˌiːkəˈlɒdʒɪkl ˈbæləns/",
+   "pos": "noun phrase",
+   "vi": "cân bằng sinh thái",
+   "deep": "Dùng khi lập luận việc mất một loài ảnh hưởng cả hệ sinh thái. Đi với disrupt, maintain.",
+   "colls": [
+    "disrupt the ecological balance",
+    "maintain the ecological balance",
+    "the food chain"
+   ],
+   "ex": [
+    "The loss of a single predator can disrupt the ecological balance.",
+    "Every species plays a part in the food chain."
+   ]
+  },
+  {
+   "en": "illegal logging",
+   "ipa": "/ɪˈliːɡl ˈlɒɡɪŋ/",
+   "pos": "noun",
+   "vi": "khai thác gỗ trái phép",
+   "deep": "Logging = khai thác gỗ. Cùng nhóm với deforestation, cutting down trees.",
+   "colls": [
+    "crack down on illegal logging",
+    "deforestation",
+    "cut down trees"
+   ],
+   "ex": [
+    "Illegal logging is destroying large areas of tropical rainforest.",
+    "Authorities must crack down on illegal logging."
+   ]
+  },
+  {
+   "en": "collective action",
+   "ipa": "/kəˌlektɪv ˈækʃn/",
+   "pos": "noun",
+   "vi": "hành động tập thể",
+   "deep": "Dùng cho kết luận: vấn đề cần cả chính phủ, doanh nghiệp và cá nhân. Gần nghĩa international cooperation.",
+   "colls": [
+    "require collective action",
+    "international cooperation",
+    "governments and individuals"
+   ],
+   "ex": [
+    "Climate change requires collective action from every nation.",
+    "International cooperation is the only way to protect the oceans."
+   ]
+  },
+  {
+   "en": "global temperatures",
+   "ipa": "/ˈɡləʊbl ˈtemprətʃəz/",
+   "pos": "noun phrase",
+   "vi": "nhiệt độ toàn cầu",
+   "deep": "Đi với rising, rise in. Kết quả trực tiếp của global warming.",
+   "colls": [
+    "rising global temperatures",
+    "a rise in global temperatures",
+    "global warming"
+   ],
+   "ex": [
+    "Rising global temperatures are melting the polar ice caps.",
+    "Even a small rise in global temperatures can cause serious droughts."
+   ]
+  },
+  {
+   "en": "water shortages",
+   "ipa": "/ˈwɔːtə ˌʃɔːtɪdʒɪz/",
+   "pos": "noun",
+   "vi": "tình trạng thiếu nước",
+   "deep": "Đề Task 2 riêng về nước sạch. Đồng nghĩa water scarcity. Đi với face, suffer from.",
+   "colls": [
+    "face water shortages",
+    "water scarcity",
+    "access to clean water"
+   ],
+   "ex": [
+    "Many regions will face severe water shortages in the coming decades.",
+    "Millions of people still lack access to clean water."
+   ]
+  },
+  {
+   "en": "the depletion of",
+   "ipa": "/ðə dɪˈpliːʃn əv/",
+   "pos": "noun phrase",
+   "vi": "sự cạn kiệt của",
+   "deep": "Deplete = làm cạn kiệt. Hay đi với natural resources, the ozone layer, fish stocks.",
+   "colls": [
+    "the depletion of natural resources",
+    "the depletion of the ozone layer",
+    "deplete resources"
+   ],
+   "ex": [
+    "Overfishing has led to the depletion of fish stocks.",
+    "The depletion of natural resources threatens future generations."
+   ]
+  },
+  {
+   "en": "harness",
+   "ipa": "/ˈhɑːnɪs/",
+   "pos": "verb",
+   "vi": "khai thác, tận dụng (nguồn năng lượng)",
+   "deep": "Nghĩa gốc là đóng yên cương. Trong bài viết: tận dụng sức mạnh của gió, mặt trời, công nghệ.",
+   "colls": [
+    "harness solar energy",
+    "harness the power of",
+    "harness wind power"
+   ],
+   "ex": [
+    "Countries with long coastlines can harness wind power.",
+    "We must harness the power of technology to fight pollution."
+   ]
+  },
+  {
+   "en": "environmental hazard",
+   "ipa": "/ɪnˌvaɪrənˈmentl ˈhæzəd/",
+   "pos": "noun phrase",
+   "vi": "mối nguy cho môi trường",
+   "deep": "Hazard = mối nguy. Dùng cho rác độc hại, hoá chất, rác điện tử.",
+   "colls": [
+    "pose an environmental hazard",
+    "toxic waste",
+    "health hazard"
+   ],
+   "ex": [
+    "Electronic waste poses a serious environmental hazard.",
+    "Toxic waste from factories is a major environmental hazard."
+   ]
+  }
+ ],
+ "work": [
+  {
+   "en": "job satisfaction",
+   "ipa": "/ˈdʒɒb ˌsætɪsˈfækʃn/",
+   "pos": "noun",
+   "vi": "sự hài lòng trong công việc",
+   "deep": "Không đếm được. Hay đặt đối lập với high salary trong đề chọn việc lương cao hay việc yêu thích.",
+   "colls": [
+    "job satisfaction versus a high salary",
+    "increase job satisfaction",
+    "low job satisfaction"
+   ],
+   "ex": [
+    "Many people value job satisfaction more than a high salary.",
+    "Flexible hours can greatly increase job satisfaction."
+   ]
+  },
+  {
+   "en": "work-life balance",
+   "ipa": "/ˌwɜːk laɪf ˈbæləns/",
+   "pos": "noun",
+   "vi": "cân bằng công việc và cuộc sống",
+   "deep": "Có gạch nối giữa work và life. Đi với achieve, maintain, a healthy. Cụm hay gặp nhất ở chủ đề công việc.",
+   "colls": [
+    "maintain a healthy work-life balance",
+    "achieve work-life balance",
+    "the boundaries between work and home"
+   ],
+   "ex": [
+    "Remote working helps employees maintain a healthy work-life balance.",
+    "Long hours make it difficult to achieve work-life balance."
+   ]
+  },
+  {
+   "en": "working environment",
+   "ipa": "/ˈwɜːkɪŋ ɪnˌvaɪrənmənt/",
+   "pos": "noun phrase",
+   "vi": "môi trường làm việc",
+   "deep": "Đi với positive, supportive, harmonious. Đồng nghĩa work environment, workplace.",
+   "colls": [
+    "a supportive working environment",
+    "a harmonious workplace",
+    "create a positive work environment"
+   ],
+   "ex": [
+    "A supportive working environment encourages staff to share ideas.",
+    "Companies with a harmonious workplace tend to keep their employees longer."
+   ]
+  },
+  {
+   "en": "retirement age",
+   "ipa": "/rɪˈtaɪəmənt eɪdʒ/",
+   "pos": "noun",
+   "vi": "tuổi nghỉ hưu",
+   "deep": "Đề hay hỏi có nên nâng tuổi nghỉ hưu. Đi với raise, reach, beyond.",
+   "colls": [
+    "raise the retirement age",
+    "reach retirement age",
+    "work beyond retirement age"
+   ],
+   "ex": [
+    "Many governments plan to raise the retirement age as people live longer.",
+    "Some older workers choose to work beyond retirement age."
+   ]
+  },
+  {
+   "en": "climb the career ladder",
+   "ipa": "/klaɪm ðə kəˈrɪə ˌlædə/",
+   "pos": "idiom",
+   "vi": "thăng tiến trong sự nghiệp",
+   "deep": "Hình ảnh leo thang sự nghiệp. Đồng nghĩa career advancement, get promoted.",
+   "colls": [
+    "climb the career ladder",
+    "career advancement",
+    "opportunities for promotion"
+   ],
+   "ex": [
+    "Staying in one company can help employees climb the career ladder.",
+    "Women still face obstacles to career advancement."
+   ]
+  },
+  {
+   "en": "career path",
+   "ipa": "/kəˈrɪə pɑːθ/",
+   "pos": "noun",
+   "vi": "con đường sự nghiệp",
+   "deep": "Đi với choose, follow, pursue. Dùng khi bàn việc chọn ngành, đổi nghề.",
+   "colls": [
+    "choose a career path",
+    "pursue a career",
+    "a chosen career"
+   ],
+   "ex": [
+    "Few teenagers know which career path to choose.",
+    "Parents should not force their children into a particular career path."
+   ]
+  },
+  {
+   "en": "job hopping",
+   "ipa": "/ˈdʒɒb ˌhɒpɪŋ/",
+   "pos": "noun",
+   "vi": "nhảy việc liên tục",
+   "deep": "Từ hơi thân mật, có thể thay bằng changing jobs frequently. Đề Task 2 hay hỏi lợi và hại của việc đổi việc.",
+   "colls": [
+    "the trend of job hopping",
+    "switch jobs",
+    "frequent career changes"
+   ],
+   "ex": [
+    "Job hopping allows young people to gain a wide range of skills.",
+    "Employers may see frequent career changes as a lack of commitment."
+   ]
+  },
+  {
+   "en": "a sense of purpose",
+   "ipa": "/ə sens əv ˈpɜːpəs/",
+   "pos": "noun phrase",
+   "vi": "cảm giác có mục đích",
+   "deep": "Lợi ích tinh thần của công việc, tình nguyện, nghỉ hưu năng động. Đi với give, provide, lack.",
+   "colls": [
+    "give people a sense of purpose",
+    "a sense of fulfilment",
+    "lose their sense of purpose"
+   ],
+   "ex": [
+    "Meaningful work gives people a sense of purpose.",
+    "Many retirees lose their sense of purpose after they stop working."
+   ]
+  },
+  {
+   "en": "personal fulfilment",
+   "ipa": "/ˈpɜːsənl fʊlˈfɪlmənt/",
+   "pos": "noun",
+   "vi": "sự thoả mãn bản thân",
+   "deep": "Fulfilment = cảm giác trọn vẹn. Tiếng Mỹ viết fulfillment. Dùng khi đối lập với financial rewards.",
+   "colls": [
+    "seek personal fulfilment",
+    "a source of fulfilment",
+    "financial rewards"
+   ],
+   "ex": [
+    "Some people seek personal fulfilment rather than financial rewards.",
+    "Work can be a major source of personal fulfilment."
+   ]
+  },
+  {
+   "en": "a stable income",
+   "ipa": "/ə ˈsteɪbl ˈɪnkʌm/",
+   "pos": "noun phrase",
+   "vi": "thu nhập ổn định",
+   "deep": "Lợi ích chính của việc làm công ăn lương. Đối lập với irregular income của freelancer.",
+   "colls": [
+    "earn a stable income",
+    "a steady income",
+    "financial security"
+   ],
+   "ex": [
+    "Office jobs offer a stable income and paid holidays.",
+    "Freelancers often lack a stable income."
+   ]
+  },
+  {
+   "en": "productivity",
+   "ipa": "/ˌprɒdʌkˈtɪvəti/",
+   "pos": "noun",
+   "vi": "năng suất",
+   "deep": "Đi với boost, enhance, reduced. Tính từ: productive. Dùng nhiều khi bàn giờ làm việc, làm từ xa, công nghệ.",
+   "colls": [
+    "boost productivity",
+    "reduced productivity",
+    "productivity and efficiency"
+   ],
+   "ex": [
+    "Shorter working weeks may actually boost productivity.",
+    "Stress leads to reduced productivity and more sick days."
+   ]
+  },
+  {
+   "en": "work-related stress",
+   "ipa": "/ˈwɜːk rɪˌleɪtɪd stres/",
+   "pos": "noun phrase",
+   "vi": "căng thẳng do công việc",
+   "deep": "Work-related có gạch nối khi đứng trước danh từ. Đi với suffer from, reduce, cope with.",
+   "colls": [
+    "suffer from work-related stress",
+    "cope with stress",
+    "constant pressure"
+   ],
+   "ex": [
+    "Millions of employees suffer from work-related stress.",
+    "Companies should help staff cope with constant pressure."
+   ]
+  },
+  {
+   "en": "work overtime",
+   "ipa": "/wɜːk ˈəʊvətaɪm/",
+   "pos": "verb phrase",
+   "vi": "làm thêm giờ",
+   "deep": "Overtime là trạng từ ở đây, không thêm giới từ. Danh từ: overtime pay.",
+   "colls": [
+    "be forced to work overtime",
+    "unpaid overtime",
+    "long working hours"
+   ],
+   "ex": [
+    "Many young employees are expected to work overtime without extra pay.",
+    "Long working hours are harmful to both health and family life."
+   ]
+  },
+  {
+   "en": "enter the workforce",
+   "ipa": "/ˈentə ðə ˈwɜːkfɔːs/",
+   "pos": "verb phrase",
+   "vi": "bắt đầu đi làm",
+   "deep": "Workforce = lực lượng lao động. Dùng cho sinh viên mới tốt nghiệp hoặc phụ nữ quay lại làm việc.",
+   "colls": [
+    "enter the workforce",
+    "fresh graduates",
+    "rejoin the workforce"
+   ],
+   "ex": [
+    "Fresh graduates often lack practical skills when they enter the workforce.",
+    "More women have entered the workforce in recent decades."
+   ]
+  },
+  {
+   "en": "the labour market",
+   "ipa": "/ðə ˈleɪbə ˌmɑːkɪt/",
+   "pos": "noun",
+   "vi": "thị trường lao động",
+   "deep": "Đồng nghĩa job market. Tiếng Mỹ: labor market. Đi với competitive, demands of.",
+   "colls": [
+    "a competitive labour market",
+    "meet the demands of the labour market",
+    "the job market"
+   ],
+   "ex": [
+    "Graduates face a highly competitive labour market.",
+    "Universities should adapt courses to meet the demands of the labour market."
+   ]
+  },
+  {
+   "en": "attract and retain",
+   "ipa": "/əˈtrækt ən rɪˈteɪn/",
+   "pos": "verb phrase",
+   "vi": "thu hút và giữ chân",
+   "deep": "Cặp động từ của nhà tuyển dụng: attract and retain talented staff. Retain = giữ lại.",
+   "colls": [
+    "attract and retain talented employees",
+    "retain staff",
+    "high staff turnover"
+   ],
+   "ex": [
+    "Good benefits help companies attract and retain talented employees.",
+    "High staff turnover is costly for small businesses."
+   ]
+  },
+  {
+   "en": "skill set",
+   "ipa": "/ˈskɪl set/",
+   "pos": "noun",
+   "vi": "bộ kỹ năng",
+   "deep": "Tập hợp kỹ năng của một người. Đi với broaden, develop, a wide.",
+   "colls": [
+    "broaden their skill set",
+    "a diverse skill set",
+    "transferable skills"
+   ],
+   "ex": [
+    "Changing jobs helps workers broaden their skill set.",
+    "Employers want graduates with a diverse skill set."
+   ]
+  },
+  {
+   "en": "adapt to change",
+   "ipa": "/əˈdæpt tə tʃeɪndʒ/",
+   "pos": "verb phrase",
+   "vi": "thích nghi với thay đổi",
+   "deep": "To là giới từ, theo sau danh từ hoặc V-ing. Kỹ năng hay được nhắc khi bàn tự động hoá.",
+   "colls": [
+    "adapt to new technologies",
+    "adapt to changing circumstances",
+    "the ability to adapt"
+   ],
+   "ex": [
+    "Older workers may find it harder to adapt to new technologies.",
+    "The ability to adapt to change is essential in today's economy."
+   ]
+  },
+  {
+   "en": "remote working",
+   "ipa": "/rɪˌməʊt ˈwɜːkɪŋ/",
+   "pos": "noun",
+   "vi": "làm việc từ xa",
+   "deep": "Đồng nghĩa working from home, telecommuting. Đề sau đại dịch rất hay hỏi.",
+   "colls": [
+    "the rise of remote working",
+    "work from home",
+    "flexible working arrangements"
+   ],
+   "ex": [
+    "Remote working saves employees hours of commuting each week.",
+    "Flexible working arrangements are now common in many industries."
+   ]
+  },
+  {
+   "en": "physically demanding jobs",
+   "ipa": "/ˈfɪzɪkli dɪˈmɑːndɪŋ dʒɒbz/",
+   "pos": "noun phrase",
+   "vi": "công việc nặng nhọc",
+   "deep": "Demanding = đòi hỏi nhiều. Dùng khi bàn tuổi nghỉ hưu hoặc lao động chân tay.",
+   "colls": [
+    "physically demanding jobs",
+    "manual labour",
+    "mentally demanding"
+   ],
+   "ex": [
+    "Workers in physically demanding jobs should be allowed to retire earlier.",
+    "Robots are increasingly replacing humans in manual labour."
+   ]
+  },
+  {
+   "en": "formal qualifications",
+   "ipa": "/ˈfɔːml ˌkwɒlɪfɪˈkeɪʃnz/",
+   "pos": "noun phrase",
+   "vi": "bằng cấp chính quy",
+   "deep": "Đề hay hỏi nhà tuyển dụng nên coi trọng bằng cấp hay kinh nghiệm và phẩm chất cá nhân.",
+   "colls": [
+    "formal qualifications versus experience",
+    "personal qualities",
+    "the recruitment process"
+   ],
+   "ex": [
+    "Some employers value experience and personal qualities over formal qualifications.",
+    "The recruitment process should not rely only on degrees."
+   ]
+  },
+  {
+   "en": "devote oneself to",
+   "ipa": "/dɪˈvəʊt wʌnˈself tə/",
+   "pos": "verb phrase",
+   "vi": "cống hiến hết mình cho",
+   "deep": "To là giới từ: devote themselves to their work / to raising children. Danh từ: devotion.",
+   "colls": [
+    "devote themselves to their careers",
+    "devote time to",
+    "be devoted to"
+   ],
+   "ex": [
+    "Some people devote themselves to their careers and neglect their families.",
+    "Parents should devote more time to their children."
+   ]
+  },
+  {
+   "en": "financial rewards",
+   "ipa": "/faɪˈnænʃl rɪˈwɔːdz/",
+   "pos": "noun phrase",
+   "vi": "phần thưởng tài chính (lương, thưởng)",
+   "deep": "Đối lập với job satisfaction hoặc personal fulfilment trong đề động lực làm việc.",
+   "colls": [
+    "financial rewards and job satisfaction",
+    "high salaries",
+    "bonuses and incentives"
+   ],
+   "ex": [
+    "Financial rewards alone cannot keep employees motivated.",
+    "Top executives receive enormous financial rewards."
+   ]
+  },
+  {
+   "en": "boost morale",
+   "ipa": "/buːst məˈrɑːl/",
+   "pos": "verb phrase",
+   "vi": "nâng cao tinh thần",
+   "deep": "Morale = tinh thần làm việc của một nhóm. Đừng nhầm với moral (đạo đức).",
+   "colls": [
+    "boost staff morale",
+    "low morale",
+    "team-building activities"
+   ],
+   "ex": [
+    "Team-building activities can boost staff morale.",
+    "Constant overtime leads to low morale."
+   ]
+  },
+  {
+   "en": "a heavy workload",
+   "ipa": "/ə ˈhevi ˈwɜːkləʊd/",
+   "pos": "noun phrase",
+   "vi": "khối lượng công việc nặng",
+   "deep": "Workload = khối lượng việc. Đi với heavy, manageable, reduce.",
+   "colls": [
+    "cope with a heavy workload",
+    "reduce workload",
+    "tight deadlines"
+   ],
+   "ex": [
+    "Teachers often struggle with a heavy workload.",
+    "Tight deadlines and a heavy workload cause burnout."
+   ]
+  },
+  {
+   "en": "burnout",
+   "ipa": "/ˈbɜːnaʊt/",
+   "pos": "noun",
+   "vi": "kiệt sức vì công việc",
+   "deep": "Trạng thái kiệt quệ thể chất và tinh thần do làm việc quá mức. Đi với suffer from, lead to.",
+   "colls": [
+    "suffer from burnout",
+    "lead to burnout",
+    "prevent burnout"
+   ],
+   "ex": [
+    "Working long hours without breaks can lead to burnout.",
+    "Companies should take steps to prevent burnout among staff."
+   ]
+  }
+ ],
+ "government": [
+  {
+   "en": "government spending",
+   "ipa": "/ˈɡʌvənmənt ˌspendɪŋ/",
+   "pos": "noun",
+   "vi": "chi tiêu của chính phủ",
+   "deep": "Đi với on + lĩnh vực. Đề hay hỏi nên ưu tiên chi cho gì. Đồng nghĩa public expenditure.",
+   "colls": [
+    "government spending on healthcare",
+    "cut government spending",
+    "increase public spending"
+   ],
+   "ex": [
+    "Government spending on public transport should be increased.",
+    "Cutting government spending on education would harm the economy."
+   ]
+  },
+  {
+   "en": "allocate resources to",
+   "ipa": "/ˈæləkeɪt rɪˈzɔːsɪz tə/",
+   "pos": "verb phrase",
+   "vi": "phân bổ nguồn lực cho",
+   "deep": "Allocate = phân bổ. Trang trọng hơn give money to. Danh từ: allocation.",
+   "colls": [
+    "allocate more resources to",
+    "allocate funds to",
+    "the allocation of resources"
+   ],
+   "ex": [
+    "Governments should allocate more resources to mental health services.",
+    "The allocation of funds must reflect public needs."
+   ]
+  },
+  {
+   "en": "the national budget",
+   "ipa": "/ðə ˈnæʃnəl ˈbʌdʒɪt/",
+   "pos": "noun phrase",
+   "vi": "ngân sách quốc gia",
+   "deep": "Đồng nghĩa state budget. Hay đi với a large portion of, limited.",
+   "colls": [
+    "a large portion of the national budget",
+    "a limited budget",
+    "the state budget"
+   ],
+   "ex": [
+    "Defence takes up a large portion of the national budget.",
+    "With a limited budget, governments must set clear priorities."
+   ]
+  },
+  {
+   "en": "public services",
+   "ipa": "/ˌpʌblɪk ˈsɜːvɪsɪz/",
+   "pos": "noun",
+   "vi": "dịch vụ công",
+   "deep": "Y tế, giáo dục, giao thông công cộng… Đi với essential, fund, improve.",
+   "colls": [
+    "essential public services",
+    "fund public services",
+    "improve public services"
+   ],
+   "ex": [
+    "Higher taxes can be used to fund essential public services.",
+    "Rural residents often have poor access to public services."
+   ]
+  },
+  {
+   "en": "taxpayers' money",
+   "ipa": "/ˈtækspeɪəz ˈmʌni/",
+   "pos": "noun phrase",
+   "vi": "tiền thuế của dân",
+   "deep": "Dùng khi phản đối một khoản chi: a waste of taxpayers' money. Chú ý dấu sở hữu.",
+   "colls": [
+    "a waste of taxpayers' money",
+    "funded by taxpayers",
+    "public money"
+   ],
+   "ex": [
+    "Many see space exploration as a waste of taxpayers' money.",
+    "Museums funded by taxpayers should be free to enter."
+   ]
+  },
+  {
+   "en": "tax revenue",
+   "ipa": "/ˈtæks ˌrevənjuː/",
+   "pos": "noun",
+   "vi": "nguồn thu từ thuế",
+   "deep": "Revenue = doanh thu, nguồn thu. Đi với generate, increase.",
+   "colls": [
+    "generate tax revenue",
+    "higher taxes",
+    "a source of revenue"
+   ],
+   "ex": [
+    "Tourism generates significant tax revenue for the government.",
+    "Higher taxes on cigarettes increase tax revenue and reduce smoking."
+   ]
+  },
+  {
+   "en": "government funding",
+   "ipa": "/ˈɡʌvənmənt ˈfʌndɪŋ/",
+   "pos": "noun",
+   "vi": "kinh phí từ chính phủ",
+   "deep": "Không đếm được. Đi với receive, rely on, cut. Đồng nghĩa public funding, state funding.",
+   "colls": [
+    "receive government funding",
+    "rely on state funding",
+    "cuts in public funding"
+   ],
+   "ex": [
+    "Artists should not have to rely on government funding.",
+    "Cuts in public funding have forced many libraries to close."
+   ]
+  },
+  {
+   "en": "infrastructure projects",
+   "ipa": "/ˈɪnfrəstrʌktʃə ˈprɒdʒekts/",
+   "pos": "noun phrase",
+   "vi": "các dự án cơ sở hạ tầng",
+   "deep": "Infrastructure không đếm được (đường, cầu, điện, nước). Đi với invest in, large-scale.",
+   "colls": [
+    "invest in infrastructure projects",
+    "transport infrastructure",
+    "large-scale projects"
+   ],
+   "ex": [
+    "Large infrastructure projects create thousands of jobs.",
+    "Better transport infrastructure would reduce congestion."
+   ]
+  },
+  {
+   "en": "crime rates",
+   "ipa": "/ˈkraɪm reɪts/",
+   "pos": "noun",
+   "vi": "tỉ lệ tội phạm",
+   "deep": "Đi với reduce, rising, high. Có thể dùng số ít: the crime rate.",
+   "colls": [
+    "reduce crime rates",
+    "rising crime rates",
+    "the crime rate"
+   ],
+   "ex": [
+    "Better street lighting can help reduce crime rates.",
+    "Unemployment is closely linked to rising crime rates."
+   ]
+  },
+  {
+   "en": "commit crimes",
+   "ipa": "/kəˈmɪt kraɪmz/",
+   "pos": "verb phrase",
+   "vi": "phạm tội",
+   "deep": "Động từ đúng là commit, không dùng do / make crimes. Đi với serious, minor.",
+   "colls": [
+    "commit serious crimes",
+    "commit minor offences",
+    "crimes committed by young people"
+   ],
+   "ex": [
+    "Young people who commit minor offences should not be sent to prison.",
+    "Poverty may push some people to commit crimes."
+   ]
+  },
+  {
+   "en": "prison sentences",
+   "ipa": "/ˈprɪzn ˌsentənsɪz/",
+   "pos": "noun",
+   "vi": "án tù",
+   "deep": "Đi với longer, harsh, serve. Đề kinh điển: án tù có giảm tội phạm không.",
+   "colls": [
+    "longer prison sentences",
+    "serve a prison sentence",
+    "harsh punishments"
+   ],
+   "ex": [
+    "Longer prison sentences do not necessarily reduce crime.",
+    "Offenders who serve a prison sentence often reoffend after release."
+   ]
+  },
+  {
+   "en": "act as a deterrent",
+   "ipa": "/ækt əz ə dɪˈterənt/",
+   "pos": "verb phrase",
+   "vi": "có tác dụng răn đe",
+   "deep": "Deterrent = điều răn đe. Đi với against / to. Động từ: deter sb from doing sth.",
+   "colls": [
+    "act as a deterrent to crime",
+    "deter people from committing crimes",
+    "a strong deterrent"
+   ],
+   "ex": [
+    "Severe punishments act as a deterrent to potential offenders.",
+    "Heavy fines deter drivers from speeding."
+   ]
+  },
+  {
+   "en": "potential offenders",
+   "ipa": "/pəˈtenʃl əˈfendəz/",
+   "pos": "noun phrase",
+   "vi": "những người có thể phạm tội",
+   "deep": "Offender = người phạm tội (trang trọng hơn criminal). Juvenile offenders = người phạm tội vị thành niên.",
+   "colls": [
+    "deter potential offenders",
+    "juvenile offenders",
+    "repeat offenders"
+   ],
+   "ex": [
+    "Visible police patrols discourage potential offenders.",
+    "Juvenile offenders need education rather than punishment."
+   ]
+  },
+  {
+   "en": "community service",
+   "ipa": "/kəˈmjuːnəti ˌsɜːvɪs/",
+   "pos": "noun",
+   "vi": "lao động công ích",
+   "deep": "Hình phạt thay thế án tù cho tội nhẹ. Cũng dùng khi bàn tình nguyện của học sinh.",
+   "colls": [
+    "sentenced to community service",
+    "an alternative to prison",
+    "unpaid community work"
+   ],
+   "ex": [
+    "Community service is a more effective alternative to prison for minor crimes.",
+    "Offenders sentenced to community service can repay society."
+   ]
+  },
+  {
+   "en": "law enforcement",
+   "ipa": "/ˈlɔː ɪnˌfɔːsmənt/",
+   "pos": "noun",
+   "vi": "thực thi pháp luật",
+   "deep": "Chỉ cảnh sát và các cơ quan thực thi. Đi với strengthen, agencies.",
+   "colls": [
+    "law enforcement agencies",
+    "strengthen law enforcement",
+    "enforce stricter laws"
+   ],
+   "ex": [
+    "Stronger law enforcement is needed to tackle illegal hunting.",
+    "Governments should enforce stricter laws against drink driving."
+   ]
+  },
+  {
+   "en": "the root causes of crime",
+   "ipa": "/ðə ruːt ˈkɔːzɪz əv kraɪm/",
+   "pos": "noun phrase",
+   "vi": "nguyên nhân gốc rễ của tội phạm",
+   "deep": "Dùng để lập luận giải pháp lâu dài (giáo dục, việc làm) thay vì chỉ trừng phạt.",
+   "colls": [
+    "address the root causes of crime",
+    "underlying causes",
+    "a lack of employment opportunities"
+   ],
+   "ex": [
+    "Education addresses the root causes of crime better than prisons do.",
+    "A lack of employment opportunities is one of the underlying causes of crime."
+   ]
+  },
+  {
+   "en": "public safety",
+   "ipa": "/ˌpʌblɪk ˈseɪfti/",
+   "pos": "noun",
+   "vi": "an toàn công cộng",
+   "deep": "Đi với ensure, threaten, a threat to. Dùng khi bàn cảnh sát, súng, giao thông.",
+   "colls": [
+    "ensure public safety",
+    "a threat to public safety",
+    "the safety of citizens"
+   ],
+   "ex": [
+    "Strict gun laws are essential to ensure public safety.",
+    "Dangerous drivers are a threat to public safety."
+   ]
+  },
+  {
+   "en": "criminal behaviour",
+   "ipa": "/ˈkrɪmɪnl bɪˈheɪvjə/",
+   "pos": "noun phrase",
+   "vi": "hành vi phạm tội",
+   "deep": "Không đếm được. Tiếng Mỹ: behavior. Đi với lead to, prevent, influence.",
+   "colls": [
+    "prevent criminal behaviour",
+    "lead to criminal behaviour",
+    "criminal activities"
+   ],
+   "ex": [
+    "Violent video games are sometimes blamed for criminal behaviour.",
+    "A lack of parental supervision can lead to criminal behaviour."
+   ]
+  },
+  {
+   "en": "crime prevention",
+   "ipa": "/ˈkraɪm prɪˌvenʃn/",
+   "pos": "noun",
+   "vi": "phòng chống tội phạm",
+   "deep": "Đối lập với punishment. Hợp với lập luận \"phòng hơn chống\".",
+   "colls": [
+    "invest in crime prevention",
+    "crime prevention programmes",
+    "crime reduction"
+   ],
+   "ex": [
+    "Money spent on crime prevention saves money on prisons later.",
+    "Youth clubs are an effective form of crime prevention."
+   ]
+  },
+  {
+   "en": "impose higher taxes",
+   "ipa": "/ɪmˈpəʊz ˈhaɪə ˈtæksɪz/",
+   "pos": "verb phrase",
+   "vi": "áp mức thuế cao hơn",
+   "deep": "Impose sth on sb = áp đặt. Giải pháp hay dùng: đánh thuế đồ ăn vặt, xe cá nhân, thuốc lá.",
+   "colls": [
+    "impose higher taxes on",
+    "a tax on sugary drinks",
+    "impose restrictions on"
+   ],
+   "ex": [
+    "Governments should impose higher taxes on private cars.",
+    "Imposing a tax on sugary drinks could reduce obesity."
+   ]
+  }
+ ],
+ "technology": [
+  {
+   "en": "artificial intelligence",
+   "ipa": "/ˌɑːtɪfɪʃl ɪnˈtelɪdʒəns/",
+   "pos": "noun",
+   "vi": "trí tuệ nhân tạo",
+   "deep": "Không đếm được, viết tắt AI. Hay bàn về việc thay thế con người và mất việc làm.",
+   "colls": [
+    "the rise of artificial intelligence",
+    "AI-powered tools",
+    "replace humans"
+   ],
+   "ex": [
+    "Artificial intelligence may replace many office jobs.",
+    "AI-powered tools can help doctors diagnose diseases earlier."
+   ]
+  },
+  {
+   "en": "technological advancements",
+   "ipa": "/ˌteknəˈlɒdʒɪkl ədˈvɑːnsmənts/",
+   "pos": "noun phrase",
+   "vi": "những tiến bộ công nghệ",
+   "deep": "Đồng nghĩa technological progress, advances in technology. Mở bài rất hay dùng.",
+   "colls": [
+    "rapid technological advancements",
+    "technological progress",
+    "advances in technology"
+   ],
+   "ex": [
+    "Rapid technological advancements have changed the way we work.",
+    "Technological progress has made communication almost instant."
+   ]
+  },
+  {
+   "en": "scientific research",
+   "ipa": "/ˌsaɪənˈtɪfɪk rɪˈsɜːtʃ/",
+   "pos": "noun",
+   "vi": "nghiên cứu khoa học",
+   "deep": "Research không đếm được: không nói \"researches\" hay \"a research\". Đi với conduct, fund, carry out.",
+   "colls": [
+    "conduct scientific research",
+    "fund scientific research",
+    "scientific breakthroughs"
+   ],
+   "ex": [
+    "Governments should fund scientific research that benefits the public.",
+    "Scientific research has led to major breakthroughs in medicine."
+   ]
+  },
+  {
+   "en": "scientific breakthroughs",
+   "ipa": "/ˌsaɪənˈtɪfɪk ˈbreɪkθruːz/",
+   "pos": "noun phrase",
+   "vi": "những đột phá khoa học",
+   "deep": "Breakthrough = bước đột phá. Đi với lead to, achieve, major.",
+   "colls": [
+    "lead to scientific breakthroughs",
+    "major breakthroughs",
+    "scientific discoveries"
+   ],
+   "ex": [
+    "Space research has led to scientific breakthroughs used in everyday life.",
+    "Many scientific discoveries happened by accident."
+   ]
+  },
+  {
+   "en": "space exploration",
+   "ipa": "/ˈspeɪs ˌekspləˈreɪʃn/",
+   "pos": "noun",
+   "vi": "khám phá vũ trụ",
+   "deep": "Đề kinh điển: có đáng chi tiền không. Đi với invest in, fund, a waste of money.",
+   "colls": [
+    "invest in space exploration",
+    "explore outer space",
+    "space missions"
+   ],
+   "ex": [
+    "Some argue that space exploration is a waste of money.",
+    "Investment in space exploration has produced useful technologies such as GPS."
+   ]
+  },
+  {
+   "en": "pressing issues on Earth",
+   "ipa": "/ˈpresɪŋ ˈɪʃuːz ɒn ɜːθ/",
+   "pos": "noun phrase",
+   "vi": "những vấn đề cấp bách trên Trái Đất",
+   "deep": "Lập luận phản đối chi tiền cho vũ trụ: tiền nên dùng cho nghèo đói, khí hậu.",
+   "colls": [
+    "solve pressing issues on Earth",
+    "more pressing problems",
+    "poverty and climate change"
+   ],
+   "ex": [
+    "The money spent on space should be used to solve pressing issues on Earth.",
+    "There are more pressing problems, such as poverty and disease."
+   ]
+  },
+  {
+   "en": "access to information",
+   "ipa": "/ˈækses tʊ ˌɪnfəˈmeɪʃn/",
+   "pos": "noun phrase",
+   "vi": "sự tiếp cận thông tin",
+   "deep": "Information không đếm được. Lợi ích hàng đầu của internet.",
+   "colls": [
+    "instant access to information",
+    "free access to information",
+    "sources of information"
+   ],
+   "ex": [
+    "The internet gives people instant access to information.",
+    "Libraries provide free access to information for everyone."
+   ]
+  },
+  {
+   "en": "false information",
+   "ipa": "/ˌfɔːls ˌɪnfəˈmeɪʃn/",
+   "pos": "noun",
+   "vi": "thông tin sai lệch",
+   "deep": "Đồng nghĩa misinformation, fake news. Mặt trái của mạng xã hội.",
+   "colls": [
+    "spread false information",
+    "misinformation",
+    "fake news"
+   ],
+   "ex": [
+    "Social media makes it easy to spread false information.",
+    "Young people need to learn how to recognise misinformation."
+   ]
+  },
+  {
+   "en": "digital literacy",
+   "ipa": "/ˌdɪdʒɪtl ˈlɪtərəsi/",
+   "pos": "noun",
+   "vi": "năng lực số",
+   "deep": "Khả năng dùng công nghệ và đánh giá thông tin trên mạng. Giải pháp cho tin giả, lừa đảo.",
+   "colls": [
+    "improve digital literacy",
+    "digital skills",
+    "teach digital literacy"
+   ],
+   "ex": [
+    "Schools should teach digital literacy from an early age.",
+    "Older people often lack the digital skills needed for online banking."
+   ]
+  },
+  {
+   "en": "the digital divide",
+   "ipa": "/ðə ˌdɪdʒɪtl dɪˈvaɪd/",
+   "pos": "noun",
+   "vi": "khoảng cách số",
+   "deep": "Khoảng cách giữa người có và không có công nghệ, internet. Đi với bridge, widen.",
+   "colls": [
+    "bridge the digital divide",
+    "widen the digital divide",
+    "unequal access to technology"
+   ],
+   "ex": [
+    "Online learning may widen the digital divide between rich and poor.",
+    "Free internet in rural areas can help bridge the digital divide."
+   ]
+  },
+  {
+   "en": "face-to-face interaction",
+   "ipa": "/ˌfeɪs tə ˌfeɪs ˌɪntərˈækʃn/",
+   "pos": "noun phrase",
+   "vi": "giao tiếp trực tiếp",
+   "deep": "Đối lập với giao tiếp qua mạng. Có gạch nối khi đứng trước danh từ.",
+   "colls": [
+    "a lack of face-to-face interaction",
+    "replace face-to-face communication",
+    "in-person contact"
+   ],
+   "ex": [
+    "Smartphones have reduced face-to-face interaction within families.",
+    "Video calls cannot fully replace face-to-face communication."
+   ]
+  },
+  {
+   "en": "overly reliant on",
+   "ipa": "/ˈəʊvəli rɪˈlaɪənt ɒn/",
+   "pos": "adjective",
+   "vi": "quá phụ thuộc vào",
+   "deep": "Danh từ: reliance on / dependence on. Mặt trái của công nghệ, mạng xã hội, AI.",
+   "colls": [
+    "become overly reliant on technology",
+    "increasing reliance on",
+    "dependence on smartphones"
+   ],
+   "ex": [
+    "Students may become overly reliant on AI to write their essays.",
+    "Our increasing reliance on technology makes us vulnerable to cyberattacks."
+   ]
+  },
+  {
+   "en": "revolutionise the way",
+   "ipa": "/ˌrevəˈluːʃənaɪz ðə weɪ/",
+   "pos": "verb phrase",
+   "vi": "thay đổi hoàn toàn cách",
+   "deep": "Theo sau là mệnh đề: revolutionised the way we communicate. Tiếng Mỹ: revolutionize.",
+   "colls": [
+    "revolutionise the way we communicate",
+    "transform the way people work",
+    "pave the way for"
+   ],
+   "ex": [
+    "The internet has revolutionised the way we communicate.",
+    "Smartphones have transformed the way people shop."
+   ]
+  },
+  {
+   "en": "pave the way for",
+   "ipa": "/peɪv ðə weɪ fə/",
+   "pos": "idiom",
+   "vi": "mở đường cho",
+   "deep": "Hình ảnh lát đường. Dùng khi một phát minh tạo điều kiện cho điều khác.",
+   "colls": [
+    "pave the way for new technologies",
+    "lay the foundations for",
+    "open up new possibilities"
+   ],
+   "ex": [
+    "Early computers paved the way for modern artificial intelligence.",
+    "Space research has paved the way for satellite communication."
+   ]
+  },
+  {
+   "en": "repetitive tasks",
+   "ipa": "/rɪˈpetətɪv tɑːsks/",
+   "pos": "noun phrase",
+   "vi": "công việc lặp đi lặp lại",
+   "deep": "Loại việc dễ bị máy móc thay thế. Đi với automate, perform.",
+   "colls": [
+    "automate repetitive tasks",
+    "manual labour",
+    "assembly lines"
+   ],
+   "ex": [
+    "Robots can perform repetitive tasks faster than humans.",
+    "Automation frees workers from boring, repetitive tasks."
+   ]
+  },
+  {
+   "en": "job displacement",
+   "ipa": "/ˈdʒɒb dɪsˌpleɪsmənt/",
+   "pos": "noun",
+   "vi": "mất việc do bị thay thế",
+   "deep": "Displacement = sự thay chỗ. Hậu quả hay bàn của tự động hoá và AI.",
+   "colls": [
+    "concerns about job displacement",
+    "automation",
+    "replace human workers"
+   ],
+   "ex": [
+    "Many workers have concerns about job displacement caused by AI.",
+    "Automation may replace human workers in factories."
+   ]
+  },
+  {
+   "en": "personal data",
+   "ipa": "/ˈpɜːsənl ˈdeɪtə/",
+   "pos": "noun",
+   "vi": "dữ liệu cá nhân",
+   "deep": "Data thường dùng như danh từ không đếm được. Đi với protect, collect, misuse.",
+   "colls": [
+    "protect personal data",
+    "data privacy",
+    "cybersecurity measures"
+   ],
+   "ex": [
+    "Tech companies collect huge amounts of personal data.",
+    "Stronger cybersecurity measures are needed to protect personal data."
+   ]
+  },
+  {
+   "en": "productivity and efficiency",
+   "ipa": "/ˌprɒdʌkˈtɪvəti ən ɪˈfɪʃnsi/",
+   "pos": "noun phrase",
+   "vi": "năng suất và hiệu quả",
+   "deep": "Cặp danh từ dùng cho lợi ích của công nghệ trong công việc. Đi với enhance, improve.",
+   "colls": [
+    "enhance productivity and efficiency",
+    "boost productivity",
+    "save time and resources"
+   ],
+   "ex": [
+    "Digital tools enhance productivity and efficiency in the workplace.",
+    "Automation saves companies time and resources."
+   ]
+  },
+  {
+   "en": "instant messaging",
+   "ipa": "/ˌɪnstənt ˈmesɪdʒɪŋ/",
+   "pos": "noun",
+   "vi": "nhắn tin tức thời",
+   "deep": "Cùng nhóm với video calls, social media. Dùng khi bàn liên lạc gia đình, công việc.",
+   "colls": [
+    "instant messaging apps",
+    "video calls",
+    "keep in touch"
+   ],
+   "ex": [
+    "Instant messaging allows families living apart to keep in touch.",
+    "Video calls have made working with overseas colleagues much easier."
+   ]
+  },
+  {
+   "en": "mobile devices",
+   "ipa": "/ˈməʊbaɪl dɪˈvaɪsɪz/",
+   "pos": "noun",
+   "vi": "thiết bị di động",
+   "deep": "Từ chung cho điện thoại, máy tính bảng. Dùng để tránh lặp smartphones.",
+   "colls": [
+    "use mobile devices",
+    "screen time",
+    "ban phones in classrooms"
+   ],
+   "ex": [
+    "Children spend too much time on mobile devices.",
+    "Some schools have banned mobile devices in classrooms."
+   ]
+  },
+  {
+   "en": "the private sector",
+   "ipa": "/ðə ˈpraɪvət ˈsektə/",
+   "pos": "noun",
+   "vi": "khu vực tư nhân",
+   "deep": "Đối lập với the public sector. Dùng khi bàn ai nên chi cho nghiên cứu, vũ trụ.",
+   "colls": [
+    "private companies",
+    "profit-driven",
+    "the public sector"
+   ],
+   "ex": [
+    "Space exploration is increasingly led by the private sector.",
+    "Profit-driven companies may ignore research that does not make money."
+   ]
+  },
+  {
+   "en": "profit-driven",
+   "ipa": "/ˈprɒfɪt ˌdrɪvn/",
+   "pos": "adjective",
+   "vi": "chạy theo lợi nhuận",
+   "deep": "Dùng để phê phán doanh nghiệp. Đồng nghĩa profit-oriented.",
+   "colls": [
+    "profit-driven companies",
+    "profit-oriented",
+    "put profit before people"
+   ],
+   "ex": [
+    "Profit-driven companies may cut corners on safety.",
+    "Research should not be left entirely to profit-oriented firms."
+   ]
+  },
+  {
+   "en": "potential risks",
+   "ipa": "/pəˈtenʃl rɪsks/",
+   "pos": "noun phrase",
+   "vi": "những rủi ro tiềm ẩn",
+   "deep": "Đi với associated with, pose, outweigh. Dùng ở đoạn nhượng bộ hoặc phản biện.",
+   "colls": [
+    "risks associated with",
+    "pose potential risks",
+    "weigh the risks"
+   ],
+   "ex": [
+    "We must consider the potential risks associated with artificial intelligence.",
+    "The benefits of this technology outweigh its potential risks."
+   ]
+  },
+  {
+   "en": "outer space",
+   "ipa": "/ˌaʊtə ˈspeɪs/",
+   "pos": "noun",
+   "vi": "ngoài vũ trụ",
+   "deep": "Không dùng \"the\" trước outer space. Cùng nhóm space travel, space tourism.",
+   "colls": [
+    "explore outer space",
+    "space travel",
+    "space tourism"
+   ],
+   "ex": [
+    "Exploring outer space helps us understand our own planet.",
+    "Space tourism is only affordable for the very rich."
+   ]
+  },
+  {
+   "en": "satellite technology",
+   "ipa": "/ˈsætəlaɪt tekˌnɒlədʒi/",
+   "pos": "noun",
+   "vi": "công nghệ vệ tinh",
+   "deep": "Ví dụ cụ thể cho lợi ích của nghiên cứu vũ trụ: GPS, dự báo thời tiết.",
+   "colls": [
+    "satellite technology such as GPS",
+    "weather forecasting",
+    "everyday applications"
+   ],
+   "ex": [
+    "Satellite technology is used for weather forecasting and navigation.",
+    "Many everyday applications began as space research."
+   ]
+  }
+ ],
+ "health": [
+  {
+   "en": "a healthy lifestyle",
+   "ipa": "/ə ˈhelθi ˈlaɪfstaɪl/",
+   "pos": "noun phrase",
+   "vi": "lối sống lành mạnh",
+   "deep": "Đi với promote, lead, adopt. Giải pháp kinh điển trong đề nên chi cho phòng bệnh hay chữa bệnh.",
+   "colls": [
+    "promote a healthy lifestyle",
+    "lead a healthy lifestyle",
+    "healthy living"
+   ],
+   "ex": [
+    "Governments should spend more on promoting a healthy lifestyle.",
+    "People who lead a healthy lifestyle rarely need expensive treatment."
+   ]
+  },
+  {
+   "en": "a sedentary lifestyle",
+   "ipa": "/ə ˈsedntri ˈlaɪfstaɪl/",
+   "pos": "noun phrase",
+   "vi": "lối sống ít vận động",
+   "deep": "Sedentary = ngồi nhiều. Nguyên nhân hàng đầu của béo phì, cùng với unhealthy diets.",
+   "colls": [
+    "lead a sedentary lifestyle",
+    "physical inactivity",
+    "be physically active"
+   ],
+   "ex": [
+    "Office workers often lead a sedentary lifestyle.",
+    "A sedentary lifestyle increases the risk of heart disease."
+   ]
+  },
+  {
+   "en": "childhood obesity",
+   "ipa": "/ˈtʃaɪldhʊd əʊˈbiːsəti/",
+   "pos": "noun",
+   "vi": "béo phì ở trẻ em",
+   "deep": "Không đếm được. Đi với combat, tackle, rising rates of. The obesity epidemic = đại dịch béo phì.",
+   "colls": [
+    "combat childhood obesity",
+    "curb the obesity epidemic",
+    "rising rates of obesity"
+   ],
+   "ex": [
+    "Fast food advertising contributes to childhood obesity.",
+    "Schools can help curb the obesity epidemic by serving healthier meals."
+   ]
+  },
+  {
+   "en": "chronic diseases",
+   "ipa": "/ˈkrɒnɪk dɪˈziːzɪz/",
+   "pos": "noun",
+   "vi": "bệnh mãn tính",
+   "deep": "Bệnh kéo dài (tiểu đường, tim mạch). Đi với suffer from, prevent, the risk of.",
+   "colls": [
+    "suffer from chronic diseases",
+    "the risk of heart disease",
+    "diabetes and heart disease"
+   ],
+   "ex": [
+    "Poor diets increase the risk of chronic diseases such as diabetes.",
+    "Many elderly people suffer from chronic diseases."
+   ]
+  },
+  {
+   "en": "disease prevention",
+   "ipa": "/dɪˈziːz prɪˌvenʃn/",
+   "pos": "noun",
+   "vi": "phòng bệnh",
+   "deep": "Đối lập với medical treatment. Câu nổi tiếng: prevention is better than cure.",
+   "colls": [
+    "invest in disease prevention",
+    "prevention is better than cure",
+    "prevent illness"
+   ],
+   "ex": [
+    "It is cheaper to invest in disease prevention than to treat people later.",
+    "Prevention is better than cure, especially for lifestyle diseases."
+   ]
+  },
+  {
+   "en": "public health campaigns",
+   "ipa": "/ˌpʌblɪk ˈhelθ kæmˈpeɪnz/",
+   "pos": "noun phrase",
+   "vi": "chiến dịch sức khoẻ cộng đồng",
+   "deep": "Giải pháp phía chính phủ: tuyên truyền về ăn uống, thuốc lá, tập thể dục.",
+   "colls": [
+    "launch public health campaigns",
+    "awareness campaigns",
+    "educational initiatives"
+   ],
+   "ex": [
+    "Public health campaigns have helped reduce smoking rates.",
+    "The government should launch campaigns to encourage regular exercise."
+   ]
+  },
+  {
+   "en": "medical treatment",
+   "ipa": "/ˈmedɪkl ˈtriːtmənt/",
+   "pos": "noun",
+   "vi": "điều trị y tế",
+   "deep": "Không đếm được khi nói chung. Đi với receive, afford, expensive.",
+   "colls": [
+    "receive medical treatment",
+    "afford medical treatment",
+    "medical expenses"
+   ],
+   "ex": [
+    "Everyone should be able to receive medical treatment regardless of income.",
+    "Medical expenses can push poor families into debt."
+   ]
+  },
+  {
+   "en": "private healthcare",
+   "ipa": "/ˌpraɪvət ˈhelθkeə/",
+   "pos": "noun",
+   "vi": "y tế tư nhân",
+   "deep": "Đối lập với public healthcare. Đề hay hỏi lợi hại của bệnh viện tư.",
+   "colls": [
+    "private hospitals",
+    "public healthcare systems",
+    "free healthcare"
+   ],
+   "ex": [
+    "Private healthcare offers shorter waiting times but is expensive.",
+    "A strong public healthcare system protects the poorest citizens."
+   ]
+  },
+  {
+   "en": "a burden on healthcare systems",
+   "ipa": "/ə ˈbɜːdn ɒn ˈhelθkeə ˌsɪstəmz/",
+   "pos": "noun phrase",
+   "vi": "gánh nặng cho hệ thống y tế",
+   "deep": "Hậu quả xã hội của béo phì, già hoá dân số, thuốc lá. Đi với place, put.",
+   "colls": [
+    "place a burden on healthcare systems",
+    "strain on hospitals",
+    "rising healthcare costs"
+   ],
+   "ex": [
+    "Obesity places a heavy burden on healthcare systems.",
+    "An ageing population puts a strain on hospitals."
+   ]
+  },
+  {
+   "en": "a balanced diet",
+   "ipa": "/ə ˈbælənst ˈdaɪət/",
+   "pos": "noun phrase",
+   "vi": "chế độ ăn cân bằng",
+   "deep": "Đi với eat, maintain, follow. Đồng nghĩa a nutritious diet, healthy diets.",
+   "colls": [
+    "maintain a balanced diet",
+    "a nutritious diet",
+    "regular exercise and a balanced diet"
+   ],
+   "ex": [
+    "Regular exercise and a balanced diet are the keys to good health.",
+    "Children need a nutritious diet to grow properly."
+   ]
+  },
+  {
+   "en": "access to medical care",
+   "ipa": "/ˈækses tə ˈmedɪkl keə/",
+   "pos": "noun phrase",
+   "vi": "tiếp cận dịch vụ y tế",
+   "deep": "Dùng khi bàn bất bình đẳng giữa thành thị và nông thôn, giàu và nghèo.",
+   "colls": [
+    "equal access to medical care",
+    "medical services",
+    "healthcare facilities"
+   ],
+   "ex": [
+    "People in remote areas have limited access to medical care.",
+    "The government should build more healthcare facilities in rural regions."
+   ]
+  },
+  {
+   "en": "life expectancy",
+   "ipa": "/ˈlaɪf ɪkˌspektənsi/",
+   "pos": "noun",
+   "vi": "tuổi thọ trung bình",
+   "deep": "Đi với rising, increase in, average. Dùng cho cả Task 1 và đề già hoá dân số.",
+   "colls": [
+    "rising life expectancy",
+    "an increase in life expectancy",
+    "live longer"
+   ],
+   "ex": [
+    "Better healthcare has led to a rise in life expectancy.",
+    "Life expectancy in Japan is among the highest in the world."
+   ]
+  },
+  {
+   "en": "mental health problems",
+   "ipa": "/ˈmentl helθ ˈprɒbləmz/",
+   "pos": "noun phrase",
+   "vi": "vấn đề sức khoẻ tâm thần",
+   "deep": "Đi với suffer from, lead to, rising. Cũng nói mental illness, depression and anxiety.",
+   "colls": [
+    "suffer from mental health problems",
+    "depression and anxiety",
+    "mental health support"
+   ],
+   "ex": [
+    "Social media use is linked to mental health problems among teenagers.",
+    "Employers should offer mental health support to their staff."
+   ]
+  },
+  {
+   "en": "physically active",
+   "ipa": "/ˈfɪzɪkli ˈæktɪv/",
+   "pos": "adjective",
+   "vi": "năng vận động",
+   "deep": "Đi với stay, remain, keep sb. Đối lập với sedentary.",
+   "colls": [
+    "stay physically active",
+    "regular physical activity",
+    "an active lifestyle"
+   ],
+   "ex": [
+    "Older people who stay physically active live longer.",
+    "Schools should encourage children to be more physically active."
+   ]
+  },
+  {
+   "en": "the top priority",
+   "ipa": "/ðə tɒp praɪˈɒrəti/",
+   "pos": "noun phrase",
+   "vi": "ưu tiên hàng đầu",
+   "deep": "Dùng khi bàn chính phủ nên ưu tiên gì. Động từ: prioritise.",
+   "colls": [
+    "be the top priority of",
+    "governments should prioritise",
+    "a matter of priority"
+   ],
+   "ex": [
+    "Public health should be the top priority of any government.",
+    "Governments should prioritise prevention over treatment."
+   ]
+  }
+ ],
+ "food": [
+  {
+   "en": "fast food culture",
+   "ipa": "/ˌfɑːst fuːd ˈkʌltʃə/",
+   "pos": "noun phrase",
+   "vi": "văn hoá đồ ăn nhanh",
+   "deep": "Dùng khi bàn thói quen ăn uống hiện đại, gắn với nhịp sống hối hả.",
+   "colls": [
+    "the fast food culture of modern life",
+    "fast food chains",
+    "convenience food"
+   ],
+   "ex": [
+    "The fast food culture of modern life has damaged people's health.",
+    "Global fast food chains have changed traditional eating habits."
+   ]
+  },
+  {
+   "en": "eating habits",
+   "ipa": "/ˈiːtɪŋ ˌhæbɪts/",
+   "pos": "noun",
+   "vi": "thói quen ăn uống",
+   "deep": "Đi với change, unhealthy, poor. Đồng nghĩa dietary habits, dietary choices.",
+   "colls": [
+    "change eating habits",
+    "unhealthy eating habits",
+    "dietary choices"
+   ],
+   "ex": [
+    "Busy schedules have changed people's eating habits.",
+    "Parents influence their children's dietary choices."
+   ]
+  },
+  {
+   "en": "processed food",
+   "ipa": "/ˌprəʊsest ˈfuːd/",
+   "pos": "noun",
+   "vi": "thực phẩm chế biến sẵn",
+   "deep": "Thường không đếm được. Đối lập với fresh, home-cooked food.",
+   "colls": [
+    "consume processed food",
+    "highly processed food",
+    "fresh ingredients"
+   ],
+   "ex": [
+    "Processed food is often high in sugar and salt.",
+    "Cooking with fresh ingredients is healthier than buying processed food."
+   ]
+  },
+  {
+   "en": "home-cooked meals",
+   "ipa": "/ˌhəʊm kʊkt ˈmiːlz/",
+   "pos": "noun phrase",
+   "vi": "bữa ăn nấu tại nhà",
+   "deep": "Dùng trong đề bữa cơm gia đình và sức khoẻ. Có gạch nối.",
+   "colls": [
+    "eat home-cooked meals",
+    "family meals",
+    "share meals together"
+   ],
+   "ex": [
+    "Home-cooked meals are usually cheaper and healthier.",
+    "Sharing family meals strengthens family bonds."
+   ]
+  },
+  {
+   "en": "family bonds",
+   "ipa": "/ˈfæməli bɒndz/",
+   "pos": "noun phrase",
+   "vi": "sự gắn kết gia đình",
+   "deep": "Bond = sợi dây gắn kết. Đi với strengthen, weaken. Hậu quả hay dùng khi gia đình ít ăn chung.",
+   "colls": [
+    "strengthen family bonds",
+    "lead to a weaker family bond",
+    "quality time with family"
+   ],
+   "ex": [
+    "Eating together strengthens family bonds.",
+    "Hectic schedules can lead to a weaker family bond."
+   ]
+  },
+  {
+   "en": "hectic schedules",
+   "ipa": "/ˈhektɪk ˈʃedjuːlz/",
+   "pos": "noun phrase",
+   "vi": "lịch trình bận rộn",
+   "deep": "Hectic = bận rộn, hối hả. Nguyên nhân cho ăn đồ ăn nhanh, ít thời gian gia đình.",
+   "colls": [
+    "have hectic schedules",
+    "heavier workloads",
+    "a busy lifestyle"
+   ],
+   "ex": [
+    "People with hectic schedules rarely have time to cook.",
+    "Heavier workloads and hectic schedules leave little time for family."
+   ]
+  },
+  {
+   "en": "imported food",
+   "ipa": "/ɪmˌpɔːtɪd ˈfuːd/",
+   "pos": "noun",
+   "vi": "thực phẩm nhập khẩu",
+   "deep": "Đề Task 2 về nhập khẩu thực phẩm: lợi cho người tiêu dùng, hại cho nông dân và môi trường.",
+   "colls": [
+    "rely on imported food",
+    "food imports",
+    "domestic products"
+   ],
+   "ex": [
+    "Imported food gives consumers a wider range of choices.",
+    "Relying on imported food can hurt local farmers."
+   ]
+  },
+  {
+   "en": "local farmers",
+   "ipa": "/ˌləʊkl ˈfɑːməz/",
+   "pos": "noun phrase",
+   "vi": "nông dân địa phương",
+   "deep": "Đi với support, protect. Cùng nhóm local producers, locally grown food.",
+   "colls": [
+    "support local farmers",
+    "local producers",
+    "locally grown food"
+   ],
+   "ex": [
+    "Buying locally grown food supports local farmers.",
+    "Cheap imports make it hard for local producers to compete."
+   ]
+  },
+  {
+   "en": "food miles",
+   "ipa": "/ˈfuːd maɪlz/",
+   "pos": "noun",
+   "vi": "quãng đường vận chuyển thực phẩm",
+   "deep": "Khoảng cách thực phẩm đi từ nơi sản xuất đến người ăn. Lập luận môi trường chống nhập khẩu.",
+   "colls": [
+    "reduce food miles",
+    "the transportation of food",
+    "carbon emissions"
+   ],
+   "ex": [
+    "Imported fruit has high food miles and a large carbon footprint.",
+    "The transportation of food over long distances produces carbon emissions."
+   ]
+  },
+  {
+   "en": "agricultural products",
+   "ipa": "/ˌæɡrɪˈkʌltʃərəl ˈprɒdʌkts/",
+   "pos": "noun phrase",
+   "vi": "nông sản",
+   "deep": "Từ trang trọng cho rau quả, ngũ cốc… Đi với export, import.",
+   "colls": [
+    "export agricultural products",
+    "agricultural sector",
+    "farm produce"
+   ],
+   "ex": [
+    "Vietnam exports large quantities of agricultural products.",
+    "The agricultural sector still employs millions of people."
+   ]
+  },
+  {
+   "en": "modern farming methods",
+   "ipa": "/ˈmɒdn ˈfɑːmɪŋ ˌmeθədz/",
+   "pos": "noun phrase",
+   "vi": "phương pháp canh tác hiện đại",
+   "deep": "Gồm máy móc, phân bón, thuốc trừ sâu. Lợi: năng suất; hại: môi trường.",
+   "colls": [
+    "modern farming methods",
+    "pesticides and fertilisers",
+    "crop yields"
+   ],
+   "ex": [
+    "Modern farming methods have greatly increased crop yields.",
+    "Heavy use of pesticides harms soil and water."
+   ]
+  },
+  {
+   "en": "genetically modified food",
+   "ipa": "/dʒəˌnetɪkli ˌmɒdɪfaɪd ˈfuːd/",
+   "pos": "noun phrase",
+   "vi": "thực phẩm biến đổi gen",
+   "deep": "Viết tắt GM food. Đề hay bàn an toàn và lợi ích chống đói.",
+   "colls": [
+    "GM crops",
+    "genetically modified crops",
+    "food security"
+   ],
+   "ex": [
+    "Genetically modified food could help feed a growing population.",
+    "Many consumers remain worried about the safety of GM crops."
+   ]
+  },
+  {
+   "en": "food security",
+   "ipa": "/ˈfuːd sɪˌkjʊərəti/",
+   "pos": "noun",
+   "vi": "an ninh lương thực",
+   "deep": "Đảm bảo đủ thực phẩm cho dân. Đi với ensure, threaten.",
+   "colls": [
+    "ensure food security",
+    "threaten food security",
+    "food shortages"
+   ],
+   "ex": [
+    "Climate change threatens food security in many regions.",
+    "Growing food locally helps ensure food security."
+   ]
+  },
+  {
+   "en": "health-conscious",
+   "ipa": "/ˈhelθ ˌkɒnʃəs/",
+   "pos": "adjective",
+   "vi": "có ý thức giữ gìn sức khoẻ",
+   "deep": "Dùng cho người tiêu dùng ngày nay. Cùng nhóm healthier choices.",
+   "colls": [
+    "health-conscious consumers",
+    "make healthier choices",
+    "a health-conscious approach to diet"
+   ],
+   "ex": [
+    "Health-conscious consumers are buying more organic food.",
+    "Clear food labels help people make healthier choices."
+   ]
+  },
+  {
+   "en": "nutritional value",
+   "ipa": "/njuˈtrɪʃənl ˈvæljuː/",
+   "pos": "noun",
+   "vi": "giá trị dinh dưỡng",
+   "deep": "Đi với high, low, little. Phê phán đồ ăn nhanh: little nutritional value.",
+   "colls": [
+    "have little nutritional value",
+    "appropriate nutrients",
+    "nutritious meals"
+   ],
+   "ex": [
+    "Most snacks have little nutritional value.",
+    "Children need to receive appropriate nutrients from their food."
+   ]
+  },
+  {
+   "en": "food waste",
+   "ipa": "/ˈfuːd weɪst/",
+   "pos": "noun",
+   "vi": "lãng phí thực phẩm",
+   "deep": "Không đếm được. Đi với reduce, huge amounts of.",
+   "colls": [
+    "reduce food waste",
+    "huge amounts of food",
+    "throw away food"
+   ],
+   "ex": [
+    "Supermarkets throw away huge amounts of food every day.",
+    "Reducing food waste would help feed the hungry."
+   ]
+  }
+ ],
+ "media": [
+  {
+   "en": "shape public opinion",
+   "ipa": "/ʃeɪp ˌpʌblɪk əˈpɪnjən/",
+   "pos": "verb phrase",
+   "vi": "định hướng dư luận",
+   "deep": "Vai trò của truyền thông. Public opinion không đếm được.",
+   "colls": [
+    "shape public opinion",
+    "influence public opinion",
+    "the role of the media"
+   ],
+   "ex": [
+    "The media plays a powerful role in shaping public opinion.",
+    "Social media influencers can influence public opinion on many issues."
+   ]
+  },
+  {
+   "en": "media coverage",
+   "ipa": "/ˈmiːdiə ˌkʌvərɪdʒ/",
+   "pos": "noun",
+   "vi": "sự đưa tin của truyền thông",
+   "deep": "Coverage = mức độ đưa tin. Đi với extensive, receive, negative.",
+   "colls": [
+    "extensive media coverage",
+    "receive media coverage",
+    "news coverage"
+   ],
+   "ex": [
+    "Natural disasters receive extensive media coverage.",
+    "Celebrity scandals get more media coverage than important issues."
+   ]
+  },
+  {
+   "en": "news outlets",
+   "ipa": "/ˈnjuːz ˌaʊtlets/",
+   "pos": "noun",
+   "vi": "các cơ quan báo chí",
+   "deep": "Outlet = kênh. Từ chung cho báo, đài, trang tin. Đồng nghĩa news sources.",
+   "colls": [
+    "reliable news outlets",
+    "news sources",
+    "mainstream media"
+   ],
+   "ex": [
+    "People should get information from reliable news outlets.",
+    "Mainstream media still shapes what many people believe."
+   ]
+  },
+  {
+   "en": "printed newspapers",
+   "ipa": "/ˈprɪntɪd ˈnjuːzpeɪpəz/",
+   "pos": "noun phrase",
+   "vi": "báo giấy",
+   "deep": "Đề hay hỏi báo giấy có biến mất không. Đối lập với online news, digital news.",
+   "colls": [
+    "traditional newspapers",
+    "online news",
+    "digital news"
+   ],
+   "ex": [
+    "Printed newspapers are losing readers to online news.",
+    "Some older readers still prefer traditional newspapers."
+   ]
+  },
+  {
+   "en": "stay informed",
+   "ipa": "/steɪ ɪnˈfɔːmd/",
+   "pos": "verb phrase",
+   "vi": "cập nhật thông tin",
+   "deep": "Đi với about current events. Đồng nghĩa keep up to date with the news.",
+   "colls": [
+    "stay informed about current events",
+    "keep up with the news",
+    "current affairs"
+   ],
+   "ex": [
+    "The internet makes it easy to stay informed about current events.",
+    "Citizens need reliable news to stay informed."
+   ]
+  },
+  {
+   "en": "fake news",
+   "ipa": "/ˌfeɪk ˈnjuːz/",
+   "pos": "noun",
+   "vi": "tin giả",
+   "deep": "Không đếm được. Đi với spread, combat. Giải pháp: fact-checking, media literacy.",
+   "colls": [
+    "spread fake news",
+    "fact-checking",
+    "media literacy"
+   ],
+   "ex": [
+    "Fake news spreads quickly on social media.",
+    "Media literacy helps young people recognise fake news."
+   ]
+  },
+  {
+   "en": "media literacy",
+   "ipa": "/ˈmiːdiə ˌlɪtərəsi/",
+   "pos": "noun",
+   "vi": "khả năng hiểu và đánh giá truyền thông",
+   "deep": "Giải pháp giáo dục cho tin giả và quảng cáo thao túng.",
+   "colls": [
+    "teach media literacy",
+    "critical thinking",
+    "evaluate sources"
+   ],
+   "ex": [
+    "Schools should teach media literacy alongside reading and writing.",
+    "Media literacy enables people to evaluate sources critically."
+   ]
+  },
+  {
+   "en": "constant exposure to",
+   "ipa": "/ˈkɒnstənt ɪkˈspəʊʒə tə/",
+   "pos": "noun phrase",
+   "vi": "việc liên tục tiếp xúc với",
+   "deep": "Exposure to = sự tiếp xúc với. Dùng cho tin xấu, bạo lực, quảng cáo.",
+   "colls": [
+    "constant exposure to negative news",
+    "frequent exposure to violence",
+    "be exposed to"
+   ],
+   "ex": [
+    "Constant exposure to negative news can cause anxiety.",
+    "Children are exposed to thousands of adverts every year."
+   ]
+  },
+  {
+   "en": "the advertising industry",
+   "ipa": "/ði ˈædvətaɪzɪŋ ˌɪndəstri/",
+   "pos": "noun phrase",
+   "vi": "ngành quảng cáo",
+   "deep": "Cùng nhóm advertisers, advertising campaigns. Đề hay hỏi quảng cáo tích cực hay tiêu cực.",
+   "colls": [
+    "advertising campaigns",
+    "advertisers",
+    "the effects of advertising"
+   ],
+   "ex": [
+    "The advertising industry spends billions targeting children.",
+    "Advertising campaigns often create unrealistic expectations."
+   ]
+  },
+  {
+   "en": "materialistic values",
+   "ipa": "/məˌtɪəriəˈlɪstɪk ˈvæljuːz/",
+   "pos": "noun phrase",
+   "vi": "lối sống vật chất",
+   "deep": "Materialistic = coi trọng vật chất. Tác hại hay quy cho quảng cáo.",
+   "colls": [
+    "promote materialistic values",
+    "consumerism",
+    "a consumer culture"
+   ],
+   "ex": [
+    "Advertising promotes materialistic values among young people.",
+    "Consumerism encourages people to buy things they do not need."
+   ]
+  },
+  {
+   "en": "unrealistic standards",
+   "ipa": "/ˌʌnrɪəˈlɪstɪk ˈstændədz/",
+   "pos": "noun phrase",
+   "vi": "chuẩn mực phi thực tế",
+   "deep": "Dùng khi bàn quảng cáo, mạng xã hội ảnh hưởng tới ngoại hình, tự ti.",
+   "colls": [
+    "unrealistic beauty standards",
+    "low self-esteem",
+    "unrealistic expectations"
+   ],
+   "ex": [
+    "Adverts set unrealistic beauty standards for teenagers.",
+    "Comparing themselves to influencers can lead to low self-esteem."
+   ]
+  },
+  {
+   "en": "low self-esteem",
+   "ipa": "/ləʊ ˌself ɪˈstiːm/",
+   "pos": "noun phrase",
+   "vi": "sự tự ti",
+   "deep": "Self-esteem = lòng tự trọng, sự tự tin vào giá trị bản thân. Đi với suffer from, lead to.",
+   "colls": [
+    "suffer from low self-esteem",
+    "boost self-esteem",
+    "lack of confidence"
+   ],
+   "ex": [
+    "Cyberbullying can cause low self-esteem in teenagers.",
+    "Praise from teachers can boost children's self-esteem."
+   ]
+  },
+  {
+   "en": "consumer spending",
+   "ipa": "/kənˈsjuːmə ˌspendɪŋ/",
+   "pos": "noun",
+   "vi": "chi tiêu của người tiêu dùng",
+   "deep": "Lợi ích kinh tế của quảng cáo: thúc đẩy chi tiêu và tăng trưởng.",
+   "colls": [
+    "boost consumer spending",
+    "foster economic growth",
+    "purchasing decisions"
+   ],
+   "ex": [
+    "Advertising boosts consumer spending and fosters economic growth.",
+    "Online reviews strongly influence purchasing decisions."
+   ]
+  },
+  {
+   "en": "positive role models",
+   "ipa": "/ˈpɒzətɪv ˈrəʊl ˌmɒdlz/",
+   "pos": "noun phrase",
+   "vi": "tấm gương tích cực",
+   "deep": "Dùng khi bàn người nổi tiếng, vận động viên ảnh hưởng tới giới trẻ.",
+   "colls": [
+    "serve as positive role models",
+    "celebrities",
+    "influence young people"
+   ],
+   "ex": [
+    "Athletes can serve as positive role models for young people.",
+    "Celebrities have a responsibility to act as positive role models."
+   ]
+  },
+  {
+   "en": "invasion of privacy",
+   "ipa": "/ɪnˈveɪʒn əv ˈprɪvəsi/",
+   "pos": "noun phrase",
+   "vi": "xâm phạm quyền riêng tư",
+   "deep": "Dùng khi bàn báo chí lá cải, paparazzi, mạng xã hội thu thập dữ liệu.",
+   "colls": [
+    "an invasion of privacy",
+    "personal privacy",
+    "the private lives of celebrities"
+   ],
+   "ex": [
+    "Publishing private photos of celebrities is an invasion of privacy.",
+    "Social media users often give up their personal privacy."
+   ]
+  },
+  {
+   "en": "social networking platforms",
+   "ipa": "/ˌsəʊʃl ˈnetwɜːkɪŋ ˈplætfɔːmz/",
+   "pos": "noun phrase",
+   "vi": "các nền tảng mạng xã hội",
+   "deep": "Dùng thay social media để tránh lặp. Cùng nhóm media platforms like Facebook.",
+   "colls": [
+    "social networking platforms",
+    "social media platforms",
+    "online communities"
+   ],
+   "ex": [
+    "Social networking platforms allow people to connect with others who share common interests.",
+    "Young people spend hours each day on social media platforms."
+   ]
+  },
+  {
+   "en": "editorial standards",
+   "ipa": "/ˌedɪˈtɔːriəl ˈstændədz/",
+   "pos": "noun phrase",
+   "vi": "chuẩn mực biên tập",
+   "deep": "Lý do báo chính thống đáng tin hơn tin trên mạng: well-researched, fact-checked.",
+   "colls": [
+    "high editorial standards",
+    "well-researched articles",
+    "fact-checked"
+   ],
+   "ex": [
+    "Traditional newspapers follow strict editorial standards.",
+    "Well-researched articles are more reliable than social media posts."
+   ]
+  }
+ ],
+ "entertainment": [
+  {
+   "en": "extreme sports",
+   "ipa": "/ɪkˌstriːm ˈspɔːts/",
+   "pos": "noun",
+   "vi": "thể thao mạo hiểm",
+   "deep": "Đề hay hỏi có nên cấm. Đồng nghĩa dangerous sports. Đi với take part in, ban.",
+   "colls": [
+    "participate in extreme sports",
+    "ban dangerous sports",
+    "serious injury"
+   ],
+   "ex": [
+    "Young people take part in extreme sports for the thrill.",
+    "Some argue governments should ban dangerous sports."
+   ]
+  },
+  {
+   "en": "serious injuries",
+   "ipa": "/ˈsɪəriəs ˈɪndʒəriz/",
+   "pos": "noun phrase",
+   "vi": "chấn thương nghiêm trọng",
+   "deep": "Đi với suffer, cause, the risk of. Dùng cho thể thao, giao thông.",
+   "colls": [
+    "suffer serious injuries",
+    "the risk of injury",
+    "potential hazards"
+   ],
+   "ex": [
+    "Professional athletes often suffer serious injuries.",
+    "Proper equipment reduces the risk of injury."
+   ]
+  },
+  {
+   "en": "sports facilities",
+   "ipa": "/ˈspɔːts fəˌsɪlətiz/",
+   "pos": "noun phrase",
+   "vi": "cơ sở vật chất thể thao",
+   "deep": "Đề hay hỏi chính phủ nên đầu tư sân bãi công cộng hay thể thao chuyên nghiệp.",
+   "colls": [
+    "public sports facilities",
+    "invest in sports facilities",
+    "facilities and equipment"
+   ],
+   "ex": [
+    "Free public sports facilities encourage people to exercise.",
+    "Local councils should invest in sports facilities for young people."
+   ]
+  },
+  {
+   "en": "professional athletes",
+   "ipa": "/prəˈfeʃənl ˈæθliːts/",
+   "pos": "noun phrase",
+   "vi": "vận động viên chuyên nghiệp",
+   "deep": "Đề hay hỏi lương VĐV có quá cao không. Cùng nhóm elite athletes.",
+   "colls": [
+    "top professional athletes",
+    "elite athletes",
+    "rigorous training"
+   ],
+   "ex": [
+    "Professional athletes earn far more than doctors or teachers.",
+    "Elite athletes go through years of rigorous training."
+   ]
+  },
+  {
+   "en": "international sporting events",
+   "ipa": "/ˌɪntəˈnæʃnəl ˈspɔːtɪŋ ɪˈvents/",
+   "pos": "noun phrase",
+   "vi": "các sự kiện thể thao quốc tế",
+   "deep": "Đề đăng cai Olympic, World Cup: lợi về du lịch, hình ảnh quốc gia; hại về chi phí.",
+   "colls": [
+    "host international sporting events",
+    "the Olympic Games",
+    "the World Cup"
+   ],
+   "ex": [
+    "Hosting international sporting events can boost tourism.",
+    "Countries spend billions to host the Olympic Games."
+   ]
+  },
+  {
+   "en": "teamwork and communication skills",
+   "ipa": "/ˈtiːmwɜːk ən kəˌmjuːnɪˈkeɪʃn skɪlz/",
+   "pos": "noun phrase",
+   "vi": "kỹ năng làm việc nhóm và giao tiếp",
+   "deep": "Lợi ích của thể thao đồng đội, hoạt động ngoại khoá.",
+   "colls": [
+    "develop teamwork skills",
+    "playing team sports",
+    "cooperate with others"
+   ],
+   "ex": [
+    "Playing team sports helps children develop teamwork and communication skills.",
+    "Children learn to cooperate with others through sport."
+   ]
+  },
+  {
+   "en": "a form of entertainment",
+   "ipa": "/ə fɔːm əv ˌentəˈteɪnmənt/",
+   "pos": "noun phrase",
+   "vi": "một hình thức giải trí",
+   "deep": "Đồng nghĩa a source of entertainment, a leisure activity. Entertainment không đếm được.",
+   "colls": [
+    "a popular form of entertainment",
+    "a source of entertainment",
+    "leisure activities"
+   ],
+   "ex": [
+    "Video games have become a popular form of entertainment.",
+    "For many families, television is the main source of entertainment."
+   ]
+  },
+  {
+   "en": "preserve culture",
+   "ipa": "/prɪˈzɜːv ˈkʌltʃə/",
+   "pos": "verb phrase",
+   "vi": "gìn giữ văn hoá",
+   "deep": "Vai trò của nghệ thuật truyền thống, bảo tàng. Đi với play a role in preserving.",
+   "colls": [
+    "play a role in preserving culture",
+    "preserve traditional music",
+    "cultural heritage"
+   ],
+   "ex": [
+    "Traditional music plays a key role in preserving culture.",
+    "Museums help preserve a nation's cultural heritage."
+   ]
+  },
+  {
+   "en": "museums and art galleries",
+   "ipa": "/mjuˈziːəmz ən ˈɑːt ˌɡæləriz/",
+   "pos": "noun phrase",
+   "vi": "bảo tàng và phòng tranh",
+   "deep": "Đề hay hỏi có nên miễn phí, chính phủ có nên tài trợ.",
+   "colls": [
+    "visit museums and art galleries",
+    "free entry to museums",
+    "visitor numbers"
+   ],
+   "ex": [
+    "Museums and art galleries should be free for students.",
+    "Free entry has increased visitor numbers at many museums."
+   ]
+  },
+  {
+   "en": "historical events",
+   "ipa": "/hɪˈstɒrɪkl ɪˈvents/",
+   "pos": "noun phrase",
+   "vi": "các sự kiện lịch sử",
+   "deep": "Dùng trong đề học lịch sử, bảo tàng, phim lịch sử.",
+   "colls": [
+    "learn about historical events",
+    "historical sites",
+    "culture and history"
+   ],
+   "ex": [
+    "Films can make historical events come alive for young viewers.",
+    "Visiting historical sites helps students understand the past."
+   ]
+  },
+  {
+   "en": "national identity",
+   "ipa": "/ˌnæʃnəl aɪˈdentəti/",
+   "pos": "noun",
+   "vi": "bản sắc dân tộc",
+   "deep": "Đi với a sense of, strengthen, preserve. Gần nghĩa national pride.",
+   "colls": [
+    "a sense of national identity",
+    "promote a sense of national pride",
+    "instil patriotism"
+   ],
+   "ex": [
+    "Learning history helps young people develop a sense of national identity.",
+    "Sporting success can promote a sense of national pride."
+   ]
+  },
+  {
+   "en": "indigenous culture",
+   "ipa": "/ɪnˈdɪdʒənəs ˈkʌltʃə/",
+   "pos": "noun phrase",
+   "vi": "văn hoá bản địa",
+   "deep": "Indigenous = bản địa. Dùng khi bàn bảo tồn văn hoá trước toàn cầu hoá và du lịch.",
+   "colls": [
+    "indigenous history and culture",
+    "protect indigenous culture",
+    "local traditions"
+   ],
+   "ex": [
+    "Museums should display indigenous history and culture.",
+    "Mass tourism can threaten indigenous culture."
+   ]
+  },
+  {
+   "en": "serve educational purposes",
+   "ipa": "/sɜːv ˌedʒuˈkeɪʃənl ˈpɜːpəsɪz/",
+   "pos": "verb phrase",
+   "vi": "phục vụ mục đích giáo dục",
+   "deep": "Dùng cho vườn thú, bảo tàng, phim tài liệu. Serve a purpose = phục vụ mục đích.",
+   "colls": [
+    "serve educational purposes",
+    "be of great educational value",
+    "educate people about"
+   ],
+   "ex": [
+    "Zoos and museums serve educational purposes.",
+    "Documentaries can educate people about the natural world."
+   ]
+  },
+  {
+   "en": "the film industry",
+   "ipa": "/ðə ˈfɪlm ˌɪndəstri/",
+   "pos": "noun phrase",
+   "vi": "ngành công nghiệp điện ảnh",
+   "deep": "Dùng khi bàn phim trong nước và phim nước ngoài, tài trợ của chính phủ.",
+   "colls": [
+    "the local film industry",
+    "foreign films",
+    "producers and directors"
+   ],
+   "ex": [
+    "Government support helps the local film industry compete with Hollywood.",
+    "Foreign films dominate cinemas in many countries."
+   ]
+  },
+  {
+   "en": "creative artists",
+   "ipa": "/kriˈeɪtɪv ˈɑːtɪsts/",
+   "pos": "noun phrase",
+   "vi": "nghệ sĩ sáng tạo",
+   "deep": "Đề hay hỏi chính phủ có nên hỗ trợ tài chính cho nghệ sĩ.",
+   "colls": [
+    "support creative artists",
+    "financial assistance to artists",
+    "artistic freedom"
+   ],
+   "ex": [
+    "Governments should provide financial assistance to creative artists.",
+    "Creative artists need freedom to express their ideas."
+   ]
+  },
+  {
+   "en": "sports sponsorship",
+   "ipa": "/ˈspɔːts ˌspɒnsəʃɪp/",
+   "pos": "noun",
+   "vi": "tài trợ thể thao",
+   "deep": "Doanh nghiệp tài trợ đội, giải đấu để quảng bá thương hiệu.",
+   "colls": [
+    "sports sponsorship deals",
+    "commercial activities",
+    "sponsored by companies"
+   ],
+   "ex": [
+    "Sports sponsorship brings huge amounts of money into football.",
+    "Some argue unhealthy brands should be banned from sports sponsorship."
+   ]
+  },
+  {
+   "en": "cognitive abilities",
+   "ipa": "/ˈkɒɡnətɪv əˈbɪlətiz/",
+   "pos": "noun phrase",
+   "vi": "khả năng nhận thức",
+   "deep": "Cognitive = thuộc về tư duy. Dùng khi bàn lợi ích của âm nhạc, trò chơi, đọc sách.",
+   "colls": [
+    "improve cognitive abilities",
+    "cognitive benefits",
+    "brain development"
+   ],
+   "ex": [
+    "Learning a musical instrument can improve cognitive abilities.",
+    "Some video games have cognitive benefits for older players."
+   ]
+  }
+ ],
+ "society": [
+  {
+   "en": "family relationships",
+   "ipa": "/ˈfæməli rɪˈleɪʃnʃɪps/",
+   "pos": "noun phrase",
+   "vi": "các mối quan hệ gia đình",
+   "deep": "Đi với strengthen, close, strained. Cùng nhóm family ties, family bonds.",
+   "colls": [
+    "strengthen family relationships",
+    "close family ties",
+    "strained relationships"
+   ],
+   "ex": [
+    "Spending quality time together strengthens family relationships.",
+    "Long working hours can put a strain on family relationships."
+   ]
+  },
+  {
+   "en": "extended family",
+   "ipa": "/ɪkˌstendɪd ˈfæməli/",
+   "pos": "noun",
+   "vi": "đại gia đình (nhiều thế hệ)",
+   "deep": "Gồm ông bà, cô chú… Đối lập với nuclear family (gia đình hạt nhân chỉ có bố mẹ và con).",
+   "colls": [
+    "live with their extended family",
+    "the nuclear family",
+    "parents and grandparents"
+   ],
+   "ex": [
+    "In Vietnam, many children grow up in an extended family.",
+    "The nuclear family has become the norm in big cities."
+   ]
+  },
+  {
+   "en": "a sense of belonging",
+   "ipa": "/ə sens əv bɪˈlɒŋɪŋ/",
+   "pos": "noun phrase",
+   "vi": "cảm giác thuộc về",
+   "deep": "Lợi ích tinh thần của gia đình, cộng đồng, truyền thống. Đi với give, create, foster.",
+   "colls": [
+    "give people a sense of belonging",
+    "foster a sense of community",
+    "feel isolated"
+   ],
+   "ex": [
+    "Cultural traditions give people a sense of belonging.",
+    "Community events help newcomers feel a sense of belonging."
+   ]
+  },
+  {
+   "en": "quality time",
+   "ipa": "/ˈkwɒləti taɪm/",
+   "pos": "noun",
+   "vi": "thời gian chất lượng (bên nhau)",
+   "deep": "Thời gian thật sự dành cho nhau, không phân tâm. Đi với spend, with.",
+   "colls": [
+    "spend quality time with family",
+    "lack of quality time",
+    "family meals"
+   ],
+   "ex": [
+    "Busy parents often struggle to spend quality time with their children.",
+    "Smartphones reduce the quality time families spend together."
+   ]
+  },
+  {
+   "en": "the generation gap",
+   "ipa": "/ðə ˌdʒenəˈreɪʃn ɡæp/",
+   "pos": "noun",
+   "vi": "khoảng cách thế hệ",
+   "deep": "Khác biệt quan điểm giữa người trẻ và người già. Đi với bridge, widen.",
+   "colls": [
+    "bridge the generation gap",
+    "older generations",
+    "younger generations"
+   ],
+   "ex": [
+    "Technology has widened the generation gap in many families.",
+    "Older generations often hold different values from young people."
+   ]
+  },
+  {
+   "en": "gender equality",
+   "ipa": "/ˈdʒendər iˈkwɒləti/",
+   "pos": "noun",
+   "vi": "bình đẳng giới",
+   "deep": "Không đếm được. Đi với promote, achieve. Dùng trong đề phụ nữ đi làm, chọn ngành, chia việc nhà.",
+   "colls": [
+    "promote gender equality",
+    "gender stereotypes",
+    "equal opportunities"
+   ],
+   "ex": [
+    "Equal pay is essential for gender equality.",
+    "Schools should challenge gender stereotypes about careers."
+   ]
+  },
+  {
+   "en": "child-rearing",
+   "ipa": "/ˈtʃaɪld ˌrɪərɪŋ/",
+   "pos": "noun",
+   "vi": "việc nuôi dạy con cái",
+   "deep": "Từ trang trọng cho raising children. Đi với responsibilities, share.",
+   "colls": [
+    "share child-rearing responsibilities",
+    "raise children",
+    "parental guidance"
+   ],
+   "ex": [
+    "Fathers now take a more equal role in child-rearing.",
+    "Grandparents often help with child-rearing in Asian families."
+   ]
+  },
+  {
+   "en": "childcare centres",
+   "ipa": "/ˈtʃaɪldkeə ˌsentəz/",
+   "pos": "noun phrase",
+   "vi": "nhà trẻ, trung tâm giữ trẻ",
+   "deep": "Đề hay hỏi trẻ được bố mẹ chăm hay nhà trẻ tốt hơn. Tiếng Mỹ: centers.",
+   "colls": [
+    "send children to childcare centres",
+    "affordable childcare",
+    "working parents"
+   ],
+   "ex": [
+    "Affordable childcare centres allow both parents to work.",
+    "Some argue childcare centres provide the best environment for social skills."
+   ]
+  },
+  {
+   "en": "self-reliance",
+   "ipa": "/ˌself rɪˈlaɪəns/",
+   "pos": "noun",
+   "vi": "tính tự lập",
+   "deep": "Khả năng tự lo cho mình. Lợi ích của việc sống xa nhà, đi làm thêm, du học.",
+   "colls": [
+    "develop self-reliance",
+    "live independently",
+    "make their own decisions"
+   ],
+   "ex": [
+    "Living away from home helps young people develop self-reliance.",
+    "Children should be allowed to make their own decisions."
+   ]
+  },
+  {
+   "en": "heavily reliant on their parents",
+   "ipa": "/ˈhevɪli rɪˈlaɪənt ɒn ðeə ˈpeərənts/",
+   "pos": "adjective",
+   "vi": "quá phụ thuộc vào bố mẹ",
+   "deep": "Đối lập với self-reliance. Hay dùng khi bàn thanh niên sống cùng bố mẹ.",
+   "colls": [
+    "become heavily reliant on their parents",
+    "financial dependence",
+    "live with their parents"
+   ],
+   "ex": [
+    "Young adults who live at home may become heavily reliant on their parents.",
+    "Financial dependence on parents can delay adulthood."
+   ]
+  },
+  {
+   "en": "moral values",
+   "ipa": "/ˈmɒrəl ˈvæljuːz/",
+   "pos": "noun phrase",
+   "vi": "giá trị đạo đức",
+   "deep": "Đi với teach, instil, traditional. Vai trò của gia đình và nhà trường.",
+   "colls": [
+    "instil moral values",
+    "traditional values",
+    "teach children right from wrong"
+   ],
+   "ex": [
+    "Parents are responsible for instilling moral values in their children.",
+    "Schools should teach children right from wrong."
+   ]
+  },
+  {
+   "en": "emotional development",
+   "ipa": "/ɪˈməʊʃənl dɪˈveləpmənt/",
+   "pos": "noun phrase",
+   "vi": "sự phát triển cảm xúc",
+   "deep": "Cùng nhóm children's development, social development.",
+   "colls": [
+    "children's emotional development",
+    "social and emotional development",
+    "a child's development"
+   ],
+   "ex": [
+    "Play is vital for children's emotional development.",
+    "A lack of parental attention can harm a child's development."
+   ]
+  },
+  {
+   "en": "cultural traditions",
+   "ipa": "/ˈkʌltʃərəl trəˈdɪʃnz/",
+   "pos": "noun phrase",
+   "vi": "truyền thống văn hoá",
+   "deep": "Đi với preserve, maintain, lose. Dùng khi bàn toàn cầu hoá và lối sống hiện đại.",
+   "colls": [
+    "preserve cultural traditions",
+    "traditional customs",
+    "pass down from generation to generation"
+   ],
+   "ex": [
+    "Festivals help preserve cultural traditions.",
+    "Many customs are passed down from generation to generation."
+   ]
+  },
+  {
+   "en": "cultural diversity",
+   "ipa": "/ˈkʌltʃərəl daɪˈvɜːsəti/",
+   "pos": "noun",
+   "vi": "sự đa dạng văn hoá",
+   "deep": "Đi với destroy, promote, embrace. Toàn cầu hoá có thể làm mất đa dạng văn hoá.",
+   "colls": [
+    "destroy cultural diversity",
+    "embrace cultural diversity",
+    "cultural homogenisation"
+   ],
+   "ex": [
+    "Globalisation may destroy cultural diversity.",
+    "Big cities benefit from cultural diversity."
+   ]
+  },
+  {
+   "en": "cultural identity",
+   "ipa": "/ˈkʌltʃərəl aɪˈdentəti/",
+   "pos": "noun",
+   "vi": "bản sắc văn hoá",
+   "deep": "Đi với lose, preserve, the loss of. Gần nghĩa national identity.",
+   "colls": [
+    "the loss of cultural identity",
+    "preserve cultural identity",
+    "a sense of identity"
+   ],
+   "ex": [
+    "Young people risk losing their cultural identity to global trends.",
+    "Speaking the mother tongue helps preserve cultural identity."
+   ]
+  },
+  {
+   "en": "cross-cultural understanding",
+   "ipa": "/ˌkrɒs ˈkʌltʃərəl ˌʌndəˈstændɪŋ/",
+   "pos": "noun phrase",
+   "vi": "sự thấu hiểu giữa các nền văn hoá",
+   "deep": "Lợi ích của du lịch, du học, toàn cầu hoá. Đi với promote, foster.",
+   "colls": [
+    "promote cross-cultural understanding",
+    "cultural exchange",
+    "people of different cultures"
+   ],
+   "ex": [
+    "Studying abroad promotes cross-cultural understanding.",
+    "International festivals encourage cultural exchange."
+   ]
+  },
+  {
+   "en": "social cohesion",
+   "ipa": "/ˌsəʊʃl kəʊˈhiːʒn/",
+   "pos": "noun",
+   "vi": "sự gắn kết xã hội",
+   "deep": "Cohesion = sự liên kết. Đi với weaken, strengthen. Dùng khi bàn bất bình đẳng, nhập cư.",
+   "colls": [
+    "weakened social cohesion",
+    "strengthen social cohesion",
+    "social harmony"
+   ],
+   "ex": [
+    "Growing inequality has weakened social cohesion.",
+    "Community projects strengthen social cohesion."
+   ]
+  },
+  {
+   "en": "an ageing population",
+   "ipa": "/ən ˈeɪdʒɪŋ ˌpɒpjuˈleɪʃn/",
+   "pos": "noun phrase",
+   "vi": "dân số già hoá",
+   "deep": "Tiếng Mỹ: aging. Đề hay hỏi hậu quả và giải pháp. Đi với face, cope with.",
+   "colls": [
+    "face an ageing population",
+    "the elderly",
+    "elderly care"
+   ],
+   "ex": [
+    "Japan faces the challenges of an ageing population.",
+    "An ageing population increases the demand for elderly care."
+   ]
+  },
+  {
+   "en": "personal freedom",
+   "ipa": "/ˈpɜːsənl ˈfriːdəm/",
+   "pos": "noun",
+   "vi": "tự do cá nhân",
+   "deep": "Dùng khi bàn sống một mình, luật cấm, lựa chọn của người trẻ.",
+   "colls": [
+    "value personal freedom",
+    "restrict personal freedom",
+    "individual rights"
+   ],
+   "ex": [
+    "Many young people value personal freedom more than tradition.",
+    "Strict rules may restrict personal freedom."
+   ]
+  }
+ ],
+ "economics": [
+  {
+   "en": "income inequality",
+   "ipa": "/ˈɪnkʌm ˌɪnɪˈkwɒləti/",
+   "pos": "noun",
+   "vi": "bất bình đẳng thu nhập",
+   "deep": "Đi với reduce, widen, growing. Cùng nhóm the gap between rich and poor.",
+   "colls": [
+    "reduce income inequality",
+    "the gap between rich and poor",
+    "growing inequality"
+   ],
+   "ex": [
+    "Progressive taxation can reduce income inequality.",
+    "The gap between rich and poor continues to widen."
+   ]
+  },
+  {
+   "en": "progressive taxation",
+   "ipa": "/prəˈɡresɪv tækˈseɪʃn/",
+   "pos": "noun",
+   "vi": "thuế luỹ tiến",
+   "deep": "Người giàu đóng tỉ lệ thuế cao hơn. Giải pháp cho bất bình đẳng.",
+   "colls": [
+    "introduce progressive taxation",
+    "tax the wealthy",
+    "redistribute wealth"
+   ],
+   "ex": [
+    "Progressive taxation makes the wealthy contribute more to society.",
+    "Governments can use taxes to redistribute wealth."
+   ]
+  },
+  {
+   "en": "live on the breadline",
+   "ipa": "/lɪv ɒn ðə ˈbredlaɪn/",
+   "pos": "idiom",
+   "vi": "sống ở mức nghèo khổ",
+   "deep": "Breadline = mức sống tối thiểu. Đồng nghĩa live in poverty.",
+   "colls": [
+    "live on the breadline",
+    "live in poverty",
+    "struggle to make ends meet"
+   ],
+   "ex": [
+    "Millions of families still live on the breadline.",
+    "Many workers struggle to make ends meet."
+   ]
+  },
+  {
+   "en": "basic necessities",
+   "ipa": "/ˈbeɪsɪk nəˈsesətiz/",
+   "pos": "noun phrase",
+   "vi": "nhu cầu thiết yếu",
+   "deep": "Thức ăn, nhà ở, nước sạch. Đi với afford, lack, provide.",
+   "colls": [
+    "afford basic necessities",
+    "access to essential services",
+    "food and shelter"
+   ],
+   "ex": [
+    "Some families cannot even afford basic necessities.",
+    "Every citizen should have access to essential services."
+   ]
+  },
+  {
+   "en": "reduce poverty",
+   "ipa": "/rɪˈdjuːs ˈpɒvəti/",
+   "pos": "verb phrase",
+   "vi": "giảm nghèo",
+   "deep": "Đồng nghĩa alleviate poverty, lift people out of poverty.",
+   "colls": [
+    "lift people out of poverty",
+    "alleviate poverty",
+    "poverty reduction"
+   ],
+   "ex": [
+    "Education is the most effective way to reduce poverty.",
+    "Economic growth has lifted millions out of poverty."
+   ]
+  },
+  {
+   "en": "multinational companies",
+   "ipa": "/ˌmʌltiˈnæʃnəl ˈkʌmpəniz/",
+   "pos": "noun",
+   "vi": "công ty đa quốc gia",
+   "deep": "Đồng nghĩa multinational corporations. Dùng khi bàn toàn cầu hoá: tạo việc nhưng lấn át doanh nghiệp nhỏ.",
+   "colls": [
+    "multinational corporations",
+    "global brands",
+    "struggle to compete with"
+   ],
+   "ex": [
+    "Multinational companies create jobs in developing countries.",
+    "Local shops struggle to compete with multinational corporations."
+   ]
+  },
+  {
+   "en": "local businesses",
+   "ipa": "/ˌləʊkl ˈbɪznəsɪz/",
+   "pos": "noun phrase",
+   "vi": "doanh nghiệp địa phương",
+   "deep": "Đi với support, protect. Đối lập với multinational companies.",
+   "colls": [
+    "support local businesses",
+    "local industries",
+    "small businesses"
+   ],
+   "ex": [
+    "Tourism brings income to local businesses.",
+    "Governments should protect local industries from unfair competition."
+   ]
+  },
+  {
+   "en": "foreign investment",
+   "ipa": "/ˈfɒrən ɪnˈvestmənt/",
+   "pos": "noun",
+   "vi": "đầu tư nước ngoài",
+   "deep": "Đi với attract, encourage. Lợi ích của toàn cầu hoá với nước đang phát triển.",
+   "colls": [
+    "attract foreign investment",
+    "foreign direct investment",
+    "international markets"
+   ],
+   "ex": [
+    "Political stability helps attract foreign investment.",
+    "Foreign investment has boosted Vietnam's economy."
+   ]
+  },
+  {
+   "en": "cultural homogenisation",
+   "ipa": "/ˈkʌltʃərəl həˌmɒdʒənaɪˈzeɪʃn/",
+   "pos": "noun",
+   "vi": "sự đồng nhất hoá văn hoá",
+   "deep": "Mọi nơi trở nên giống nhau vì cùng thương hiệu, cửa hàng. Tác hại của toàn cầu hoá.",
+   "colls": [
+    "lead to cultural homogenisation",
+    "identical shops and products",
+    "the loss of local culture"
+   ],
+   "ex": [
+    "Global brands have led to cultural homogenisation.",
+    "Cities now have identical shops and products everywhere."
+   ]
+  },
+  {
+   "en": "free trade",
+   "ipa": "/ˌfriː ˈtreɪd/",
+   "pos": "noun",
+   "vi": "thương mại tự do",
+   "deep": "Buôn bán không thuế quan. Cùng nhóm trade agreements, cross-border trade.",
+   "colls": [
+    "free trade agreements",
+    "boost multilateral trade",
+    "cross-border trade"
+   ],
+   "ex": [
+    "Free trade gives consumers access to cheaper goods.",
+    "Trade agreements boost multilateral trade and cultural exchange."
+   ]
+  },
+  {
+   "en": "economic prosperity",
+   "ipa": "/ˌiːkəˈnɒmɪk prɒˈsperəti/",
+   "pos": "noun",
+   "vi": "sự thịnh vượng kinh tế",
+   "deep": "Prosperity = thịnh vượng. Trang trọng hơn rich, wealthy.",
+   "colls": [
+    "bring economic prosperity",
+    "foster economic progress",
+    "national prosperity"
+   ],
+   "ex": [
+    "Trade has brought economic prosperity to many Asian countries.",
+    "Investment in education fosters economic progress."
+   ]
+  },
+  {
+   "en": "international aid",
+   "ipa": "/ˌɪntəˈnæʃnəl eɪd/",
+   "pos": "noun",
+   "vi": "viện trợ quốc tế",
+   "deep": "Đề hay hỏi nước giàu có nên giúp nước nghèo. Đồng nghĩa foreign aid, financial assistance.",
+   "colls": [
+    "provide international aid",
+    "financial assistance",
+    "poorer nations"
+   ],
+   "ex": [
+    "Rich countries should provide international aid to poorer nations.",
+    "Financial assistance must reach the people who need it most."
+   ]
+  },
+  {
+   "en": "a safety net",
+   "ipa": "/ə ˈseɪfti net/",
+   "pos": "noun",
+   "vi": "lưới an sinh xã hội",
+   "deep": "Chính sách bảo vệ người nghèo, thất nghiệp. Đầy đủ: social safety net.",
+   "colls": [
+    "provide a safety net",
+    "social welfare",
+    "unemployment benefits"
+   ],
+   "ex": [
+    "Welfare provides a safety net for people who lose their jobs.",
+    "A strong social welfare system protects the most vulnerable."
+   ]
+  },
+  {
+   "en": "the cost of living",
+   "ipa": "/ðə ˌkɒst əv ˈlɪvɪŋ/",
+   "pos": "noun phrase",
+   "vi": "chi phí sinh hoạt",
+   "deep": "Đi với rising, high. Dùng cho đề đô thị, du lịch, lương.",
+   "colls": [
+    "the rising cost of living",
+    "high living costs",
+    "rising costs"
+   ],
+   "ex": [
+    "The rising cost of living forces young people to delay buying homes.",
+    "Tourism can push up living costs for local residents."
+   ]
+  },
+  {
+   "en": "consumer choices",
+   "ipa": "/kənˈsjuːmə ˈtʃɔɪsɪz/",
+   "pos": "noun phrase",
+   "vi": "lựa chọn của người tiêu dùng",
+   "deep": "Đi với influence, wider. Dùng khi bàn quảng cáo, nhập khẩu, bao bì.",
+   "colls": [
+    "a wider range of consumer choices",
+    "influence consumer choices",
+    "purchasing decisions"
+   ],
+   "ex": [
+    "Imports give consumers a wider range of choices.",
+    "Advertising influences consumer choices more than we realise."
+   ]
+  },
+  {
+   "en": "invest in young people",
+   "ipa": "/ɪnˈvest ɪn jʌŋ ˈpiːpl/",
+   "pos": "verb phrase",
+   "vi": "đầu tư cho người trẻ",
+   "deep": "Lập luận dài hạn: đầu tư cho giáo dục là đầu tư cho tương lai.",
+   "colls": [
+    "an investment in the future",
+    "invest in human capital",
+    "long-term returns"
+   ],
+   "ex": [
+    "Investing in young people is an investment in the future.",
+    "Countries that invest in education see long-term returns."
+   ]
+  }
+ ],
+ "travel": [
+  {
+   "en": "the tourism industry",
+   "ipa": "/ðə ˈtʊərɪzəm ˌɪndəstri/",
+   "pos": "noun phrase",
+   "vi": "ngành du lịch",
+   "deep": "Đi với boost, develop, rely on. Tourism không đếm được.",
+   "colls": [
+    "boost the tourism industry",
+    "rely on tourism",
+    "the hospitality sector"
+   ],
+   "ex": [
+    "Many island nations rely heavily on the tourism industry.",
+    "The tourism industry creates millions of jobs worldwide."
+   ]
+  },
+  {
+   "en": "international tourism",
+   "ipa": "/ˌɪntəˈnæʃnəl ˈtʊərɪzəm/",
+   "pos": "noun",
+   "vi": "du lịch quốc tế",
+   "deep": "Đề kinh điển: du lịch quốc tế tạo hiểu biết hay căng thẳng giữa các dân tộc.",
+   "colls": [
+    "the growth of international tourism",
+    "international tourists",
+    "foreign visitors"
+   ],
+   "ex": [
+    "International tourism can promote understanding between people from different countries.",
+    "The growth of international tourism has put pressure on popular sites."
+   ]
+  },
+  {
+   "en": "tourist destinations",
+   "ipa": "/ˈtʊərɪst ˌdestɪˈneɪʃnz/",
+   "pos": "noun phrase",
+   "vi": "điểm đến du lịch",
+   "deep": "Đi với popular, attract. Cùng nhóm tourist attractions.",
+   "colls": [
+    "popular tourist destinations",
+    "tourist attractions",
+    "attract visitors"
+   ],
+   "ex": [
+    "Popular tourist destinations are often overcrowded in summer.",
+    "Ha Long Bay is one of Vietnam's top tourist attractions."
+   ]
+  },
+  {
+   "en": "an influx of tourists",
+   "ipa": "/ən ˈɪnflʌks əv ˈtʊərɪsts/",
+   "pos": "noun phrase",
+   "vi": "lượng khách du lịch đổ về",
+   "deep": "Influx = dòng người đổ vào ồ ạt. Hay dùng cho mặt trái: ô nhiễm, giá tăng.",
+   "colls": [
+    "a sudden influx of tourists",
+    "mass tourism",
+    "overcrowding"
+   ],
+   "ex": [
+    "An influx of tourists can push up prices for local residents.",
+    "Mass tourism has damaged many fragile ecosystems."
+   ]
+  },
+  {
+   "en": "mass tourism",
+   "ipa": "/ˌmæs ˈtʊərɪzəm/",
+   "pos": "noun",
+   "vi": "du lịch đại trà",
+   "deep": "Du lịch số đông, thường gây hại môi trường và văn hoá. Đối lập với sustainable tourism.",
+   "colls": [
+    "the negative effects of mass tourism",
+    "sustainable tourism",
+    "eco-tourism"
+   ],
+   "ex": [
+    "Mass tourism threatens the natural beauty of many beaches.",
+    "Sustainable tourism protects local culture and the environment."
+   ]
+  },
+  {
+   "en": "travel abroad",
+   "ipa": "/ˈtrævl əˈbrɔːd/",
+   "pos": "verb phrase",
+   "vi": "đi du lịch nước ngoài",
+   "deep": "Abroad là trạng từ: không nói \"travel to abroad\". Danh từ: international travel.",
+   "colls": [
+    "travel abroad",
+    "international travel",
+    "broaden their horizons"
+   ],
+   "ex": [
+    "Travelling abroad helps young people broaden their horizons.",
+    "International travel has become cheaper thanks to budget airlines."
+   ]
+  },
+  {
+   "en": "broaden one's horizons",
+   "ipa": "/ˈbrɔːdn wʌnz həˈraɪznz/",
+   "pos": "idiom",
+   "vi": "mở rộng tầm nhìn",
+   "deep": "Lợi ích kinh điển của du lịch, du học, đọc sách. Đổi tính từ sở hữu theo chủ ngữ.",
+   "colls": [
+    "broaden their horizons",
+    "gain new perspectives",
+    "experience different cultures"
+   ],
+   "ex": [
+    "Travelling allows students to broaden their horizons.",
+    "Living abroad helps people gain new perspectives."
+   ]
+  },
+  {
+   "en": "traffic congestion",
+   "ipa": "/ˈtræfɪk kənˌdʒestʃən/",
+   "pos": "noun",
+   "vi": "ùn tắc giao thông",
+   "deep": "Không đếm được, trang trọng hơn traffic jam. Đi với reduce, ease, cause.",
+   "colls": [
+    "reduce traffic congestion",
+    "ease congestion",
+    "during rush hour"
+   ],
+   "ex": [
+    "Better public transport would reduce traffic congestion.",
+    "Roads in big cities are gridlocked during rush hour."
+   ]
+  },
+  {
+   "en": "rush hour",
+   "ipa": "/ˈrʌʃ aʊə/",
+   "pos": "noun",
+   "vi": "giờ cao điểm",
+   "deep": "Đi với during, at. Đồng nghĩa peak hours.",
+   "colls": [
+    "during rush hour",
+    "peak hours",
+    "rush-hour traffic"
+   ],
+   "ex": [
+    "Buses are overcrowded during rush hour.",
+    "Some cities charge drivers to enter the centre during peak hours."
+   ]
+  },
+  {
+   "en": "public transport",
+   "ipa": "/ˌpʌblɪk ˈtrænspɔːt/",
+   "pos": "noun",
+   "vi": "giao thông công cộng",
+   "deep": "Không đếm được, không thêm s. Tiếng Mỹ: public transportation. Đi với invest in, use, improve.",
+   "colls": [
+    "invest in public transport",
+    "access to public transport",
+    "mass transit"
+   ],
+   "ex": [
+    "Governments should invest in public transport rather than new roads.",
+    "Cheap and reliable public transport encourages people to leave their cars at home."
+   ]
+  },
+  {
+   "en": "private vehicles",
+   "ipa": "/ˈpraɪvət ˈviːəklz/",
+   "pos": "noun phrase",
+   "vi": "phương tiện cá nhân",
+   "deep": "Đồng nghĩa personal vehicles, private cars. Đi với reliance on, the use of.",
+   "colls": [
+    "reduce reliance on private vehicles",
+    "car ownership",
+    "the use of private cars"
+   ],
+   "ex": [
+    "Reliance on private vehicles is the main cause of congestion.",
+    "High parking fees discourage the use of private cars."
+   ]
+  },
+  {
+   "en": "road capacity",
+   "ipa": "/ˈrəʊd kəˌpæsəti/",
+   "pos": "noun",
+   "vi": "sức chứa của đường sá",
+   "deep": "Đi với increase. Lập luận: mở rộng đường chỉ khiến thêm nhiều xe.",
+   "colls": [
+    "increase road capacity",
+    "wider roads",
+    "build new roads"
+   ],
+   "ex": [
+    "Increasing road capacity only encourages more people to drive.",
+    "Wider roads are not a long-term solution to congestion."
+   ]
+  },
+  {
+   "en": "commuting time",
+   "ipa": "/kəˈmjuːtɪŋ taɪm/",
+   "pos": "noun",
+   "vi": "thời gian đi lại hằng ngày",
+   "deep": "Commute = đi làm hằng ngày. Đi với reduce, long.",
+   "colls": [
+    "reduce commuting time",
+    "daily commuting",
+    "travel time"
+   ],
+   "ex": [
+    "Working from home eliminates long commuting time.",
+    "Daily commuting in big cities can take hours."
+   ]
+  },
+  {
+   "en": "sustainable alternatives",
+   "ipa": "/səˈsteɪnəbl ɔːlˈtɜːnətɪvz/",
+   "pos": "noun phrase",
+   "vi": "các lựa chọn bền vững thay thế",
+   "deep": "Xe đạp, xe điện, tàu điện thay xe xăng. Đi với like / such as.",
+   "colls": [
+    "sustainable alternatives like cycling",
+    "electric vehicles",
+    "eco-friendly transport"
+   ],
+   "ex": [
+    "Cities should promote sustainable alternatives like cycling.",
+    "Electric buses are a cleaner alternative to diesel."
+   ]
+  },
+  {
+   "en": "domestic travel",
+   "ipa": "/dəˈmestɪk ˈtrævl/",
+   "pos": "noun",
+   "vi": "du lịch trong nước",
+   "deep": "Đối lập với international travel. Cũng nói domestic tourism.",
+   "colls": [
+    "promote domestic travel",
+    "domestic tourism",
+    "local trips"
+   ],
+   "ex": [
+    "Domestic travel boomed when borders were closed.",
+    "Promoting domestic tourism supports local economies."
+   ]
+  }
+ ],
+ "cities": [
+  {
+   "en": "city dwellers",
+   "ipa": "/ˈsɪti ˌdweləz/",
+   "pos": "noun",
+   "vi": "cư dân thành phố",
+   "deep": "Dweller = người cư ngụ. Đồng nghĩa urban residents, city residents.",
+   "colls": [
+    "city dwellers",
+    "urban residents",
+    "rural residents"
+   ],
+   "ex": [
+    "City dwellers often suffer from stress and noise.",
+    "Urban residents enjoy better access to services."
+   ]
+  },
+  {
+   "en": "rapid urbanisation",
+   "ipa": "/ˈræpɪd ˌɜːbənaɪˈzeɪʃn/",
+   "pos": "noun phrase",
+   "vi": "đô thị hoá nhanh chóng",
+   "deep": "Urbanisation = quá trình đô thị hoá. Tiếng Mỹ: urbanization. Nguyên nhân của nhiều vấn đề đô thị.",
+   "colls": [
+    "rapid urbanisation",
+    "people migrate to cities",
+    "rural-urban migration"
+   ],
+   "ex": [
+    "Rapid urbanisation has put pressure on housing and transport.",
+    "Many young people migrate to cities in search of work."
+   ]
+  },
+  {
+   "en": "urban infrastructure",
+   "ipa": "/ˈɜːbən ˈɪnfrəstrʌktʃə/",
+   "pos": "noun phrase",
+   "vi": "hạ tầng đô thị",
+   "deep": "Đường, điện, nước, cống… Đi với overloaded, invest in, improve.",
+   "colls": [
+    "invest in urban infrastructure",
+    "overloaded infrastructure",
+    "public facilities"
+   ],
+   "ex": [
+    "Urban infrastructure cannot keep up with population growth.",
+    "Governments must invest in urban infrastructure."
+   ]
+  },
+  {
+   "en": "green spaces",
+   "ipa": "/ˌɡriːn ˈspeɪsɪz/",
+   "pos": "noun phrase",
+   "vi": "không gian xanh",
+   "deep": "Công viên, cây xanh. Đi với create, a lack of. Lợi cho sức khoẻ và không khí.",
+   "colls": [
+    "create more green spaces",
+    "a lack of green spaces",
+    "parks and green areas"
+   ],
+   "ex": [
+    "Green spaces improve the mental health of city residents.",
+    "Many cities lack green spaces for children to play."
+   ]
+  },
+  {
+   "en": "housing shortage",
+   "ipa": "/ˈhaʊzɪŋ ˌʃɔːtɪdʒ/",
+   "pos": "noun",
+   "vi": "tình trạng thiếu nhà ở",
+   "deep": "Đi với face, ease. Cùng nhóm housing demand, housing supply.",
+   "colls": [
+    "ease the housing shortage",
+    "the demand for housing",
+    "affordable housing"
+   ],
+   "ex": [
+    "Big cities face a serious housing shortage.",
+    "The government should build more affordable housing."
+   ]
+  },
+  {
+   "en": "property prices",
+   "ipa": "/ˈprɒpəti ˌpraɪsɪz/",
+   "pos": "noun",
+   "vi": "giá bất động sản",
+   "deep": "Đi với soaring, rising, high. Dùng khi bàn nhà ở cho người trẻ.",
+   "colls": [
+    "soaring property prices",
+    "unaffordable housing",
+    "rent"
+   ],
+   "ex": [
+    "Soaring property prices make it impossible for young people to buy homes.",
+    "High rents push low-income families to the edge of the city."
+   ]
+  },
+  {
+   "en": "population density",
+   "ipa": "/ˌpɒpjuˈleɪʃn ˈdensəti/",
+   "pos": "noun",
+   "vi": "mật độ dân số",
+   "deep": "Đi với high, low. Dùng cho cả Task 1 và đề đô thị.",
+   "colls": [
+    "high population density",
+    "densely populated",
+    "overcrowding"
+   ],
+   "ex": [
+    "High population density leads to overcrowding and pollution.",
+    "Hanoi is one of the most densely populated cities in the region."
+   ]
+  },
+  {
+   "en": "urban planning",
+   "ipa": "/ˈɜːbən ˈplænɪŋ/",
+   "pos": "noun",
+   "vi": "quy hoạch đô thị",
+   "deep": "Giải pháp gốc cho tắc đường, ngập lụt, thiếu nhà ở. Đi với poor, careful.",
+   "colls": [
+    "careful urban planning",
+    "poor urban planning",
+    "urban development"
+   ],
+   "ex": [
+    "Careful urban planning can prevent traffic problems.",
+    "Poor urban planning has caused flooding in many cities."
+   ]
+  },
+  {
+   "en": "high-rise buildings",
+   "ipa": "/ˈhaɪ raɪz ˈbɪldɪŋz/",
+   "pos": "noun phrase",
+   "vi": "nhà cao tầng",
+   "deep": "Đề hay hỏi xây nhà cao tầng có tốt không. Cùng nhóm vertical city, apartment buildings.",
+   "colls": [
+    "build high-rise buildings",
+    "apartment blocks",
+    "skyscrapers"
+   ],
+   "ex": [
+    "High-rise buildings can house more people on less land.",
+    "Some argue high-rise buildings isolate residents from their neighbours."
+   ]
+  },
+  {
+   "en": "relieve the pressure on",
+   "ipa": "/rɪˈliːv ðə ˈpreʃər ɒn/",
+   "pos": "verb phrase",
+   "vi": "giảm áp lực lên",
+   "deep": "Đồng nghĩa alleviate the strain on, ease the burden on.",
+   "colls": [
+    "relieve the pressure on cities",
+    "alleviate the strain on",
+    "ease the burden on"
+   ],
+   "ex": [
+    "Developing smaller towns would relieve the pressure on big cities.",
+    "New metro lines will alleviate the strain on roads."
+   ]
+  },
+  {
+   "en": "poor living conditions",
+   "ipa": "/pɔː ˈlɪvɪŋ kənˌdɪʃnz/",
+   "pos": "noun phrase",
+   "vi": "điều kiện sống tồi tàn",
+   "deep": "Đi với live in, improve. Dùng khi bàn khu ổ chuột, người nhập cư.",
+   "colls": [
+    "live in poor living conditions",
+    "improve living conditions",
+    "overcrowded housing"
+   ],
+   "ex": [
+    "Many migrants live in poor living conditions on the edge of cities.",
+    "Social housing can improve living conditions for the poor."
+   ]
+  },
+  {
+   "en": "public housing",
+   "ipa": "/ˌpʌblɪk ˈhaʊzɪŋ/",
+   "pos": "noun",
+   "vi": "nhà ở xã hội",
+   "deep": "Nhà do nhà nước xây cho người thu nhập thấp. Đồng nghĩa social housing.",
+   "colls": [
+    "build public housing",
+    "social housing",
+    "low-income households"
+   ],
+   "ex": [
+    "Singapore's public housing system is often held up as a model.",
+    "More social housing is needed for low-income households."
+   ]
+  },
+  {
+   "en": "the countryside",
+   "ipa": "/ðə ˈkʌntrisaɪd/",
+   "pos": "noun",
+   "vi": "vùng nông thôn",
+   "deep": "Luôn có \"the\". Đồng nghĩa rural areas. Đề hay so sánh sống ở thành phố và nông thôn.",
+   "colls": [
+    "live in the countryside",
+    "rural areas",
+    "a slower pace of life"
+   ],
+   "ex": [
+    "Many retirees move to the countryside for a slower pace of life.",
+    "Rural areas often lack hospitals and good schools."
+   ]
+  },
+  {
+   "en": "population growth",
+   "ipa": "/ˌpɒpjuˈleɪʃn ɡrəʊθ/",
+   "pos": "noun",
+   "vi": "tăng trưởng dân số",
+   "deep": "Đi với rapid, control, slow. Cùng nhóm overpopulation, population explosion.",
+   "colls": [
+    "rapid population growth",
+    "overpopulation",
+    "a population explosion"
+   ],
+   "ex": [
+    "Rapid population growth puts pressure on natural resources.",
+    "Overpopulation is a serious problem in many megacities."
+   ]
+  },
+  {
+   "en": "a cosmopolitan atmosphere",
+   "ipa": "/ə ˌkɒzməˈpɒlɪtən ˈætməsfɪə/",
+   "pos": "noun phrase",
+   "vi": "không khí quốc tế, đa văn hoá",
+   "deep": "Cosmopolitan = có nhiều người và văn hoá từ khắp nơi. Lợi ích của kiến trúc và dân cư đa dạng.",
+   "colls": [
+    "give the city a cosmopolitan atmosphere",
+    "architectural styles",
+    "a melting pot"
+   ],
+   "ex": [
+    "A variety of architectural styles gives the city a cosmopolitan atmosphere.",
+    "Ho Chi Minh City has a lively, cosmopolitan atmosphere."
+   ]
+  }
+ ]
 }
