@@ -148,7 +148,8 @@ export function useStepHelp(promptId: string, base: Omit<ChainIn, 'steps'>, step
     if (sc) {
       const open = !!opened[cardKey];
       const toggle = (on: boolean) => setOpened((o) => ({ ...o, [cardKey]: on }));
-      const head = (title: string, btn: ReactNode) => <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><span style={label}>{title}</span>{btn}</span>;
+      // The rewording card leads with a light bulb (the app's idea icon).
+      const head = (title: string, btn: ReactNode) => <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>{title.startsWith('Cách diễn đạt') && <img src="/icons/idea.png" alt="" width={16} height={16} draggable={false} style={{ flexShrink: 0 }} />}<span style={label}>{title}</span>{btn}</span>; // eslint-disable-line @next/next/no-img-element
       const openBtn = (onClick: () => void, text = 'Mở') => <button type="button" className="cl-btn" style={linkBtn} aria-expanded={false} onClick={onClick}>{text}</button>;
       const closeBtn = <button type="button" className="cl-btn" style={linkBtn} aria-expanded onClick={() => toggle(false)}>Thu gọn</button>;
       // The app's own sample, retyped: only its vocabulary, nothing to reword.

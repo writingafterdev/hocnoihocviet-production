@@ -260,6 +260,12 @@ a:hover { color: #404040; }
   .co-grid { grid-template-columns: minmax(0, 1fr) 330px; }
   .co-side > .co-side-in { width: 330px; padding-left: 16px; }
 }
+/* Phát triển ý in a macro run: missbacxiu's own chain in a column left of the chain once it is checked. */
+.co-hers-row { flex: 1; min-height: 0; display: flex; gap: 18px; }
+.co-hers-row > .co-hers { width: 290px; flex-shrink: 0; min-height: 0; overflow-y: auto; }
+.co-hers-row > .co-hers-main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+@media (max-width: 1300px) { .co-hers-row > .co-hers { width: 250px; } }
+@media (max-width: 1100px) { .co-hers-row { flex-direction: column; overflow-y: auto; } .co-hers-row > .co-hers { width: auto; overflow: visible; } .co-hers-row > .co-hers-main { flex: none; } }
 .co-fix3 { display: grid; grid-template-columns: 300px minmax(0, 1fr) 320px; gap: 22px; }
 @media (max-width: 1300px) { .co-fix3 { grid-template-columns: 260px minmax(0, 1fr) 280px; } }
 .co-diffwrap { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 22px; }

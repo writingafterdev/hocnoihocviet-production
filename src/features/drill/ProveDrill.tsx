@@ -228,6 +228,9 @@ export function ProveDrill() {
           </div>
         </div>
 
+        <div className="co-hers-row">
+        {checked && hers && !rolling && <HersChain boxes={hers} />}
+        <div className="co-hers-main">
         <CoachGrid
           open={chat || showNotes}
           main={
@@ -263,7 +266,6 @@ export function ProveDrill() {
                         blockPaste={help.isSamplePaste} onBlockedPaste={() => toast('Không dán được câu mẫu: hãy gõ lại bằng tay.')}
                         stepQuestion={help.stepQuestion} onSubmitStep={help.onSubmitStep} belowStep={help.belowStep}
                       />
-                      {checked && hers && <HersChain boxes={hers} />}
                     </div>
                     {/* The bottom of the chain: Kiểm tra where the student finishes writing; once checked, the paragraph comes next. */}
                     {!rolling && (
@@ -302,6 +304,8 @@ export function ProveDrill() {
             </>
           }
         />
+        </div>
+        </div>
         </>}
       </div>
     </div>

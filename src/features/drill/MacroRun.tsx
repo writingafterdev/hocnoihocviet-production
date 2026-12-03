@@ -24,10 +24,10 @@ export function RunProgress({ at, total }: { at: number; total: number }) {
   );
 }
 
-/** "Mạch của missbacxiu": her chain as she drew it, box by box, shown after Kiểm tra to compare with the student's. */
+/** "Mạch của missbacxiu": her chain as she drew it, box by box, in the left column after Kiểm tra to compare with the student's. */
 export function HersChain({ boxes }: { boxes: Box[] }) {
   return (
-    <section className="co-rise" style={{ marginTop: 20, borderRadius: 10, background: '#F7F9FD', border: '1px solid #DCE7F7', padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+    <section className="co-rise co-hers cl-scroll" style={{ alignSelf: 'flex-start', maxHeight: '100%', boxSizing: 'border-box', borderRadius: 12, background: '#F7F9FD', border: '1px solid #DCE7F7', padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 10 }}>
       <ClLabel>Mạch của missbacxiu</ClLabel>
       <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column' }}>
         {boxes.map(([en, vi], k) => (

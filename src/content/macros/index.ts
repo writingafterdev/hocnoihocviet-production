@@ -134,3 +134,21 @@ export function macroPrompt(id: string): Prompt | null {
   const text = `${SECTION_LABEL[m.section]} · ${m.title}${m.sub ? ` (${m.sub})` : ''}`;
   return { id, text, questions: [], task: 'task2', category: 'Causes, Problems and Solutions', topic: 'Other Topics', source: 'missbacxiu', reqs: [], driver: '', stakeholders: [] };
 }
+
+/**
+ * The same prompt with her chain for the statement being proved (found by its two ends), so every coach answer (Gợi ý,
+ * the vocabulary, Cách diễn đạt hay hơn, Kiểm tra) steers the student along her steps, without reading them out.
+ */
+export function macroCoachPrompt(id: string, start: string, end: string): Prompt | null {
+  const p = macroPrompt(id);
+  if (!p) return null;
+  const norm = (x: string) => x.trim().toLowerCase().replace(/[.\s]+$/, '');
+  const c = chainsOfMacro(id.slice(4)).find((x) => norm(x.start) === norm(start) && norm(x.end) === norm(end));
+  if (!c) return p;
+  const steps = c.hers.map(([en, vi], k) => `  ${k + 1}. ${en} (${vi})`).join('\n');
+  return {
+    ...p,
+    text: p.text + '\n\nMẠCH THAM KHẢO của cô missbacxiu cho đúng câu này (từ điểm đầu tới kết quả):\n' + steps +
+      '\nDùng mạch này làm hướng đi: câu hỏi gợi ý, từ vựng, cách diễn đạt và nhận xét đều dẫn học sinh tới các bước của mạch này, theo đúng thứ tự. Không đọc nguyên văn các bước cho học sinh. Học sinh đi đường khác mà vẫn hợp lý thì vẫn chấp nhận.',
+  };
+}

@@ -1,5 +1,5 @@
 /** Reading the coaching requests: a known prompt plus one chain (Gợi ý, Kiểm tra…) or all the chains (plans, grading). */
-import { macroPrompt } from '@/content/macros';
+import { macroCoachPrompt, macroPrompt } from '@/content/macros';
 import { findMbxPrompt } from '@/content/missbacxiu';
 import { findPrompt, type Prompt } from '@/content/prompts';
 import { aiReply, fail, readJson } from '@/lib/http';
@@ -21,8 +21,10 @@ export interface CoachRequest { userId: string; prompt: Prompt; chain: ChainIn; 
 export async function readCoachRequest(request: Request): Promise<CoachRequest | Response> {
   const r = await readJson(request, { maxBytes: 40 * 1024 });
   if (r instanceof Response) return r;
-  const prompt = typeof r.body.promptId === 'string' ? coachPrompt(r.body.promptId) : null;
   const chain = readChain(r.body.chain);
+  const id = typeof r.body.promptId === 'string' ? r.body.promptId : '';
+  // A chain of missbacxiu's: the coach also gets her own chain for this statement.
+  const prompt = id.startsWith('mac-') && chain ? macroCoachPrompt(id, chain.start, chain.end) : id ? coachPrompt(id) : null;
   if (!prompt || !chain) return fail('invalid', 400);
   return { userId: r.user.id, prompt, chain, body: r.body };
 }
