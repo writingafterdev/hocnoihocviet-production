@@ -34,7 +34,7 @@ const chipBtn: React.CSSProperties = { borderRadius: 5, padding: '3px 8px', font
  * "Dịch" as a chat: the student's text on the right, the translation on the left. The direction is guessed
  * from the text (Vietnamese letters → English, otherwise → Vietnamese). Kept for the visit only.
  */
-export function TranslatorChat({ ideas = [], onClose, skill = 'task2', vocab }: { ideas?: string[]; onClose?: () => void; skill?: 'task2' | 'task1' | 'speaking'; vocab?: VocabHelp }) {
+export function TranslatorChat({ ideas = [], onClose, skill = 'task2', vocab }: { ideas?: string[]; onClose?: () => void; skill?: 'task2' | 'task1'; vocab?: VocabHelp }) {
   const [text, setText] = useState('');
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [pending, setPending] = useState(false);

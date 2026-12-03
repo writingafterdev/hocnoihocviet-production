@@ -1,6 +1,6 @@
 import { TOPICS_TASK2 } from '@/content/prompts';
 
-export const VOCAB_SKILLS = ['task2', 'task1', 'speaking'] as const;
+export const VOCAB_SKILLS = ['task2', 'task1'] as const;
 export type VocabSkillId = (typeof VOCAB_SKILLS)[number];
 export const OTHER_TOPIC = 'Other Topics';
 

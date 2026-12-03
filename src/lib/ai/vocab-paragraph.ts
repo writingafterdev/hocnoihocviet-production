@@ -10,7 +10,6 @@ import { ask } from './ask';
 const KIND: Record<VocabSkill['id'], string> = {
   task2: 'one body paragraph of an IELTS Writing Task 2 essay (about 90–130 words) that argues one clear point: a topic sentence, then a cause-and-effect chain with no missing steps, and a sentence that links back to the point. Formal written register.',
   task1: 'one paragraph of an IELTS Writing Task 1 report (about 70–100 words) describing a realistic chart, table, process or map with specific figures. Neutral, factual register; no opinions.',
-  speaking: 'one natural spoken answer for IELTS Speaking (about 60–90 words), in the first person, relaxed but accurate, as a strong candidate would say it.',
 };
 
 const TASK = (skill: VocabSkill, topic: VocabTopic | null) => `

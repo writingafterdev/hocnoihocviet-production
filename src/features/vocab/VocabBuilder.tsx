@@ -6,7 +6,6 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { PageHeader } from '@/components/shell/BrandHeader';
 import { toast } from '@/components/ui/toast';
 import { Checkbox } from '@/components/base/checkbox/checkbox';
-import { SegmentedControl, SegmentedControlItem } from '@/components/base/segmented-control/segmented-control';
 import { GW_VOCAB_PALETTE, type GuidedSample } from '../task2/guided/data';
 import { GuidedWriting } from '../task2/guided/GuidedWriting';
 import { GuidedBone } from '../task2/guided/GuidedBone';
@@ -42,16 +41,64 @@ const speak = (t: string) => {
   try { const u = new SpeechSynthesisUtterance(t); u.lang = 'en-GB'; u.rate = 0.9; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); } catch { /* speech not supported */ }
 };
 
-/** A brand drawing for each topic (and for the saved list), shown beside the title of the topic page. */
+/** A brand drawing for each topic (and for the saved list), on its card and beside the title of the topic page. `skill:id` wins over `id`. */
 const TOPIC_DRAWING: Record<string, string> = {
+  'task2:general': 'woman-brainstorming-and-choosing-ideas',
+  'task1:general': 'hands-holding-different-charts',
   education: 'person-reaching-for-star-on-podium-using-books-achievement-through-education-personal-growth-and-learning-motivation',
   environment: 'sad-woman-with-rain-cloud',
+  work: 'office-worker-balancing-projects-and-priorities',
+  government: 'voting-ballot-for-something',
+  technology: 'scientists-conducting-experiment-in-a-lab',
+  health: 'employee-meditating-among-work-tasks-work-life-balance',
+  entertainment: 'television-broadcasting-and-social-media',
+  society: 'people-in-a-cafe-windows',
+  economics: 'online-banking-via-mobile-app',
+  travel: 'woman-seated-by-a-plane-window',
+  other: 'woman-looking-through-spyglass',
   trends: 'hands-holding-different-charts',
   comparison: 'man-standing-out-from-crowd',
-  hobbies: 'relaxing-on-a-sofa-and-checking-phone',
-  hometown: 'people-in-a-cafe-windows',
+  process: 'man-fixing-or-building-construction',
+  map: 'woman-reaching-destination-by-using-gps-on-phone',
   saved: 'finishing-tasks-on-checklist-task-completion-or-productivity-concept',
 };
+const drawingOf = (skill: string, id: string) => TOPIC_DRAWING[skill + ':' + id] || TOPIC_DRAWING[id] || TOPIC_DRAWING.saved;
+
+/** A skill's topics as cards: "Chung" first, then the topics, then the phrases the student saved. */
+function TopicGrid({ skill, saved, practiced, onOpen, onBack }: { skill: VocabSkill; saved: number; practiced: (t: VocabTopic) => number; onOpen: (id: string) => void; onBack: () => void }) {
+  const topics = [...skill.topics.filter((t) => t.general), ...skill.topics.filter((t) => !t.general)];
+  const card = (id: string, title: string, meta: string) => (
+    <button type="button" key={id} onClick={() => onOpen(id)} className="group m-0 flex cursor-pointer flex-col overflow-hidden rounded-xl border-0 bg-white p-0 text-left font-[inherit] shadow-ring t-card-hover hover:shadow-ring-hover focus-visible:shadow-[0_0_0_2px_var(--brand-blue-deep)] focus-visible:outline-none">
+      <div className="grid h-36 w-full place-items-center" style={{ background: skill.pillar }}>
+        <img src={'/illustrations/' + drawingOf(skill.id, id) + '.svg'} alt="" className="h-28 w-auto object-contain mix-blend-multiply" />
+      </div>
+      <div className="flex flex-1 flex-col gap-1 px-4 pb-4 pt-3">
+        <h3 className="m-0 text-base font-semibold tracking-[-0.01em] text-ink">{title}</h3>
+        <span className="text-[13px] text-ink-soft">{meta}</span>
+      </div>
+    </button>
+  );
+  return (
+    <main style={{ maxWidth: 1560, margin: '0 auto', padding: '24px 32px 24px', fontFamily: VB.sans, color: VB.ink }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 20, paddingBottom: 24, borderBottom: '1px solid rgba(0,0,0,0.1)' }}>
+        <div style={{ width: 88, height: 88, borderRadius: 14, background: skill.pillar, display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+          <img src={skill.ill} alt="" style={{ width: 76, height: 76, objectFit: 'contain', mixBlendMode: 'multiply' }} />
+        </div>
+        <div style={{ flex: 1, minWidth: 200 }}>
+          <span style={cardLabel}>{skill.eyebrow}</span>
+          <h1 style={{ margin: '6px 0 0', fontSize: 32, fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.15 }}>{skill.title}</h1>
+        </div>
+        <button type="button" className="cl-btn" onClick={onBack} style={backBtn}><ArrowLeft size={15} strokeWidth={2} />Bộ từ vựng</button>
+      </div>
+      <div style={{ paddingTop: 24, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 18 }}>
+        {topics.map((t) => { const p = practiced(t); return card(t.id, t.general ? 'Chung' : t.vi, t.items.length + ' cụm' + (p ? ' · đã luyện ' + p : '')); })}
+        {card('saved', 'Từ đã lưu', saved + ' cụm')}
+      </div>
+    </main>
+  );
+}
+
+const backBtn: React.CSSProperties = { height: 36, display: 'inline-flex', alignItems: 'center', gap: 8, padding: '0 12px', borderRadius: 8, border: '1px solid ' + VB.border, background: '#fff', fontFamily: VB.sans, fontSize: 14, fontWeight: 500, color: VB.ink };
 
 /** Landing: one card per skill. */
 function Landing({ savedCount, onOpen, onBack }: { savedCount: (sk: VocabSkill) => number; onOpen: (id: VocabSkill['id']) => void; onBack: () => void }) {
@@ -337,7 +384,9 @@ export function VocabBuilder({ onBack }: { onBack: () => void }) {
     </div>
   );
 
-  if (!skill) return shell(<Landing savedCount={savedCount} onBack={onBack} onOpen={(id) => { const sk = VB_SKILLS.find((s) => s.id === id); setSkillId(id); setTopicId(sk.topics[0].id); }} />);
+  if (!skill) return shell(<Landing savedCount={savedCount} onBack={onBack} onOpen={(id) => { setSkillId(id); setTopicId(null); }} />);
+
+  if (!topicId) return shell(<TopicGrid skill={skill} saved={savedCount(skill)} practiced={(t) => t.items.filter((it) => count[it.en]).length} onOpen={setTopicId} onBack={() => setSkillId(null)} />);
 
   const isSaved = topicId === 'saved';
   const topic = skill.topics.find((t) => t.id === topicId);
@@ -414,11 +463,6 @@ export function VocabBuilder({ onBack }: { onBack: () => void }) {
   const done = rows.filter((r) => count[r.it.en]).length;
   const allPicked = picked.length === rows.length && rows.length > 0;
   const focused = rows.find((r) => r.it.en === focus[key])?.it || rows[0]?.it || null;
-  const pill = (id: string, name: string, n: number) => (
-    <SegmentedControlItem key={id} id={id}>
-      {name}<span style={{ marginLeft: 8, fontSize: 11, fontWeight: 500, opacity: 0.6 }}>{n}</span>
-    </SegmentedControlItem>
-  );
   const n = picked.length;
   const label = n > MAX_TICK ? 'Tối đa ' + MAX_TICK + ' cụm; sẽ dùng ' + MAX_TICK + ' cụm đầu' : n > 6 ? 'Đã chọn ' + n + ' cụm · chia thành vài đoạn' : n ? 'Đã chọn ' + n + ' cụm' : 'Chưa chọn cụm nào. Ôn ngay 4 cụm bạn ít luyện nhất.';
 
@@ -427,17 +471,14 @@ export function VocabBuilder({ onBack }: { onBack: () => void }) {
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, marginBottom: 18 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
           <div style={{ width: 88, height: 88, borderRadius: 14, background: skill.pillar, display: 'grid', placeItems: 'center', flexShrink: 0 }}>
-            <img key={isSaved ? 'saved' : topicId} src={'/illustrations/' + (isSaved ? TOPIC_DRAWING.saved : TOPIC_DRAWING[topicId] || TOPIC_DRAWING.saved) + '.svg'} alt="" className="co-rise" style={{ width: 76, height: 76, objectFit: 'contain', mixBlendMode: 'multiply' }} />
+            <img key={isSaved ? 'saved' : topicId} src={'/illustrations/' + drawingOf(skill.id, isSaved ? 'saved' : topicId) + '.svg'} alt="" className="co-rise" style={{ width: 76, height: 76, objectFit: 'contain', mixBlendMode: 'multiply' }} />
           </div>
           <div>
           <span style={cardLabel}>{skill.eyebrow}</span>
-          <h1 style={{ margin: '6px 0 0', fontFamily: 'var(--font-sans)', fontSize: 32, fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.15, textWrap: 'balance' }}>{isSaved ? 'Từ đã lưu' : topic.name}<span style={{ color: VB.ink3 }}> · {isSaved ? skill.title : topic.vi}</span></h1>
+          <h1 style={{ margin: '6px 0 0', fontFamily: 'var(--font-sans)', fontSize: 32, fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.15, textWrap: 'balance' }}>{isSaved ? 'Từ đã lưu' : topic.general ? 'Chung' : topic.vi}</h1>
           </div>
         </div>
-        <SegmentedControl aria-label="Chủ đề" selectedKeys={[topicId]} onSelectionChange={(keys) => { const k = [...keys][0]; if (k !== undefined) setTopicId(String(k)); }}>
-          {pill('saved', 'Đã lưu', savedCount(skill))}
-          {skill.topics.map((x) => pill(x.id, x.name, x.items.length))}
-        </SegmentedControl>
+        <button type="button" className="cl-btn" onClick={() => setTopicId(null)} style={backBtn}><ArrowLeft size={15} strokeWidth={2} />Tất cả chủ đề</button>
       </div>
 
       {isSaved ? <SavedList skill={skill} items={mine.filter((m) => m.skill === skill.id)} loaded={mineLoaded} onTopic={changeTopic} onDelete={deleteMine} onEnrich={enrichMine} /> : (
@@ -463,7 +504,7 @@ export function VocabBuilder({ onBack }: { onBack: () => void }) {
           </section>
           {focused && (
             <aside aria-live="polite" className="vb-detail" style={{ position: 'sticky', top: 16, minWidth: 0, borderRadius: 12, border: '1px solid ' + VB.border, background: '#fff', overflow: 'hidden' }}>
-              <PhraseCard item={focused} drawing={TOPIC_DRAWING[topicId] || TOPIC_DRAWING.saved} tint={skill.pillar} />
+              <PhraseCard item={focused} drawing={drawingOf(skill.id, topicId)} tint={skill.pillar} />
             </aside>
           )}
         </div>

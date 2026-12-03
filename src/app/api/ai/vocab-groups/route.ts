@@ -25,7 +25,7 @@ export async function POST(request: Request) {
   const criteria = Object.fromEntries(themes.map((name, i) => ['t' + i, name]));
   const questions = Object.fromEntries(phrases.map((p, i) => ['p' + i, {
     type: 'choice' as const,
-    instructions: `Which theme does the English phrase "${p}" belong to, as used in ${skill.eyebrow} writing or speaking?`,
+    instructions: `Which theme does the English phrase "${p}" belong to, as used in ${skill.eyebrow} writing?`,
     criteria,
   }]));
   const answers = await decideChoices({ skill: skill.eyebrow, phrases }, questions);

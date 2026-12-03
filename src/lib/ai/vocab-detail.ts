@@ -11,7 +11,6 @@ export interface VocabDetail { ipa: string; pos: string; deep: string; colls: st
 const FOR: Record<VocabSkillId, string> = {
   task2: 'IELTS Writing Task 2 (formal, argumentative essays)',
   task1: 'IELTS Writing Task 1 (describing data, processes and maps)',
-  speaking: 'IELTS Speaking (natural spoken English)',
 };
 
 const task = (skill: VocabSkillId) => `

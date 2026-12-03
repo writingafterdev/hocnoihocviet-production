@@ -17,6 +17,8 @@ export interface VocabItem {
 
 export interface VocabTopic {
   id: string;
+  /** "Chung": words for any essay (Task 2) or any chart (Task 1), shown first. */
+  general?: boolean;
   name: string;
   vi: string;
   ill?: string;
@@ -27,7 +29,7 @@ export interface VocabTopic {
 export type SkillIcon = 'pen' | 'chart' | 'message';
 
 export interface VocabSkill {
-  id: 'task2' | 'task1' | 'speaking';
+  id: 'task2' | 'task1';
   pillar: string;
   soft: string;
   ill: string;
@@ -141,42 +143,9 @@ const VB_T1_TOPICS: VocabTopic[] = [
   },
 ];
 
-const VB_SP_TOPICS: VocabTopic[] = [
-  {
-    id: 'hobbies', name: 'Hobbies', vi: 'Sở thích',
-    items: [
-      vbMk('unwind', '/ʌnˈwaɪnd/', 'verb', 'thư giãn, xả hơi', 'Tự nhiên hơn relax trong văn nói. Thường đi sau after a long day.', ['unwind after work', 'a way to unwind'], ['Reading helps me unwind after a long day.', 'Cooking is my way to unwind at weekends.']),
-      vbMk('be really into', '/bi ˈrɪəli ˈɪntə/', 'phrase', 'rất mê, rất thích', 'Văn nói, thân mật. Thay cho I like … very much. Theo sau là danh từ hoặc V-ing.', ['be really into sth', 'get into sth'], ["I'm really into photography at the moment.", 'I got into running a few years ago.']),
-      vbMk('pick up a hobby', '/pɪk ʌp ə ˈhɒbi/', 'verb phrase', 'bắt đầu một sở thích', 'Pick up = bắt đầu học/làm một cách tự nhiên, không bài bản. Pick up a language = học lỏm được một ngôn ngữ.', ['pick up a hobby', 'pick up a skill', 'take up'], ['I picked up drawing during the lockdown.', 'Many people take up yoga to reduce stress.']),
-      vbMk('take my mind off', '/teɪk maɪ maɪnd ɒf/', 'phrase', 'giúp quên đi (chuyện căng thẳng)', 'Take one\'s mind off sth = khiến không nghĩ tới chuyện gì đó nữa. Rất hợp để giải thích vì sao thích một sở thích.', ['take my mind off work', 'take my mind off things'], ['Gardening takes my mind off work.', 'Music really takes my mind off things.']),
-    ],
-    samples: [
-      {
-        id: 'sp-hobbies-1',
-        prompt: 'Speaking Part 1: What do you like to do in your free time?',
-        paragraphs: [[
-          { vocab: ['be really into'], hl: ['really into'], en: "To be honest, I'm really into photography these days.", vi: 'Thật ra dạo này mình rất mê chụp ảnh.' },
-          { vocab: ['pick up a hobby'], en: 'I decided to pick up a hobby during the pandemic, when I had a lot of time at home.', vi: 'Mình quyết định bắt đầu một sở thích hồi dịch, lúc có nhiều thời gian ở nhà.' },
-          { vocab: ['unwind', 'take my mind off'], en: 'Walking around with my camera helps me unwind and take my mind off work.', vi: 'Đi dạo với máy ảnh giúp mình thư giãn và quên đi chuyện công việc.' },
-        ]],
-      },
-    ],
-  },
-  {
-    id: 'hometown', name: 'Hometown', vi: 'Quê nhà',
-    items: [
-      vbMk('bustling', '/ˈbʌslɪŋ/', 'adjective', 'nhộn nhịp, tấp nập', 'Tả nơi đông người, nhiều hoạt động; sắc thái tích cực hơn crowded.', ['a bustling city', 'a bustling market'], ['Hanoi is a bustling city full of street food.', 'The town centre is bustling at weekends.']),
-      vbMk('laid-back', '/ˌleɪd ˈbæk/', 'adjective', 'thong thả, thoải mái', 'Tả nơi chốn hoặc con người không vội vã. Đối lập với hectic, fast-paced.', ['a laid-back atmosphere', 'a laid-back lifestyle'], ['My hometown has a laid-back atmosphere.', 'People there have a very laid-back lifestyle.']),
-      vbMk("a stone's throw from", "/ə ˈstəʊnz θrəʊ frəm/", 'idiom', 'rất gần, chỉ cách một đoạn ngắn', 'Thân mật, hợp với Speaking. Trong bài viết Task 2 nên dùng very close to.', ["just a stone's throw from"], ["My house is just a stone's throw from the beach.", "The school is a stone's throw from the market."]),
-    ],
-    samples: [],
-  },
-];
-
 export const VB_SKILLS: VocabSkill[] = [
   { id: 'task2', pillar: '#FFF0EB', soft: '#FFF0EB', ill: '/illustrations/person-typing-essay-on-laptop-digital-writing-or-blogging.svg', icon: 'pen', eyebrow: 'Writing Task 2', title: 'Từ vựng Task 2', desc: 'Từ và collocation theo chủ đề nghị luận: giáo dục, môi trường, công nghệ…', topics: VB_T2_TOPICS },
   { id: 'task1', pillar: '#EEF3FC', soft: '#EEF3FC', ill: '/illustrations/hands-holding-different-charts.svg', icon: 'chart', eyebrow: 'Writing Task 1', title: 'Từ vựng Task 1', desc: 'Ngôn ngữ mô tả xu hướng, so sánh số liệu, quy trình và bản đồ.', topics: VB_T1_TOPICS },
-  { id: 'speaking', pillar: '#EDF7EA', soft: '#EDF7EA', ill: '/illustrations/woman-answering-questions-on-a-podium.svg', icon: 'message', eyebrow: 'Speaking', title: 'Từ vựng Speaking', desc: 'Cụm tự nhiên cho Part 1, 2, 3: sở thích, quê nhà, công việc…', topics: VB_SP_TOPICS },
 ];
 
 /**
@@ -191,8 +160,6 @@ const VB_THEMES: Record<string, string[]> = {
   'Giải pháp cho môi trường': ['take drastic measures', 'renewable energy', 'public transport', 'raise awareness', 'environmentally friendly'],
   'Mô tả xu hướng': ['rise sharply', 'fall steadily', 'fluctuate', 'peak at', 'remain stable'],
   'So sánh số liệu': ['twice as many as', 'account for', 'slightly higher than', 'in contrast'],
-  'Sở thích': ['unwind', 'be really into', 'pick up a hobby', 'take my mind off'],
-  'Quê nhà': ['bustling', 'laid-back', "a stone's throw from"],
 };
 const THEME_OF = new Map(Object.entries(VB_THEMES).flatMap(([theme, ps]) => ps.map((p) => [p, theme] as [string, string])));
 
