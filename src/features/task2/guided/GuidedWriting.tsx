@@ -22,14 +22,9 @@ function StepTag({ seg, full }: { seg: Segment; full?: boolean }) {
   const m = stepChip(seg.step || '');
   const tag = <span style={{ display: 'inline-block', borderRadius: 6, padding: full ? '2px 8px' : '1px 7px', background: m.bg, color: m.fg, fontFamily: CL.sans, fontSize: full ? 12 : 11, fontWeight: 600, lineHeight: 1.45, whiteSpace: 'nowrap', verticalAlign: 'middle' }}>{m.label}</span>;
   // Small (the essay on the left, the preview): the step and who it is about, as the intro labels show their summary.
-  if (!full) return seg.who ? <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 6, flexWrap: 'wrap', verticalAlign: 'middle' }}>{tag}<span style={{ fontFamily: CL.sans, fontSize: 12, fontWeight: 600, color: '#1E3F80' }}>{seg.who}</span></span> : tag;
-  return (
-    <span style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', fontFamily: CL.sans }}>
-      {tag}
-      <span style={{ fontSize: 13, fontWeight: 600, color: '#1E3F80' }}>{seg.who}</span>
-      <span style={{ fontSize: 13, lineHeight: 1.5, color: CL.ink6 }}>{seg.change}</span>
-    </span>
-  );
+  // The sentence being written shows only its step: the Vietnamese below says the rest.
+  if (full || !seg.who) return tag;
+  return <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 6, flexWrap: 'wrap', verticalAlign: 'middle' }}>{tag}<span style={{ fontFamily: CL.sans, fontSize: 12, fontWeight: 600, color: '#1E3F80' }}>{seg.who}</span></span>;
 }
 
 /** A sentence's chip(s): the tool it uses (essays) or the vocab items it practises (vocab mode). `hidden` shows the Vietnamese instead of the answer. */
@@ -161,9 +156,6 @@ export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel =
   const submit = () => { if (all) next(false); else { setShake(true); setTimeout(() => setShake(false), 300); } };
   const restart = () => { setCur(0); setShown([]); setLook(null); };
   const viewed = look !== null ? flat[look] : null;
-  // The word that hooks this sentence onto the previous one, and what that sentence said.
-  const prev = seg && cur > 0 && flat[cur - 1].pi === seg.pi ? flat[cur - 1] : null;
-  const hook = seg?.marks?.l && prev?.change ? { word: seg.marks.l, from: prev.change } : null;
   const card = { borderRadius: 12, border: '1px solid ' + CL.border, background: '#fff' };
   // What comes next: the rest of this paragraph; after its last sentence, the whole next paragraph.
   const upcoming = (() => {
@@ -240,7 +232,6 @@ export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel =
               <section style={{ ...card, padding: '22px 24px' }}>
                 <div style={{ marginBottom: 12 }}><SegChips seg={seg} hidden /></div>
                 <p style={{ margin: 0, fontFamily: CL.sans, fontSize: 19, fontWeight: 600, lineHeight: 1.5, color: CL.ink, textWrap: 'pretty' }}>{seg.vi}</p>
-                {hook && <p style={{ margin: '12px 0 0', fontFamily: CL.sans, fontSize: 13, lineHeight: 1.5, color: CL.ink5 }}>Nối từ câu trước bằng <b style={{ color: '#D2401B', fontWeight: 600 }}>{hook.word}</b>, tiếp ý: {hook.from}</p>}
               </section>
 
               <section className={shake ? 't-shake' : undefined} style={{ ...card, padding: '22px 24px' }}>
@@ -266,8 +257,7 @@ export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel =
                   {cur > 0 && <button type="button" className="cl-btn" onClick={() => setLook(cur - 1)} style={ghostBtn}><ClIcon name="left" size={14} />Câu trước</button>}
                   <button type="button" className="cl-btn cl-link" onClick={() => setShowAll(!showAll)} style={{ fontFamily: CL.sans, fontSize: 12, fontWeight: 600, color: CL.ink5, padding: '6px 4px' }}>{showAll ? 'Ẩn đáp án' : 'Hiện đáp án'}</button>
                   {showAll && !all && <button type="button" className="cl-btn cl-link" onClick={() => next(true)} style={{ fontFamily: CL.sans, fontSize: 12, fontWeight: 600, color: CL.ink5, padding: '6px 4px' }}>Bỏ qua câu này</button>}
-                  <span style={{ marginLeft: 'auto', fontFamily: CL.sans, fontSize: 11, color: CL.ink4 }}>Enter để nộp</span>
-                  <button type="button" className="cl-btn cl-primary" onClick={submit} style={{ height: 36, borderRadius: 8, color: '#fff', fontFamily: CL.sans, fontSize: 14, fontWeight: 500, padding: '0 14px', opacity: all ? 1 : 0.4 }}>Câu tiếp</button>
+                  <button type="button" className="cl-btn cl-primary" onClick={submit} style={{ marginLeft: 'auto', height: 36, borderRadius: 8, color: '#fff', fontFamily: CL.sans, fontSize: 14, fontWeight: 500, padding: '0 14px', opacity: all ? 1 : 0.4 }}>Câu tiếp</button>
                 </div>
               </section>
 
