@@ -1,7 +1,7 @@
 {
   "promptId": "compulsory-art-classes",
-  "source": "book",
-  "note": "The Art of Nuance, Phase 2, Ví dụ 18",
+  "source": "hocnoihocviet",
+  "note": "Viết lại theo mạch ý stakeholder, dựa trên The Art of Nuance, Phase 2, Ví dụ 18",
   "paragraphs": [
     [
       {
@@ -22,61 +22,130 @@
     [
       {
         "tool": "Mạch",
-        "mark": "art benefits young people",
-        "en": "There is little doubt that art benefits young people.",
-        "vi": "Gần như không ai nghi ngờ việc học vẽ có lợi cho người trẻ.",
-        "ctx": "Không nghi ngờ: mỹ thuật có ích cho trẻ"
+        "step": "Sự việc",
+        "who": "Người trẻ học vẽ",
+        "change": "Phát triển óc quan sát, sáng tạo, biết thể hiện cảm xúc.",
+        "mark": "young people",
+        "marks": {
+          "w": "young people",
+          "t": "observation, creativity"
+        },
+        "en": "There is little doubt that painting and drawing help young people develop observation, creativity and the ability to express their feelings.",
+        "vi": "Không thể phủ nhận rằng vẽ tranh giúp người trẻ phát triển óc quan sát, sự sáng tạo và khả năng thể hiện cảm xúc."
       },
       {
         "tool": "Mạch",
-        "mark": "develop observation, creativity",
-        "en": "Painting and drawing develop observation, creativity and the ability to express ideas and feelings, and an art lesson can also offer a welcome break from the pressure of academic subjects.",
-        "vi": "Vẽ tranh rèn khả năng quan sát, sự sáng tạo và khả năng thể hiện suy nghĩ, cảm xúc, và một giờ học vẽ cũng có thể cho học sinh được nghỉ một chút khỏi áp lực của các môn học thuật.",
-        "ctx": "Vẽ rèn quan sát, sáng tạo, biểu đạt ý tưởng"
+        "step": "Hệ quả",
+        "who": "Học sinh chịu áp lực học",
+        "change": "Giờ vẽ là lúc được nghỉ ngơi.",
+        "mark": "students under academic pressure",
+        "marks": {
+          "w": "students under academic pressure",
+          "t": "a welcome break",
+          "l": "also"
+        },
+        "en": "For students under academic pressure, an art lesson can also offer a welcome break between exams and homework.",
+        "vi": "Với học sinh chịu áp lực học hành, giờ mỹ thuật còn là lúc nghỉ ngơi dễ chịu giữa thi cử và bài tập."
       },
       {
-        "tool": "Phản biện + Scope",
-        "mark": "most significant for young children",
-        "en": "These benefits are most significant for young children, however, as primary school is when such basic skills are first formed.",
-        "vi": "Tuy vậy, những lợi ích này rõ nhất ở trẻ nhỏ, vì tiểu học mới là lúc những kỹ năng cơ bản đó bắt đầu hình thành.",
-        "ctx": "Lợi ích rõ nhất ở học sinh tiểu học"
+        "tool": "Phản biện",
+        "step": "Ngoại lệ",
+        "who": "Trẻ tiểu học",
+        "change": "Lợi ích lớn nhất ở tuổi này, khi kỹ năng mới hình thành.",
+        "mark": "primary school children",
+        "marks": {
+          "w": "primary school children",
+          "t": "first formed",
+          "l": "however"
+        },
+        "en": "These benefits, however, matter most for primary school children, because that is when such basic skills are first formed.",
+        "vi": "Tuy nhiên, những lợi ích này quan trọng nhất với trẻ tiểu học, vì đó là lúc các kỹ năng cơ bản này mới hình thành."
+      },
+      {
+        "tool": "Nối về",
+        "step": "Quay lại luận điểm",
+        "who": "Trẻ nhỏ",
+        "change": "Mỹ thuật nên bắt buộc ở những năm đầu.",
+        "mark": "young children",
+        "marks": {
+          "w": "young children",
+          "t": "a compulsory subject",
+          "l": "therefore"
+        },
+        "en": "Art therefore does the most good as a compulsory subject for young children.",
+        "vi": "Vì vậy, mỹ thuật có ích nhất khi là môn bắt buộc với trẻ nhỏ."
       }
     ],
     [
       {
-        "tool": "Scope",
-        "mark": "the situation is different",
-        "en": "By the time students reach high school, the situation is different.",
-        "vi": "Tới khi học sinh lên cấp ba thì mọi chuyện đã khác.",
-        "ctx": "Lên cấp ba thì khác"
-      },
-      {
-        "tool": "Scope",
-        "mark": "have developed clear interests",
-        "en": "Most teenagers have developed clear interests, and many already know which university course or career they intend to pursue.",
-        "vi": "Phần lớn thiếu niên đã có sở thích rõ ràng, và nhiều em đã biết mình định học ngành gì ở đại học hay theo nghề gì.",
-        "ctx": "Học sinh đã có sở thích, nhiều em biết ngành đại học"
-      },
-      {
-        "tool": "Phản biện + Scope + With/Without",
-        "mark": "they would lose nothing if it were not compulsory",
-        "en": "Those who enjoy art or are still exploring their options would be likely to choose it if it were offered as an elective, so they would lose nothing if it were not compulsory.",
-        "vi": "Những em thích vẽ hoặc còn đang tìm hướng đi thì nhiều khả năng sẽ chọn học nếu đây là môn tự chọn, nên các em không mất gì nếu môn này không bắt buộc.",
-        "ctx": "Em thích hoặc còn phân vân sẽ tự chọn mỹ thuật"
-      },
-      {
-        "tool": "Phản biện + Scope",
-        "mark": "would gain very little from being forced to attend",
-        "en": "Students with no interest in the subject, on the other hand, would gain very little from being forced to attend, since creativity cannot be developed in someone who is simply sitting through a lesson to fulfil a requirement.",
-        "vi": "Còn những em không hứng thú với môn này thì bị bắt đi học cũng gần như chẳng được gì, vì không thể rèn sự sáng tạo cho một người chỉ ngồi cho hết giờ để đủ yêu cầu.",
-        "ctx": "Em không hứng thú học được rất ít"
+        "tool": "Mạch",
+        "step": "Sự việc",
+        "who": "Học sinh cấp ba",
+        "change": "Đã có sở thích và định hướng rõ.",
+        "mark": "most teenagers",
+        "marks": {
+          "w": "most teenagers",
+          "t": "clear interests",
+          "l": "By high school"
+        },
+        "en": "By high school, most teenagers have clear interests, and many already know which course or career they intend to pursue.",
+        "vi": "Đến cấp ba, hầu hết thiếu niên đã có sở thích rõ ràng, và nhiều em đã biết mình muốn theo ngành học hay nghề nghiệp nào."
       },
       {
         "tool": "Mạch",
-        "mark": "take time away from the subjects they need",
-        "en": "For these students, compulsory art would only take time away from the subjects they need for their future plans, adding to an already heavy workload.",
-        "vi": "Với những em này, bắt buộc học vẽ chỉ lấy bớt thời gian của những môn các em cần cho dự định tương lai, làm khối lượng học vốn đã nặng lại càng nặng thêm.",
-        "ctx": "Với các em này, bắt buộc chỉ lấy mất thời gian môn cần"
+        "step": "Hệ quả",
+        "who": "Học sinh thích vẽ",
+        "change": "Vẫn chọn môn này nếu là môn tự chọn.",
+        "mark": "Students who enjoy art or are still exploring",
+        "marks": {
+          "w": "Students who enjoy art or are still exploring",
+          "t": "as an elective",
+          "l": "so"
+        },
+        "en": "Students who enjoy art or are still exploring would choose it as an elective, so they would lose nothing if it were optional.",
+        "vi": "Học sinh thích vẽ hoặc còn đang khám phá sẽ chọn nó làm môn tự chọn, nên không mất gì nếu nó không bắt buộc."
+      },
+      {
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Học sinh không hứng thú",
+        "change": "Chỉ ngồi cho đủ giờ, không sáng tạo thêm.",
+        "mark": "Students with no interest",
+        "marks": {
+          "w": "Students with no interest",
+          "t": "waiting for the bell",
+          "l": "by contrast"
+        },
+        "en": "Students with no interest, by contrast, would simply sit through lessons to meet a requirement, and creativity cannot grow in someone who is only waiting for the bell.",
+        "vi": "Ngược lại, học sinh không có hứng thú chỉ ngồi cho đủ giờ theo quy định, mà sự sáng tạo không thể lớn lên ở người chỉ chờ chuông hết giờ."
+      },
+      {
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Chính các em đó",
+        "change": "Mất giờ của các môn cần cho tương lai, thêm áp lực.",
+        "mark": "them",
+        "marks": {
+          "w": "them",
+          "t": "an already heavy workload",
+          "l": "For"
+        },
+        "en": "For them, compulsory art would only take time from the subjects they need for their future plans, adding to an already heavy workload.",
+        "vi": "Với các em, mỹ thuật bắt buộc chỉ lấy bớt thời gian của những môn cần cho kế hoạch tương lai, làm nặng thêm khối lượng học vốn đã lớn."
+      },
+      {
+        "tool": "Nối về",
+        "step": "Quay lại luận điểm",
+        "who": "Học sinh cấp ba",
+        "change": "Nên được tự chọn môn.",
+        "mark": "students",
+        "marks": {
+          "w": "students",
+          "t": "the freedom to choose",
+          "l": "At this stage"
+        },
+        "en": "At this stage, students are better served by the freedom to choose.",
+        "vi": "Ở giai đoạn này, học sinh được lợi hơn khi có quyền tự chọn."
       }
     ],
     [

@@ -1,7 +1,7 @@
 {
   "promptId": "peer-pressure",
-  "source": "book",
-  "note": "The Art of Nuance, Phase 2, Ví dụ 17",
+  "source": "hocnoihocviet",
+  "note": "Viết lại theo mạch ý stakeholder, dựa trên The Art of Nuance, Phase 2, Ví dụ 17",
   "paragraphs": [
     [
       {
@@ -22,61 +22,144 @@
     [
       {
         "tool": "Mạch",
-        "mark": "push young people in a good direction",
-        "en": "Admittedly, peer pressure can push young people in a good direction.",
-        "vi": "Phải thừa nhận là áp lực từ bạn bè có thể đẩy người trẻ đi theo hướng tốt.",
-        "ctx": "Áp lực bạn bè có thể đẩy theo hướng tốt"
+        "step": "Sự việc",
+        "who": "Thiếu niên có bạn chăm học, chơi thể thao",
+        "change": "Được thúc đẩy làm theo.",
+        "mark": "a teenager whose friends study hard or play sport",
+        "marks": {
+          "w": "a teenager whose friends study hard or play sport",
+          "t": "motivated to do the same"
+        },
+        "en": "Admittedly, a teenager whose friends study hard or play sport may be motivated to do the same.",
+        "vi": "Phải thừa nhận rằng một thiếu niên có bạn bè chăm học hay chơi thể thao có thể được thúc đẩy làm theo."
       },
       {
         "tool": "Mạch",
-        "mark": "a sense of belonging and confidence",
-        "en": "A teenager whose friends study hard or play sport regularly may be motivated to do the same, and fitting in with a group can give young people a sense of belonging and confidence.",
-        "vi": "Một bạn có bạn bè chăm học hay chơi thể thao đều đặn có thể có thêm động lực để làm theo, và việc hoà nhập được với một nhóm có thể cho người trẻ cảm giác thuộc về và sự tự tin.",
-        "ctx": "Bạn học giỏi, chơi thể thao sẽ kéo em làm theo"
+        "step": "Hệ quả",
+        "who": "Chính em đó",
+        "change": "Có cảm giác thuộc về, tự tin hơn.",
+        "mark": "the young person",
+        "marks": {
+          "w": "the young person",
+          "t": "a sense of belonging",
+          "l": "also"
+        },
+        "en": "Fitting in with such a group can also give the young person a sense of belonging and confidence.",
+        "vi": "Hoà nhập vào nhóm như vậy còn cho em cảm giác thuộc về và tự tin hơn."
       },
       {
-        "tool": "Phản biện + Scope",
-        "mark": "depend entirely on the group",
-        "en": "However, these benefits depend entirely on the group a young person happens to join.",
-        "vi": "Tuy vậy, những lợi ích này hoàn toàn phụ thuộc vào việc người trẻ tình cờ chơi với nhóm nào.",
-        "ctx": "Lợi ích phụ thuộc em gia nhập nhóm nào"
+        "tool": "Phản biện",
+        "step": "Ngoại lệ",
+        "who": "Thiếu niên vào nhóm khác",
+        "change": "Lợi ích tuỳ vào nhóm em tình cờ gia nhập.",
+        "mark": "a young person",
+        "marks": {
+          "w": "a young person",
+          "t": "happens to join",
+          "l": "However"
+        },
+        "en": "However, these benefits depend entirely on which group a young person happens to join.",
+        "vi": "Tuy nhiên, những lợi ích này hoàn toàn phụ thuộc vào nhóm mà người trẻ tình cờ gia nhập."
       },
       {
-        "tool": "Phản biện + With/Without",
-        "mark": "far from the only route to them",
-        "en": "Moreover, good habits such as studying or exercising can also be encouraged by parents, teachers and personal ambition, so peer pressure is far from the only route to them.",
-        "vi": "Hơn nữa, những thói quen tốt như học hành hay tập thể dục cũng có thể được bố mẹ, thầy cô và chính hoài bão của bản thân khuyến khích, nên áp lực từ bạn bè hoàn toàn không phải con đường duy nhất để có chúng.",
-        "ctx": "Thói quen tốt cũng đến từ cha mẹ, thầy cô"
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Thiếu niên lạc vào nhóm xấu",
+        "change": "Cùng sức ép đó kéo em đi sai hướng.",
+        "mark": "another",
+        "marks": {
+          "w": "another",
+          "t": "skip classes",
+          "l": "The same pressure"
+        },
+        "en": "The same pressure that pushes one teenager to train harder can just as easily push another to skip classes.",
+        "vi": "Cùng sức ép khiến một em tập luyện chăm hơn cũng có thể dễ dàng khiến một em khác trốn học."
+      },
+      {
+        "tool": "Nối về",
+        "step": "Quay lại luận điểm",
+        "who": "Cha mẹ, thầy cô",
+        "change": "Cũng tạo được thói quen tốt đó.",
+        "mark": "parents, teachers",
+        "marks": {
+          "w": "parents, teachers",
+          "t": "far from the only route",
+          "l": "so"
+        },
+        "en": "Good habits can be encouraged by parents, teachers and personal ambition as well, so peer pressure is far from the only route to them.",
+        "vi": "Thói quen tốt cũng có thể được khích lệ bởi cha mẹ, thầy cô và hoài bão cá nhân, nên áp lực bạn bè không phải là con đường duy nhất."
       }
     ],
     [
       {
         "tool": "Mạch",
-        "mark": "both more serious and more widespread",
-        "en": "The disadvantages, by contrast, are both more serious and more widespread.",
-        "vi": "Ngược lại, tác hại thì vừa nghiêm trọng hơn vừa phổ biến hơn.",
-        "ctx": "Mặt hại nặng và phổ biến hơn"
+        "step": "Sự việc",
+        "who": "Nhóm có hành vi có hại",
+        "change": "Hút thuốc, uống rượu, lái xe liều.",
+        "mark": "a group",
+        "marks": {
+          "w": "a group",
+          "t": "smoking, drinking or reckless driving",
+          "l": "because"
+        },
+        "en": "The disadvantages are more serious, because a group may engage in smoking, drinking or reckless driving.",
+        "vi": "Bất lợi thì nghiêm trọng hơn, vì một nhóm có thể hút thuốc, uống rượu hay lái xe liều lĩnh."
       },
       {
-        "tool": "Scope + Dài hạn",
-        "mark": "the consequences may last a lifetime",
-        "en": "When a group engages in harmful behaviour such as smoking, drinking or reckless driving, the fear of being excluded can lead a teenager to join in, and the consequences may last a lifetime, from addiction to serious injury or a criminal record.",
-        "vi": "Khi một nhóm làm những việc có hại như hút thuốc, uống rượu hay lái xe liều lĩnh, nỗi sợ bị gạt ra ngoài có thể khiến một bạn trẻ nhập cuộc, và hậu quả có thể kéo dài cả đời, từ nghiện ngập tới chấn thương nặng hay tiền án.",
-        "ctx": "Nhóm hút thuốc, uống rượu, lái ẩu: sợ bị loại nên làm theo"
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Thiếu niên trong nhóm",
+        "change": "Sợ bị gạt ra nên làm theo.",
+        "mark": "a teenager in that group",
+        "marks": {
+          "w": "a teenager in that group",
+          "t": "join in",
+          "l": "Afraid of being excluded"
+        },
+        "en": "Afraid of being excluded, a teenager in that group may join in.",
+        "vi": "Vì sợ bị gạt ra ngoài, một thiếu niên trong nhóm đó có thể làm theo."
       },
       {
-        "tool": "Scope",
-        "mark": "even when the group itself is harmless",
-        "en": "More fundamentally, peer pressure harms young people even when the group itself is harmless.",
-        "vi": "Quan trọng hơn, áp lực từ bạn bè gây hại cho người trẻ ngay cả khi bản thân nhóm bạn đó vô hại.",
-        "ctx": "Hại cả khi nhóm vô hại"
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Chính em đó",
+        "change": "Hậu quả cả đời: nghiện, chấn thương, tiền án.",
+        "mark": "That teenager",
+        "marks": {
+          "w": "That teenager",
+          "t": "last a lifetime",
+          "l": "then"
+        },
+        "en": "That teenager may then face consequences that last a lifetime, from addiction to serious injury or a criminal record.",
+        "vi": "Khi đó em có thể chịu hậu quả kéo dài cả đời, từ nghiện ngập đến chấn thương nặng hay tiền án."
       },
       {
-        "tool": "Mạch + Scope",
-        "mark": "suppress their own opinions and preferences",
-        "en": "Constantly following others teaches teenagers to suppress their own opinions and preferences, at the very age when they should be discovering who they are and learning to make independent decisions.",
-        "vi": "Lúc nào cũng làm theo người khác sẽ dạy thanh thiếu niên giấu đi ý kiến và sở thích của mình, đúng vào độ tuổi mà các em lẽ ra phải đang tìm hiểu mình là ai và học cách tự quyết định.",
-        "ctx": "Làm theo mãi dập tắt ý kiến, sở thích riêng"
+        "tool": "Phản biện",
+        "step": "Ngoại lệ",
+        "who": "Thiếu niên trong nhóm vô hại",
+        "change": "Vẫn quen chạy theo người khác, giấu ý kiến mình.",
+        "mark": "teenagers",
+        "marks": {
+          "w": "teenagers",
+          "t": "suppress their own opinions",
+          "l": "More fundamentally"
+        },
+        "en": "More fundamentally, even a harmless group teaches teenagers to follow others and suppress their own opinions.",
+        "vi": "Sâu xa hơn, ngay cả một nhóm vô hại cũng dạy thiếu niên chạy theo người khác và giấu đi ý kiến của mình."
+      },
+      {
+        "tool": "Nối về",
+        "step": "Quay lại luận điểm",
+        "who": "Thiếu niên",
+        "change": "Mất đúng lúc cần học tự quyết định.",
+        "mark": "they",
+        "marks": {
+          "w": "they",
+          "t": "independent decisions",
+          "l": "This happens"
+        },
+        "en": "This happens at the very age when they should be learning to make independent decisions.",
+        "vi": "Điều này xảy ra đúng ở độ tuổi các em cần học cách tự đưa ra quyết định."
       }
     ],
     [

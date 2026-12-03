@@ -1,7 +1,7 @@
 {
   "promptId": "working-in-old-age",
-  "source": "book",
-  "note": "The Art of Nuance, Phase 2, Ví dụ 20",
+  "source": "hocnoihocviet",
+  "note": "Viết lại theo mạch ý stakeholder, dựa trên The Art of Nuance, Phase 2, Ví dụ 20",
   "paragraphs": [
     [
       {
@@ -22,84 +22,146 @@
     [
       {
         "tool": "Mạch",
-        "mark": "The greatest benefit is to older people themselves",
-        "en": "The greatest benefit is to older people themselves.",
-        "vi": "Người được lợi nhiều nhất là chính người lớn tuổi.",
-        "ctx": "Lợi nhất cho chính người lớn tuổi"
+        "step": "Sự việc",
+        "who": "Người lớn tuổi đi làm",
+        "change": "Có nếp sinh hoạt, đồng nghiệp, cảm giác có ích.",
+        "mark": "older people themselves",
+        "marks": {
+          "w": "older people themselves",
+          "t": "a sense of being useful",
+          "l": "as"
+        },
+        "en": "The greatest benefit is to older people themselves, as work gives them a daily routine, colleagues and a sense of being useful.",
+        "vi": "Lợi ích lớn nhất thuộc về chính người lớn tuổi, vì công việc cho họ nếp sinh hoạt hằng ngày, đồng nghiệp và cảm giác mình có ích."
       },
       {
         "tool": "Mạch",
-        "mark": "stay mentally sharp and emotionally healthy",
-        "en": "Work provides a daily routine, regular contact with colleagues and a sense of being useful, all of which help people stay mentally sharp and emotionally healthy.",
-        "vi": "Công việc cho họ nhịp sống mỗi ngày, được gặp đồng nghiệp thường xuyên và cảm giác mình có ích, và tất cả những điều đó giúp họ giữ đầu óc minh mẫn và tinh thần khoẻ mạnh.",
-        "ctx": "Việc cho nếp sống, tiếp xúc đồng nghiệp, cảm giác có ích"
+        "step": "Hệ quả",
+        "who": "Chính họ",
+        "change": "Đầu óc minh mẫn, tinh thần khoẻ.",
+        "mark": "them",
+        "marks": {
+          "w": "them",
+          "t": "mentally sharp",
+          "l": "This keeps"
+        },
+        "en": "This keeps them mentally sharp and emotionally healthy.",
+        "vi": "Điều này giúp họ minh mẫn và khoẻ về tinh thần."
       },
       {
         "tool": "Mạch",
-        "mark": "remain financially independent",
-        "en": "An additional income also allows older people to remain financially independent rather than relying on a pension or on their children.",
-        "vi": "Có thêm thu nhập cũng giúp người lớn tuổi tự chủ về tiền bạc, thay vì phải dựa vào lương hưu hay con cái.",
-        "ctx": "Thu nhập thêm giúp độc lập tài chính, không phụ thuộc con"
+        "step": "Hệ quả",
+        "who": "Con cái họ",
+        "change": "Không phải chu cấp vì bố mẹ tự lo tài chính.",
+        "mark": "their children",
+        "marks": {
+          "w": "their children",
+          "t": "financially independent",
+          "l": "rather than"
+        },
+        "en": "Their income also lets them stay financially independent rather than relying on their children.",
+        "vi": "Thu nhập còn giúp họ tự lập tài chính thay vì phải dựa vào con cái."
       },
       {
-        "tool": "Dài hạn",
-        "mark": "less attractive in practice than in theory",
-        "en": "By contrast, full retirement is often less attractive in practice than in theory.",
-        "vi": "Ngược lại, nghỉ hưu hẳn thường không hấp dẫn như người ta nghĩ.",
-        "ctx": "Nghỉ hẳn thực tế kém hấp dẫn hơn lý thuyết"
-      },
-      {
-        "tool": "Dài hạn",
-        "mark": "eventually return to some form of work",
-        "en": "After the first few months of freedom, many retirees begin to feel bored and isolated, and a considerable number eventually return to some form of work.",
-        "vi": "Sau vài tháng đầu được tự do, nhiều người về hưu bắt đầu thấy buồn chán và cô đơn, và không ít người cuối cùng lại quay về làm một công việc nào đó.",
-        "ctx": "Sau vài tháng, người nghỉ hưu chán và cô đơn"
+        "tool": "Phản biện",
+        "step": "Ngoại lệ",
+        "who": "Người nghỉ hưu hẳn",
+        "change": "Sau vài tháng thấy chán, cô đơn.",
+        "mark": "many retirees",
+        "marks": {
+          "w": "many retirees",
+          "t": "bored and isolated",
+          "l": "by contrast"
+        },
+        "en": "Full retirement, by contrast, often disappoints, as many retirees feel bored and isolated after the first few months.",
+        "vi": "Ngược lại, nghỉ hưu hẳn thường gây thất vọng, vì nhiều người về hưu thấy chán và cô đơn sau vài tháng đầu."
       }
     ],
     [
       {
         "tool": "Mạch",
-        "mark": "Society also gains",
-        "en": "Society also gains when experienced workers stay on.",
-        "vi": "Xã hội cũng được lợi khi những người lao động nhiều kinh nghiệm ở lại làm việc.",
-        "ctx": "Xã hội cũng được lợi khi người giàu kinh nghiệm ở lại"
+        "step": "Sự việc",
+        "who": "Người làm nghề hàng chục năm",
+        "change": "Có kiến thức khó thay thế.",
+        "mark": "people who have spent decades in a profession",
+        "marks": {
+          "w": "people who have spent decades in a profession",
+          "t": "hard to replace",
+          "l": "because"
+        },
+        "en": "Society also gains, because people who have spent decades in a profession hold knowledge that is hard to replace.",
+        "vi": "Xã hội cũng được lợi, vì những người làm một nghề hàng chục năm có kiến thức khó thay thế."
       },
       {
         "tool": "Mạch",
-        "mark": "they can pass it on to younger colleagues",
-        "en": "People who have spent decades in a profession possess knowledge that cannot easily be replaced, and they can pass it on to younger colleagues.",
-        "vi": "Những người đã làm một nghề vài chục năm có những hiểu biết khó thay thế, và họ có thể truyền lại cho đồng nghiệp trẻ.",
-        "ctx": "Hàng chục năm nghề tích tri thức khó thay thế"
+        "step": "Hệ quả",
+        "who": "Đồng nghiệp trẻ",
+        "change": "Được truyền lại kinh nghiệm.",
+        "mark": "younger colleagues",
+        "marks": {
+          "w": "younger colleagues",
+          "t": "pass it on",
+          "l": "By staying on"
+        },
+        "en": "By staying on, they can pass it on to younger colleagues.",
+        "vi": "Khi ở lại làm việc, họ có thể truyền lại cho đồng nghiệp trẻ."
       },
       {
-        "tool": "Quy mô",
-        "mark": "In countries with ageing populations",
-        "en": "In countries with ageing populations, where many industries already face labour shortages, older workers help to fill gaps that might otherwise remain empty.",
-        "vi": "Ở những nước dân số đang già đi, nơi nhiều ngành đã thiếu người làm, người lao động lớn tuổi giúp lấp những chỗ trống mà nếu không có họ thì có thể vẫn bỏ trống.",
-        "ctx": "Nước già hoá, ngành thiếu lao động cần họ"
+        "tool": "Nối về",
+        "step": "Quay lại luận điểm",
+        "who": "Các ngành thiếu lao động",
+        "change": "Có người lấp chỗ trống.",
+        "mark": "many industries",
+        "marks": {
+          "w": "many industries",
+          "t": "fill gaps",
+          "l": "In ageing countries"
+        },
+        "en": "In ageing countries, where many industries already lack workers, they help to fill gaps that might otherwise stay empty.",
+        "vi": "Ở những nước dân số già, nơi nhiều ngành đã thiếu lao động, họ giúp lấp những chỗ trống lẽ ra bỏ không."
       }
     ],
     [
       {
-        "tool": "Scope",
-        "mark": "not every job suits an older person",
-        "en": "Admittedly, not every job suits an older person, and some people may be worn out by physically demanding work.",
-        "vi": "Phải thừa nhận rằng không phải công việc nào cũng hợp với người lớn tuổi, và có người có thể kiệt sức vì việc chân tay nặng nhọc.",
-        "ctx": "Không phải việc nào cũng hợp người lớn tuổi"
+        "tool": "Phản biện",
+        "step": "Ngoại lệ",
+        "who": "Người làm việc nặng",
+        "change": "Có thể kiệt sức vì việc nặng.",
+        "mark": "an older person",
+        "marks": {
+          "w": "an older person",
+          "t": "physically demanding work"
+        },
+        "en": "Admittedly, not every job suits an older person, and some may be worn out by physically demanding work.",
+        "vi": "Phải thừa nhận rằng không phải công việc nào cũng hợp với người lớn tuổi, và một số người có thể kiệt sức vì việc nặng."
       },
       {
-        "tool": "Phản biện + Dài hạn",
-        "mark": "move into lighter or part-time roles",
-        "en": "In such cases, however, the answer is usually to move into lighter or part-time roles rather than to stop working altogether.",
-        "vi": "Tuy nhiên, trong những trường hợp đó, cách giải quyết thường là chuyển sang việc nhẹ hơn hoặc làm bán thời gian, chứ không phải nghỉ hẳn.",
-        "ctx": "Với họ, chuyển sang việc nhẹ, bán thời gian"
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Chính họ",
+        "change": "Chuyển sang việc nhẹ hoặc bán thời gian chứ không nghỉ hẳn.",
+        "mark": "them",
+        "marks": {
+          "w": "them",
+          "t": "lighter or part-time roles",
+          "l": "rather than"
+        },
+        "en": "For them, the answer is usually to move into lighter or part-time roles rather than stop working altogether.",
+        "vi": "Với họ, giải pháp thường là chuyển sang việc nhẹ hơn hoặc bán thời gian thay vì nghỉ hẳn."
       },
       {
-        "tool": "Phản biện + With/Without",
-        "mark": "cannot simply step into a position",
-        "en": "It is also sometimes argued that older employees take jobs from the young, but this concern is often exaggerated, since a young graduate cannot simply step into a position that requires decades of experience.",
-        "vi": "Cũng có ý kiến cho rằng người lao động lớn tuổi giành việc của người trẻ, nhưng nỗi lo này thường bị phóng đại, vì một người mới ra trường không thể cứ thế đảm nhận một vị trí đòi hỏi kinh nghiệm hàng chục năm.",
-        "ctx": "Nói người già giành việc của người trẻ là chưa đúng"
+        "tool": "Phản biện",
+        "step": "Ngoại lệ",
+        "who": "Sinh viên mới ra trường",
+        "change": "Không thể thay vào vị trí cần hàng chục năm kinh nghiệm.",
+        "mark": "a new graduate",
+        "marks": {
+          "w": "a new graduate",
+          "t": "decades of experience",
+          "l": "since"
+        },
+        "en": "The worry that older workers take jobs from the young is also exaggerated, since a new graduate cannot step into a role that requires decades of experience.",
+        "vi": "Nỗi lo người lớn tuổi lấy việc của người trẻ cũng bị thổi phồng, vì một sinh viên mới ra trường không thể thay vào vị trí cần hàng chục năm kinh nghiệm."
       }
     ],
     [

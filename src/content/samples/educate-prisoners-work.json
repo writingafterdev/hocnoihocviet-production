@@ -1,7 +1,7 @@
 {
   "promptId": "educate-prisoners-work",
-  "source": "book",
-  "note": "The Art of Nuance, Phase 2, Ví dụ 11",
+  "source": "hocnoihocviet",
+  "note": "Viết lại theo mạch ý stakeholder, dựa trên The Art of Nuance, Phase 2, Ví dụ 11",
   "paragraphs": [
     [
       {
@@ -21,76 +21,131 @@
     ],
     [
       {
-        "tool": "Scope",
-        "mark": "more effective than any alternative",
-        "en": "For people who have already served a prison sentence, education and vocational training are more effective than any alternative.",
-        "vi": "Với những người đã từng ngồi tù, giáo dục và dạy nghề hiệu quả hơn bất kỳ cách nào khác.",
-        "ctx": "Người đã ở tù: giáo dục, dạy nghề hiệu quả nhất"
+        "tool": "Mạch",
+        "step": "Sự việc",
+        "who": "Người mãn hạn tù",
+        "change": "Thiếu kỹ năng, có tiền án nên khó xin việc.",
+        "mark": "Many former prisoners",
+        "marks": {
+          "w": "Many former prisoners",
+          "t": "lack of skills and their criminal records"
+        },
+        "en": "Many former prisoners return to crime because their lack of skills and their criminal records make legitimate work hard to find.",
+        "vi": "Nhiều người mãn hạn tù quay lại phạm tội vì thiếu kỹ năng và có tiền án khiến họ khó tìm được việc làm chính đáng."
       },
       {
         "tool": "Mạch",
-        "mark": "no other way to support themselves",
-        "en": "Many former prisoners return to crime simply because they have no other way to support themselves, as their lack of skills and their criminal records make legitimate work hard to find.",
-        "vi": "Nhiều người từng ở tù quay lại con đường phạm tội chỉ vì họ không còn cách nào khác để tự nuôi sống mình, khi việc thiếu kỹ năng và có tiền án khiến họ khó tìm được một công việc hợp pháp.",
-        "ctx": "Nhiều người tái phạm vì không có cách kiếm sống khác"
+        "step": "Hệ quả",
+        "who": "Phạm nhân được học nghề",
+        "change": "Có nghề kiếm sống, không cần trộm cắp.",
+        "mark": "A prisoner who trains as a mechanic or an electrician",
+        "marks": {
+          "w": "A prisoner who trains as a mechanic or an electrician",
+          "t": "no longer needs to steal",
+          "l": "by contrast"
+        },
+        "en": "A prisoner who trains as a mechanic or an electrician, by contrast, leaves with a way to earn a living and no longer needs to steal to survive.",
+        "vi": "Ngược lại, một phạm nhân học nghề thợ máy hay thợ điện ra tù với một cách kiếm sống và không cần trộm cắp để tồn tại nữa."
+      },
+      {
+        "tool": "Phản biện",
+        "step": "Ngoại lệ",
+        "who": "Người bị án dài hơn",
+        "change": "Ra tù già hơn, vẫn không nghề, quen giới tội phạm hơn.",
+        "mark": "prisoners released after many years",
+        "marks": {
+          "w": "prisoners released after many years",
+          "t": "more connected to criminal networks",
+          "l": "since"
+        },
+        "en": "Longer sentences only delay the problem, since prisoners released after many years are older, still unskilled and often more connected to criminal networks.",
+        "vi": "Án dài hơn chỉ trì hoãn vấn đề, vì người ra tù sau nhiều năm đã lớn tuổi hơn, vẫn không có nghề và thường quen biết giới tội phạm nhiều hơn."
       },
       {
         "tool": "Mạch",
-        "mark": "no longer needs to steal to survive",
-        "en": "Training addresses this directly: a former prisoner who can work as a mechanic or an electrician no longer needs to steal to survive.",
-        "vi": "Dạy nghề giải quyết thẳng vấn đề này: một người từng ở tù mà làm được thợ máy hay thợ điện thì không còn phải trộm cắp để sống.",
-        "ctx": "Có nghề thợ máy, thợ điện thì có lối sống hợp pháp"
+        "step": "Hệ quả",
+        "who": "Chủ doanh nghiệp",
+        "change": "Cần được khuyến khích thuê người từng phạm tội.",
+        "mark": "employers",
+        "marks": {
+          "w": "employers",
+          "t": "hire former offenders",
+          "l": "however"
+        },
+        "en": "Training works best, however, when employers are also encouraged to hire former offenders, since many businesses are reluctant to do so.",
+        "vi": "Tuy nhiên, học nghề hiệu quả nhất khi chủ doanh nghiệp cũng được khuyến khích thuê người từng phạm tội, vì nhiều nơi còn e ngại."
       },
       {
-        "tool": "Phản biện + Dài hạn",
-        "mark": "only delays the problem",
-        "en": "By contrast, the popular alternative of imposing longer sentences only delays the problem.",
-        "vi": "Ngược lại, cách phổ biến là tăng án tù chỉ trì hoãn vấn đề mà thôi.",
-        "ctx": "Án dài hơn chỉ trì hoãn vấn đề"
-      },
-      {
-        "tool": "Phản biện + Dài hạn",
-        "mark": "more, not less, likely to reoffend",
-        "en": "Prisoners released after many years are older, still unskilled and often more connected to criminal networks than before, which makes them more, not less, likely to reoffend.",
-        "vi": "Những tù nhân ra tù sau nhiều năm thì đã lớn tuổi hơn, vẫn không có nghề, và thường còn dính líu tới các đường dây tội phạm nhiều hơn trước, nên họ lại càng dễ tái phạm chứ không phải ít đi.",
-        "ctx": "Ra tù sau nhiều năm: già, vẫn không nghề, thêm quan hệ tội phạm"
-      },
-      {
-        "tool": "Khả thi",
-        "mark": "encourage employers to hire former offenders",
-        "en": "That said, training works best when it is combined with programmes that encourage employers to hire former offenders, since many businesses are reluctant to do so.",
-        "vi": "Dù vậy, dạy nghề sẽ hiệu quả nhất khi đi kèm với các chương trình khuyến khích chủ doanh nghiệp tuyển người có tiền án, vì nhiều doanh nghiệp còn ngại làm vậy.",
-        "ctx": "Cần kèm chương trình khuyến khích nhà tuyển dụng nhận"
+        "tool": "Nối về",
+        "step": "Quay lại luận điểm",
+        "who": "Người mãn hạn tù",
+        "change": "Học nghề là cách tốt nhất chống tái phạm.",
+        "mark": "this group",
+        "marks": {
+          "w": "this group",
+          "t": "prevent reoffending",
+          "l": "For"
+        },
+        "en": "For this group, education is the most effective way to prevent reoffending.",
+        "vi": "Với nhóm này, giáo dục là cách hiệu quả nhất để ngăn tái phạm."
       }
     ],
     [
       {
-        "tool": "Phản biện + Scope",
-        "mark": "only reach people who are already in prison",
-        "en": "However, education in prison can only reach people who are already in prison.",
-        "vi": "Tuy nhiên, giáo dục trong tù chỉ đến được với những người đã ở trong tù.",
-        "ctx": "Giáo dục chỉ chạm tới người đang trong tù"
-      },
-      {
-        "tool": "Scope",
-        "mark": "people with no previous convictions",
-        "en": "It does nothing to stop someone from committing a crime for the first time, and a considerable proportion of crime is committed by people with no previous convictions.",
-        "vi": "Nó không giúp gì trong việc ngăn một người phạm tội lần đầu, trong khi một phần đáng kể các vụ phạm tội là do những người chưa từng có tiền án gây ra.",
-        "ctx": "Không ngăn được người phạm tội lần đầu"
+        "tool": "Mạch",
+        "step": "Sự việc",
+        "who": "Người phạm tội lần đầu",
+        "change": "Giáo dục trong tù không với tới họ.",
+        "mark": "a first-time offender",
+        "marks": {
+          "w": "a first-time offender",
+          "t": "no previous convictions",
+          "l": "However"
+        },
+        "en": "However, education in prison does nothing to stop a first-time offender, and a considerable share of crime is committed by people with no previous convictions.",
+        "vi": "Tuy nhiên, giáo dục trong tù không ngăn được người phạm tội lần đầu, mà một phần đáng kể tội phạm do những người chưa có tiền án gây ra."
       },
       {
         "tool": "Mạch",
-        "mark": "a visible police presence is far more effective",
-        "en": "For this group, a visible police presence is far more effective, because it raises the risk of being caught before an offence takes place.",
-        "vi": "Với nhóm này, việc có cảnh sát hiện diện rõ ràng hiệu quả hơn nhiều, vì nó làm tăng nguy cơ bị bắt ngay trước khi hành vi phạm tội xảy ra.",
-        "ctx": "Với nhóm này, cảnh sát hiện diện hiệu quả hơn"
+        "step": "Hệ quả",
+        "who": "Người đang tính phạm tội",
+        "change": "Thấy cảnh sát nên sợ bị bắt.",
+        "mark": "someone considering a crime",
+        "marks": {
+          "w": "someone considering a crime",
+          "t": "being caught",
+          "l": "For"
+        },
+        "en": "For someone considering a crime, a visible police presence raises the risk of being caught before the offence takes place.",
+        "vi": "Với người đang tính phạm tội, cảnh sát hiện diện rõ ràng làm tăng nguy cơ bị bắt trước khi kịp ra tay."
       },
       {
-        "tool": "With/Without",
-        "mark": "the overall crime rate might not fall at all",
-        "en": "If funding were shifted from policing to prison education, first-time offenders would face fewer obstacles, and the overall crime rate might not fall at all.",
-        "vi": "Nếu chuyển tiền từ lực lượng cảnh sát sang giáo dục trong tù, những người phạm tội lần đầu sẽ gặp ít trở ngại hơn, và tỷ lệ tội phạm nói chung có thể chẳng giảm chút nào.",
-        "ctx": "Chuyển tiền từ cảnh sát sang giáo dục tù thì kẻ phạm lần đầu dễ hơn"
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Người phạm tội lần đầu",
+        "change": "Bớt tiền cho cảnh sát thì họ ít trở ngại hơn.",
+        "mark": "first-time offenders",
+        "marks": {
+          "w": "first-time offenders",
+          "t": "fewer obstacles",
+          "l": "If"
+        },
+        "en": "If funding were moved from policing to prison education, first-time offenders would face fewer obstacles.",
+        "vi": "Nếu chuyển kinh phí từ cảnh sát sang giáo dục trong tù, người phạm tội lần đầu sẽ gặp ít trở ngại hơn."
+      },
+      {
+        "tool": "Nối về",
+        "step": "Quay lại luận điểm",
+        "who": "Cả xã hội",
+        "change": "Tỷ lệ tội phạm chung có thể không giảm.",
+        "mark": "the overall crime rate",
+        "marks": {
+          "w": "the overall crime rate",
+          "t": "might not fall at all",
+          "l": "As a result"
+        },
+        "en": "As a result, the overall crime rate might not fall at all.",
+        "vi": "Kết quả là tỷ lệ tội phạm chung có thể không giảm chút nào."
       }
     ],
     [

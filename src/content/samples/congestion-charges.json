@@ -1,7 +1,7 @@
 {
   "promptId": "congestion-charges",
-  "source": "book",
-  "note": "The Art of Nuance, Phase 2, Ví dụ 3",
+  "source": "hocnoihocviet",
+  "note": "Viết lại theo mạch ý stakeholder, dựa trên The Art of Nuance, Phase 2, Ví dụ 3",
   "paragraphs": [
     [
       {
@@ -22,82 +22,130 @@
     [
       {
         "tool": "Mạch",
-        "mark": "the financial burden they place on drivers",
-        "en": "The main drawback of congestion charges is the financial burden they place on drivers.",
-        "vi": "Bất lợi chính của phí chống ùn tắc là gánh nặng tài chính mà nó đặt lên người lái xe.",
-        "ctx": "Nhược điểm chính: gánh nặng tài chính cho tài xế"
+        "step": "Sự việc",
+        "who": "Người lái xe",
+        "change": "Mất thêm một khoản phí.",
+        "mark": "drivers",
+        "marks": {
+          "w": "drivers",
+          "t": "the extra cost"
+        },
+        "en": "The main drawback of congestion charges is the extra cost they place on drivers.",
+        "vi": "Nhược điểm chính của phí tắc đường là khoản chi phí thêm đặt lên người lái xe."
       },
       {
-        "tool": "Scope",
-        "mark": "no practical alternative to using a car",
-        "en": "This is particularly true for people who have no practical alternative to using a car, such as those whose workplaces are poorly connected by public transport or whose working hours are inflexible.",
-        "vi": "Điều này càng đúng với những người thực sự không có cách nào khác ngoài đi ô tô, chẳng hạn người làm ở nơi giao thông công cộng khó tới, hoặc có giờ làm không linh hoạt.",
-        "ctx": "Nặng nhất với người không có phương án khác ngoài xe"
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Người không có lựa chọn khác",
+        "change": "Vẫn phải lái xe, chỉ trả thêm tiền.",
+        "mark": "Commuters whose workplaces are poorly served by public transport",
+        "marks": {
+          "w": "Commuters whose workplaces are poorly served by public transport",
+          "t": "simply pay more",
+          "l": "so"
+        },
+        "en": "Commuters whose workplaces are poorly served by public transport, or whose hours are inflexible, cannot change how they travel, so they simply pay more.",
+        "vi": "Những người đi làm có chỗ làm ít tuyến công cộng, hoặc giờ làm không linh hoạt, không thể đổi cách đi lại, nên họ chỉ đơn giản là trả nhiều tiền hơn."
       },
       {
-        "tool": "Scope",
-        "mark": "it simply increases what they pay",
-        "en": "For these commuters, the charge does not change how they travel; it simply increases what they pay.",
-        "vi": "Với những người này, khoản phí không làm họ đổi cách đi lại; nó chỉ khiến họ phải trả nhiều tiền hơn.",
-        "ctx": "Với họ phí không đổi cách đi, chỉ tăng chi phí đi làm"
+        "tool": "Phản biện",
+        "step": "Ngoại lệ",
+        "who": "Chính những người lái xe đó",
+        "change": "Không có phí thì vẫn mất giờ và xăng vì kẹt xe.",
+        "mark": "these drivers",
+        "marks": {
+          "w": "these drivers",
+          "t": "time and fuel",
+          "l": "However"
+        },
+        "en": "However, without the charge, these drivers already lose considerable time and fuel sitting in slow traffic.",
+        "vi": "Tuy nhiên, nếu không có phí, chính những người lái xe này vốn đã mất nhiều thời gian và xăng khi ngồi trong dòng xe chậm."
       },
       {
-        "tool": "Phản biện + With/Without",
-        "mark": "compared with the situation without the charge",
-        "en": "However, this cost should be compared with the situation without the charge.",
-        "vi": "Tuy nhiên, khoản chi này cần được so với trường hợp không thu phí.",
-        "ctx": "Nhưng cần so với tình huống không có phí"
-      },
-      {
-        "tool": "Phản biện + With/Without",
-        "mark": "already lose considerable time and fuel",
-        "en": "When roads remain heavily congested, drivers already lose considerable time and fuel sitting in slow-moving traffic.",
-        "vi": "Khi đường vẫn kẹt nặng, người lái xe vốn đã mất khá nhiều thời gian và xăng khi ngồi trong dòng xe nhích từng chút.",
-        "ctx": "Đường vẫn kẹt thì tài xế đã mất thời gian và xăng"
-      },
-      {
-        "tool": "Nối về",
-        "mark": "benefit from faster and more predictable journeys",
-        "en": "If the charge encourages even some commuters to switch to other forms of transport, the roads become less crowded, and those who still need to drive benefit from faster and more predictable journeys.",
-        "vi": "Nếu khoản phí khiến dù chỉ một số người chuyển sang phương tiện khác, đường sẽ bớt đông, và những người vẫn phải lái xe cũng được lợi vì đi nhanh hơn và dễ đoán giờ tới hơn.",
-        "ctx": "Nếu phí khiến một phần chuyển sang phương tiện khác, cả nhóm lợi"
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Người vẫn phải lái xe",
+        "change": "Một số người đổi phương tiện nên đường thoáng, đi nhanh hơn.",
+        "mark": "those who still need to drive",
+        "marks": {
+          "w": "those who still need to drive",
+          "t": "faster and more predictable journeys",
+          "l": "If"
+        },
+        "en": "If the charge persuades even some commuters to switch, those who still need to drive enjoy faster and more predictable journeys.",
+        "vi": "Nếu khoản phí khiến dù chỉ một số người đổi phương tiện, những người vẫn phải lái xe sẽ đi nhanh hơn và dễ đoán giờ hơn."
       }
     ],
     [
       {
         "tool": "Mạch",
-        "mark": "extend to the whole city",
-        "en": "The advantages, by contrast, extend to the whole city.",
-        "vi": "Ngược lại, các lợi ích thì lan ra cả thành phố.",
-        "ctx": "Lợi ích lan ra cả thành phố"
+        "step": "Sự việc",
+        "who": "Một phần người đi làm",
+        "change": "Để xe ở nhà.",
+        "mark": "a proportion of commuters",
+        "marks": {
+          "w": "a proportion of commuters",
+          "t": "leave their cars at home",
+          "l": "by contrast"
+        },
+        "en": "The advantages, by contrast, reach the whole city, because a proportion of commuters leave their cars at home.",
+        "vi": "Ngược lại, lợi ích lan ra cả thành phố, vì một phần người đi làm để xe ở nhà."
       },
       {
         "tool": "Mạch",
-        "mark": "reduces congestion for everyone who uses it",
-        "en": "When a proportion of commuters leave their cars at home, the number of vehicles on the road falls, which reduces congestion for everyone who uses it, including bus passengers and delivery drivers.",
-        "vi": "Khi một phần người đi làm để xe ở nhà, số xe trên đường giảm, nên mọi người dùng đường đều bớt kẹt, kể cả hành khách đi xe buýt và tài xế giao hàng.",
-        "ctx": "Một phần bỏ xe ở nhà, đường thông thoáng hơn"
+        "step": "Hệ quả",
+        "who": "Hành khách xe buýt, tài xế giao hàng",
+        "change": "Đường bớt xe, đi nhanh hơn.",
+        "mark": "bus passengers and delivery drivers",
+        "marks": {
+          "w": "bus passengers and delivery drivers",
+          "t": "move more quickly",
+          "l": "With fewer vehicles on the road"
+        },
+        "en": "With fewer vehicles on the road, bus passengers and delivery drivers also move more quickly through the centre.",
+        "vi": "Khi đường bớt xe, hành khách xe buýt và tài xế giao hàng cũng di chuyển nhanh hơn qua trung tâm."
       },
       {
         "tool": "Mạch",
-        "mark": "cleaner air for residents who may never drive at all",
-        "en": "Fewer vehicles also means less fuel being burned in the city centre, leading to cleaner air for residents who may never drive at all.",
-        "vi": "Ít xe hơn cũng có nghĩa là ít nhiên liệu bị đốt ở trung tâm thành phố hơn, nên không khí sạch hơn cho cả những cư dân có thể chẳng bao giờ lái xe.",
-        "ctx": "Ít xe đốt xăng ở trung tâm, không khí sạch hơn"
+        "step": "Hệ quả",
+        "who": "Cư dân không lái xe",
+        "change": "Được hít không khí sạch hơn.",
+        "mark": "residents who may never drive at all",
+        "marks": {
+          "w": "residents who may never drive at all",
+          "t": "cleaner air",
+          "l": "also"
+        },
+        "en": "Less fuel burned in the centre also means cleaner air for residents who may never drive at all.",
+        "vi": "Ít nhiên liệu bị đốt ở trung tâm hơn cũng có nghĩa là không khí sạch hơn cho những cư dân có thể chẳng bao giờ lái xe."
       },
       {
-        "tool": "Scope + Quy mô",
-        "mark": "depend on alternatives being available",
-        "en": "These benefits, however, depend on alternatives being available.",
-        "vi": "Tuy vậy, những lợi ích này phụ thuộc vào việc có sẵn phương án đi lại khác hay không.",
-        "ctx": "Lợi ích còn cần có phương án thay thế"
+        "tool": "Phản biện",
+        "step": "Ngoại lệ",
+        "who": "Người không có phương tiện thay thế",
+        "change": "Giao thông công cộng kém thì ít người đổi được.",
+        "mark": "fewer people",
+        "marks": {
+          "w": "fewer people",
+          "t": "limited or overcrowded",
+          "l": "however"
+        },
+        "en": "These benefits, however, depend on alternatives: if public transport is limited or overcrowded, fewer people can change their behaviour.",
+        "vi": "Tuy nhiên, những lợi ích này phụ thuộc vào phương tiện thay thế: nếu giao thông công cộng ít hoặc quá tải, sẽ ít người thay đổi được thói quen."
       },
       {
-        "tool": "Scope + Quy mô",
-        "mark": "If public transport is limited or overcrowded",
-        "en": "If public transport is limited or overcrowded, fewer people will be able to change their behaviour, and the policy will do less to reduce traffic.",
-        "vi": "Nếu giao thông công cộng còn hạn chế hoặc quá tải, sẽ ít người đổi được cách đi lại hơn, và chính sách sẽ giảm được ít xe hơn.",
-        "ctx": "Giao thông công cộng thiếu, quá tải thì người dân khó đổi"
+        "tool": "Nối về",
+        "step": "Quay lại luận điểm",
+        "who": "Cả thành phố",
+        "change": "Có phương tiện thay thế thì lợi lớn hơn thiệt.",
+        "mark": "the city as a whole",
+        "marks": {
+          "w": "the city as a whole",
+          "t": "far more than individual drivers lose",
+          "l": "then"
+        },
+        "en": "Where good alternatives exist, then, the city as a whole gains far more than individual drivers lose.",
+        "vi": "Vậy là ở nơi có phương tiện thay thế tốt, cả thành phố được lợi nhiều hơn hẳn những gì từng người lái xe mất."
       }
     ],
     [

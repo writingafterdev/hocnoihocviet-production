@@ -1,7 +1,7 @@
 {
   "promptId": "maternity-leave",
-  "source": "book",
-  "note": "The Art of Nuance, Phase 2, Ví dụ 2",
+  "source": "hocnoihocviet",
+  "note": "Viết lại theo mạch ý stakeholder, dựa trên The Art of Nuance, Phase 2, Ví dụ 2",
   "paragraphs": [
     [
       {
@@ -22,89 +22,130 @@
     [
       {
         "tool": "Mạch",
-        "mark": "the burden it may place on employers",
-        "en": "One disadvantage of maternity leave is the burden it may place on employers.",
-        "vi": "Một nhược điểm của nghỉ thai sản là gánh nặng nó có thể đặt lên người sử dụng lao động.",
-        "ctx": "Bất lợi: gánh nặng cho nhà tuyển dụng"
+        "step": "Sự việc",
+        "who": "Nhân viên nghỉ thai sản",
+        "change": "Vắng mặt nhưng việc vẫn phải làm.",
+        "mark": "an employee",
+        "marks": {
+          "w": "an employee",
+          "t": "her work still has to be done"
+        },
+        "en": "One disadvantage of maternity leave is that when an employee is absent, her work still has to be done.",
+        "vi": "Một bất lợi của nghỉ thai sản là khi nhân viên vắng mặt, công việc của cô vẫn phải được hoàn thành."
       },
       {
         "tool": "Mạch",
-        "mark": "redistribute tasks among existing staff or hire temporary cover",
-        "en": "When an employee is absent, her work still has to be completed, meaning that an employer may need to redistribute tasks among existing staff or hire temporary cover.",
-        "vi": "Khi một nhân viên vắng mặt, phần việc của cô ấy vẫn phải được làm xong, nên công ty có thể phải chia lại việc cho những người đang làm hoặc thuê người làm thay tạm thời.",
-        "ctx": "Nhân viên vắng, công việc vẫn phải xong"
+        "step": "Hệ quả",
+        "who": "Chủ doanh nghiệp",
+        "change": "Chia việc cho người khác hoặc thuê người thay, tốn chi phí.",
+        "mark": "Her employer",
+        "marks": {
+          "w": "Her employer",
+          "t": "temporary cover",
+          "l": "then"
+        },
+        "en": "Her employer must then share her tasks among colleagues or hire temporary cover, which raises staffing and coordination costs.",
+        "vi": "Khi đó chủ doanh nghiệp phải chia việc của cô cho đồng nghiệp hoặc thuê người làm tạm, làm tăng chi phí nhân sự và điều phối."
+      },
+      {
+        "tool": "Phản biện",
+        "step": "Ngoại lệ",
+        "who": "Đồng nghiệp ở vị trí dễ chia việc",
+        "change": "Gián đoạn nhỏ.",
+        "mark": "colleagues",
+        "marks": {
+          "w": "colleagues",
+          "t": "the disruption may be small",
+          "l": "However"
+        },
+        "en": "However, if her work can easily be shared among colleagues, the disruption may be small.",
+        "vi": "Tuy nhiên, nếu công việc của cô dễ chia cho đồng nghiệp, sự gián đoạn có thể nhỏ."
       },
       {
         "tool": "Mạch",
-        "mark": "increase staffing and coordination costs",
-        "en": "This can increase staffing and coordination costs.",
-        "vi": "Điều này có thể làm tăng chi phí nhân sự và điều phối.",
-        "ctx": "Chi phí nhân sự, phối hợp tăng"
+        "step": "Hệ quả",
+        "who": "Vị trí cần chuyên môn",
+        "change": "Khó tìm người thay nên khó khăn lớn hơn.",
+        "mark": "the role requires specialised knowledge",
+        "marks": {
+          "w": "the role requires specialised knowledge",
+          "t": "no obvious replacement",
+          "l": "only when"
+        },
+        "en": "The difficulty grows only when the role requires specialised knowledge and no obvious replacement exists.",
+        "vi": "Khó khăn chỉ lớn hơn khi vị trí đó cần kiến thức chuyên môn và không có người thay rõ ràng."
       },
       {
-        "tool": "Phản biện + Scope",
-        "mark": "depends heavily on the position involved",
-        "en": "However, the seriousness of this problem depends heavily on the position involved.",
-        "vi": "Tuy nhiên, vấn đề này nghiêm trọng tới đâu thì phụ thuộc rất nhiều vào vị trí của người nghỉ.",
-        "ctx": "Mức độ phụ thuộc vào vị trí"
-      },
-      {
-        "tool": "Phản biện + Scope",
-        "mark": "the disruption may be relatively small",
-        "en": "If the employee performs work that can easily be shared among colleagues, the disruption may be relatively small.",
-        "vi": "Nếu công việc của người đó dễ chia ra cho đồng nghiệp, thì xáo trộn có thể khá nhỏ.",
-        "ctx": "Việc dễ chia cho đồng nghiệp thì ít xáo trộn"
-      },
-      {
-        "tool": "Phản biện + Scope",
-        "mark": "when the role requires specialised knowledge",
-        "en": "The difficulty becomes much greater when the role requires specialised knowledge and there is no obvious replacement.",
-        "vi": "Khó khăn sẽ lớn hơn nhiều khi vị trí đó cần kiến thức chuyên môn và không có ai rõ ràng để thay.",
-        "ctx": "Vị trí chuyên môn cao không ai thay thì khó hơn"
-      },
-      {
-        "tool": "Phản biện + Dài hạn",
-        "mark": "likely to decrease once the employee returns to work",
-        "en": "Even then, this burden is mainly associated with the period of absence and is likely to decrease once the employee returns to work.",
-        "vi": "Ngay cả khi đó, gánh nặng này chủ yếu chỉ có trong thời gian người đó vắng mặt và nhiều khả năng sẽ giảm đi khi họ quay lại làm việc.",
-        "ctx": "Gánh nặng chỉ trong thời gian nghỉ, giảm khi quay lại"
+        "tool": "Nối về",
+        "step": "Quay lại luận điểm",
+        "who": "Chủ doanh nghiệp",
+        "change": "Gánh nặng giảm khi nhân viên quay lại.",
+        "mark": "she",
+        "marks": {
+          "w": "she",
+          "t": "temporary",
+          "l": "Even then"
+        },
+        "en": "Even then, the burden is temporary and eases once she returns to work.",
+        "vi": "Kể cả khi đó, gánh nặng cũng chỉ tạm thời và giảm khi cô quay lại làm việc."
       }
     ],
     [
       {
         "tool": "Mạch",
-        "mark": "The advantages are more direct",
-        "en": "The advantages are more direct.",
-        "vi": "Còn các ưu điểm thì trực tiếp hơn.",
-        "ctx": "Lợi ích trực tiếp hơn"
+        "step": "Sự việc",
+        "who": "Người mẹ",
+        "change": "Có thời gian và sức để hồi phục sau sinh.",
+        "mark": "a mother on leave",
+        "marks": {
+          "w": "a mother on leave",
+          "t": "recover after childbirth",
+          "l": "because"
+        },
+        "en": "The advantages are more direct, because a mother on leave has the time and energy to recover after childbirth.",
+        "vi": "Lợi ích thì trực tiếp hơn, vì người mẹ được nghỉ có thời gian và sức lực để hồi phục sau sinh."
+      },
+      {
+        "tool": "Phản biện",
+        "step": "Ngoại lệ",
+        "who": "Người mẹ không được nghỉ",
+        "change": "Phải đi làm khi cơ thể chưa hồi phục.",
+        "mark": "many women",
+        "marks": {
+          "w": "many women",
+          "t": "still recovering physically",
+          "l": "Without such leave"
+        },
+        "en": "Without such leave, many women would return to work while still recovering physically, just when their child most needs close care.",
+        "vi": "Nếu không có kỳ nghỉ này, nhiều phụ nữ sẽ phải đi làm lại khi cơ thể còn đang hồi phục, đúng lúc con cần được chăm sóc sát sao nhất."
       },
       {
         "tool": "Mạch",
-        "mark": "more time and energy to recover after childbirth",
-        "en": "By temporarily stepping away from work obligations, a mother has more time and energy to recover after childbirth and care for her newborn.",
-        "vi": "Nhờ tạm gác lại công việc, người mẹ có thêm thời gian và sức lực để hồi phục sau sinh và chăm sóc em bé.",
-        "ctx": "Người mẹ có thời gian, sức lực hồi phục"
+        "step": "Hệ quả",
+        "who": "Em bé sơ sinh",
+        "change": "Được mẹ chăm sóc trực tiếp nhiều hơn.",
+        "mark": "her newborn",
+        "marks": {
+          "w": "her newborn",
+          "t": "more direct care and attention",
+          "l": "With it"
+        },
+        "en": "With it, her newborn receives more direct care and attention during these early months.",
+        "vi": "Có kỳ nghỉ, em bé được mẹ chăm sóc và quan tâm trực tiếp nhiều hơn trong những tháng đầu đời."
       },
       {
-        "tool": "With/Without",
-        "mark": "return to work while still recovering physically",
-        "en": "Without such leave, many women would have to return to work while still recovering physically, at the very time when their child most needs close care.",
-        "vi": "Nếu không có chế độ nghỉ này, nhiều phụ nữ sẽ phải đi làm lại khi cơ thể còn đang hồi phục, đúng vào lúc con họ cần được chăm sóc sát sao nhất.",
-        "ctx": "Không nghỉ: mẹ phải đi làm khi còn yếu"
-      },
-      {
-        "tool": "With/Without",
-        "mark": "respond more easily to the child's immediate needs",
-        "en": "With it, she can respond more easily to the child's immediate needs and spend more time providing direct care and interaction during this early period.",
-        "vi": "Có chế độ này, người mẹ có thể đáp ứng nhu cầu trước mắt của con dễ hơn, và dành nhiều thời gian hơn để trực tiếp chăm sóc, gần gũi con trong giai đoạn đầu đời này.",
-        "ctx": "Có nghỉ: đáp ứng nhu cầu của con, dành thời gian chăm sóc"
-      },
-      {
-        "tool": "Scope",
-        "mark": "this benefit does not depend on",
-        "en": "Unlike the workplace disadvantage, this benefit does not depend on whether the mother's job is easy or difficult to replace.",
-        "vi": "Khác với bất lợi ở nơi làm việc, lợi ích này không phụ thuộc vào việc công việc của người mẹ dễ hay khó tìm người thay.",
-        "ctx": "Khác bất lợi nơi làm việc, lợi ích này không phụ thuộc loại việc"
+        "tool": "Nối về",
+        "step": "Quay lại luận điểm",
+        "who": "Mọi người mẹ",
+        "change": "Lợi ích không phụ thuộc công việc dễ hay khó thay.",
+        "mark": "the mother",
+        "marks": {
+          "w": "the mother",
+          "t": "does not depend",
+          "l": "Unlike"
+        },
+        "en": "Unlike the workplace disadvantage, this benefit does not depend on whether the mother's job is easy to fill.",
+        "vi": "Khác với bất lợi ở nơi làm việc, lợi ích này không phụ thuộc vào việc công việc của người mẹ có dễ tìm người thay hay không."
       }
     ],
     [

@@ -1,7 +1,7 @@
 {
   "promptId": "medical-vs-environment-research",
-  "source": "book",
-  "note": "The Art of Nuance, Phase 2, Ví dụ 12",
+  "source": "hocnoihocviet",
+  "note": "Viết lại theo mạch ý stakeholder, dựa trên The Art of Nuance, Phase 2, Ví dụ 12",
   "paragraphs": [
     [
       {
@@ -21,76 +21,131 @@
     ],
     [
       {
-        "tool": "Scope",
-        "mark": "For countries with limited budgets",
-        "en": "For countries with limited budgets, putting medical research first is a reasonable choice.",
-        "vi": "Với những nước có ngân sách hạn hẹp, ưu tiên nghiên cứu y học là một lựa chọn hợp lý.",
-        "ctx": "Nước ngân sách hạn chế: ưu tiên y học hợp lý"
+        "tool": "Mạch",
+        "step": "Sự việc",
+        "who": "Nước ngân sách hạn hẹp",
+        "change": "Sốt rét, lao vẫn giết nhiều người mỗi năm.",
+        "mark": "countries with limited budgets",
+        "marks": {
+          "w": "countries with limited budgets",
+          "t": "malaria and tuberculosis",
+          "l": "since"
+        },
+        "en": "For countries with limited budgets, putting medical research first is reasonable, since diseases such as malaria and tuberculosis still kill large numbers of people every year.",
+        "vi": "Với những nước ngân sách hạn hẹp, ưu tiên nghiên cứu y học là hợp lý, vì những bệnh như sốt rét và lao vẫn giết rất nhiều người mỗi năm."
       },
       {
         "tool": "Mạch",
-        "mark": "can save lives within a few years",
-        "en": "In many developing nations, diseases such as malaria and tuberculosis still kill large numbers of people every year, and funding research into treatments for these illnesses can save lives within a few years.",
-        "vi": "Ở nhiều nước đang phát triển, những căn bệnh như sốt rét và lao vẫn giết rất nhiều người mỗi năm, và đầu tư nghiên cứu cách chữa những bệnh này có thể cứu người chỉ trong vài năm.",
-        "ctx": "Sốt rét, lao còn giết nhiều người ở nước đang phát triển"
+        "step": "Hệ quả",
+        "who": "Người bệnh ở các nước đó",
+        "change": "Có thuốc chữa chỉ trong vài năm.",
+        "mark": "patients",
+        "marks": {
+          "w": "patients",
+          "t": "within a few years"
+        },
+        "en": "Research into treatments for these illnesses can save patients' lives within a few years.",
+        "vi": "Nghiên cứu cách chữa những bệnh này có thể cứu sống người bệnh chỉ trong vài năm."
+      },
+      {
+        "tool": "Phản biện",
+        "step": "Ngoại lệ",
+        "who": "Nghiên cứu môi trường",
+        "change": "Cũng cứu người nhưng hàng chục năm mới thấy.",
+        "mark": "Environmental research",
+        "marks": {
+          "w": "Environmental research",
+          "t": "decades to appear",
+          "l": "but"
+        },
+        "en": "Environmental research also protects lives, but its benefits may take decades to appear.",
+        "vi": "Nghiên cứu môi trường cũng bảo vệ tính mạng, nhưng lợi ích của nó có thể mất hàng chục năm mới thấy."
       },
       {
         "tool": "Mạch",
-        "mark": "its benefits may take decades to appear",
-        "en": "Environmental research also protects lives, by reducing pollution-related illness, hunger and the loss of homes, but its benefits may take decades to appear.",
-        "vi": "Nghiên cứu môi trường cũng bảo vệ tính mạng con người, nhờ giảm bệnh tật do ô nhiễm, nạn đói và cảnh mất nhà cửa, nhưng phải mất hàng chục năm thì lợi ích của nó mới thấy rõ.",
-        "ctx": "Nghiên cứu môi trường cũng cứu người: giảm bệnh do ô nhiễm"
+        "step": "Hệ quả",
+        "who": "Nước nghèo",
+        "change": "Mất ít vì nước giàu đã nghiên cứu và chia sẻ.",
+        "mark": "Poorer countries",
+        "marks": {
+          "w": "Poorer countries",
+          "t": "share their findings",
+          "l": "because"
+        },
+        "en": "Poorer countries lose little by spending less here, because wealthier nations carry out most environmental research and share their findings.",
+        "vi": "Các nước nghèo mất ít khi chi ít hơn cho lĩnh vực này, vì phần lớn nghiên cứu môi trường do các nước giàu thực hiện và chia sẻ kết quả."
       },
       {
-        "tool": "Phản biện + With/Without + Quy mô",
-        "mark": "its findings are often shared internationally",
-        "en": "Moreover, poorer countries lose relatively little by spending less in this area, since much of the world's environmental research is carried out by wealthier nations and its findings are often shared internationally.",
-        "vi": "Hơn nữa, nước nghèo cũng không mất nhiều khi chi ít hơn cho lĩnh vực này, vì phần lớn nghiên cứu môi trường trên thế giới là do các nước giàu thực hiện, và kết quả thường được chia sẻ với các nước khác.",
-        "ctx": "Nước nghèo ít mất khi chi ít, vì nghiên cứu mới đến từ nước giàu"
-      },
-      {
-        "tool": "Khả thi",
-        "mark": "targets the diseases that are common locally",
-        "en": "Medical funding in these countries is most effective when it targets the diseases that are common locally, which richer countries have little incentive to study.",
-        "vi": "Tiền cho y học ở những nước này hiệu quả nhất khi được dùng cho những bệnh phổ biến ở chính nước đó, tức là những bệnh mà nước giàu ít có lý do để nghiên cứu.",
-        "ctx": "Quỹ y tế hiệu quả nhất khi nhắm bệnh phổ biến tại chỗ"
+        "tool": "Nối về",
+        "step": "Quay lại luận điểm",
+        "who": "Chính phủ nước nghèo",
+        "change": "Dồn tiền cho bệnh phổ biến ở địa phương.",
+        "mark": "Their medical funding",
+        "marks": {
+          "w": "Their medical funding",
+          "t": "local diseases",
+          "l": "when"
+        },
+        "en": "Their medical funding works best when it targets local diseases that richer countries have little reason to study.",
+        "vi": "Kinh phí y học của họ hiệu quả nhất khi nhắm vào các bệnh ở địa phương mà nước giàu ít có lý do để nghiên cứu."
       }
     ],
     [
       {
-        "tool": "Scope",
-        "mark": "in a very different position",
-        "en": "Wealthy countries, however, are in a very different position.",
-        "vi": "Tuy nhiên, các nước giàu lại ở trong một hoàn cảnh rất khác.",
-        "ctx": "Nước giàu thì khác"
+        "tool": "Mạch",
+        "step": "Sự việc",
+        "who": "Nước giàu",
+        "change": "Nghiên cứu y học đã đủ tiền.",
+        "mark": "Wealthy countries",
+        "marks": {
+          "w": "Wealthy countries",
+          "t": "only modest gains",
+          "l": "however"
+        },
+        "en": "Wealthy countries, however, already fund medical research well, so extra money would bring only modest gains.",
+        "vi": "Tuy nhiên, các nước giàu đã chi nhiều cho nghiên cứu y học, nên thêm tiền chỉ đem lại lợi ích khiêm tốn."
       },
       {
-        "tool": "With/Without",
-        "mark": "cutting environmental research would carry a heavy cost",
-        "en": "Their medical research is already well funded, so additional money would bring comparatively modest gains, whereas cutting environmental research would carry a heavy cost.",
-        "vi": "Nghiên cứu y học của họ vốn đã được đầu tư đầy đủ, nên thêm tiền cũng chỉ mang lại lợi ích khá khiêm tốn, trong khi cắt tiền nghiên cứu môi trường lại phải trả giá đắt.",
-        "ctx": "Y học đã đủ tiền, thêm tiền chỉ tăng ít"
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Rừng, bờ biển",
+        "change": "Bị tàn phá thì nhiều thế hệ mới hồi phục.",
+        "mark": "a destroyed forest or a polluted coastline",
+        "marks": {
+          "w": "a destroyed forest or a polluted coastline",
+          "t": "take generations to recover",
+          "l": "by contrast"
+        },
+        "en": "Cutting environmental research, by contrast, would be costly, since a destroyed forest or a polluted coastline may take generations to recover.",
+        "vi": "Ngược lại, cắt nghiên cứu môi trường sẽ rất đắt giá, vì một khu rừng bị phá hay bờ biển bị ô nhiễm có thể mất nhiều thế hệ mới hồi phục."
       },
       {
-        "tool": "Dài hạn",
-        "mark": "tends to accumulate and is often irreversible",
-        "en": "Environmental damage tends to accumulate and is often irreversible: a destroyed forest or a polluted coastline may take generations to recover, if it ever does.",
-        "vi": "Tác hại tới môi trường thường tích tụ dần và nhiều khi không thể đảo ngược: một khu rừng bị tàn phá hay một bờ biển bị ô nhiễm có thể mất nhiều thế hệ mới hồi phục, nếu nó còn hồi phục được.",
-        "ctx": "Môi trường tích tụ, khó đảo ngược: rừng mất, sông ô nhiễm"
-      },
-      {
-        "tool": "Quy mô",
-        "mark": "but also poorer countries",
-        "en": "Since these nations produce most of the research that the rest of the world relies on, reducing it would harm not only their own citizens but also poorer countries that cannot afford to do this work themselves.",
-        "vi": "Vì các nước này làm ra phần lớn những nghiên cứu mà phần còn lại của thế giới dựa vào, nên cắt giảm nó sẽ gây hại không chỉ cho người dân của họ mà cả những nước nghèo không đủ tiền tự làm việc này.",
-        "ctx": "Nước giàu tạo ra phần lớn nghiên cứu thế giới dùng"
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Các nước nghèo",
+        "change": "Mất nguồn nghiên cứu họ dựa vào.",
+        "mark": "poorer countries that cannot afford this work",
+        "marks": {
+          "w": "poorer countries that cannot afford this work",
+          "t": "relies on these nations' research",
+          "l": "Because"
+        },
+        "en": "Because the rest of the world relies on these nations' research, poorer countries that cannot afford this work would lose too.",
+        "vi": "Vì cả thế giới dựa vào nghiên cứu của các nước này, những nước nghèo không đủ tiền tự làm cũng sẽ chịu thiệt."
       },
       {
         "tool": "Nối về",
-        "mark": "maintain a balance between the two fields",
-        "en": "For richer governments, the sensible approach is to maintain a balance between the two fields and share their environmental findings globally.",
-        "vi": "Với chính phủ các nước giàu, cách làm hợp lý là giữ cân bằng giữa hai lĩnh vực và chia sẻ kết quả nghiên cứu môi trường với cả thế giới.",
-        "ctx": "Nước giàu giữ cân bằng hai lĩnh vực"
+        "step": "Quay lại luận điểm",
+        "who": "Chính phủ nước giàu",
+        "change": "Chi cho cả hai, chia sẻ kết quả.",
+        "mark": "richer governments",
+        "marks": {
+          "w": "richer governments",
+          "t": "fund both fields",
+          "l": "For"
+        },
+        "en": "For richer governments, the sensible approach is to fund both fields and share their environmental findings globally.",
+        "vi": "Với chính phủ nước giàu, cách hợp lý là chi cho cả hai lĩnh vực và chia sẻ kết quả nghiên cứu môi trường cho toàn cầu."
       }
     ],
     [

@@ -1,7 +1,7 @@
 {
   "promptId": "growth-poverty-environment",
-  "source": "book",
-  "note": "The Art of Nuance, Phase 2, Ví dụ 22",
+  "source": "hocnoihocviet",
+  "note": "Viết lại theo mạch ý stakeholder, dựa trên The Art of Nuance, Phase 2, Ví dụ 22",
   "paragraphs": [
     [
       {
@@ -22,84 +22,159 @@
     [
       {
         "tool": "Mạch",
-        "mark": "a larger economy creates jobs",
-        "en": "Those who see growth as the solution to poverty argue that a larger economy creates jobs, allowing poor families to earn a regular income and afford enough food.",
-        "vi": "Những người coi tăng trưởng là lời giải cho nghèo đói cho rằng nền kinh tế lớn hơn sẽ tạo ra việc làm, giúp các gia đình nghèo có thu nhập đều đặn và đủ tiền mua thức ăn.",
-        "ctx": "Phe ủng hộ: kinh tế lớn tạo việc làm, tăng thu nhập"
+        "step": "Sự việc",
+        "who": "Nền kinh tế lớn hơn",
+        "change": "Tạo thêm việc làm.",
+        "mark": "a larger economy",
+        "marks": {
+          "w": "a larger economy",
+          "t": "creates jobs"
+        },
+        "en": "Those who see growth as the answer to poverty argue that a larger economy creates jobs.",
+        "vi": "Những người coi tăng trưởng là lời giải cho nghèo đói cho rằng nền kinh tế lớn hơn sẽ tạo ra việc làm."
       },
       {
         "tool": "Mạch",
-        "mark": "growth increases tax revenue",
-        "en": "They also point out that growth increases tax revenue, which governments can spend on schools, hospitals and welfare for those most in need.",
-        "vi": "Họ cũng chỉ ra rằng tăng trưởng làm tăng nguồn thu thuế, và nhà nước có thể dùng khoản đó để xây trường, bệnh viện và trợ cấp cho những người khó khăn nhất.",
-        "ctx": "Thu thuế tăng, nhà nước chi cho y tế, giáo dục"
+        "step": "Hệ quả",
+        "who": "Gia đình nghèo",
+        "change": "Có lương đều đặn, đủ ăn.",
+        "mark": "a poor family",
+        "marks": {
+          "w": "a poor family",
+          "t": "enough food",
+          "l": "rather than"
+        },
+        "en": "With a regular wage, a poor family can afford enough food rather than depending on an uncertain harvest.",
+        "vi": "Có lương đều đặn, một gia đình nghèo đủ tiền mua lương thực thay vì phụ thuộc vào một vụ mùa bấp bênh."
+      },
+      {
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Chính phủ",
+        "change": "Thu thuế nhiều hơn, chi cho trường, bệnh viện.",
+        "mark": "governments",
+        "marks": {
+          "w": "governments",
+          "t": "schools, hospitals and welfare",
+          "l": "At the same time"
+        },
+        "en": "At the same time, governments collect more tax, which they can spend on schools, hospitals and welfare for those most in need.",
+        "vi": "Đồng thời, chính phủ thu được nhiều thuế hơn để chi cho trường học, bệnh viện và trợ cấp cho người cần nhất."
       }
     ],
     [
       {
         "tool": "Mạch",
-        "mark": "comes at a heavy environmental cost",
-        "en": "Others, however, warn that growth often comes at a heavy environmental cost.",
-        "vi": "Tuy nhiên, những người khác cảnh báo rằng tăng trưởng thường phải trả một cái giá rất đắt về môi trường.",
-        "ctx": "Phe lo ngại: tăng trưởng gây tổn hại môi trường"
+        "step": "Sự việc",
+        "who": "Ngành công nghiệp",
+        "change": "Mở rộng, khai thác tài nguyên nhiều hơn.",
+        "mark": "expanding industry",
+        "marks": {
+          "w": "expanding industry",
+          "t": "exploiting natural resources",
+          "l": "however"
+        },
+        "en": "Others, however, warn that growth usually means expanding industry and exploiting natural resources.",
+        "vi": "Tuy nhiên, những người khác cảnh báo rằng tăng trưởng thường đồng nghĩa với mở rộng công nghiệp và khai thác tài nguyên."
       },
       {
-        "tool": "Mạch + Dài hạn",
-        "mark": "damage that may take generations to repair",
-        "en": "In their view, expanding industry and exploiting natural resources lead to polluted air and water, deforestation and rising carbon emissions, damage that may take generations to repair.",
-        "vi": "Theo họ, việc mở rộng công nghiệp và khai thác tài nguyên dẫn tới ô nhiễm không khí và nguồn nước, phá rừng và lượng khí thải carbon tăng lên, những tổn hại có thể mất nhiều thế hệ mới khắc phục được.",
-        "ctx": "Công nghiệp, khai thác tài nguyên gây ô nhiễm, mất rừng"
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Không khí, nguồn nước, rừng",
+        "change": "Ô nhiễm, mất rừng, khí thải tăng.",
+        "mark": "polluted air and water",
+        "marks": {
+          "w": "polluted air and water",
+          "t": "rising carbon emissions",
+          "l": "The result is"
+        },
+        "en": "The result is polluted air and water, cleared forests and rising carbon emissions.",
+        "vi": "Kết quả là không khí và nước bị ô nhiễm, rừng bị chặt và khí thải carbon tăng."
+      },
+      {
+        "tool": "Nối về",
+        "step": "Quay lại luận điểm",
+        "who": "Các thế hệ sau",
+        "change": "Phải mất nhiều thế hệ để khắc phục.",
+        "mark": "generations",
+        "marks": {
+          "w": "generations",
+          "t": "to repair",
+          "l": "Such damage"
+        },
+        "en": "Such damage may take generations to repair.",
+        "vi": "Những tác hại đó có thể mất nhiều thế hệ để khắc phục."
       }
     ],
     [
       {
-        "tool": "Lập trường",
-        "mark": "the first overstates its case",
-        "en": "I believe both views contain some truth, but the first overstates its case.",
-        "vi": "Tôi cho rằng cả hai quan điểm đều có phần đúng, nhưng quan điểm thứ nhất đã nói quá lên.",
-        "ctx": "Cả hai có phần đúng, nhưng phe đầu nói quá"
+        "tool": "Mạch",
+        "step": "Sự việc",
+        "who": "Nước nghèo",
+        "change": "Quá ít của cải để chia lại.",
+        "mark": "poor countries",
+        "marks": {
+          "w": "poor countries",
+          "t": "too little wealth"
+        },
+        "en": "I believe both views contain some truth, but the first overstates its case: growth is vital in poor countries, where there is too little wealth for redistribution alone to help.",
+        "vi": "Tôi cho rằng cả hai quan điểm đều có phần đúng, nhưng quan điểm đầu nói quá: tăng trưởng rất cần ở nước nghèo, nơi có quá ít của cải để chỉ chia lại mà giúp được."
       },
       {
-        "tool": "Scope",
-        "mark": "vital in poor countries",
-        "en": "Growth is indeed vital in poor countries, where there is simply too little wealth for redistribution alone to make a difference.",
-        "vi": "Ở những nước nghèo thì tăng trưởng đúng là rất quan trọng, vì ở đó của cải quá ít, chỉ chia lại thôi thì không thay đổi được bao nhiêu.",
-        "ctx": "Nước nghèo thiếu của cải nên cần tăng trưởng"
+        "tool": "Phản biện",
+        "step": "Ngoại lệ",
+        "who": "Người nghèo ở nước giàu",
+        "change": "Tăng trưởng nhiều năm vẫn nghèo vì lợi ích vào tay người giàu.",
+        "mark": "those already well off",
+        "marks": {
+          "w": "those already well off",
+          "t": "despite decades of growth",
+          "l": "because"
+        },
+        "en": "In wealthy nations, however, poverty persists despite decades of growth, because the gains go mainly to those already well off.",
+        "vi": "Tuy nhiên, ở các nước giàu, nghèo đói vẫn còn dù đã tăng trưởng hàng chục năm, vì lợi ích chủ yếu rơi vào tay người vốn đã khá giả."
       },
       {
-        "tool": "Phản biện + Scope",
-        "mark": "poverty persists despite decades of growth",
-        "en": "In wealthy nations, however, poverty persists despite decades of growth, because the gains often go mainly to those who are already well off.",
-        "vi": "Tuy nhiên, ở những nước giàu thì nghèo đói vẫn còn dù đã tăng trưởng suốt nhiều thập kỷ, vì phần lợi thường chủ yếu rơi vào tay những người vốn đã khá giả.",
-        "ctx": "Nước giàu vẫn nghèo vì của cải phân phối không đều"
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Người nghèo ở nước giàu",
+        "change": "Thuế công bằng, phúc lợi, giáo dục giúp họ hơn.",
+        "mark": "the poor",
+        "marks": {
+          "w": "the poor",
+          "t": "fairer taxes",
+          "l": "There"
+        },
+        "en": "There, fairer taxes, welfare and education do more for the poor than further growth.",
+        "vi": "Ở đó, thuế công bằng hơn, phúc lợi và giáo dục giúp người nghèo nhiều hơn là tăng trưởng thêm."
       },
       {
-        "tool": "Scope",
-        "mark": "do more to help the poor",
-        "en": "There, fairer taxation, welfare and investment in education do more to help the poor.",
-        "vi": "Ở đó, đánh thuế công bằng hơn, trợ cấp xã hội và đầu tư cho giáo dục giúp người nghèo được nhiều hơn.",
-        "ctx": "Ở đó thuế công bằng, phúc lợi, giáo dục có tác dụng hơn"
+        "tool": "Mạch",
+        "step": "Sự việc",
+        "who": "Tăng trưởng nhờ dịch vụ, năng lượng sạch",
+        "change": "Ít hại môi trường hơn công nghiệp nặng.",
+        "mark": "growth based on services and clean energy",
+        "marks": {
+          "w": "growth based on services and clean energy",
+          "t": "heavy industry",
+          "l": "whereas"
+        },
+        "en": "As for the environment, growth built on heavy industry is highly damaging, whereas growth based on services and clean energy is far less so.",
+        "vi": "Về môi trường, tăng trưởng dựa vào công nghiệp nặng gây hại rất lớn, còn tăng trưởng dựa vào dịch vụ và năng lượng sạch ít hại hơn nhiều."
       },
       {
-        "tool": "Phản biện + Scope",
-        "mark": "this depends on what drives it",
-        "en": "As for the second view, it is true that growth can harm the environment, but this depends on what drives it.",
-        "vi": "Còn với quan điểm thứ hai, đúng là tăng trưởng có thể hại môi trường, nhưng điều đó phụ thuộc vào thứ gì đang thúc đẩy tăng trưởng.",
-        "ctx": "Tăng trưởng gây hại môi trường tuỳ cách tăng"
-      },
-      {
-        "tool": "Phản biện + Scope",
-        "mark": "growth based on services, technology and clean energy",
-        "en": "Growth built on heavy industry and resource extraction is highly damaging, whereas growth based on services, technology and clean energy is far less so.",
-        "vi": "Tăng trưởng dựa vào công nghiệp nặng và khai thác tài nguyên thì gây hại rất nhiều, còn tăng trưởng dựa vào dịch vụ, công nghệ và năng lượng sạch thì ít hại hơn hẳn.",
-        "ctx": "Công nghiệp nặng gây hại, tăng trưởng sạch thì không"
-      },
-      {
-        "tool": "Dài hạn",
-        "mark": "pushes the poorest communities further into hunger",
-        "en": "This matters for the fight against poverty as well, since environmental damage such as droughts and failed harvests often pushes the poorest communities further into hunger.",
-        "vi": "Điều này cũng quan trọng với cuộc chiến chống nghèo đói, vì những tổn hại môi trường như hạn hán và mất mùa thường đẩy những cộng đồng nghèo nhất vào cảnh đói hơn nữa.",
-        "ctx": "Hại môi trường cũng đẩy người nghèo vào khó khăn"
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Cộng đồng nghèo nhất",
+        "change": "Hạn hán, mất mùa đẩy họ vào cảnh đói.",
+        "mark": "the poorest communities",
+        "marks": {
+          "w": "the poorest communities",
+          "t": "droughts and failed harvests",
+          "l": "since"
+        },
+        "en": "This matters for poverty too, since droughts and failed harvests caused by environmental damage push the poorest communities further into hunger.",
+        "vi": "Điều này cũng quan trọng với nghèo đói, vì hạn hán và mất mùa do môi trường bị tàn phá đẩy những cộng đồng nghèo nhất vào cảnh đói hơn."
       }
     ],
     [

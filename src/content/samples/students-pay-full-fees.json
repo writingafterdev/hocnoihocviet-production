@@ -1,7 +1,7 @@
 {
   "promptId": "students-pay-full-fees",
-  "source": "book",
-  "note": "The Art of Nuance, Phase 2, Ví dụ 21",
+  "source": "hocnoihocviet",
+  "note": "Viết lại theo mạch ý stakeholder, dựa trên The Art of Nuance, Phase 2, Ví dụ 21",
   "paragraphs": [
     [
       {
@@ -22,77 +22,147 @@
     [
       {
         "tool": "Mạch",
-        "mark": "graduates gain personally from their studies",
-        "en": "It is true that graduates gain personally from their studies.",
-        "vi": "Đúng là người tốt nghiệp được lợi riêng từ việc học của mình.",
-        "ctx": "Sinh viên tốt nghiệp được lợi cá nhân"
+        "step": "Sự việc",
+        "who": "Sinh viên tốt nghiệp",
+        "change": "Có việc tốt, thu nhập cao hơn.",
+        "mark": "graduates",
+        "marks": {
+          "w": "graduates",
+          "t": "higher lifetime earnings",
+          "l": "as"
+        },
+        "en": "It is true that graduates gain personally, as a degree usually leads to better jobs and higher lifetime earnings.",
+        "vi": "Đúng là sinh viên tốt nghiệp được lợi cá nhân, vì bằng đại học thường đem lại việc làm tốt hơn và thu nhập cả đời cao hơn."
       },
       {
         "tool": "Mạch",
-        "mark": "make some contribution to the cost",
-        "en": "A degree generally leads to better job opportunities and higher earnings over a lifetime, so it is reasonable to expect students to make some contribution to the cost of their education.",
-        "vi": "Tấm bằng thường mang lại cơ hội việc làm tốt hơn và thu nhập cao hơn suốt cả đời, nên việc yêu cầu sinh viên đóng góp một phần chi phí học tập là hợp lý.",
-        "ctx": "Bằng cấp mở việc làm tốt, thu nhập cao suốt đời"
+        "step": "Hệ quả",
+        "who": "Một y tá đi làm bốn mươi năm",
+        "change": "Lương ổn định bù lại chi phí học nhiều lần.",
+        "mark": "A nurse who earns a steady salary for forty years",
+        "marks": {
+          "w": "A nurse who earns a steady salary for forty years",
+          "t": "many times over",
+          "l": "for example"
+        },
+        "en": "A nurse who earns a steady salary for forty years, for example, recovers the cost of her training many times over.",
+        "vi": "Chẳng hạn, một y tá có lương ổn định suốt bốn mươi năm sẽ bù lại chi phí đào tạo của mình nhiều lần."
+      },
+      {
+        "tool": "Nối về",
+        "step": "Quay lại luận điểm",
+        "who": "Sinh viên",
+        "change": "Nên đóng góp một phần học phí.",
+        "mark": "students",
+        "marks": {
+          "w": "students",
+          "t": "part of the cost",
+          "l": "therefore"
+        },
+        "en": "It is therefore reasonable to expect students to pay part of the cost.",
+        "vi": "Vì vậy, việc yêu cầu sinh viên trả một phần chi phí là hợp lý."
       }
     ],
     [
       {
-        "tool": "Phản biện",
-        "mark": "is simply mistaken",
-        "en": "However, the claim that society does not benefit is simply mistaken.",
-        "vi": "Tuy nhiên, cho rằng xã hội không được lợi gì là sai hoàn toàn.",
-        "ctx": "Nói xã hội không được lợi là sai"
+        "tool": "Mạch",
+        "step": "Sự việc",
+        "who": "Bác sĩ, giáo viên, kỹ sư",
+        "change": "Được đào tạo ở đại học.",
+        "mark": "the doctors, teachers and engineers",
+        "marks": {
+          "w": "the doctors, teachers and engineers",
+          "t": "everyone relies on",
+          "l": "since"
+        },
+        "en": "However, society clearly benefits, since universities train the doctors, teachers and engineers that everyone relies on.",
+        "vi": "Tuy nhiên, xã hội rõ ràng được lợi, vì đại học đào tạo ra những bác sĩ, giáo viên và kỹ sư mà ai cũng cần đến."
       },
       {
         "tool": "Mạch",
-        "mark": "Universities train the doctors",
-        "en": "Universities train the doctors who treat patients, the teachers who educate the next generation and the engineers who design the infrastructure everyone relies on.",
-        "vi": "Các trường đại học đào tạo ra những bác sĩ chữa bệnh, những giáo viên dạy dỗ thế hệ sau và những kỹ sư thiết kế hạ tầng mà ai cũng cần tới.",
-        "ctx": "Đại học đào tạo bác sĩ, giáo viên, kỹ sư cho xã hội"
+        "step": "Hệ quả",
+        "who": "Bệnh nhân, học sinh, người dân",
+        "change": "Được chữa bệnh, được dạy, có hạ tầng.",
+        "mark": "Patients",
+        "marks": {
+          "w": "Patients",
+          "t": "roads and bridges",
+          "l": "because of"
+        },
+        "en": "Patients are treated, children are taught and roads and bridges are built because of their training.",
+        "vi": "Bệnh nhân được chữa, trẻ em được dạy, đường sá và cầu cống được xây nhờ những gì họ được đào tạo."
       },
       {
-        "tool": "Phản biện + Scope",
-        "mark": "contribute to society through the higher taxes",
-        "en": "Even graduates in fields such as business or finance, who may gain most personally, contribute to society through the higher taxes they pay and the jobs they help to create.",
-        "vi": "Ngay cả người học những ngành như kinh doanh hay tài chính, những người có thể được lợi riêng nhiều nhất, cũng đóng góp cho xã hội qua phần thuế cao hơn họ đóng và những việc làm họ giúp tạo ra.",
-        "ctx": "Ngay cả ngành kinh doanh, tài chính cũng đóng góp qua thuế"
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Người học kinh doanh, tài chính",
+        "change": "Đóng thuế cao hơn, tạo việc làm.",
+        "mark": "graduates in business or finance",
+        "marks": {
+          "w": "graduates in business or finance",
+          "t": "higher taxes",
+          "l": "Even"
+        },
+        "en": "Even graduates in business or finance, who gain most personally, pay higher taxes and help to create jobs for others.",
+        "vi": "Ngay cả người học kinh doanh hay tài chính, những người được lợi cá nhân nhiều nhất, cũng đóng thuế cao hơn và giúp tạo việc làm cho người khác."
       },
       {
-        "tool": "Dài hạn",
-        "mark": "continue throughout a graduate's working life",
-        "en": "These contributions continue throughout a graduate's working life, making higher education one of the most valuable investments a society can make.",
-        "vi": "Những đóng góp này kéo dài suốt cả đời làm việc của người tốt nghiệp, khiến giáo dục đại học trở thành một trong những khoản đầu tư giá trị nhất mà một xã hội có thể làm.",
-        "ctx": "Đóng góp kéo dài suốt sự nghiệp"
+        "tool": "Nối về",
+        "step": "Quay lại luận điểm",
+        "who": "Xã hội",
+        "change": "Đại học là khoản đầu tư giá trị nhất.",
+        "mark": "society",
+        "marks": {
+          "w": "society",
+          "t": "most valuable investments",
+          "l": "These contributions"
+        },
+        "en": "These contributions last a whole working life, making higher education one of society's most valuable investments.",
+        "vi": "Những đóng góp này kéo dài suốt đời làm việc, khiến giáo dục đại học trở thành một trong những khoản đầu tư giá trị nhất của xã hội."
       }
     ],
     [
       {
         "tool": "Mạch",
-        "mark": "would also be deeply unfair",
-        "en": "Requiring students to pay the full cost would also be deeply unfair.",
-        "vi": "Bắt sinh viên trả toàn bộ chi phí còn rất bất công.",
-        "ctx": "Bắt trả toàn bộ cũng bất công"
-      },
-      {
-        "tool": "Scope",
-        "mark": "from low-income families simply could not afford it",
-        "en": "Many talented young people from low-income families simply could not afford it, meaning that access to university would depend on wealth rather than ability.",
-        "vi": "Nhiều người trẻ có năng lực ở các gia đình thu nhập thấp sẽ không thể trả nổi, nghĩa là việc vào được đại học sẽ phụ thuộc vào tiền bạc chứ không phải năng lực.",
-        "ctx": "Nhiều em giỏi nhà nghèo không đủ tiền học"
+        "step": "Sự việc",
+        "who": "Người trẻ tài năng từ gia đình nghèo",
+        "change": "Không đủ tiền nếu phải trả toàn bộ.",
+        "mark": "talented young people from low-income families",
+        "marks": {
+          "w": "talented young people from low-income families",
+          "t": "could not afford them",
+          "l": "because"
+        },
+        "en": "Requiring full fees would also be unfair, because many talented young people from low-income families simply could not afford them.",
+        "vi": "Bắt trả toàn bộ học phí còn bất công, vì nhiều người trẻ tài năng từ gia đình thu nhập thấp đơn giản là không đủ tiền."
       },
       {
         "tool": "Mạch",
-        "mark": "the gap between rich and poor would widen",
-        "en": "Society would then lose the potential of these students, and the gap between rich and poor would widen.",
-        "vi": "Khi đó xã hội sẽ mất đi tiềm năng của những sinh viên này, và khoảng cách giàu nghèo sẽ rộng thêm.",
-        "ctx": "Xã hội mất tiềm năng, khoảng cách giàu nghèo rộng ra"
+        "step": "Hệ quả",
+        "who": "Xã hội",
+        "change": "Mất tiềm năng của họ, khoảng cách giàu nghèo rộng ra.",
+        "mark": "Society",
+        "marks": {
+          "w": "Society",
+          "t": "the gap between rich and poor",
+          "l": "then"
+        },
+        "en": "Society would then lose their potential, and the gap between rich and poor would widen.",
+        "vi": "Khi đó xã hội sẽ mất đi tiềm năng của họ, và khoảng cách giàu nghèo sẽ rộng ra."
       },
       {
-        "tool": "Phản biện + With/Without",
-        "mark": "Sharing the cost between students and the state",
-        "en": "Sharing the cost between students and the state avoids this problem while still giving students a financial stake in their studies, particularly if scholarships and loans are available to those in need.",
-        "vi": "Chia sẻ chi phí giữa sinh viên và nhà nước sẽ tránh được vấn đề này mà vẫn khiến sinh viên có trách nhiệm về tiền bạc với việc học của mình, nhất là khi có học bổng và khoản vay cho những ai khó khăn.",
-        "ctx": "Chia chi phí giữa sinh viên và nhà nước tránh được điều này"
+        "tool": "Nối về",
+        "step": "Quay lại luận điểm",
+        "who": "Sinh viên và nhà nước",
+        "change": "Chia chi phí, kèm học bổng và khoản vay.",
+        "mark": "students and the state",
+        "marks": {
+          "w": "students and the state",
+          "t": "scholarships and loans",
+          "l": "while"
+        },
+        "en": "Sharing the cost between students and the state, with scholarships and loans for those in need, avoids this while still giving students a stake in their studies.",
+        "vi": "Chia chi phí giữa sinh viên và nhà nước, kèm học bổng và khoản vay cho người cần, tránh được điều này mà vẫn khiến sinh viên có trách nhiệm với việc học."
       }
     ],
     [

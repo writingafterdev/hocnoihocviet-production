@@ -1,7 +1,7 @@
 {
   "promptId": "punish-parents",
-  "source": "book",
-  "note": "The Art of Nuance, Phase 2, Ví dụ 5",
+  "source": "hocnoihocviet",
+  "note": "Viết lại theo mạch ý stakeholder, dựa trên The Art of Nuance, Phase 2, Ví dụ 5",
   "paragraphs": [
     [
       {
@@ -21,69 +21,118 @@
     ],
     [
       {
-        "tool": "Scope",
-        "mark": "There are situations in which punishing parents is reasonable",
-        "en": "There are situations in which punishing parents is reasonable.",
-        "vi": "Có những trường hợp mà phạt phụ huynh là hợp lý.",
-        "ctx": "Có tình huống phạt cha mẹ là hợp lý"
-      },
-      {
-        "tool": "Scope",
-        "mark": "take little interest in supervising them",
-        "en": "Some children behave badly largely because their parents take little interest in supervising them, even though they are in a position to do so.",
-        "vi": "Có những đứa trẻ hư phần lớn là vì bố mẹ chẳng mấy quan tâm tới việc trông chừng con, dù họ hoàn toàn có điều kiện để làm vậy.",
-        "ctx": "Trẻ hư vì cha mẹ ít quan tâm giám sát"
+        "tool": "Mạch",
+        "step": "Sự việc",
+        "who": "Cha mẹ bỏ mặc con",
+        "change": "Có điều kiện nhưng không trông nom.",
+        "mark": "parents who take little interest in supervising them",
+        "marks": {
+          "w": "parents who take little interest in supervising them",
+          "t": "misbehave largely",
+          "l": "because"
+        },
+        "en": "There are situations in which punishing parents is reasonable, because some children misbehave largely as a result of parents who take little interest in supervising them.",
+        "vi": "Có những trường hợp phạt cha mẹ là hợp lý, vì một số trẻ hư phần lớn do cha mẹ ít quan tâm trông nom, dù họ có điều kiện."
       },
       {
         "tool": "Mạch",
-        "mark": "a clear reason to pay closer attention",
-        "en": "For these families, a penalty gives parents a clear reason to pay closer attention and set firmer boundaries, which may prevent further misbehaviour.",
-        "vi": "Với những gia đình này, hình phạt cho bố mẹ một lý do rõ ràng để để mắt tới con hơn và đặt ra giới hạn chặt hơn, nhờ đó có thể ngăn được những hành vi xấu tiếp theo.",
-        "ctx": "Phạt cho họ lý do chú ý, đặt ranh giới"
+        "step": "Hệ quả",
+        "who": "Chính các cha mẹ đó",
+        "change": "Bị phạt nên để ý con hơn, đặt giới hạn rõ.",
+        "mark": "these parents",
+        "marks": {
+          "w": "these parents",
+          "t": "set firmer boundaries",
+          "l": "Faced with a penalty"
+        },
+        "en": "Faced with a penalty, these parents have a clear reason to pay closer attention and set firmer boundaries.",
+        "vi": "Khi bị phạt, những cha mẹ này có lý do rõ ràng để để ý con hơn và đặt ra giới hạn chặt hơn."
       },
       {
-        "tool": "With/Without",
-        "mark": "neglectful parents would have little incentive to change",
-        "en": "Without such consequences, neglectful parents would have little incentive to change, and it would be victims and the wider community who continued to bear the cost of their children's actions.",
-        "vi": "Nếu không có hậu quả như vậy, những phụ huynh lơ là sẽ chẳng có mấy động lực để thay đổi, và chính nạn nhân cùng cộng đồng sẽ tiếp tục phải gánh hậu quả từ hành động của con họ.",
-        "ctx": "Không có hậu quả, cha mẹ bỏ bê chẳng có động lực đổi"
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Đứa trẻ",
+        "change": "Ít tái phạm hơn.",
+        "mark": "Their children",
+        "marks": {
+          "w": "Their children",
+          "t": "less likely to misbehave again",
+          "l": "in turn"
+        },
+        "en": "Their children, in turn, are less likely to misbehave again.",
+        "vi": "Đến lượt con họ cũng ít có khả năng tái phạm."
+      },
+      {
+        "tool": "Nối về",
+        "step": "Quay lại luận điểm",
+        "who": "Nạn nhân và cộng đồng",
+        "change": "Không có hình phạt thì họ gánh hậu quả.",
+        "mark": "victims and the wider community",
+        "marks": {
+          "w": "victims and the wider community",
+          "t": "kept paying",
+          "l": "Without such consequences"
+        },
+        "en": "Without such consequences, it would be victims and the wider community who kept paying for these children's actions.",
+        "vi": "Nếu không có hậu quả như vậy, chính nạn nhân và cộng đồng sẽ tiếp tục trả giá cho hành vi của những đứa trẻ này."
       }
     ],
     [
       {
-        "tool": "Phản biện + Scope",
-        "mark": "do everything they reasonably can and still struggle",
-        "en": "However, many parents do everything they reasonably can and still struggle to control their children's behaviour, particularly as those children grow older and spend more time away from home.",
-        "vi": "Tuy nhiên, nhiều phụ huynh đã làm mọi điều họ có thể mà vẫn khó kiểm soát được hành vi của con, nhất là khi con lớn hơn và ở ngoài nhà nhiều hơn.",
-        "ctx": "Nhiều cha mẹ đã làm hết sức mà vẫn khó kiểm soát"
+        "tool": "Mạch",
+        "step": "Sự việc",
+        "who": "Cha mẹ đã cố hết sức",
+        "change": "Con lớn, ít ở nhà, vẫn khó dạy.",
+        "mark": "many parents do everything they reasonably can",
+        "marks": {
+          "w": "many parents do everything they reasonably can",
+          "t": "teenagers who spend much of their time away from home",
+          "l": "However"
+        },
+        "en": "However, many parents do everything they reasonably can and still struggle, particularly once their children are teenagers who spend much of their time away from home.",
+        "vi": "Tuy nhiên, nhiều cha mẹ đã làm hết sức mà vẫn chật vật, nhất là khi con đã là thiếu niên dành nhiều thời gian ở ngoài."
       },
       {
-        "tool": "Phản biện + Scope",
-        "mark": "not necessarily the product of careless parenting",
-        "en": "A teenager who is influenced by friends and misbehaves when no adult is present is not necessarily the product of careless parenting.",
-        "vi": "Một cậu thiếu niên bị bạn bè ảnh hưởng và quậy phá khi không có người lớn ở đó không hẳn là kết quả của việc bố mẹ thiếu quan tâm.",
-        "ctx": "Em bị bạn bè ảnh hưởng, hư khi không có người lớn"
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Chính họ",
+        "change": "Bị phạt cũng không cố thêm được, chỉ thêm áp lực.",
+        "mark": "such parents",
+        "marks": {
+          "w": "such parents",
+          "t": "financial pressure and stress",
+          "l": "because"
+        },
+        "en": "Punishing such parents cannot make them try harder, because they are already trying; it only adds financial pressure and stress.",
+        "vi": "Phạt những cha mẹ này không khiến họ cố gắng hơn, vì họ vốn đã cố; nó chỉ thêm áp lực tiền bạc và căng thẳng."
       },
       {
-        "tool": "Phản biện + With/Without",
-        "mark": "because they are already trying",
-        "en": "Punishing such parents cannot make them try harder, because they are already trying.",
-        "vi": "Phạt những phụ huynh như vậy không thể khiến họ cố gắng hơn, vì họ vốn đã đang cố gắng rồi.",
-        "ctx": "Phạt không khiến họ cố hơn vì họ đã cố rồi"
-      },
-      {
-        "tool": "Phản biện + Mạch",
-        "mark": "push the young person further away",
-        "en": "Instead, it adds financial pressure and stress to the family, which may damage the relationship between parents and child and push the young person further away.",
-        "vi": "Thay vào đó, nó chỉ thêm áp lực tiền bạc và căng thẳng cho gia đình, có thể làm xấu đi quan hệ giữa bố mẹ và con, và đẩy đứa trẻ ra xa hơn.",
-        "ctx": "Chỉ thêm áp lực tài chính, stress, hại quan hệ gia đình"
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Đứa trẻ",
+        "change": "Quan hệ với cha mẹ xấu đi, càng xa gia đình.",
+        "mark": "the young person",
+        "marks": {
+          "w": "the young person",
+          "t": "further away",
+          "l": "That stress"
+        },
+        "en": "That stress can damage the relationship between parents and child, pushing the young person further away.",
+        "vi": "Sự căng thẳng đó có thể làm rạn nứt quan hệ giữa cha mẹ và con, đẩy đứa trẻ ra xa hơn."
       },
       {
         "tool": "Nối về",
-        "mark": "What these families need is support",
-        "en": "What these families need is support, such as parenting programmes for dealing with teenagers or closer cooperation with schools, rather than penalties.",
-        "vi": "Điều những gia đình này cần là được hỗ trợ, chẳng hạn các chương trình hướng dẫn cách nuôi dạy con tuổi mới lớn hay sự phối hợp chặt hơn với nhà trường, chứ không phải bị phạt.",
-        "ctx": "Họ cần hỗ trợ: chương trình dạy cách nuôi thiếu niên"
+        "step": "Quay lại luận điểm",
+        "who": "Các gia đình này",
+        "change": "Cần hỗ trợ chứ không cần phạt.",
+        "mark": "these families",
+        "marks": {
+          "w": "these families",
+          "t": "support",
+          "l": "rather than"
+        },
+        "en": "What these families need is support, such as parenting programmes or closer cooperation with schools, rather than penalties.",
+        "vi": "Điều các gia đình này cần là sự hỗ trợ, như các chương trình dạy kỹ năng làm cha mẹ hay phối hợp chặt hơn với nhà trường, chứ không phải hình phạt."
       }
     ],
     [

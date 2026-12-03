@@ -1,7 +1,7 @@
 {
   "promptId": "compulsory-community-service",
-  "source": "book",
-  "note": "The Art of Nuance, Phase 2, Ví dụ 7",
+  "source": "hocnoihocviet",
+  "note": "Viết lại theo mạch ý stakeholder, dựa trên The Art of Nuance, Phase 2, Ví dụ 7",
   "paragraphs": [
     [
       {
@@ -22,75 +22,115 @@
     [
       {
         "tool": "Mạch",
-        "mark": "experience they would otherwise rarely have",
-        "en": "The main argument for making community service compulsory is that it gives students experience they would otherwise rarely have.",
-        "vi": "Lý do chính để bắt buộc công tác cộng đồng là nó cho học sinh những trải nghiệm mà nếu không có thì các em hiếm khi có được.",
-        "ctx": "Lý do chính: học sinh có trải nghiệm vượt khỏi bản thân"
+        "step": "Sự việc",
+        "who": "Hầu hết thiếu niên",
+        "change": "Sống xoay quanh thi cử, ít gặp người ngoài nhóm mình.",
+        "mark": "most teenagers",
+        "marks": {
+          "w": "most teenagers",
+          "t": "lives centred on exams"
+        },
+        "en": "The main argument for compulsory community service is that most teenagers lead lives centred on exams and rarely meet people outside their own circle.",
+        "vi": "Lý do chính để bắt buộc lao động công ích là hầu hết thiếu niên sống xoay quanh thi cử và hiếm khi gặp người ngoài nhóm của mình."
       },
       {
         "tool": "Mạch",
-        "mark": "beyond a life centred on exams",
-        "en": "Working for a charity or helping younger children takes teenagers beyond a life centred on exams and brings them into contact with people whose circumstances differ from their own.",
-        "vi": "Làm việc cho một tổ chức từ thiện hay giúp đỡ các em nhỏ đưa thanh thiếu niên ra khỏi một cuộc sống chỉ xoay quanh thi cử, và cho các em tiếp xúc với những người có hoàn cảnh khác mình.",
-        "ctx": "Làm từ thiện, giúp trẻ nhỏ: thoát khỏi vòng tròn của mình"
+        "step": "Hệ quả",
+        "who": "Học sinh đi làm công ích",
+        "change": "Gặp những người có hoàn cảnh khác mình.",
+        "mark": "these students",
+        "marks": {
+          "w": "these students",
+          "t": "people whose circumstances differ from their own"
+        },
+        "en": "Working at a charity or helping younger children brings these students into contact with people whose circumstances differ from their own.",
+        "vi": "Làm việc ở tổ chức từ thiện hay giúp các em nhỏ đưa những học sinh này tiếp xúc với những người có hoàn cảnh khác mình."
       },
       {
         "tool": "Mạch",
-        "mark": "develop a sense of responsibility towards others",
-        "en": "Through this, they can develop a sense of responsibility towards others and learn to work with people outside their usual circle.",
-        "vi": "Nhờ vậy, các em có thể hình thành ý thức trách nhiệm với người khác và học cách làm việc với những người ngoài nhóm quen thuộc của mình.",
-        "ctx": "Hình thành trách nhiệm và đồng cảm với người khác"
+        "step": "Hệ quả",
+        "who": "Chính các em",
+        "change": "Có trách nhiệm hơn, biết làm việc với người khác.",
+        "mark": "they",
+        "marks": {
+          "w": "they",
+          "t": "a sense of responsibility",
+          "l": "Through this contact"
+        },
+        "en": "Through this contact, they develop a sense of responsibility towards others and learn to work with people unlike themselves.",
+        "vi": "Qua sự tiếp xúc đó, các em hình thành tinh thần trách nhiệm với người khác và học cách làm việc với những người không giống mình."
       },
       {
-        "tool": "Scope + With/Without",
-        "mark": "depends on the requirement being compulsory",
-        "en": "Crucially, this benefit depends on the requirement being compulsory.",
-        "vi": "Điều quan trọng là lợi ích này phụ thuộc vào việc yêu cầu đó là bắt buộc.",
-        "ctx": "Lợi ích này phụ thuộc vào việc bắt buộc"
-      },
-      {
-        "tool": "Scope + With/Without",
-        "mark": "would probably never take part",
-        "en": "If participation were voluntary, most students, faced with busy timetables and more appealing ways to spend their free time, would probably never take part, and only those who were already socially active would gain from it.",
-        "vi": "Nếu chỉ là tự nguyện, thì phần lớn học sinh, vì lịch học dày và có nhiều cách tiêu thời gian rảnh hấp dẫn hơn, có lẽ sẽ không bao giờ tham gia, và chỉ những em vốn đã năng nổ hoạt động xã hội mới được lợi.",
-        "ctx": "Tự nguyện: học sinh bận lịch học, bỏ qua"
+        "tool": "Phản biện",
+        "step": "Ngoại lệ",
+        "who": "Học sinh bận rộn",
+        "change": "Nếu tự nguyện thì hầu như không tham gia.",
+        "mark": "busy students",
+        "marks": {
+          "w": "busy students",
+          "t": "only those already socially active",
+          "l": "Crucially"
+        },
+        "en": "Crucially, this depends on the requirement: if participation were voluntary, busy students would probably never take part, and only those already socially active would benefit.",
+        "vi": "Quan trọng là điều này phụ thuộc vào việc bắt buộc: nếu tự nguyện, học sinh bận rộn có lẽ sẽ không bao giờ tham gia, và chỉ những em vốn đã năng nổ mới được lợi."
       }
     ],
     [
       {
-        "tool": "Phản biện + Scope",
-        "mark": "unfair to a significant group of students",
-        "en": "However, a rigid requirement would be unfair to a significant group of students.",
-        "vi": "Tuy nhiên, một yêu cầu cứng nhắc sẽ không công bằng với một nhóm học sinh không hề nhỏ.",
-        "ctx": "Quy định cứng bất công với một nhóm học sinh"
+        "tool": "Mạch",
+        "step": "Sự việc",
+        "who": "Thiếu niên làm thêm, trông em",
+        "change": "Đã gánh trách nhiệm gia đình.",
+        "mark": "many teenagers",
+        "marks": {
+          "w": "many teenagers",
+          "t": "look after younger siblings",
+          "l": "However"
+        },
+        "en": "However, many teenagers already work part-time to support their families or look after younger siblings while their parents are at work.",
+        "vi": "Tuy nhiên, nhiều thiếu niên đã đi làm thêm để phụ giúp gia đình hoặc trông em khi bố mẹ đi làm."
       },
       {
-        "tool": "Phản biện + Scope",
-        "mark": "already work part-time to support their families",
-        "en": "In many places, teenagers already work part-time to support their families or look after younger siblings while their parents are at work.",
-        "vi": "Ở nhiều nơi, thanh thiếu niên đã phải đi làm thêm để phụ giúp gia đình, hoặc trông em khi bố mẹ đi làm.",
-        "ctx": "Nhiều em đã đi làm thêm hoặc chăm sóc người thân"
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Chính các em",
+        "change": "Giờ công ích lấy vào giờ kiếm tiền, chăm người thân.",
+        "mark": "these students",
+        "marks": {
+          "w": "these students",
+          "t": "earn money or care for relatives",
+          "l": "For"
+        },
+        "en": "For these students, extra hours of service would come directly out of time they use to earn money or care for relatives.",
+        "vi": "Với những học sinh này, giờ lao động công ích thêm sẽ lấy thẳng vào thời gian các em dùng để kiếm tiền hay chăm sóc người thân."
       },
       {
-        "tool": "With/Without",
-        "mark": "come directly out of time they use to earn money",
-        "en": "For these students, extra hours of community service would come directly out of time they use to earn money or care for relatives, putting further strain on both their families and their studies.",
-        "vi": "Với những học sinh này, thêm giờ công tác cộng đồng sẽ lấy thẳng vào thời gian các em dùng để kiếm tiền hay chăm sóc người thân, khiến cả gia đình lẫn việc học của các em thêm áp lực.",
-        "ctx": "Giờ cộng đồng thêm lấy mất thời gian học, nghỉ của các em"
-      },
-      {
-        "tool": "Phản biện + Scope",
-        "mark": "hardly need a lesson in responsibility",
-        "en": "At the same time, such students hardly need a lesson in responsibility, since they already practise it every day.",
-        "vi": "Đồng thời, những học sinh như vậy cũng chẳng cần học thêm bài học về trách nhiệm, vì ngày nào các em cũng đang sống với nó rồi.",
-        "ctx": "Các em này vốn không cần bài học trách nhiệm"
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Gia đình và việc học của các em",
+        "change": "Thêm áp lực cho cả hai.",
+        "mark": "their families and their studies",
+        "marks": {
+          "w": "their families and their studies",
+          "t": "further strain",
+          "l": "This would"
+        },
+        "en": "This would put further strain on both their families and their studies, even though they hardly need a lesson in responsibility.",
+        "vi": "Điều này sẽ gây thêm áp lực cho cả gia đình lẫn việc học của các em, dù các em hầu như không cần bài học nào về trách nhiệm."
       },
       {
         "tool": "Nối về",
-        "mark": "recognise the work these students do for their families",
-        "en": "Schools should therefore recognise the work these students do for their families as a form of service, or reduce the number of hours required of them.",
-        "vi": "Vì vậy, nhà trường nên công nhận những việc các em làm cho gia đình như một hình thức phục vụ cộng đồng, hoặc giảm số giờ yêu cầu với các em.",
-        "ctx": "Nhà trường nên công nhận việc nhà, việc làm của các em"
+        "step": "Quay lại luận điểm",
+        "who": "Nhà trường",
+        "change": "Tính việc nhà là lao động công ích, hoặc giảm giờ.",
+        "mark": "Schools",
+        "marks": {
+          "w": "Schools",
+          "t": "count the work these students do at home as service",
+          "l": "therefore"
+        },
+        "en": "Schools should therefore count the work these students do at home as service, or reduce the hours required of them.",
+        "vi": "Vì vậy, nhà trường nên tính công việc các em làm ở nhà là lao động công ích, hoặc giảm số giờ bắt buộc với các em."
       }
     ],
     [

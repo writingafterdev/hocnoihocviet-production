@@ -1,7 +1,7 @@
 {
   "promptId": "young-offenders-adults",
-  "source": "book",
-  "note": "The Art of Nuance, Phase 2, Ví dụ 16",
+  "source": "hocnoihocviet",
+  "note": "Viết lại theo mạch ý stakeholder, dựa trên The Art of Nuance, Phase 2, Ví dụ 16",
   "paragraphs": [
     [
       {
@@ -22,61 +22,130 @@
     [
       {
         "tool": "Mạch",
-        "mark": "demands a firm response",
-        "en": "Admittedly, there are situations in which a young person's crime demands a firm response.",
-        "vi": "Phải thừa nhận là có những lúc tội của một người trẻ đòi hỏi phải xử lý cứng rắn.",
-        "ctx": "Có trường hợp tội của người trẻ cần xử nghiêm"
+        "step": "Sự việc",
+        "who": "Thiếu niên 17 tuổi lên kế hoạch tấn công",
+        "change": "Là mối nguy thật cho cộng đồng.",
+        "mark": "a seventeen-year-old who carefully plans and carries out a violent attack",
+        "marks": {
+          "w": "a seventeen-year-old who carefully plans and carries out a violent attack",
+          "t": "a genuine danger"
+        },
+        "en": "Admittedly, a seventeen-year-old who carefully plans and carries out a violent attack poses a genuine danger to the public.",
+        "vi": "Phải thừa nhận rằng một thiếu niên mười bảy tuổi lên kế hoạch kỹ và thực hiện một vụ tấn công bạo lực là mối nguy thật sự cho cộng đồng."
       },
       {
-        "tool": "Scope",
-        "mark": "carefully plans and carries out a violent attack",
-        "en": "A seventeen-year-old who carefully plans and carries out a violent attack poses a genuine danger to the public, and in such cases keeping the offender away from the community may be necessary, regardless of their age.",
-        "vi": "Một người mười bảy tuổi lên kế hoạch kỹ rồi thực hiện một vụ tấn công bạo lực là mối nguy thật sự cho xã hội, và trong những trường hợp như vậy thì có thể cần cách ly người đó khỏi cộng đồng, bất kể tuổi tác.",
-        "ctx": "Em 17 tuổi lên kế hoạch tấn công bạo lực là mối nguy thật"
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Hàng xóm của nạn nhân",
+        "change": "Lo sợ nếu kẻ đó sớm quay về.",
+        "mark": "the victim's neighbours",
+        "marks": {
+          "w": "the victim's neighbours",
+          "t": "rightly feel unsafe",
+          "l": "If"
+        },
+        "en": "If such an offender returned home after a short juvenile sentence, the victim's neighbours would rightly feel unsafe.",
+        "vi": "Nếu kẻ đó trở về nhà chỉ sau một án vị thành niên ngắn, hàng xóm của nạn nhân có lý do chính đáng để thấy bất an."
+      },
+      {
+        "tool": "Nối về",
+        "step": "Quay lại luận điểm",
+        "who": "Cộng đồng",
+        "change": "Cần cách ly kẻ đó, bất kể tuổi.",
+        "mark": "the community",
+        "marks": {
+          "w": "the community",
+          "t": "regardless of age",
+          "l": "In such cases"
+        },
+        "en": "In such cases, keeping the offender away from the community may be necessary, regardless of age.",
+        "vi": "Trong những trường hợp như vậy, cách ly kẻ phạm tội khỏi cộng đồng có thể là cần thiết, bất kể tuổi tác."
       }
     ],
     [
       {
-        "tool": "Phản biện + Scope",
-        "mark": "the exception rather than the rule",
-        "en": "However, such cases are the exception rather than the rule.",
-        "vi": "Tuy vậy, những trường hợp như thế chỉ là ngoại lệ chứ không phải số đông.",
-        "ctx": "Trường hợp như vậy là ngoại lệ"
+        "tool": "Mạch",
+        "step": "Sự việc",
+        "who": "Người trẻ phạm tội lần đầu",
+        "change": "Hành động bốc đồng, do bạn bè xúi giục.",
+        "mark": "most young offenders",
+        "marks": {
+          "w": "most young offenders",
+          "t": "act on impulse",
+          "l": "However"
+        },
+        "en": "However, most young offenders are first-time offenders who act on impulse or under pressure from friends.",
+        "vi": "Tuy nhiên, hầu hết người trẻ phạm tội là phạm lần đầu, hành động bốc đồng hoặc do bạn bè xúi giục."
       },
       {
-        "tool": "Scope",
-        "mark": "first-time offenders who act on impulse",
-        "en": "Most young people who break the law are first-time offenders who act on impulse or under pressure from friends, with little thought for the consequences.",
-        "vi": "Phần lớn người trẻ phạm pháp là phạm lần đầu, làm theo bốc đồng hoặc vì bị bạn bè ép, mà gần như không nghĩ tới hậu quả.",
-        "ctx": "Đa số phạm lần đầu, bốc đồng hoặc chưa hiểu hậu quả"
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Chính các em",
+        "change": "Không cân nhắc hậu quả nên án nặng không răn đe được.",
+        "mark": "they",
+        "marks": {
+          "w": "they",
+          "t": "the threat of a harsh sentence",
+          "l": "Because"
+        },
+        "en": "Because they rarely weigh up the consequences before acting, the threat of a harsh sentence does little to deter them.",
+        "vi": "Vì các em hiếm khi cân nhắc hậu quả trước khi hành động, mối đe doạ án nặng ít có tác dụng răn đe."
       },
       {
-        "tool": "Scope",
-        "mark": "they do not weigh it up before acting",
-        "en": "For them, the threat of a harsh sentence has limited deterrent effect, simply because they do not weigh it up before acting.",
-        "vi": "Với họ, nguy cơ bị án nặng không răn đe được bao nhiêu, đơn giản vì họ không cân nhắc chuyện đó trước khi hành động.",
-        "ctx": "Với họ án nặng ít răn đe vì chưa nghĩ tới hậu quả"
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Thiếu niên vào tù người lớn",
+        "change": "Bị vây quanh bởi tội phạm lão luyện.",
+        "mark": "a teenager",
+        "marks": {
+          "w": "a teenager",
+          "t": "experienced criminals",
+          "l": "Once"
+        },
+        "en": "Once sent to an adult prison, a teenager is surrounded by experienced criminals.",
+        "vi": "Khi bị đưa vào nhà tù người lớn, một thiếu niên bị vây quanh bởi những tội phạm lão luyện."
       },
       {
-        "tool": "Phản biện + With/Without",
-        "mark": "does not mean letting them go unpunished",
-        "en": "Rejecting adult-style punishment does not mean letting them go unpunished: juvenile justice systems can still impose penalties while combining them with education and rehabilitation.",
-        "vi": "Không xử như người lớn không có nghĩa là để họ thoát tội: hệ thống tư pháp dành cho người chưa thành niên vẫn có thể phạt, đồng thời kết hợp với giáo dục và cải tạo.",
-        "ctx": "Không phạt như người lớn không có nghĩa là bỏ qua: toà vị thành niên có biện pháp riêng"
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Chính em đó khi ra tù",
+        "change": "Có tiền án nên khó học tiếp, khó xin việc.",
+        "mark": "the same young person",
+        "marks": {
+          "w": "the same young person",
+          "t": "a criminal record",
+          "l": "On release"
+        },
+        "en": "On release, the same young person carries a criminal record that makes further education and work extremely difficult for life.",
+        "vi": "Khi ra tù, chính em đó mang một tiền án khiến việc học tiếp và xin việc vô cùng khó khăn suốt đời."
       },
       {
-        "tool": "Mạch + Dài hạn",
-        "mark": "for the rest of their lives",
-        "en": "By contrast, sending teenagers to adult prisons exposes them to experienced criminals, and a criminal record acquired at fifteen can make further education and employment extremely difficult for the rest of their lives.",
-        "vi": "Ngược lại, đưa thanh thiếu niên vào nhà tù người lớn sẽ khiến các em tiếp xúc với những tội phạm lâu năm, và một tiền án từ năm mười lăm tuổi có thể khiến việc học tiếp và đi làm trở nên cực kỳ khó khăn suốt phần đời còn lại.",
-        "ctx": "Đưa vào nhà tù người lớn thì tiếp xúc tội phạm lão luyện"
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Xã hội",
+        "change": "Tái phạm nhiều hơn nên kém an toàn.",
+        "mark": "society",
+        "marks": {
+          "w": "society",
+          "t": "less safe, not more",
+          "l": "The result is"
+        },
+        "en": "The result is often more reoffending, which makes society less safe, not more.",
+        "vi": "Kết quả thường là tái phạm nhiều hơn, khiến xã hội kém an toàn hơn chứ không phải an toàn hơn."
       },
       {
         "tool": "Nối về",
-        "mark": "makes society less safe, not more",
-        "en": "The result is often a greater likelihood of reoffending, which ultimately makes society less safe, not more.",
-        "vi": "Kết quả thường là khả năng tái phạm cao hơn, mà rốt cuộc thì khiến xã hội kém an toàn hơn chứ không an toàn hơn.",
-        "ctx": "Dễ tái phạm hơn, xã hội thiệt về lâu dài"
+        "step": "Quay lại luận điểm",
+        "who": "Toà án vị thành niên",
+        "change": "Vẫn phạt nhưng kèm giáo dục, cải tạo.",
+        "mark": "juvenile courts",
+        "marks": {
+          "w": "juvenile courts",
+          "t": "education and rehabilitation",
+          "l": "since"
+        },
+        "en": "Rejecting adult punishment does not mean leniency, since juvenile courts can still impose penalties while combining them with education and rehabilitation.",
+        "vi": "Không áp dụng hình phạt như người lớn không có nghĩa là dễ dãi, vì toà án vị thành niên vẫn có thể phạt, kèm theo giáo dục và cải tạo."
       }
     ],
     [

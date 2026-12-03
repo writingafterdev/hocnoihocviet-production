@@ -1,7 +1,7 @@
 {
   "promptId": "cheaper-international-travel",
-  "source": "book",
-  "note": "The Art of Nuance, Phase 2, Ví dụ 4",
+  "source": "hocnoihocviet",
+  "note": "Viết lại theo mạch ý stakeholder, dựa trên The Art of Nuance, Phase 2, Ví dụ 4",
   "paragraphs": [
     [
       {
@@ -22,75 +22,128 @@
     [
       {
         "tool": "Mạch",
-        "mark": "wider access",
-        "en": "The most important benefit is wider access.",
-        "vi": "Lợi ích quan trọng nhất là nhiều người được đi hơn.",
-        "ctx": "Lợi ích quan trọng nhất: tiếp cận rộng hơn"
-      },
-      {
-        "tool": "Scope + With/Without",
-        "mark": "the real change lies in the opportunities",
-        "en": "People on high incomes have always been able to travel abroad, so the real change lies in the opportunities now available to those who previously could not afford it.",
-        "vi": "Người thu nhập cao thì lúc nào cũng đi nước ngoài được, nên thay đổi thật sự nằm ở những cơ hội giờ mở ra cho những người trước đây không đủ tiền đi.",
-        "ctx": "Người thu nhập cao vốn đã đi được; thay đổi là ở người còn lại"
-      },
-      {
-        "tool": "Mạch",
-        "mark": "experience other cultures and places first-hand",
-        "en": "For them, cheaper travel means the chance to experience other cultures and places first-hand.",
-        "vi": "Với họ, du lịch rẻ hơn nghĩa là có cơ hội tận mắt trải nghiệm những nền văn hoá và vùng đất khác.",
-        "ctx": "Người thu nhập thấp: được trải nghiệm văn hoá mới"
+        "step": "Sự việc",
+        "who": "Người thu nhập khiêm tốn",
+        "change": "Vé rẻ nên cũng đi nước ngoài được.",
+        "mark": "people on modest incomes",
+        "marks": {
+          "w": "people on modest incomes",
+          "t": "something once limited to the wealthy"
+        },
+        "en": "The most important benefit is that cheap flights now allow people on modest incomes to travel abroad, something once limited to the wealthy.",
+        "vi": "Lợi ích quan trọng nhất là vé máy bay rẻ giờ cho phép người có thu nhập khiêm tốn đi nước ngoài, điều trước đây chỉ người giàu làm được."
       },
       {
         "tool": "Mạch",
-        "mark": "benefits the destinations they visit",
-        "en": "This also benefits the destinations they visit.",
-        "vi": "Điều này cũng có lợi cho những nơi họ đến.",
-        "ctx": "Điểm đến cũng hưởng lợi"
+        "step": "Hệ quả",
+        "who": "Một nhân viên văn phòng trẻ",
+        "change": "Lần đầu tận mắt trải nghiệm văn hoá khác.",
+        "mark": "A young office worker who has never left her own country",
+        "marks": {
+          "w": "A young office worker who has never left her own country",
+          "t": "a few weeks' savings"
+        },
+        "en": "A young office worker who has never left her own country can, for the price of a few weeks' savings, experience another culture first-hand.",
+        "vi": "Một nhân viên văn phòng trẻ chưa từng rời đất nước mình, chỉ với vài tuần tiền tiết kiệm, có thể tận mắt trải nghiệm một nền văn hoá khác."
       },
       {
-        "tool": "Mạch + Scope",
-        "mark": "provides income and jobs for local businesses",
-        "en": "Tourists spend money on accommodation, food, transport and activities, which provides income and jobs for local businesses, particularly in areas where tourism is a major source of employment.",
-        "vi": "Khách du lịch chi tiền cho chỗ ở, ăn uống, đi lại và các hoạt động, từ đó mang lại thu nhập và việc làm cho doanh nghiệp địa phương, nhất là ở những nơi du lịch là nguồn việc làm chính.",
-        "ctx": "Khách chi cho ăn ở, đi lại: tạo việc làm địa phương"
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Nhà nghỉ, quán ăn ở nơi đến",
+        "change": "Có thêm khách tiêu tiền.",
+        "mark": "local guesthouses and restaurants",
+        "marks": {
+          "w": "local guesthouses and restaurants",
+          "t": "accommodation, food and transport",
+          "l": "While she is there"
+        },
+        "en": "While she is there, she spends money on accommodation, food and transport, which brings income to local guesthouses and restaurants.",
+        "vi": "Trong thời gian ở đó, cô tiêu tiền vào chỗ ở, ăn uống và đi lại, mang lại thu nhập cho các nhà nghỉ và quán ăn địa phương."
+      },
+      {
+        "tool": "Nối về",
+        "step": "Quay lại luận điểm",
+        "who": "Vùng sống nhờ du lịch",
+        "change": "Có thêm việc làm.",
+        "mark": "visitors and their hosts",
+        "marks": {
+          "w": "visitors and their hosts",
+          "t": "creates jobs",
+          "l": "so"
+        },
+        "en": "In areas that depend on tourism, this spending creates jobs, so cheaper travel benefits both visitors and their hosts.",
+        "vi": "Ở những vùng sống nhờ du lịch, khoản chi tiêu này tạo ra việc làm, nên du lịch rẻ có lợi cho cả du khách lẫn nơi đón họ."
       }
     ],
     [
       {
         "tool": "Mạch",
-        "mark": "its impact on the environment",
-        "en": "The strongest argument against this trend is its impact on the environment.",
-        "vi": "Lý lẽ mạnh nhất chống lại xu hướng này là tác động của nó tới môi trường.",
-        "ctx": "Lập luận chống mạnh nhất: môi trường"
+        "step": "Sự việc",
+        "who": "Các chuyến bay đường dài",
+        "change": "Nhiều chuyến đi quốc tế thì nhiều chuyến bay hơn.",
+        "mark": "more long-distance flights",
+        "marks": {
+          "w": "more long-distance flights",
+          "t": "more international journeys"
+        },
+        "en": "The strongest argument against this trend is that more international journeys mean more long-distance flights.",
+        "vi": "Lý lẽ mạnh nhất chống lại xu hướng này là càng nhiều chuyến đi quốc tế thì càng nhiều chuyến bay đường dài."
       },
       {
-        "tool": "Dài hạn",
-        "mark": "accumulate year after year",
-        "en": "More international journeys mean more long-distance flights, and the emissions they produce accumulate year after year.",
-        "vi": "Nhiều chuyến đi quốc tế hơn nghĩa là nhiều chuyến bay đường dài hơn, và lượng khí thải của chúng cộng dồn qua từng năm.",
-        "ctx": "Nhiều chuyến bay đường dài, khí thải tăng"
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Bầu khí quyển",
+        "change": "Khí thải tích tụ, tác hại toàn cầu và lâu dài.",
+        "mark": "The emissions from these flights",
+        "marks": {
+          "w": "The emissions from these flights",
+          "t": "accumulate year after year",
+          "l": "unlike"
+        },
+        "en": "The emissions from these flights accumulate year after year, and unlike crowding, which affects only certain destinations, the harm is global and long-lasting.",
+        "vi": "Khí thải từ các chuyến bay này tích tụ năm này qua năm khác, và khác với cảnh đông đúc vốn chỉ ảnh hưởng một số điểm đến, tác hại này mang tính toàn cầu và lâu dài."
       },
       {
-        "tool": "Scope",
-        "mark": "this harm is global and long-lasting",
-        "en": "Unlike crowding, which mainly affects destinations with limited infrastructure, this harm is global and long-lasting.",
-        "vi": "Khác với chuyện quá tải, vốn chủ yếu ảnh hưởng tới những nơi hạ tầng yếu, tác hại này mang tính toàn cầu và kéo dài.",
-        "ctx": "Khác tình trạng quá tải ở điểm đến nhỏ, khí thải ảnh hưởng toàn cầu"
+        "tool": "Phản biện",
+        "step": "Ngoại lệ",
+        "who": "Số chuyến bay và nhiên liệu",
+        "change": "Tác hại do lượng bay, không phải do vé rẻ.",
+        "mark": "the volume of flights",
+        "marks": {
+          "w": "the volume of flights",
+          "t": "rather than from travel becoming affordable",
+          "l": "However"
+        },
+        "en": "However, this damage stems from the volume of flights and the fuel they burn rather than from travel becoming affordable.",
+        "vi": "Tuy nhiên, tác hại này đến từ số chuyến bay và nhiên liệu chúng đốt, chứ không phải từ việc đi lại trở nên rẻ."
       },
       {
-        "tool": "Phản biện + With/Without",
-        "mark": "rather than from travel becoming affordable in itself",
-        "en": "However, the environmental damage stems from the volume of flights and the fuel they use rather than from travel becoming affordable in itself.",
-        "vi": "Tuy nhiên, tác hại môi trường đến từ số lượng chuyến bay và nhiên liệu chúng dùng, chứ không phải từ bản thân việc du lịch trở nên rẻ hơn.",
-        "ctx": "Hại đến từ số chuyến và nhiên liệu, không phải việc đi lại"
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Chính phủ và hãng bay",
+        "change": "Máy bay tiết kiệm nhiên liệu, thuế khí thải, đi tàu chặng ngắn.",
+        "mark": "Governments and airlines",
+        "marks": {
+          "w": "Governments and airlines",
+          "t": "taxes on emissions",
+          "l": "therefore"
+        },
+        "en": "Governments and airlines can therefore cut it through more fuel-efficient aircraft, taxes on emissions and rail travel for shorter journeys.",
+        "vi": "Vì vậy, chính phủ và các hãng bay có thể giảm tác hại đó bằng máy bay tiết kiệm nhiên liệu, thuế khí thải và đi tàu cho các chặng ngắn."
       },
       {
         "tool": "Nối về",
-        "mark": "without removing the opportunity to travel",
-        "en": "It can therefore be reduced through measures such as more fuel-efficient aircraft, taxes on emissions and encouraging rail travel for shorter journeys, without removing the opportunity to travel from those who have only recently gained it.",
-        "vi": "Vì vậy, có thể giảm tác hại này bằng những biện pháp như máy bay tiết kiệm nhiên liệu hơn, đánh thuế khí thải và khuyến khích đi tàu cho các chặng ngắn, mà không lấy đi cơ hội đi lại của những người chỉ mới có được nó.",
-        "ctx": "Giảm bằng máy bay tiết kiệm nhiên liệu, thuế"
+        "step": "Quay lại luận điểm",
+        "who": "Người mới được đi du lịch",
+        "change": "Không bị lấy lại cơ hội.",
+        "mark": "those who have only recently gained it",
+        "marks": {
+          "w": "those who have only recently gained it",
+          "t": "without taking travel away",
+          "l": "This would"
+        },
+        "en": "This would protect the environment without taking travel away from those who have only recently gained it.",
+        "vi": "Như vậy sẽ bảo vệ môi trường mà không lấy đi cơ hội du lịch của những người mới có được nó."
       }
     ],
     [

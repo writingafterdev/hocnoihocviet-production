@@ -1,7 +1,7 @@
 {
   "promptId": "city-traffic",
   "source": "hocnoihocviet",
-  "note": "Viết theo phương pháp của sách: Dạng 7, đi ngược dòng lên bậc môi trường và thể chế, giải pháp đúng bậc với nguyên nhân.",
+  "note": "Viết lại theo mạch ý stakeholder, dựa trên Viết theo phương pháp của sách: Dạng 7, đi ngược dòng lên bậc môi trường và thể chế, giải pháp đúng bậc với nguyên nhân.",
   "paragraphs": [
     [
       {
@@ -22,82 +22,143 @@
     [
       {
         "tool": "Mạch",
-        "mark": "too slow or too limited to compete with the car",
-        "en": "The most widespread cause is that public transport in many cities is too slow or too limited to compete with the car.",
-        "vi": "Nguyên nhân phổ biến nhất là giao thông công cộng ở nhiều thành phố quá chậm hoặc quá ít để cạnh tranh với xe riêng.",
-        "ctx": "Nguyên nhân phổ biến: giao thông công cộng chậm, thiếu tuyến"
+        "step": "Sự việc",
+        "who": "Giao thông công cộng",
+        "change": "Quá chậm, quá ít để cạnh tranh với ô tô.",
+        "mark": "public transport",
+        "marks": {
+          "w": "public transport",
+          "t": "too slow or limited"
+        },
+        "en": "The most widespread cause is that public transport in many cities is too slow or limited to compete with the car.",
+        "vi": "Nguyên nhân phổ biến nhất là giao thông công cộng ở nhiều thành phố quá chậm hoặc quá hạn chế để cạnh tranh với ô tô."
       },
       {
         "tool": "Mạch",
-        "mark": "have little reason to do so",
-        "en": "When buses are stuck in the same traffic as private vehicles and trains do not reach the suburbs where most people live, commuters who could leave their cars at home have little reason to do so.",
-        "vi": "Khi xe buýt kẹt chung với xe riêng và tàu không tới được vùng ngoại ô nơi phần lớn người dân sống, những người đi làm có thể để xe ở nhà cũng chẳng có lý do gì để làm vậy.",
-        "ctx": "Xe buýt kẹt cùng xe cá nhân, tàu không tới ngoại ô"
-      },
-      {
-        "tool": "Scope",
-        "mark": "not only to those who simply prefer driving",
-        "en": "This applies to residents of almost every growing city, not only to those who simply prefer driving.",
-        "vi": "Điều này đúng với cư dân ở hầu hết các thành phố đang phát triển, chứ không chỉ với những người đơn giản là thích lái xe.",
-        "ctx": "Cư dân gần như mọi thành phố đang lớn đều gặp"
-      },
-      {
-        "tool": "Mạch",
-        "mark": "lies in urban planning",
-        "en": "A second cause lies in urban planning.",
-        "vi": "Nguyên nhân thứ hai nằm ở quy hoạch đô thị.",
-        "ctx": "Nguyên nhân thứ hai: quy hoạch đô thị"
+        "step": "Hệ quả",
+        "who": "Người đi làm ở rìa thành phố",
+        "change": "Xe buýt kẹt, tàu không tới nên vẫn lái xe.",
+        "mark": "a commuter living on the edge of the city",
+        "marks": {
+          "w": "a commuter living on the edge of the city",
+          "t": "leave the car at home",
+          "l": "When"
+        },
+        "en": "When buses sit in the same jams as private cars and trains do not reach the suburbs, a commuter living on the edge of the city has little reason to leave the car at home.",
+        "vi": "Khi xe buýt kẹt chung với ô tô riêng và tàu không tới ngoại ô, một người đi làm sống ở rìa thành phố chẳng có lý do gì để để xe ở nhà."
       },
       {
         "tool": "Mạch",
-        "mark": "separated homes from workplaces, schools and shops",
-        "en": "Many cities have separated homes from workplaces, schools and shops, so everyday errands require long journeys that are difficult to make on foot or by bicycle.",
-        "vi": "Nhiều thành phố đã tách khu nhà ở ra khỏi chỗ làm, trường học và cửa hàng, nên những việc hằng ngày đòi hỏi những quãng đường dài khó đi bộ hay đạp xe.",
-        "ctx": "Nhà tách khỏi chỗ làm, trường, chợ nên việc vặt cũng phải đi xe"
+        "step": "Sự việc",
+        "who": "Quy hoạch đô thị",
+        "change": "Nhà ở tách xa chỗ làm, trường, chợ.",
+        "mark": "urban planning",
+        "marks": {
+          "w": "urban planning",
+          "t": "separates homes from workplaces, schools and shops"
+        },
+        "en": "A second cause lies in urban planning that separates homes from workplaces, schools and shops.",
+        "vi": "Nguyên nhân thứ hai nằm ở quy hoạch đô thị tách nhà ở khỏi nơi làm việc, trường học và cửa hàng."
       },
       {
-        "tool": "Dài hạn",
-        "mark": "keeps growing as the population rises",
-        "en": "Once a city is built this way, the number of car journeys keeps growing as the population rises.",
-        "vi": "Một khi thành phố đã được xây theo cách đó, số chuyến đi bằng ô tô cứ tăng dần theo dân số.",
-        "ctx": "Xây xong thì số chuyến xe tăng theo dân số"
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Các gia đình",
+        "change": "Việc vặt hằng ngày cũng phải đi xe.",
+        "mark": "families",
+        "marks": {
+          "w": "families",
+          "t": "everyday errands",
+          "l": "because"
+        },
+        "en": "In such cities, families need a car even for everyday errands, because the distances are too long to walk or cycle.",
+        "vi": "Ở những thành phố như vậy, các gia đình cần ô tô cho cả việc vặt hằng ngày, vì quãng đường quá xa để đi bộ hay đạp xe."
+      },
+      {
+        "tool": "Nối về",
+        "step": "Quay lại luận điểm",
+        "who": "Đường phố",
+        "change": "Dân số tăng thì số chuyến xe tăng theo.",
+        "mark": "the roads",
+        "marks": {
+          "w": "the roads",
+          "t": "the number of car journeys",
+          "l": "As the population rises"
+        },
+        "en": "As the population rises, the number of car journeys keeps growing, and the roads fill up.",
+        "vi": "Khi dân số tăng, số chuyến đi bằng ô tô cứ tăng theo, và đường phố kín xe."
       }
     ],
     [
       {
         "tool": "Mạch",
-        "mark": "a genuine alternative",
-        "en": "The first solution, therefore, is to make public transport a genuine alternative.",
-        "vi": "Vì vậy, giải pháp đầu tiên là biến giao thông công cộng thành một lựa chọn thay thế thật sự.",
-        "ctx": "Giải pháp đầu: biến giao thông công cộng thành lựa chọn thật"
+        "step": "Sự việc",
+        "who": "Giao thông công cộng",
+        "change": "Làn xe buýt riêng, nhiều chuyến hơn, tàu ra ngoại ô.",
+        "mark": "public transport",
+        "marks": {
+          "w": "public transport",
+          "t": "a genuine alternative",
+          "l": "therefore"
+        },
+        "en": "The first solution, therefore, is to make public transport a genuine alternative through bus lanes, more frequent services and rail links to outer districts.",
+        "vi": "Vì vậy, giải pháp đầu tiên là biến giao thông công cộng thành lựa chọn thật sự bằng làn xe buýt riêng, nhiều chuyến hơn và đường tàu ra các quận ngoại thành."
       },
       {
         "tool": "Mạch",
-        "mark": "removes the main reason they drive",
-        "en": "Dedicated bus lanes, more frequent services and rail links to outer districts would allow commuters to reach work as quickly by public transport as by car, which removes the main reason they drive.",
-        "vi": "Làn đường riêng cho xe buýt, chuyến dày hơn và tuyến tàu ra các quận ngoài sẽ giúp người đi làm tới chỗ làm bằng giao thông công cộng nhanh ngang ô tô, từ đó xoá đi lý do chính khiến họ lái xe.",
-        "ctx": "Làn buýt riêng, tăng chuyến, tàu ra vùng ven"
-      },
-      {
-        "tool": "Khả thi",
-        "mark": "use roads that already exist",
-        "en": "Bus lanes in particular can be introduced quickly and cheaply, since they use roads that already exist.",
-        "vi": "Riêng làn xe buýt thì có thể làm nhanh và rẻ, vì chúng dùng những con đường sẵn có.",
-        "ctx": "Làn buýt làm nhanh, rẻ vì dùng sẵn mặt đường"
+        "step": "Hệ quả",
+        "who": "Người đi làm",
+        "change": "Đi xe buýt nhanh bằng ô tô nên bỏ xe.",
+        "mark": "commuters",
+        "marks": {
+          "w": "commuters",
+          "t": "as quickly by bus or train as by car",
+          "l": "Once"
+        },
+        "en": "Once commuters can reach work as quickly by bus or train as by car, the main reason they drive disappears.",
+        "vi": "Khi người đi làm đến chỗ làm bằng xe buýt hay tàu nhanh như ô tô, lý do chính khiến họ lái xe biến mất."
       },
       {
         "tool": "Mạch",
+        "step": "Sự việc",
+        "who": "Quy hoạch",
+        "change": "Khu hỗn hợp: nhà, văn phòng, dịch vụ gần nhau.",
         "mark": "mixed neighbourhoods",
+        "marks": {
+          "w": "mixed neighbourhoods",
+          "t": "housing, offices and services",
+          "l": "In the longer term"
+        },
         "en": "In the longer term, planning rules should encourage mixed neighbourhoods where housing, offices and services are built close together.",
-        "vi": "Về lâu dài, quy định quy hoạch nên khuyến khích những khu dân cư hỗn hợp, nơi nhà ở, văn phòng và dịch vụ được xây gần nhau.",
-        "ctx": "Dài hạn: khu dân cư hỗn hợp nhà, việc làm, cửa hàng"
+        "vi": "Về lâu dài, quy định quy hoạch nên khuyến khích các khu hỗn hợp, nơi nhà ở, văn phòng và dịch vụ được xây gần nhau."
+      },
+      {
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Cư dân",
+        "change": "Đi bộ, đạp xe tới chỗ cần, bớt chuyến xe.",
+        "mark": "Residents of such areas",
+        "marks": {
+          "w": "Residents of such areas",
+          "t": "walk or cycle",
+          "l": "so"
+        },
+        "en": "Residents of such areas can walk or cycle to most places they need, so many daily car journeys are never made at all.",
+        "vi": "Cư dân ở những khu như vậy có thể đi bộ hay đạp xe tới hầu hết nơi họ cần, nên nhiều chuyến xe hằng ngày không cần đến nữa."
       },
       {
         "tool": "Nối về",
-        "mark": "shortening the journeys people need to make",
-        "en": "This addresses the second cause directly by shortening the journeys people need to make in the first place.",
-        "vi": "Cách này xử lý thẳng nguyên nhân thứ hai bằng cách rút ngắn chính những quãng đường người ta cần đi.",
-        "ctx": "Rút ngắn quãng đường, xử lý nguyên nhân thứ hai"
+        "step": "Quay lại luận điểm",
+        "who": "Thành phố",
+        "change": "Giải quyết cả hai nguyên nhân từ gốc.",
+        "mark": "these measures",
+        "marks": {
+          "w": "these measures",
+          "t": "both causes at their source",
+          "l": "Together"
+        },
+        "en": "Together, these measures address both causes at their source.",
+        "vi": "Cùng nhau, các biện pháp này giải quyết cả hai nguyên nhân từ gốc."
       }
     ],
     [

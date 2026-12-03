@@ -1,7 +1,7 @@
 {
   "promptId": "older-workers-compete",
-  "source": "book",
-  "note": "The Art of Nuance, Phase 2, Ví dụ 25",
+  "source": "hocnoihocviet",
+  "note": "Viết lại theo mạch ý stakeholder, dựa trên The Art of Nuance, Phase 2, Ví dụ 25",
   "paragraphs": [
     [
       {
@@ -22,82 +22,130 @@
     [
       {
         "tool": "Mạch",
-        "mark": "affects young graduates",
-        "en": "The most serious problem affects young graduates.",
-        "vi": "Vấn đề nghiêm trọng nhất rơi vào những người trẻ mới ra trường.",
-        "ctx": "Vấn đề nặng nhất: sinh viên mới ra trường"
+        "step": "Sự việc",
+        "who": "Sinh viên mới tốt nghiệp",
+        "change": "Bị loại vì đấu với người nhiều năm kinh nghiệm.",
+        "mark": "young graduates",
+        "marks": {
+          "w": "young graduates",
+          "t": "decades of experience"
+        },
+        "en": "The most serious problem affects young graduates, who are often rejected simply because they compete with candidates who have decades of experience.",
+        "vi": "Vấn đề nghiêm trọng nhất rơi vào sinh viên mới tốt nghiệp, những người thường bị loại chỉ vì phải cạnh tranh với ứng viên có hàng chục năm kinh nghiệm."
       },
       {
         "tool": "Mạch",
-        "mark": "many are rejected",
-        "en": "When they apply for jobs alongside candidates with decades of experience, many are rejected simply because they have not yet had the chance to prove themselves.",
-        "vi": "Khi nộp đơn cùng với những ứng viên có hàng chục năm kinh nghiệm, nhiều bạn bị loại chỉ vì chưa có cơ hội chứng tỏ bản thân.",
-        "ctx": "Ứng viên nhiều năm kinh nghiệm: sinh viên bị loại vì thiếu kinh nghiệm"
-      },
-      {
-        "tool": "Dài hạn",
-        "mark": "can have long-lasting consequences",
-        "en": "Failing to find a first job can have long-lasting consequences, as young people miss out on the crucial early years in which skills and professional networks are built, and many remain financially dependent on their parents for longer.",
-        "vi": "Không tìm được công việc đầu tiên có thể để lại hậu quả lâu dài, vì người trẻ bỏ lỡ những năm đầu quan trọng để xây dựng kỹ năng và các mối quan hệ nghề nghiệp, và nhiều người phải phụ thuộc tài chính vào bố mẹ lâu hơn.",
-        "ctx": "Không có việc đầu tiên: mất cơ hội kỹ năng lâu dài"
-      },
-      {
-        "tool": "Mạch",
-        "mark": "Older workers face their own difficulties",
-        "en": "Older workers face their own difficulties.",
-        "vi": "Người lao động lớn tuổi cũng có những khó khăn riêng.",
-        "ctx": "Người lớn tuổi cũng gặp khó khăn"
+        "step": "Hệ quả",
+        "who": "Chính họ",
+        "change": "Lỡ những năm đầu xây kỹ năng và mạng lưới.",
+        "mark": "they",
+        "marks": {
+          "w": "they",
+          "t": "skills and professional networks",
+          "l": "Without a first job"
+        },
+        "en": "Without a first job, they miss the early years in which skills and professional networks are built.",
+        "vi": "Không có công việc đầu tiên, họ lỡ mất những năm đầu là lúc xây dựng kỹ năng và mạng lưới nghề nghiệp."
       },
       {
         "tool": "Mạch",
-        "mark": "puts them under considerable pressure",
-        "en": "Competing with younger, more technologically confident applicants puts them under considerable pressure, and some may feel forced to accept lower pay or be pushed out of their jobs earlier than they would wish.",
-        "vi": "Phải cạnh tranh với những ứng viên trẻ hơn, rành công nghệ hơn khiến họ chịu nhiều áp lực, và một số người có thể thấy mình buộc phải nhận lương thấp hơn hoặc bị đẩy ra khỏi công việc sớm hơn mong muốn.",
-        "ctx": "Cạnh tranh với người trẻ giỏi công nghệ: áp lực lớn"
+        "step": "Hệ quả",
+        "who": "Cha mẹ họ",
+        "change": "Phải nuôi con lâu hơn.",
+        "mark": "their parents",
+        "marks": {
+          "w": "their parents",
+          "t": "financially dependent",
+          "l": "As a result"
+        },
+        "en": "As a result, many remain financially dependent on their parents for longer.",
+        "vi": "Kết quả là nhiều người phải phụ thuộc tài chính vào cha mẹ lâu hơn."
+      },
+      {
+        "tool": "Mạch",
+        "step": "Sự việc",
+        "who": "Người lao động lớn tuổi",
+        "change": "Áp lực vì người trẻ rành công nghệ hơn.",
+        "mark": "Older workers",
+        "marks": {
+          "w": "Older workers",
+          "t": "more technologically confident applicants",
+          "l": "when"
+        },
+        "en": "Older workers face their own pressure when competing with younger, more technologically confident applicants.",
+        "vi": "Người lao động lớn tuổi cũng chịu áp lực riêng khi cạnh tranh với ứng viên trẻ hơn, rành công nghệ hơn."
+      },
+      {
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Chính họ",
+        "change": "Chịu lương thấp hoặc bị đẩy nghỉ sớm.",
+        "mark": "Some",
+        "marks": {
+          "w": "Some",
+          "t": "lower pay",
+          "l": "while"
+        },
+        "en": "Some accept lower pay, while others are pushed out of their jobs earlier than they would wish.",
+        "vi": "Một số chấp nhận lương thấp hơn, số khác bị đẩy ra khỏi công việc sớm hơn họ muốn."
       }
     ],
     [
       {
-        "tool": "Phản biện",
-        "mark": "neither addresses the real causes",
-        "en": "Telling older people to retire or urging graduates to try harder would do little to solve this, because neither addresses the real causes.",
-        "vi": "Bảo người lớn tuổi nghỉ hưu hay khuyên sinh viên mới ra trường cố gắng hơn thì sẽ chẳng giải quyết được bao nhiêu, vì cả hai cách đều không chạm tới nguyên nhân thật sự.",
-        "ctx": "Bảo người già nghỉ hay người trẻ cố hơn đều vô ích"
+        "tool": "Mạch",
+        "step": "Sự việc",
+        "who": "Người lớn tuổi và sinh viên",
+        "change": "Lý do thật: lương hưu thấp, đại học ít gắn với thực tế.",
+        "mark": "many older employees",
+        "marks": {
+          "w": "many older employees",
+          "t": "pensions are too small",
+          "l": "because"
+        },
+        "en": "The real causes are institutional: many older employees keep working because pensions are too small, while many graduates lack experience because their courses offered little contact with the workplace.",
+        "vi": "Nguyên nhân thật nằm ở thể chế: nhiều người lớn tuổi vẫn đi làm vì lương hưu quá thấp, còn nhiều sinh viên thiếu kinh nghiệm vì khoá học ít gắn với nơi làm việc."
       },
       {
         "tool": "Mạch",
-        "mark": "pensions are too small to live on",
-        "en": "Many older employees keep working not by choice but because retirement ages are rising and pensions are too small to live on, while many graduates lack experience because their university courses offered little contact with the workplace.",
-        "vi": "Nhiều người lớn tuổi tiếp tục đi làm không phải vì họ muốn, mà vì tuổi nghỉ hưu đang tăng lên và lương hưu quá ít để sống, còn nhiều sinh viên thiếu kinh nghiệm vì chương trình đại học ít cho họ tiếp xúc với môi trường làm việc.",
-        "ctx": "Nhiều người lớn tuổi làm vì tuổi nghỉ hưu tăng, lương hưu thấp"
+        "step": "Hệ quả",
+        "who": "Sinh viên",
+        "change": "Thực tập khi còn học, ra trường có kinh nghiệm.",
+        "mark": "students",
+        "marks": {
+          "w": "students",
+          "t": "real experience",
+          "l": "If"
+        },
+        "en": "If universities and businesses offered internships during their studies, students would enter the job market with real experience.",
+        "vi": "Nếu trường đại học và doanh nghiệp tổ chức thực tập ngay trong lúc học, sinh viên sẽ vào thị trường lao động với kinh nghiệm thật."
+      },
+      {
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Nhân viên lớn tuổi",
+        "change": "Làm bán thời gian hoặc cố vấn, được đào tạo lại.",
+        "mark": "older staff",
+        "marks": {
+          "w": "older staff",
+          "t": "part-time or advisory roles",
+          "l": "At the same time"
+        },
+        "en": "At the same time, employers could create part-time or advisory roles for older staff, supported by retraining.",
+        "vi": "Đồng thời, chủ doanh nghiệp có thể tạo vị trí bán thời gian hoặc cố vấn cho nhân viên lớn tuổi, kèm đào tạo lại."
       },
       {
         "tool": "Nối về",
-        "mark": "target these institutional causes",
-        "en": "Solutions should therefore target these institutional causes.",
-        "vi": "Vì vậy, giải pháp phải nhắm vào chính những nguyên nhân ở bậc thể chế này.",
-        "ctx": "Giải pháp nhắm vào nguyên nhân thể chế"
-      },
-      {
-        "tool": "Mạch",
-        "mark": "provide internships and apprenticeships",
-        "en": "Universities and businesses could work together to provide internships and apprenticeships while students are still studying, so that graduates enter the job market with real work experience.",
-        "vi": "Trường đại học và doanh nghiệp có thể phối hợp để tạo ra các chương trình thực tập và học việc ngay khi sinh viên còn đang học, để khi ra trường họ bước vào thị trường lao động với kinh nghiệm làm việc thật.",
-        "ctx": "Trường và doanh nghiệp hợp tác: thực tập, học nghề"
-      },
-      {
-        "tool": "Mạch",
-        "mark": "create part-time or advisory roles for older staff",
-        "en": "At the same time, employers could create part-time or advisory roles for older staff, supported by retraining programmes, so that the two groups no longer compete for exactly the same positions.",
-        "vi": "Đồng thời, người sử dụng lao động có thể tạo ra các vị trí bán thời gian hoặc cố vấn cho nhân viên lớn tuổi, kèm theo các chương trình đào tạo lại, để hai nhóm không còn phải tranh nhau đúng cùng một vị trí.",
-        "ctx": "Doanh nghiệp tạo việc bán thời gian, tư vấn cho người lớn tuổi"
-      },
-      {
-        "tool": "Mạch",
-        "mark": "mentor new recruits",
-        "en": "This would also allow experienced employees to mentor new recruits, passing on their knowledge to the very people who need it most.",
-        "vi": "Cách này còn giúp những nhân viên nhiều kinh nghiệm kèm cặp người mới, truyền lại kiến thức cho chính những người cần nó nhất.",
-        "ctx": "Người có kinh nghiệm kèm nhân viên mới"
+        "step": "Quay lại luận điểm",
+        "who": "Hai nhóm",
+        "change": "Không còn tranh cùng vị trí, người cũ kèm người mới.",
+        "mark": "The two groups",
+        "marks": {
+          "w": "The two groups",
+          "t": "mentor new recruits",
+          "l": "then"
+        },
+        "en": "The two groups would then stop competing for the same positions, and experienced staff could mentor new recruits instead.",
+        "vi": "Khi đó hai nhóm sẽ không còn tranh nhau cùng một vị trí, và người có kinh nghiệm có thể kèm cặp người mới."
       }
     ],
     [

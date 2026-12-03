@@ -1,7 +1,7 @@
 {
   "promptId": "share-household-tasks",
-  "source": "book",
-  "note": "The Art of Nuance, Phase 2, Ví dụ 9",
+  "source": "hocnoihocviet",
+  "note": "Viết lại theo mạch ý stakeholder, dựa trên The Art of Nuance, Phase 2, Ví dụ 9",
   "paragraphs": [
     [
       {
@@ -22,75 +22,117 @@
     [
       {
         "tool": "Mạch",
-        "mark": "The case for sharing housework",
-        "en": "The case for sharing housework is a strong one.",
-        "vi": "Lý do để chia sẻ việc nhà là rất thuyết phục.",
-        "ctx": "Lý do chia việc nhà rất mạnh"
-      },
-      {
-        "tool": "With/Without",
-        "mark": "the burden tends to fall largely on women",
-        "en": "When no clear arrangement exists, the burden tends to fall largely on women, even when they spend as many hours at work as their husbands.",
-        "vi": "Khi không có thoả thuận rõ ràng nào, gánh nặng thường dồn phần lớn lên người vợ, dù họ cũng làm việc nhiều giờ như chồng.",
-        "ctx": "Không có thoả thuận, gánh nặng rơi vào phụ nữ dù làm việc ngang chồng"
+        "step": "Sự việc",
+        "who": "Người vợ đi làm cả ngày",
+        "change": "Không thoả thuận rõ thì việc nhà dồn lên cô.",
+        "mark": "the wife",
+        "marks": {
+          "w": "the wife",
+          "t": "as many hours at work as her husband",
+          "l": "When"
+        },
+        "en": "When a working couple has no clear arrangement, the housework tends to fall on the wife, even if she spends as many hours at work as her husband.",
+        "vi": "Khi một cặp vợ chồng cùng đi làm không thoả thuận rõ, việc nhà thường dồn lên người vợ, dù cô làm việc nhiều giờ như chồng."
       },
       {
         "tool": "Mạch",
-        "mark": "only to begin another at home",
-        "en": "The result is a \"double shift\", in which a woman finishes a full working day only to begin another at home.",
-        "vi": "Kết quả là cảnh \"làm hai ca\", khi người phụ nữ vừa xong một ngày làm việc trọn vẹn thì lại bắt đầu một ca khác ở nhà.",
-        "ctx": "Ca kép: hết giờ làm lại bắt đầu ca việc nhà"
+        "step": "Hệ quả",
+        "who": "Chính cô",
+        "change": "Hết ca ở công ty lại vào ca hai ở nhà.",
+        "mark": "She",
+        "marks": {
+          "w": "She",
+          "t": "a \"double shift\"",
+          "l": "only to"
+        },
+        "en": "She finishes a full working day only to begin a \"double shift\" at home.",
+        "vi": "Cô kết thúc một ngày làm việc trọn vẹn chỉ để bắt đầu \"ca thứ hai\" ở nhà."
       },
       {
-        "tool": "Dài hạn",
-        "mark": "breed resentment within the marriage",
-        "en": "Over time, this imbalance can breed resentment within the marriage and hold women back in their careers, as they have less time and energy to invest in their professional development.",
-        "vi": "Lâu dần, sự mất cân bằng này có thể khiến vợ chồng ấm ức với nhau và kìm chân người phụ nữ trong sự nghiệp, vì họ còn ít thời gian và sức lực để đầu tư cho việc phát triển chuyên môn.",
-        "ctx": "Lâu dần sinh oán giận, kìm hãm sự nghiệp của vợ"
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Cuộc hôn nhân và sự nghiệp của cô",
+        "change": "Oán giận tích tụ, ít sức cho công việc.",
+        "mark": "the marriage",
+        "marks": {
+          "w": "the marriage",
+          "t": "breed resentment",
+          "l": "Over time"
+        },
+        "en": "Over time, this imbalance can breed resentment in the marriage and hold her back at work, as she has less energy for her career.",
+        "vi": "Lâu dần, sự mất cân bằng này có thể sinh ra oán giận trong hôn nhân và kìm chân cô trong công việc, vì cô còn ít sức cho sự nghiệp."
       },
       {
         "tool": "Nối về",
-        "mark": "prevents either partner from carrying this double burden",
+        "step": "Quay lại luận điểm",
+        "who": "Cả hai vợ chồng",
+        "change": "Chia việc nhà để không ai gánh hai ca.",
+        "mark": "either partner",
+        "marks": {
+          "w": "either partner",
+          "t": "double burden",
+          "l": "Sharing the load"
+        },
         "en": "Sharing the load prevents either partner from carrying this double burden.",
-        "vi": "Chia sẻ gánh nặng giúp không ai trong hai người phải gánh hai ca như vậy.",
-        "ctx": "Chia đều tránh một người gánh hai ca"
+        "vi": "Chia sẻ việc nhà giúp không ai phải gánh gánh nặng gấp đôi này."
       }
     ],
     [
       {
         "tool": "Mạch",
-        "mark": "a rigid 50/50 split is not necessarily fair",
-        "en": "However, a rigid 50/50 split is not necessarily fair.",
-        "vi": "Tuy nhiên, chia đôi cứng nhắc 50/50 chưa chắc đã công bằng.",
-        "ctx": "Chia 50/50 cứng nhắc chưa chắc công bằng"
-      },
-      {
-        "tool": "Scope",
-        "mark": "Full-time jobs vary enormously in their demands",
-        "en": "Full-time jobs vary enormously in their demands: a doctor working night shifts or a lawyer putting in sixty-hour weeks has far less time and energy left at the end of the day than someone with regular office hours.",
-        "vi": "Các công việc toàn thời gian đòi hỏi rất khác nhau: một bác sĩ trực đêm hay một luật sư làm sáu mươi tiếng một tuần thì cuối ngày còn lại ít thời gian và sức lực hơn nhiều so với người làm giờ hành chính.",
-        "ctx": "Công việc toàn thời gian khác nhau: bác sĩ trực đêm, luật sư làm thêm"
-      },
-      {
-        "tool": "Scope",
-        "mark": "shift the double shift from one person to the other",
-        "en": "Requiring both partners to do exactly half of the chores would simply shift the double shift from one person to the other.",
-        "vi": "Bắt cả hai làm đúng một nửa việc nhà thì chỉ chuyển cảnh \"làm hai ca\" từ người này sang người kia mà thôi.",
-        "ctx": "Ép chia đúng một nửa chỉ chuyển ca kép sang người kia"
+        "step": "Sự việc",
+        "who": "Bác sĩ trực đêm, luật sư làm 60 giờ",
+        "change": "Còn ít sức hơn người làm giờ hành chính.",
+        "mark": "a doctor on night shifts or a lawyer working sixty-hour weeks",
+        "marks": {
+          "w": "a doctor on night shifts or a lawyer working sixty-hour weeks",
+          "t": "far less energy left",
+          "l": "However"
+        },
+        "en": "However, full-time jobs differ enormously: a doctor on night shifts or a lawyer working sixty-hour weeks has far less energy left than someone with regular office hours.",
+        "vi": "Tuy nhiên, các công việc toàn thời gian rất khác nhau: một bác sĩ trực đêm hay luật sư làm sáu mươi giờ mỗi tuần còn ít sức hơn nhiều so với người làm giờ hành chính."
       },
       {
         "tool": "Mạch",
-        "mark": "turning housework into a matter of calculation",
-        "en": "What is more, dividing every chore exactly in half forces couples to keep count of who has done what, turning housework into a matter of calculation that often leads to more arguments rather than fewer.",
-        "vi": "Hơn nữa, chia đôi chính xác từng việc buộc vợ chồng phải đếm xem ai đã làm gì, biến việc nhà thành chuyện tính toán, mà điều này thường khiến hai người cãi nhau nhiều hơn chứ không ít đi.",
-        "ctx": "Đếm từng việc ai làm gây căng thẳng"
+        "step": "Hệ quả",
+        "who": "Người có công việc nặng",
+        "change": "Chia đôi cứng nhắc thì ca hai chuyển sang họ.",
+        "mark": "such a partner",
+        "marks": {
+          "w": "such a partner",
+          "t": "move the double shift",
+          "l": "simply"
+        },
+        "en": "Forcing such a partner to do exactly half of the chores would simply move the double shift from one person to the other.",
+        "vi": "Bắt người đó làm đúng một nửa việc nhà chỉ chuyển ca thứ hai từ người này sang người kia."
       },
       {
-        "tool": "Phản biện + Scope",
-        "mark": "provided the overall effort is balanced",
-        "en": "Partners also differ in their skills, so it often makes more sense for one to do most of the cooking while the other takes charge of cleaning and repairs, provided the overall effort is balanced.",
-        "vi": "Mỗi người cũng có sở trường khác nhau, nên thường hợp lý hơn khi một người lo phần lớn việc nấu nướng, còn người kia lo dọn dẹp và sửa chữa, miễn là tổng công sức của hai bên cân bằng.",
-        "ctx": "Mỗi người giỏi việc khác nhau: người nấu, người sửa"
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Cả hai vợ chồng",
+        "change": "Phải đếm ai làm gì, cãi nhau nhiều hơn.",
+        "mark": "couples",
+        "marks": {
+          "w": "couples",
+          "t": "keep count",
+          "l": "rather than"
+        },
+        "en": "Dividing every chore in half also forces couples to keep count, which often leads to more arguments rather than fewer.",
+        "vi": "Chia đôi từng việc còn buộc các cặp đôi phải đếm xem ai làm gì, thường dẫn đến cãi nhau nhiều hơn chứ không ít đi."
+      },
+      {
+        "tool": "Nối về",
+        "step": "Quay lại luận điểm",
+        "who": "Mỗi người",
+        "change": "Làm việc mình giỏi, miễn tổng công sức cân bằng.",
+        "mark": "partners",
+        "marks": {
+          "w": "partners",
+          "t": "the overall effort is balanced",
+          "l": "Since"
+        },
+        "en": "Since partners differ in their skills, it often makes more sense for one to cook while the other cleans and repairs, provided the overall effort is balanced.",
+        "vi": "Vì mỗi người có kỹ năng khác nhau, thường hợp lý hơn khi một người nấu ăn còn người kia lo dọn dẹp và sửa chữa, miễn là tổng công sức cân bằng."
       }
     ],
     [

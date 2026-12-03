@@ -1,7 +1,7 @@
 {
   "promptId": "life-without-work",
-  "source": "book",
-  "note": "The Art of Nuance, Phase 2, Ví dụ 10",
+  "source": "hocnoihocviet",
+  "note": "Viết lại theo mạch ý stakeholder, dựa trên The Art of Nuance, Phase 2, Ví dụ 10",
   "paragraphs": [
     [
       {
@@ -21,76 +21,131 @@
     ],
     [
       {
-        "tool": "Scope",
-        "mark": "purely as a way of earning money",
-        "en": "Admittedly, a life without work would appeal to those who see their job purely as a way of earning money.",
-        "vi": "Phải thừa nhận rằng một cuộc sống không cần đi làm sẽ hấp dẫn những người chỉ coi công việc là cách để kiếm tiền.",
-        "ctx": "Người coi việc chỉ là kiếm tiền"
+        "tool": "Mạch",
+        "step": "Sự việc",
+        "who": "Người coi việc chỉ là cách kiếm tiền",
+        "change": "Thấy cuộc sống không làm việc hấp dẫn.",
+        "mark": "people who see their job purely as a way of earning money",
+        "marks": {
+          "w": "people who see their job purely as a way of earning money",
+          "t": "appeal"
+        },
+        "en": "Admittedly, a life without work would appeal to people who see their job purely as a way of earning money.",
+        "vi": "Phải thừa nhận rằng cuộc sống không làm việc sẽ hấp dẫn những người coi công việc chỉ là cách kiếm tiền."
       },
       {
         "tool": "Mạch",
-        "mark": "more time for hobbies, travel and family",
-        "en": "For such people, being freed from deadlines, demanding managers and long commutes would mean more time for hobbies, travel and family, as well as relief from the stress that their job causes.",
-        "vi": "Với những người như vậy, thoát khỏi hạn chót, những người sếp khó tính và những chuyến đi làm xa đồng nghĩa với có thêm thời gian cho sở thích, du lịch và gia đình, cũng như không còn áp lực mà công việc gây ra.",
-        "ctx": "Hết deadline, sếp, đường đi làm: thêm thời gian"
+        "step": "Hệ quả",
+        "who": "Chính họ",
+        "change": "Thoát hạn chót, sếp khó tính, đường xa; có giờ cho sở thích, gia đình.",
+        "mark": "they",
+        "marks": {
+          "w": "they",
+          "t": "more time for hobbies, travel and family",
+          "l": "Freed from"
+        },
+        "en": "Freed from deadlines, demanding managers and long commutes, they would have more time for hobbies, travel and family.",
+        "vi": "Thoát khỏi hạn chót, những người quản lý khó tính và quãng đường đi làm xa, họ sẽ có thêm thời gian cho sở thích, du lịch và gia đình."
       },
       {
-        "tool": "Phản biện + Dài hạn",
-        "mark": "even this appeal tends to fade over time",
-        "en": "However, even this appeal tends to fade over time.",
-        "vi": "Tuy nhiên, ngay cả sức hấp dẫn này cũng thường phai dần theo thời gian.",
-        "ctx": "Sức hút này phai dần"
+        "tool": "Phản biện",
+        "step": "Ngoại lệ",
+        "who": "Chính họ, sau vài tháng",
+        "change": "Thấy chán, mất phương hướng khi bạn bè vẫn đi làm.",
+        "mark": "many",
+        "marks": {
+          "w": "many",
+          "t": "bored and directionless",
+          "l": "once the novelty wears off"
+        },
+        "en": "However, once the novelty wears off, many begin to feel bored and directionless, particularly when their friends are still working.",
+        "vi": "Tuy nhiên, khi cảm giác mới lạ qua đi, nhiều người bắt đầu thấy chán và mất phương hướng, nhất là khi bạn bè họ vẫn đi làm."
       },
       {
-        "tool": "Phản biện + Dài hạn",
-        "mark": "feel bored and directionless",
-        "en": "Once the novelty of unlimited free time wears off, many people begin to feel bored and directionless, particularly when their friends are still working.",
-        "vi": "Khi cảm giác mới mẻ của việc rảnh rỗi không giới hạn qua đi, nhiều người bắt đầu thấy chán và mất phương hướng, nhất là khi bạn bè họ vẫn còn đang đi làm.",
-        "ctx": "Rảnh mãi sinh chán, mất phương hướng"
-      },
-      {
-        "tool": "Dài hạn",
-        "mark": "return to some form of employment",
-        "en": "This is evident among retirees, a considerable number of whom return to some form of employment within a few years of stopping work.",
-        "vi": "Điều này thấy rõ ở những người về hưu, khi khá nhiều người trong số họ quay lại làm một công việc nào đó chỉ vài năm sau khi nghỉ.",
-        "ctx": "Người về hưu quay lại làm việc"
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Người về hưu",
+        "change": "Nhiều người đi làm lại sau vài năm.",
+        "mark": "retirees",
+        "marks": {
+          "w": "retirees",
+          "t": "return to some form of work",
+          "l": "This is evident"
+        },
+        "en": "This is evident among retirees, a considerable number of whom return to some form of work within a few years.",
+        "vi": "Điều này thấy rõ ở người về hưu, một số đáng kể trong họ quay lại làm việc dưới hình thức nào đó chỉ sau vài năm."
       }
     ],
     [
       {
         "tool": "Mạch",
-        "mark": "a source of meaning rather than simply an obligation",
-        "en": "More importantly, for many people work is a source of meaning rather than simply an obligation.",
-        "vi": "Quan trọng hơn, với nhiều người, công việc là nguồn ý nghĩa chứ không chỉ là nghĩa vụ.",
-        "ctx": "Việc làm là nguồn ý nghĩa"
+        "step": "Sự việc",
+        "who": "Bác sĩ, giáo viên, người làm nghề mình đam mê",
+        "change": "Công việc là nguồn ý nghĩa.",
+        "mark": "doctors, teachers and those who have turned a passion into a career",
+        "marks": {
+          "w": "doctors, teachers and those who have turned a passion into a career",
+          "t": "a source of meaning rather than an obligation",
+          "l": "More importantly"
+        },
+        "en": "More importantly, for doctors, teachers and those who have turned a passion into a career, work is a source of meaning rather than an obligation.",
+        "vi": "Quan trọng hơn, với bác sĩ, giáo viên và những người biến đam mê thành nghề, công việc là nguồn ý nghĩa chứ không phải nghĩa vụ."
       },
       {
-        "tool": "Scope + With/Without",
-        "mark": "losing a central part of their identity",
-        "en": "Doctors, teachers and those who have turned a passion into a career often feel that their work defines who they are and allows them to contribute to others, and giving it up would mean losing a central part of their identity.",
-        "vi": "Bác sĩ, giáo viên và những người đã biến đam mê thành sự nghiệp thường thấy công việc định nghĩa con người họ và cho họ đóng góp cho người khác, nên bỏ việc đồng nghĩa với đánh mất một phần cốt lõi của bản thân.",
-        "ctx": "Bác sĩ, giáo viên: nghề định nghĩa bản thân"
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Chính họ",
+        "change": "Bỏ việc là mất một phần bản sắc.",
+        "mark": "them",
+        "marks": {
+          "w": "them",
+          "t": "a central part of their identity",
+          "l": "Because"
+        },
+        "en": "Because their work defines who they are, giving it up would cost them a central part of their identity.",
+        "vi": "Vì công việc định nghĩa con người họ, bỏ việc đồng nghĩa với mất đi một phần cốt lõi trong bản sắc của mình."
       },
       {
-        "tool": "Scope + With/Without",
-        "mark": "structure and social contact",
-        "en": "Work also provides structure and social contact.",
-        "vi": "Công việc còn mang lại nhịp sống ổn định và các mối quan hệ xã hội.",
-        "ctx": "Việc còn cho nếp sống và quan hệ"
+        "tool": "Mạch",
+        "step": "Sự việc",
+        "who": "Người dựa vào nếp sinh hoạt và đồng nghiệp",
+        "change": "Công việc cho họ cảm giác thuộc về.",
+        "mark": "people who rely on their daily routine and colleagues",
+        "marks": {
+          "w": "people who rely on their daily routine and colleagues",
+          "t": "a sense of belonging",
+          "l": "also"
+        },
+        "en": "Work also gives structure and company to people who rely on their daily routine and colleagues for a sense of belonging.",
+        "vi": "Công việc còn cho nếp sinh hoạt và bạn đồng hành tới những người dựa vào thói quen hằng ngày và đồng nghiệp để thấy mình thuộc về đâu đó."
       },
       {
-        "tool": "Scope + With/Without",
-        "mark": "not freedom but isolation",
-        "en": "For those who rely on their daily routine and their colleagues for a sense of belonging, a life without work would bring not freedom but isolation.",
-        "vi": "Với những người dựa vào nếp sinh hoạt hằng ngày và đồng nghiệp để thấy mình thuộc về một nơi nào đó, cuộc sống không có công việc sẽ không mang lại tự do mà chỉ mang lại sự cô đơn.",
-        "ctx": "Không đồng nghiệp: mất cảm giác thuộc về"
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Chính họ",
+        "change": "Không làm việc thì cô độc chứ không tự do.",
+        "mark": "them",
+        "marks": {
+          "w": "them",
+          "t": "not freedom but isolation",
+          "l": "For"
+        },
+        "en": "For them, a life without work would bring not freedom but isolation.",
+        "vi": "Với họ, cuộc sống không làm việc không mang lại tự do mà là sự cô độc."
       },
       {
         "tool": "Nối về",
-        "mark": "would choose to work even under the demanding conditions",
-        "en": "It is telling that many such people would choose to work even under the demanding conditions described in the statement.",
-        "vi": "Điều đáng nói là nhiều người như vậy vẫn sẽ chọn đi làm, kể cả với điều kiện vất vả như đề mô tả.",
-        "ctx": "Họ vẫn chọn làm dù điều kiện khắc nghiệt"
+        "step": "Quay lại luận điểm",
+        "who": "Những người này",
+        "change": "Vẫn chọn làm việc dù vất vả.",
+        "mark": "many such people",
+        "marks": {
+          "w": "many such people",
+          "t": "even under demanding conditions",
+          "l": "It is telling"
+        },
+        "en": "It is telling that many such people would keep working even under demanding conditions.",
+        "vi": "Điều đáng chú ý là nhiều người như vậy vẫn sẽ tiếp tục làm việc kể cả trong điều kiện vất vả."
       }
     ],
     [

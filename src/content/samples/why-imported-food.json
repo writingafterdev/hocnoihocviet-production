@@ -1,7 +1,7 @@
 {
   "promptId": "why-imported-food",
-  "source": "book",
-  "note": "The Art of Nuance, Phase 2, Ví dụ 24",
+  "source": "hocnoihocviet",
+  "note": "Viết lại theo mạch ý stakeholder, dựa trên The Art of Nuance, Phase 2, Ví dụ 24",
   "paragraphs": [
     [
       {
@@ -22,82 +22,131 @@
     [
       {
         "tool": "Mạch",
-        "mark": "The most important reason is trust",
-        "en": "The most important reason is trust.",
-        "vi": "Nguyên nhân quan trọng nhất là lòng tin.",
-        "ctx": "Lý do quan trọng nhất: niềm tin"
+        "step": "Sự việc",
+        "who": "Người mua",
+        "change": "Sợ rau thịt địa phương có thuốc trừ sâu.",
+        "mark": "many shoppers",
+        "marks": {
+          "w": "many shoppers",
+          "t": "pesticides or unsafe preservatives",
+          "l": "as"
+        },
+        "en": "The most important reason is trust, as many shoppers worry that local vegetables and meat may contain pesticides or unsafe preservatives.",
+        "vi": "Lý do quan trọng nhất là niềm tin, vì nhiều người mua lo rau và thịt địa phương có thể chứa thuốc trừ sâu hay chất bảo quản không an toàn."
       },
       {
         "tool": "Mạch",
-        "mark": "may contain pesticides or unsafe preservatives",
-        "en": "Many consumers worry that locally grown vegetables and meat may contain pesticides or unsafe preservatives, and they assume that imported food has passed stricter inspections.",
-        "vi": "Nhiều người mua lo rằng rau và thịt trong nước có thể chứa thuốc trừ sâu hoặc chất bảo quản không an toàn, và họ nghĩ rằng đồ nhập khẩu đã qua những vòng kiểm tra chặt chẽ hơn.",
-        "ctx": "Người mua lo rau, thịt trong nước có thuốc trừ sâu, kháng sinh"
+        "step": "Hệ quả",
+        "who": "Nông hộ nhỏ",
+        "change": "Bán không nhãn, không chứng nhận nên khó kiểm tra.",
+        "mark": "small farms",
+        "marks": {
+          "w": "small farms",
+          "t": "without labels or certification",
+          "l": "because"
+        },
+        "en": "This distrust arises largely because small farms sell their produce without labels or certification, so buyers have no way of checking it.",
+        "vi": "Sự nghi ngờ này phần lớn xuất phát từ việc các nông hộ nhỏ bán nông sản không nhãn mác hay chứng nhận, nên người mua không cách nào kiểm tra."
       },
       {
         "tool": "Mạch",
-        "mark": "buyers have no way of checking it",
-        "en": "This distrust, however, often has less to do with the actual quality of local food than with the fact that buyers have no way of checking it, since much local produce comes from small farms that sell without labels, certification or any record of its origin.",
-        "vi": "Tuy nhiên, sự thiếu tin tưởng này thường không nằm ở chất lượng thật của đồ trong nước, mà ở chỗ người mua không có cách nào kiểm tra được, vì phần lớn nông sản trong nước đến từ các nông hộ nhỏ, bán ra mà không có nhãn mác, chứng nhận hay bất kỳ thông tin nào về nguồn gốc.",
-        "ctx": "Nỗi lo này nhiều khi không phản ánh chất lượng thật"
+        "step": "Sự việc",
+        "who": "Nhà sản xuất nước ngoài quy mô lớn",
+        "change": "Hàng rẻ hơn, có quanh năm.",
+        "mark": "imported food",
+        "marks": {
+          "w": "imported food",
+          "t": "cheap and available all year round",
+          "l": "since"
+        },
+        "en": "Price and convenience also play a part, since imported food is produced on a large scale and is cheap and available all year round.",
+        "vi": "Giá cả và sự tiện lợi cũng đóng vai trò, vì thực phẩm nhập khẩu được sản xuất quy mô lớn nên rẻ và có quanh năm."
       },
       {
         "tool": "Mạch",
-        "mark": "price and convenience",
-        "en": "A second reason is price and convenience.",
-        "vi": "Nguyên nhân thứ hai là giá cả và sự tiện lợi.",
-        "ctx": "Lý do thứ hai: giá và sự tiện lợi"
-      },
-      {
-        "tool": "Mạch",
-        "mark": "cheaper and available all year round",
-        "en": "Imported food is often produced on a large scale, so it can be cheaper and available all year round.",
-        "vi": "Đồ nhập khẩu thường được sản xuất với số lượng lớn, nên có thể rẻ hơn và có quanh năm.",
-        "ctx": "Nhập khẩu sản xuất quy mô lớn nên rẻ hơn, có quanh năm"
-      },
-      {
-        "tool": "Mạch",
-        "mark": "Supermarkets also tend to favour imports",
-        "en": "Supermarkets also tend to favour imports, as buying in bulk from a single supplier is easier and more profitable, which means imported products are given the most prominent shelf space.",
-        "vi": "Siêu thị cũng thường ưu tiên hàng nhập, vì nhập số lượng lớn từ một nhà cung cấp thì dễ hơn và lãi hơn, nên hàng nhập được bày ở những chỗ dễ thấy nhất.",
-        "ctx": "Siêu thị thích nhập vì mua số lượng từ một nhà cung cấp"
+        "step": "Hệ quả",
+        "who": "Siêu thị",
+        "change": "Mua sỉ một nguồn dễ, lãi hơn, nên ưu tiên hàng nhập.",
+        "mark": "Supermarkets",
+        "marks": {
+          "w": "Supermarkets",
+          "t": "the most prominent shelf space",
+          "l": "then"
+        },
+        "en": "Supermarkets, which find bulk buying from one supplier easier and more profitable, then give imports the most prominent shelf space.",
+        "vi": "Các siêu thị, vốn thấy mua sỉ từ một nhà cung cấp dễ và có lãi hơn, khi đó dành chỗ trưng bày đẹp nhất cho hàng nhập."
       }
     ],
     [
       {
-        "tool": "Nối về",
-        "mark": "address these causes directly",
-        "en": "The solutions should therefore address these causes directly.",
-        "vi": "Vì vậy, giải pháp phải nhắm thẳng vào những nguyên nhân này.",
-        "ctx": "Giải pháp nhắm đúng các nguyên nhân"
+        "tool": "Mạch",
+        "step": "Sự việc",
+        "who": "Chính phủ",
+        "change": "Chứng nhận an toàn, nhãn truy xuất cho hàng địa phương.",
+        "mark": "governments",
+        "marks": {
+          "w": "governments",
+          "t": "traceability labels",
+          "l": "To rebuild trust"
+        },
+        "en": "To rebuild trust, governments could introduce safety certification and traceability labels for local products.",
+        "vi": "Để lấy lại niềm tin, chính phủ có thể đưa ra chứng nhận an toàn và nhãn truy xuất nguồn gốc cho sản phẩm địa phương."
       },
       {
         "tool": "Mạch",
-        "mark": "food safety certification and traceability labels",
-        "en": "To rebuild trust, governments could introduce food safety certification and traceability labels for local products, allowing shoppers to see exactly where their food comes from and how it has been tested.",
-        "vi": "Để lấy lại lòng tin, nhà nước có thể đưa ra chứng nhận an toàn thực phẩm và tem truy xuất nguồn gốc cho hàng trong nước, để người mua thấy rõ đồ ăn của mình đến từ đâu và đã được kiểm tra thế nào.",
-        "ctx": "Chứng nhận an toàn, truy xuất nguồn gốc để lấy lại niềm tin"
-      },
-      {
-        "tool": "Khả thi",
-        "mark": "the state should cover part of the cost",
-        "en": "Because small farmers may struggle to afford these procedures, the state should cover part of the cost, at least initially.",
-        "vi": "Vì nông dân nhỏ lẻ có thể khó trả nổi chi phí cho những thủ tục này, nhà nước nên hỗ trợ một phần, ít nhất là trong giai đoạn đầu.",
-        "ctx": "Nông dân nhỏ khó chi trả nên nhà nước hỗ trợ chi phí"
+        "step": "Hệ quả",
+        "who": "Người mua",
+        "change": "Biết rõ nguồn gốc nên tin hơn.",
+        "mark": "Shoppers",
+        "marks": {
+          "w": "Shoppers",
+          "t": "how it has been tested",
+          "l": "then"
+        },
+        "en": "Shoppers could then see exactly where their food comes from and how it has been tested.",
+        "vi": "Khi đó người mua có thể biết chính xác thực phẩm đến từ đâu và đã được kiểm tra thế nào."
       },
       {
         "tool": "Mạch",
-        "mark": "form cooperatives",
-        "en": "At the same time, local producers could be encouraged to form cooperatives, which would allow them to package and brand their goods and supply the volumes that supermarkets require.",
-        "vi": "Đồng thời, có thể khuyến khích người sản xuất trong nước lập hợp tác xã, để họ đóng gói, xây dựng thương hiệu cho hàng của mình và cung cấp đủ số lượng mà siêu thị cần.",
-        "ctx": "Hợp tác xã giúp nông dân bán giá tốt, cung ứng đều"
+        "step": "Hệ quả",
+        "who": "Nông dân nhỏ",
+        "change": "Khó trả phí, cần nhà nước hỗ trợ lúc đầu.",
+        "mark": "small farmers",
+        "marks": {
+          "w": "small farmers",
+          "t": "cover part of the cost",
+          "l": "Because"
+        },
+        "en": "Because small farmers may struggle to afford these procedures, the state should cover part of the cost at first.",
+        "vi": "Vì nông dân nhỏ có thể khó trả nổi các thủ tục này, nhà nước nên chi trả một phần chi phí lúc đầu."
+      },
+      {
+        "tool": "Mạch",
+        "step": "Hệ quả",
+        "who": "Những nông dân đó",
+        "change": "Lập hợp tác xã, đóng gói, cung đủ hàng cho siêu thị.",
+        "mark": "these farmers",
+        "marks": {
+          "w": "these farmers",
+          "t": "the volumes supermarkets require",
+          "l": "Grouped into cooperatives"
+        },
+        "en": "Grouped into cooperatives, these farmers could also package and brand their goods and supply the volumes supermarkets require.",
+        "vi": "Khi lập hợp tác xã, những nông dân này còn có thể đóng gói, gắn thương hiệu và cung cấp đủ số lượng siêu thị cần."
       },
       {
         "tool": "Phản biện",
-        "mark": "would achieve little",
-        "en": "Simply urging people to support local products, by contrast, would achieve little, as it does nothing to resolve the uncertainty that drives consumers towards imports.",
-        "vi": "Ngược lại, chỉ kêu gọi mọi người ủng hộ hàng trong nước thì sẽ chẳng được bao nhiêu, vì cách đó không giải quyết được sự không chắc chắn đang đẩy người mua sang hàng nhập.",
-        "ctx": "Chỉ kêu gọi ủng hộ hàng nội thì ít tác dụng"
+        "step": "Ngoại lệ",
+        "who": "Người mua",
+        "change": "Chỉ kêu gọi thì không hết nghi ngờ.",
+        "mark": "people",
+        "marks": {
+          "w": "people",
+          "t": "leaves their uncertainty untouched",
+          "l": "by contrast"
+        },
+        "en": "Simply urging people to buy local, by contrast, would achieve little, as it leaves their uncertainty untouched.",
+        "vi": "Ngược lại, chỉ kêu gọi mọi người mua hàng nội sẽ chẳng đạt được gì nhiều, vì nó không giải quyết sự nghi ngờ của họ."
       }
     ],
     [
