@@ -179,7 +179,9 @@ export function ProveDrill() {
   const clean = !!coach.result && ((coach.fresh && coach.result.placed.length === 0) || coach.allFixed);
   /** The check's notes, in the right panel like an essay's comments, kept on the steps the check read (fixed ones crossed off). */
   const liveNotes = coach.result ? place(steps, coach.result.notes, checkedSteps(coach.result.snap)) : [];
-  const showNotes = liveNotes.length > 0 && !rolling && !!s;
+  // The right column after a check: the notes, and in a macro run her chain under them (shown even with no notes).
+  const showHers = checked && !!hers && !rolling;
+  const showNotes = (liveNotes.length > 0 || showHers) && !rolling && !!s;
   const onReviewed = useDrillSave({ s, landed, coach, clean, steps, markDone: (id) => setDone((d) => new Set(d).add(id)) });
   // "Làm lại câu này" from Mạch ý đã chứng minh: /prove?s=<id> opens that statement straight away. Read through the
   // router (not location.search, which still holds the previous address while a client navigation's effects run).
@@ -228,9 +230,6 @@ export function ProveDrill() {
           </div>
         </div>
 
-        <div className="co-hers-row">
-        {checked && hers && !rolling && <HersChain boxes={hers} />}
-        <div className="co-hers-main">
         <CoachGrid
           open={chat || showNotes}
           main={
@@ -293,19 +292,18 @@ export function ProveDrill() {
               <SidePanel on={showNotes && !chat} grow={2}>
                 {showNotes && (
                   <div className="cl-scroll" style={{ height: '100%', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 10, padding: '2px 2px 4px' }}>
-                    <ClLabel>{liveNotes.length} nhận xét</ClLabel>
+                    {liveNotes.length > 0 && <ClLabel>{liveNotes.length} nhận xét</ClLabel>}
                     {liveNotes.map((n, k) => {
                       const key = noteKey(n), done = (coach.result?.fixed || []).includes(key);
                       return <NoteCard key={key} note={n} k={k} on={active === k} faded={false} onPick={() => setActive(active === k ? null : k)} delay={noteDelay(k)} done={done} busy={coach.noteBusy.includes(key)} miss={coach.noteMiss[key]} />;
                     })}
+                    {showHers && <HersChain boxes={hers!} />}
                   </div>
                 )}
               </SidePanel>
             </>
           }
         />
-        </div>
-        </div>
         </>}
       </div>
     </div>

@@ -24,17 +24,16 @@ export function RunProgress({ at, total }: { at: number; total: number }) {
   );
 }
 
-/** "Mạch của missbacxiu": her chain as she drew it, box by box, in the left column after Kiểm tra to compare with the student's. */
+/** "Mạch của missbacxiu": her chain as she drew it (English only), box by box, under the notes after Kiểm tra to compare with the student's. */
 export function HersChain({ boxes }: { boxes: Box[] }) {
   return (
-    <section className="co-rise co-hers cl-scroll" style={{ alignSelf: 'flex-start', maxHeight: '100%', boxSizing: 'border-box', borderRadius: 12, background: '#F7F9FD', border: '1px solid #DCE7F7', padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+    <section className="co-rise" style={{ flexShrink: 0, marginTop: 6, borderRadius: 12, background: '#F7F9FD', border: '1px solid #DCE7F7', padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 10 }}>
       <ClLabel>Mạch của missbacxiu</ClLabel>
       <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column' }}>
-        {boxes.map(([en, vi], k) => (
+        {boxes.map(([en], k) => (
           <li key={k} style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
             {k > 0 && <span aria-hidden="true" style={{ margin: '3px 0 3px 7px', color: '#77A1DD', fontSize: 12, lineHeight: 1 }}>↓</span>}
             <span style={{ fontFamily: CL.sans, fontSize: 14, fontWeight: 500, lineHeight: 1.45, color: CL.ink }}>{en}</span>
-            <span style={{ fontFamily: CL.sans, fontSize: 12.5, lineHeight: 1.45, color: CL.ink5 }}>{vi}</span>
           </li>
         ))}
       </ol>
