@@ -75,7 +75,11 @@ export interface ChainIn {
   stakeholder?: string;
 }
 
-export type NoteType = 'jump' | 'trait' | 'detail';
+/** jump: a missing step between `at` and `at + 1`; the rest sit on step `at`: repeat (only says again what is already said), overclaim (a result far bigger than the step before can produce), trait (why this group), detail (too general). */
+export type NoteType = 'jump' | 'repeat' | 'overclaim' | 'trait' | 'detail';
+export const NOTE_TYPES: NoteType[] = ['jump', 'repeat', 'overclaim', 'trait', 'detail'];
+/** Notes that mean the chain doesn't hold yet (good = false). */
+const BREAKS: NoteType[] = ['jump', 'repeat', 'overclaim'];
 /** `text`: what is wrong; `fix`: what to do about it (an instruction, never a question). Older saved checks have no `fix`. */
 export interface ChainNote { type: NoteType; at: number; text: string; fix?: string }
 /** One step of the sample chain built on the student's own (middle steps only): kept as written, edited, or added. */
@@ -133,7 +137,7 @@ const CHECK_SCHEMA = {
       type: 'array',
       items: {
         type: 'object', additionalProperties: false, required: ['type', 'at', 'text', 'fix'],
-        properties: { type: { type: 'string', enum: ['jump', 'trait', 'detail'] }, at: { type: 'integer' }, text: { type: 'string' }, fix: { type: 'string' } },
+        properties: { type: { type: 'string', enum: NOTE_TYPES }, at: { type: 'integer' }, text: { type: 'string' }, fix: { type: 'string' } },
       },
     },
     sample: {
@@ -201,14 +205,14 @@ export async function aiChainCheck(userId: string, prompt: Prompt, chain: ChainI
   const notes = (out.notes || [])
     .map((x) => ({ type: x.type, at: Math.round(Number(x.at)), text: (x.text || '').trim(), fix: (x.fix || '').trim() }))
     // A jump sits between `at` and `at + 1`, so it can't start at the ending point; a trait or detail is on a middle step.
-    .filter((x) => x.text && ['jump', 'trait', 'detail'].includes(x.type) && (x.type === 'jump' ? x.at >= 0 && x.at <= n : x.at >= 1 && x.at <= n))
+    .filter((x) => x.text && NOTE_TYPES.includes(x.type) && (x.type === 'jump' ? x.at >= 0 && x.at <= n : x.at >= 1 && x.at <= n))
     // The app's own sample steps are right: nothing on them, no jump into them.
     .filter((x) => (x.type === 'jump' ? !ok.has(x.at + 1) : !ok.has(x.at)));
   // The sample chain only comes with notes (a clean chain needs none), and only from steps that say something.
   const sample = notes.length ? (Array.isArray(out.sample) ? out.sample : [])
     .map((x) => ({ text: String(x?.text || '').trim().slice(0, 400), tag: (x?.tag === 'edit' || x?.tag === 'add' ? x.tag : 'keep') as SampleStep['tag'] }))
     .filter((x) => x.text).slice(0, 10) : [];
-  return { notes, summary: '', good: !!out.good && !notes.some((x) => x.type === 'jump'), sample };
+  return { notes, summary: '', good: !!out.good && !notes.some((x) => BREAKS.includes(x.type)), sample };
 }
 
 export interface NoteCheckOut { fixed: boolean; why: string }

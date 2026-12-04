@@ -9,7 +9,7 @@ export type { ChainNote, ChainIn };
 
 /** A note placed on the chain the student sees: positions mapped back to indexes in `steps` (empty steps skipped). */
 export interface PlacedNote extends ChainNote {
-  /** Index in `steps` of the step the note is on (trait, detail), or of the step before the arrow (jump); -1 = the starting point. */
+  /** Index in `steps` of the step the note is on (repeat, overclaim, trait, detail), or of the step before the arrow (jump); -1 = the starting point. */
   step: number;
   /** Jump into the ending point. */
   toEnd?: boolean;
@@ -210,6 +210,8 @@ export function useCoach(promptId: string, chain: ChainIn, initial?: CheckResult
 
 export const NOTE_STYLE: Record<ChainNote['type'], { label: string; bg: string; fg: string }> = {
   jump: { label: 'Nhảy cóc', bg: '#FFF0EB', fg: '#B33A1A' },
+  repeat: { label: 'Lặp lại ý', bg: '#FFF6DB', fg: '#8A5A00' },
+  overclaim: { label: 'Phóng đại', bg: '#FDEBF2', fg: '#A3305C' },
   trait: { label: 'Vì sao lại là họ? Cần thêm đặc điểm', bg: '#E4F5FA', fg: '#17667A' },
   detail: { label: 'Cần thêm chi tiết để cụ thể hơn', bg: '#EEF3FC', fg: '#2F62C4' },
 };
