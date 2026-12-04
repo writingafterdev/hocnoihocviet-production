@@ -11,9 +11,9 @@ export type AiKind = keyof typeof DAILY_LIMIT;
 /** Accounts with no daily AI limit (user ids, not emails). Their uses are still counted. */
 const UNLIMITED_USERS = new Set(['JBUjMdui1yeDaE5bnm7jLtarK5VRUNTI']);
 const UNLIMITED = 100_000;
-/** The daily limits that apply to this user. */
-export const limitsFor = (userId: string): Record<AiKind, number> =>
-  UNLIMITED_USERS.has(userId) ? Object.fromEntries(Object.keys(DAILY_LIMIT).map((k) => [k, UNLIMITED])) as Record<AiKind, number> : { ...DAILY_LIMIT };
+/** The daily limits that apply to this user. `unlimited`: admins and local development (quota.ts limitsOf). */
+export const limitsFor = (userId: string, unlimited = false): Record<AiKind, number> =>
+  unlimited || UNLIMITED_USERS.has(userId) ? Object.fromEntries(Object.keys(DAILY_LIMIT).map((k) => [k, UNLIMITED])) as Record<AiKind, number> : { ...DAILY_LIMIT };
 
 /** Per-attempt time limit for each kind of call on the main route (ms). The browser gives up a little after two attempts. */
 export const TIMEOUT_MS: Record<AiKind, number> = { chain: 95_000, hint: 70_000, essay: 150_000, fix: 120_000, translate: 45_000, vocab: 95_000 };

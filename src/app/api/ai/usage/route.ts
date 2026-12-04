@@ -1,6 +1,5 @@
 import { aiConfigured } from '@/lib/ai/env';
-import { limitsFor } from '@/lib/ai/config';
-import { remaining } from '@/lib/ai/quota';
+import { limitsOf, remaining } from '@/lib/ai/quota';
 import { getUser } from '@/lib/auth';
 import { fail, json } from '@/lib/http';
 
@@ -8,5 +7,5 @@ import { fail, json } from '@/lib/http';
 export async function GET(request: Request) {
   const user = await getUser(request);
   if (!user) return fail('unauthorized', 401);
-  return json({ configured: await aiConfigured(), limits: limitsFor(user.id), remaining: await remaining(user.id) });
+  return json({ configured: await aiConfigured(), limits: await limitsOf(user.id), remaining: await remaining(user.id) });
 }

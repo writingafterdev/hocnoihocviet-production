@@ -5,12 +5,29 @@ import { configured, env } from './env';
 
 export const today = () => vnDay(0);
 
+/**
+ * The daily limits for this user: none in local development (next dev) or for accounts in ADMIN_EMAILS, so testing
+ * never runs into them. Uses are still counted. A failed lookup falls back to the normal limits.
+ */
+export async function limitsOf(userId: string) {
+  if (process.env.NODE_ENV === 'development') return limitsFor(userId, true);
+  try {
+    const e = await env();
+    const admins = (e.ADMIN_EMAILS || '').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
+    if (admins.length) {
+      const u = await e.DB.prepare('select email from "user" where id = ?').bind(userId).first<{ email: string }>();
+      if (u && admins.includes(u.email.toLowerCase())) return limitsFor(userId, true);
+    }
+  } catch { /* normal limits */ }
+  return limitsFor(userId);
+}
+
 /** Takes one use from today's allowance, or throws AiError('limit'). Returns a refund for failed calls. */
 export async function reserve(userId: string, kind: AiKind) {
   const { DB } = await env();
   const day = today();
   const res = await DB.prepare('insert into ai_usage (userId, day, kind, count) values (?, ?, ?, 1) on conflict (userId, day, kind) do update set count = count + 1 where ai_usage.count < ?')
-    .bind(userId, day, kind, limitsFor(userId)[kind]).run();
+    .bind(userId, day, kind, (await limitsOf(userId))[kind]).run();
   if (!res.meta.changes) throw new AiError('limit');
   return {
     refund: () => DB.prepare('update ai_usage set count = count - 1 where userId = ? and day = ? and kind = ? and count > 0').bind(userId, day, kind).run(),
@@ -26,7 +43,7 @@ export function recordTokens(DB: D1Database, userId: string, kind: AiKind, u: Us
 export async function remaining(userId: string): Promise<Record<AiKind, number>> {
   const { DB } = await env();
   const { results } = await DB.prepare('select kind, count from ai_usage where userId = ? and day = ?').bind(userId, today()).all<{ kind: AiKind; count: number }>();
-  const limits = limitsFor(userId);
+  const limits = await limitsOf(userId);
   const left = { ...limits };
   results.forEach((r) => { if (r.kind in left) left[r.kind] = Math.max(0, limits[r.kind] - r.count); });
   return left;
