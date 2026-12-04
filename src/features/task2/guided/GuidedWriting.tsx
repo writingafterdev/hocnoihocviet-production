@@ -233,7 +233,7 @@ export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel =
               <div style={{ width: 120, height: 120, borderRadius: 16, background: '#EEF3FC', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <img src="/illustrations/man-jumping-out-of-congratulation-or-invitation-letter.svg" alt="" style={{ width: 104, height: 104, objectFit: 'contain', mixBlendMode: 'multiply' }} />
               </div>
-              <h2 style={{ margin: 0, fontFamily: CL.sans, fontSize: 24, fontWeight: 600, letterSpacing: '-0.01em', color: CL.ink }}>Chúc mừng bạn!</h2>
+              <h2 style={{ margin: 0, fontFamily: CL.sans, fontSize: 24, fontWeight: 600, letterSpacing: '-0.01em', color: CL.ink }}>Chúc mừng bạn nhóoo!!!!</h2>
               <p style={{ margin: 0, fontFamily: CL.sans, fontSize: 15, lineHeight: 1.6, color: CL.ink7, textWrap: 'pretty' }}>{flat.some((x) => x.vocab) ? 'Bạn đã viết xong cả ' + flat.length + ' câu, dùng đủ các cụm từ của đoạn này.' : 'Bạn đã tự viết lại cả ' + flat.length + ' câu của bài mẫu. Đọc lại bài bên trái một lượt để nhớ mỗi câu làm việc gì nhé.'}</p>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
                 <button type="button" className="cl-btn" onClick={restart} style={toolbarBtn(false)}>Làm lại từ đầu</button>
