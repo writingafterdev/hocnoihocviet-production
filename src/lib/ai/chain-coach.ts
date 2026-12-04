@@ -86,7 +86,7 @@ export interface ChainNote { type: NoteType; at: number; text: string; fix?: str
 export interface SampleStep { text: string; tag: 'keep' | 'edit' | 'add' }
 export interface ChainCheckOut { notes: ChainNote[]; summary: string; good: boolean; sample?: SampleStep[] }
 
-const KIND_VI: Record<ChainKind, string> = {
+export const KIND_VI: Record<ChainKind, string> = {
   cause: 'nguyên nhân (điểm đầu là một nguyên nhân, điểm cuối là hiện tượng đề hỏi)',
   impact: 'tác động (điểm đầu là điều đề nói tới, điểm cuối là tác động lên một người cụ thể)',
   solution: 'giải pháp (điểm đầu là một biện pháp, điểm cuối là vấn đề được giải quyết)',

@@ -15,6 +15,8 @@ import { flipped, MAX_BODIES, MOVE } from './direction';
 import { chainIn, endOf, KIND_ASK, kindOf, middleOf, newBody, questionOf, startOf, withEnds, withMiddle } from './model';
 import { Chip } from '@/components/base/badges/chip';
 import { ProBeam } from '@/components/ui/pro-beam';
+import { ThinkingLoader } from '@/components/ui/thinking-loader';
+import { AI_ERROR_TEXT, AiRequestError, postAi } from '../../shared/ai/request';
 import { ENDS } from '../coach/ends';
 
 export interface BuildProps {
@@ -90,6 +92,13 @@ const box = (dashed: boolean, filled: boolean): React.CSSProperties => ({
   ...(dashed ? { border: '1px solid ' + (filled ? 'var(--color-border-button-hover)' : 'var(--color-border-button-default)'), background: '#fff', boxShadow: 'var(--shadow-xs)' } : { border: '1px solid ' + CL.ink1, background: CL.panel }),
 });
 
+/** The end box's "Gợi ý": a question to think with, and the answer behind "Xem đáp án". `given`: the other end it was asked for (a new one makes it stale). */
+type EndHint = { given: string } & ({ state: 'loading' } | { state: 'error'; error: string } | { state: 'done'; q: string; answer: string; shown?: boolean });
+const END_PHASES = ['Đang đọc đề', 'Đang nghĩ câu hỏi'];
+const hintBtn: React.CSSProperties = { ...miniBtn, boxShadow: 'none', background: '#EEF3FC', color: '#2F62C4' };
+const answerLink: React.CSSProperties = { border: 'none', background: 'none', padding: '2px 0', cursor: 'pointer', fontFamily: CL.sans, fontSize: 12.5, fontWeight: 500, color: '#2F62C4' };
+const smallTag = (bg: string, fg: string): React.CSSProperties => ({ borderRadius: 5, padding: '2px 6px', background: bg, color: fg, fontFamily: CL.sans, fontSize: 12, fontWeight: 500 });
+
 const fieldStyle: React.CSSProperties = { display: 'block', width: '100%', resize: 'none', border: 'none', outline: 'none', background: 'transparent', padding: 0, fontFamily: CL.serif, fontSize: 15, lineHeight: 1.55, color: CL.ink8 };
 
 /** One body paragraph's chain: two boxes until built, then the line with its middle. */
@@ -134,20 +143,48 @@ function BodyCard({ prompt, chain, num, canDelete, onChange, onDelete, onFlip, c
   /** Viết có hướng dẫn: the job ① Chọn hướng bài gave this mạch ý, in place of the generic question. */
   const role = chain.role ? MOVE[chain.role.id as keyof typeof MOVE] || MOVE.reason : null;
   const status = !chain.built ? (ready ? 'Đủ hai đầu' : 'Chưa đủ hai đầu') : filled ? filled + ' bước ở giữa' : 'Chưa có bước nào';
+  const [endHint, setEndHint] = useState<EndHint | null>(null);
+  const askEnd = async (which: 'start' | 'end') => {
+    const given = which === 'start' ? end : start;
+    setEndHint({ given, state: 'loading' });
+    try {
+      const r = await postAi<{ q: string; answer: string }>('end-hint', { promptId: prompt.id, chain: chainIn(prompt, chain), which, role: chain.role?.text || '' });
+      setEndHint({ given, state: 'done', q: r.q, answer: r.answer });
+    } catch (e) {
+      setEndHint({ given, state: 'error', error: e instanceof AiRequestError ? AI_ERROR_TEXT[e.code] : AI_ERROR_TEXT.network });
+    }
+  };
 
   const endBox = (which: 'start' | 'end') => {
     const isMine = which === mine;
     const value = which === 'start' ? start : end;
+    const h = isMine && endHint && endHint.given === (which === 'start' ? end : start) ? endHint : null;
+    const hintQ = h?.state === 'done' && !h.shown ? h.q : '';
+    /** The answer is in the box, untouched: tagged like the end that came from the prompt. */
+    const isAnswer = h?.state === 'done' && !!h.shown && value.trim() === h.answer;
     return (
       <div className={isMine ? 'cl-field' : undefined} style={box(isMine, !!value.trim())}>
         <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <ClLabel color={isMine ? CL.ink : CL.ink5}>{ENDS[kind][which]}{isMine ? ' · bạn viết' : ''}</ClLabel>
-          {!isMine && <span style={{ borderRadius: 5, padding: '2px 6px', background: '#E4F5FA', color: '#17667A', fontFamily: CL.sans, fontSize: 12, fontWeight: 500 }}>Gợi ý từ đề</span>}
+          {!isMine && <span style={smallTag('#E4F5FA', '#17667A')}>Gợi ý từ đề</span>}
+          {isAnswer && <span style={smallTag('#EEF3FC', '#2F62C4')}>Đáp án gợi ý</span>}
         </span>
-        <textarea className="co-ta" value={value} rows={1} autoFocus={isMine && !value} aria-label={ENDS[kind][which]} placeholder={isMine ? (role ? 'Cụ thể là gì, với ai?' : info.ph) : ''}
+        <textarea className="co-ta" value={value} rows={1} autoFocus={isMine && !value} aria-label={ENDS[kind][which]} placeholder={isMine ? hintQ || (role ? 'Cụ thể là gì, với ai?' : info.ph) : ''}
           onChange={(e) => setEnd(which, e.target.value)} onFocus={onFocus}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); build(); } }}
           style={fieldStyle} />
+        {isMine && (h?.state === 'loading' ? <ThinkingLoader size="sm" phases={END_PHASES} interval={1800} />
+          : h?.state === 'done' && !h.shown ? (
+            <span className="co-unfold" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              {value.trim() && <span style={{ fontFamily: CL.sans, fontSize: 13, lineHeight: 1.5, color: CL.ink5 }}>{h.q}</span>}
+              <button type="button" className="cl-btn" style={{ ...answerLink, alignSelf: 'flex-start' }} onClick={() => { setEndHint({ ...h, shown: true }); setEnd(which, h.answer); }}>Xem đáp án</button>
+            </span>
+          ) : !isAnswer && (
+            <span style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 2 }}>
+              <ProBeam><button type="button" className="cl-btn" onClick={() => askEnd(which)} style={hintBtn}>Gợi ý</button></ProBeam>
+              {h?.state === 'error' && <span style={{ fontFamily: CL.sans, fontSize: 12, fontWeight: 500, color: CL.redText }}>{h.error}</span>}
+            </span>
+          ))}
       </div>
     );
   };
