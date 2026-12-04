@@ -2,7 +2,9 @@
 
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { CL } from '../chainlab/constants';
-import { backLinkStyle, ClIcon, ClLabel, PromptText } from '../chainlab/ui/primitives';
+import { ProBeam } from '@/components/ui/pro-beam';
+import { backLinkStyle, ClIcon, ClLabel, PromptText, toolbarBtn } from '../chainlab/ui/primitives';
+import { primaryBtn } from '../coach/ui';
 import { GW_MARK_STYLE, GW_SAMPLES, GW_VOCAB_STYLE, moveChip, stepChip, type GuidedSample, type Segment } from './data';
 import { hint, hintLetters, mask, norm, partial, wordStates, words as splitWords } from './matching';
 
@@ -58,8 +60,9 @@ function barColor(seg: Segment) {
   return seg.step ? stepChip(seg.step).bar : moveChip(seg.tool || '').bar;
 }
 
-/** A finished sentence in the left column, with its key phrase(s) highlighted. */
+/** A finished sentence in the left column. Essays: plain text under its label. Vocab paragraphs: the practised phrases highlighted. */
 function Revealed({ seg, bare }: { seg: Segment; bare?: boolean }) {
+  if (!seg.vocab) return bare ? <span>{seg.en}</span> : <span style={{ display: 'block' }}><span style={{ display: 'block', marginBottom: 4, lineHeight: 1.4 }}><SegChips seg={seg} small /></span>{seg.en}</span>;
   const kinds = seg.marks ? (Object.entries(seg.marks) as ['w' | 't' | 'l', string][]).filter(([, v]) => v) : [];
   const marks = kinds.length ? kinds.map(([, v]) => v) : seg.hl || seg.vocab || (seg.mark ? [seg.mark] : []);
   const hlFor = (m: string) => (seg.vocab ? vStyle(seg, Math.max(0, marks.indexOf(m))).hl : barColor(seg));
@@ -80,8 +83,6 @@ function Revealed({ seg, bare }: { seg: Segment; bare?: boolean }) {
   }
   const chip = <SegChips seg={seg} small />;
   const text = parts.map(([t, on], k) => on ? <span key={k} style={{ ...styleFor(on), boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' }}>{t}</span> : <Fragment key={k}>{t}</Fragment>);
-  // Essays: the label sits on its own line above its sentence, so labels and highlighted phrases never run side by side.
-  if (!seg.vocab && !bare) return <span style={{ display: 'block' }}><span style={{ display: 'block', marginBottom: 4, lineHeight: 1.4 }}>{chip}</span>{text}</span>;
   // Vocab paragraphs read as running text, each sentence followed by the phrases it practises.
   return <span>{text}{' '}{seg.vocab && !bare && <>{chip}{' '}</>}</span>;
 }
@@ -228,12 +229,15 @@ export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel =
               </div>
             </section>
           ) : done ? (
-            <section style={{ ...card, padding: '28px 26px', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 14 }}>
-              <ClLabel color={CL.ink}>Xong bài</ClLabel>
-              <p style={{ margin: 0, fontFamily: CL.sans, fontSize: 14, lineHeight: 1.6, color: CL.ink7 }}>Bạn đã viết lại đủ {flat.length} câu{shown.length ? ', có ' + shown.length + ' câu xem đáp án' : ''}. {flat.some((x) => x.vocab) ? 'Đọc lại đoạn văn bên trái, để ý các cụm từ được tô màu.' : 'Đọc lại bài bên trái, để ý mỗi câu đang làm việc gì qua các chip.'}</p>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                {onNext && <button type="button" className="cl-btn cl-primary" onClick={onNext} style={{ height: 36, borderRadius: 8, color: '#fff', fontFamily: CL.sans, fontSize: 14, fontWeight: 500, padding: '0 14px' }}>{nextLabel || 'Tiếp'}</button>}
-                <button type="button" className="cl-btn" onClick={restart} style={{ height: 36, borderRadius: 8, border: '1px solid ' + CL.ink2, background: onNext ? '#fff' : CL.ink, color: onNext ? CL.ink : '#fff', fontFamily: CL.sans, fontSize: 14, fontWeight: 500, padding: '0 14px' }}>Làm lại từ đầu</button>
+            <section className="co-rise" style={{ ...card, padding: '32px 26px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 18, textAlign: 'center' }}>
+              <div style={{ width: 120, height: 120, borderRadius: 16, background: '#EEF3FC', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <img src="/illustrations/man-jumping-out-of-congratulation-or-invitation-letter.svg" alt="" style={{ width: 104, height: 104, objectFit: 'contain', mixBlendMode: 'multiply' }} />
+              </div>
+              <h2 style={{ margin: 0, fontFamily: CL.sans, fontSize: 24, fontWeight: 600, letterSpacing: '-0.01em', color: CL.ink }}>Chúc mừng bạn!</h2>
+              <p style={{ margin: 0, fontFamily: CL.sans, fontSize: 15, lineHeight: 1.6, color: CL.ink7, textWrap: 'pretty' }}>{flat.some((x) => x.vocab) ? 'Bạn đã viết xong cả ' + flat.length + ' câu, dùng đủ các cụm từ của đoạn này.' : 'Bạn đã tự viết lại cả ' + flat.length + ' câu của bài mẫu. Đọc lại bài bên trái một lượt để nhớ mỗi câu làm việc gì nhé.'}</p>
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
+                <button type="button" className="cl-btn" onClick={restart} style={toolbarBtn(false)}>Làm lại từ đầu</button>
+                <ProBeam><button type="button" className="cl-btn cl-primary" onClick={onNext || onBack} style={primaryBtn}>{onNext ? nextLabel || 'Tiếp' : 'Chép bài mẫu khác'}<ClIcon name="right" size={13} /></button></ProBeam>
               </div>
             </section>
           ) : (
