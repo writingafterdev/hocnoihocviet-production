@@ -31,7 +31,9 @@
           "t": "her work still has to be done"
         },
         "en": "One disadvantage of maternity leave is that when an employee is absent, her work still has to be done.",
-        "vi": "Một bất lợi của nghỉ thai sản là khi nhân viên vắng mặt, công việc của cô vẫn phải được hoàn thành."
+        "vi": "Một bất lợi của nghỉ thai sản là khi nhân viên vắng mặt, công việc của cô vẫn phải được hoàn thành.",
+        "role": "Cái hại",
+        "ctx": "Nhân viên vắng mà việc vẫn phải làm"
       },
       {
         "tool": "Mạch",
@@ -45,7 +47,9 @@
           "l": "then"
         },
         "en": "Her employer must then share her tasks among colleagues or hire temporary cover, which raises staffing and coordination costs.",
-        "vi": "Khi đó chủ doanh nghiệp phải chia việc của cô cho đồng nghiệp hoặc thuê người làm tạm, làm tăng chi phí nhân sự và điều phối."
+        "vi": "Khi đó chủ doanh nghiệp phải chia việc của cô cho đồng nghiệp hoặc thuê người làm tạm, làm tăng chi phí nhân sự và điều phối.",
+        "role": "Ai chịu",
+        "ctx": "Chủ doanh nghiệp tốn tiền chia việc, thuê người thay"
       },
       {
         "tool": "Phản biện",
@@ -59,7 +63,9 @@
           "l": "However"
         },
         "en": "However, if her work can easily be shared among colleagues, the disruption may be small.",
-        "vi": "Tuy nhiên, nếu công việc của cô dễ chia cho đồng nghiệp, sự gián đoạn có thể nhỏ."
+        "vi": "Tuy nhiên, nếu công việc của cô dễ chia cho đồng nghiệp, sự gián đoạn có thể nhỏ.",
+        "role": "Nhưng không phải lúc nào cũng vậy",
+        "ctx": "Việc dễ chia thì gián đoạn nhỏ"
       },
       {
         "tool": "Mạch",
@@ -73,7 +79,9 @@
           "l": "only when"
         },
         "en": "The difficulty grows only when the role requires specialised knowledge and no obvious replacement exists.",
-        "vi": "Khó khăn chỉ lớn hơn khi vị trí đó cần kiến thức chuyên môn và không có người thay rõ ràng."
+        "vi": "Khó khăn chỉ lớn hơn khi vị trí đó cần kiến thức chuyên môn và không có người thay rõ ràng.",
+        "role": "Khi nào khó hơn",
+        "ctx": "Vị trí cần chuyên môn khó tìm người thay"
       },
       {
         "tool": "Nối về",
@@ -87,7 +95,9 @@
           "l": "Even then"
         },
         "en": "Even then, the burden is temporary and eases once she returns to work.",
-        "vi": "Kể cả khi đó, gánh nặng cũng chỉ tạm thời và giảm khi cô quay lại làm việc."
+        "vi": "Kể cả khi đó, gánh nặng cũng chỉ tạm thời và giảm khi cô quay lại làm việc.",
+        "role": "Kết lại",
+        "ctx": "Gánh nặng chỉ tạm thời, hết khi nhân viên quay lại"
       }
     ],
     [
@@ -103,7 +113,9 @@
           "l": "because"
         },
         "en": "The advantages are more direct, because a mother on leave has the time and energy to recover after childbirth.",
-        "vi": "Lợi ích thì trực tiếp hơn, vì người mẹ được nghỉ có thời gian và sức lực để hồi phục sau sinh."
+        "vi": "Lợi ích thì trực tiếp hơn, vì người mẹ được nghỉ có thời gian và sức lực để hồi phục sau sinh.",
+        "role": "Cái lợi",
+        "ctx": "Người mẹ có thời gian hồi phục sau sinh"
       },
       {
         "tool": "Phản biện",
@@ -117,7 +129,9 @@
           "l": "Without such leave"
         },
         "en": "Without such leave, many women would return to work while still recovering physically, just when their child most needs close care.",
-        "vi": "Nếu không có kỳ nghỉ này, nhiều phụ nữ sẽ phải đi làm lại khi cơ thể còn đang hồi phục, đúng lúc con cần được chăm sóc sát sao nhất."
+        "vi": "Nếu không có kỳ nghỉ này, nhiều phụ nữ sẽ phải đi làm lại khi cơ thể còn đang hồi phục, đúng lúc con cần được chăm sóc sát sao nhất.",
+        "role": "Nếu không thì sao",
+        "ctx": "Phải đi làm khi cơ thể chưa hồi phục"
       },
       {
         "tool": "Mạch",
@@ -131,7 +145,9 @@
           "l": "With it"
         },
         "en": "With it, her newborn receives more direct care and attention during these early months.",
-        "vi": "Có kỳ nghỉ, em bé được mẹ chăm sóc và quan tâm trực tiếp nhiều hơn trong những tháng đầu đời."
+        "vi": "Có kỳ nghỉ, em bé được mẹ chăm sóc và quan tâm trực tiếp nhiều hơn trong những tháng đầu đời.",
+        "role": "Thêm một người được lợi",
+        "ctx": "Em bé được mẹ chăm trực tiếp nhiều hơn"
       },
       {
         "tool": "Nối về",
@@ -145,7 +161,9 @@
           "l": "Unlike"
         },
         "en": "Unlike the workplace disadvantage, this benefit does not depend on whether the mother's job is easy to fill.",
-        "vi": "Khác với bất lợi ở nơi làm việc, lợi ích này không phụ thuộc vào việc công việc của người mẹ có dễ tìm người thay hay không."
+        "vi": "Khác với bất lợi ở nơi làm việc, lợi ích này không phụ thuộc vào việc công việc của người mẹ có dễ tìm người thay hay không.",
+        "role": "Kết lại",
+        "ctx": "Lợi ích không phụ thuộc công việc dễ hay khó thay"
       }
     ],
     [

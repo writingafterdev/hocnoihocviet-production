@@ -31,7 +31,9 @@
           "t": "fixed nine-to-five hours"
         },
         "en": "The clearest advantage of temporary work is that it releases people from the fixed nine-to-five hours of a permanent post.",
-        "vi": "Ưu điểm rõ nhất của việc làm tạm thời là nó giải phóng người lao động khỏi giờ hành chính cố định của một công việc lâu dài."
+        "vi": "Ưu điểm rõ nhất của việc làm tạm thời là nó giải phóng người lao động khỏi giờ hành chính cố định của một công việc lâu dài.",
+        "role": "Cái lợi",
+        "ctx": "Không gò vào giờ hành chính cố định"
       },
       {
         "tool": "Mạch",
@@ -45,7 +47,9 @@
           "l": "Without"
         },
         "en": "Without a full-time schedule, a temporary worker can win back several weekday afternoons that an office job would normally absorb.",
-        "vi": "Không phải làm cả ngày, người làm tạm thời có thể lấy lại vài buổi chiều trong tuần mà việc văn phòng thường chiếm hết."
+        "vi": "Không phải làm cả ngày, người làm tạm thời có thể lấy lại vài buổi chiều trong tuần mà việc văn phòng thường chiếm hết.",
+        "role": "Họ được gì",
+        "ctx": "Có lại vài buổi chiều mỗi tuần"
       },
       {
         "tool": "Mạch",
@@ -59,7 +63,9 @@
           "l": "rather than"
         },
         "en": "For someone with a clear goal, such as a shop assistant training to become a nurse, those afternoons can become a steady routine of classes rather than idle time.",
-        "vi": "Với người có mục tiêu rõ, như một nhân viên bán hàng đang học để thành y tá, những buổi chiều đó thành giờ học đều đặn thay vì thời gian trống."
+        "vi": "Với người có mục tiêu rõ, như một nhân viên bán hàng đang học để thành y tá, những buổi chiều đó thành giờ học đều đặn thay vì thời gian trống.",
+        "role": "Ví dụ",
+        "ctx": "Người có mục tiêu biến giờ rảnh thành giờ học"
       },
       {
         "tool": "Mạch",
@@ -73,7 +79,9 @@
           "l": "Once"
         },
         "en": "Once that routine leads to a recognised qualification, the same worker is in a position to leave low-paid shifts and apply for skilled, better-paid roles.",
-        "vi": "Khi thói quen đó đem lại một bằng cấp được công nhận, chính người đó đủ điều kiện bỏ các ca lương thấp để nộp đơn vào vị trí cần chuyên môn, lương cao hơn."
+        "vi": "Khi thói quen đó đem lại một bằng cấp được công nhận, chính người đó đủ điều kiện bỏ các ca lương thấp để nộp đơn vào vị trí cần chuyên môn, lương cao hơn.",
+        "role": "Kết quả",
+        "ctx": "Có bằng thì bỏ ca lương thấp, xin việc tốt hơn"
       },
       {
         "tool": "Dài hạn",
@@ -87,7 +95,9 @@
           "l": "In this way"
         },
         "en": "In this way, the flexibility of temporary work can be turned into stronger long-term career prospects.",
-        "vi": "Bằng cách này, sự linh hoạt của việc tạm thời có thể biến thành triển vọng nghề nghiệp lâu dài tốt hơn."
+        "vi": "Bằng cách này, sự linh hoạt của việc tạm thời có thể biến thành triển vọng nghề nghiệp lâu dài tốt hơn.",
+        "role": "Về lâu dài",
+        "ctx": "Triển vọng nghề nghiệp tốt hơn"
       },
       {
         "tool": "Phản biện",
@@ -101,7 +111,9 @@
           "l": "However"
         },
         "en": "However, this benefit depends entirely on how the extra hours are spent: for a worker without such a goal, the free afternoons tend to drift by, and the advantage largely disappears.",
-        "vi": "Tuy nhiên, lợi ích này phụ thuộc hoàn toàn vào cách dùng số giờ dư ra: với người không có mục tiêu như vậy, các buổi chiều rảnh thường trôi qua và ưu điểm gần như biến mất."
+        "vi": "Tuy nhiên, lợi ích này phụ thuộc hoàn toàn vào cách dùng số giờ dư ra: với người không có mục tiêu như vậy, các buổi chiều rảnh thường trôi qua và ưu điểm gần như biến mất.",
+        "role": "Với điều kiện",
+        "ctx": "Không có mục tiêu thì giờ rảnh trôi đi"
       }
     ],
     [
@@ -117,7 +129,9 @@
           "l": "by contrast"
         },
         "en": "The main disadvantage, by contrast, is that temporary contracts can end at short notice.",
-        "vi": "Ngược lại, nhược điểm chính là hợp đồng tạm thời có thể chấm dứt chỉ sau một thông báo ngắn."
+        "vi": "Ngược lại, nhược điểm chính là hợp đồng tạm thời có thể chấm dứt chỉ sau một thông báo ngắn.",
+        "role": "Cái hại",
+        "ctx": "Hợp đồng có thể kết thúc chỉ sau thông báo ngắn"
       },
       {
         "tool": "Mạch",
@@ -131,7 +145,9 @@
           "l": "This leaves"
         },
         "en": "This leaves workers unable to say when their next pay cheque will arrive, so their monthly income becomes impossible to predict.",
-        "vi": "Điều này khiến người lao động không biết kỳ lương tiếp theo đến khi nào, nên thu nhập hằng tháng không thể đoán trước."
+        "vi": "Điều này khiến người lao động không biết kỳ lương tiếp theo đến khi nào, nên thu nhập hằng tháng không thể đoán trước.",
+        "role": "Họ mất gì",
+        "ctx": "Không biết kỳ lương sau đến lúc nào"
       },
       {
         "tool": "Mạch",
@@ -145,7 +161,9 @@
           "l": "Faced with this uncertainty"
         },
         "en": "Faced with this uncertainty, those supporting a family tend to cut everyday spending to the bone and accept whatever short-term job appears, however poorly paid, simply to keep money coming in.",
-        "vi": "Trước sự bấp bênh đó, những người đang nuôi gia đình thường cắt chi tiêu hằng ngày tới mức tối thiểu và nhận bất kỳ việc ngắn hạn nào, dù lương thấp, chỉ để có tiền vào."
+        "vi": "Trước sự bấp bênh đó, những người đang nuôi gia đình thường cắt chi tiêu hằng ngày tới mức tối thiểu và nhận bất kỳ việc ngắn hạn nào, dù lương thấp, chỉ để có tiền vào.",
+        "role": "Ai thiệt nhất",
+        "ctx": "Người nuôi gia đình thắt chi tiêu, nhận cả việc lương thấp"
       },
       {
         "tool": "Mạch",
@@ -159,7 +177,9 @@
           "l": "Because"
         },
         "en": "Because banks are reluctant to lend to applicants without a steady salary, many of these households also postpone major decisions such as buying a home or having children.",
-        "vi": "Vì ngân hàng ngại cho người không có lương ổn định vay, nhiều gia đình như vậy còn hoãn những quyết định lớn như mua nhà hay sinh con."
+        "vi": "Vì ngân hàng ngại cho người không có lương ổn định vay, nhiều gia đình như vậy còn hoãn những quyết định lớn như mua nhà hay sinh con.",
+        "role": "Thiệt thêm",
+        "ctx": "Ngân hàng ngại cho vay nên hoãn mua nhà, sinh con"
       },
       {
         "tool": "Dài hạn",
@@ -173,7 +193,9 @@
           "l": "Over the years"
         },
         "en": "Over the years, these postponed plans leave temporary workers and their families with far less financial security than people in permanent jobs.",
-        "vi": "Qua nhiều năm, những kế hoạch bị hoãn đó khiến người làm tạm thời và gia đình họ kém an toàn tài chính hơn hẳn người có việc lâu dài."
+        "vi": "Qua nhiều năm, những kế hoạch bị hoãn đó khiến người làm tạm thời và gia đình họ kém an toàn tài chính hơn hẳn người có việc lâu dài.",
+        "role": "Về lâu dài",
+        "ctx": "Kém an toàn tài chính hơn người làm cố định"
       }
     ],
     [

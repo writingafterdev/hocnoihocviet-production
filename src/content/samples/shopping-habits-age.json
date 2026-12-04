@@ -31,7 +31,9 @@
           "t": "fashion and gadgets"
         },
         "en": "Admittedly, some broad trends follow age: teenagers tend to chase fashion and gadgets, whereas older people prioritise comfort and health products.",
-        "vi": "Phải thừa nhận rằng có vài xu hướng chung theo tuổi: thiếu niên hay chạy theo thời trang và đồ công nghệ, còn người lớn tuổi ưu tiên sự thoải mái và sản phẩm cho sức khoẻ."
+        "vi": "Phải thừa nhận rằng có vài xu hướng chung theo tuổi: thiếu niên hay chạy theo thời trang và đồ công nghệ, còn người lớn tuổi ưu tiên sự thoải mái và sản phẩm cho sức khoẻ.",
+        "role": "Phần đúng",
+        "ctx": "Tuổi tạo ra vài xu hướng chung"
       },
       {
         "tool": "Phản biện",
@@ -45,7 +47,9 @@
           "l": "However"
         },
         "en": "However, these patterns are weakening: online shopping, once associated with the young, is now common among buyers of all ages.",
-        "vi": "Tuy nhiên, những khuôn mẫu này đang yếu đi: mua hàng online, từng gắn với người trẻ, nay phổ biến với người mua ở mọi lứa tuổi."
+        "vi": "Tuy nhiên, những khuôn mẫu này đang yếu đi: mua hàng online, từng gắn với người trẻ, nay phổ biến với người mua ở mọi lứa tuổi.",
+        "role": "Nhưng đang thay đổi",
+        "ctx": "Mua online giờ phổ biến ở mọi tuổi"
       },
       {
         "tool": "Nối về",
@@ -59,7 +63,9 @@
           "l": "in other words"
         },
         "en": "Age, in other words, describes shoppers only in generalisations, not rules.",
-        "vi": "Nói cách khác, tuổi chỉ mô tả người mua sắm bằng những khái quát, không phải quy luật."
+        "vi": "Nói cách khác, tuổi chỉ mô tả người mua sắm bằng những khái quát, không phải quy luật.",
+        "role": "Kết lại",
+        "ctx": "Tuổi chỉ là khái quát, không phải quy luật"
       }
     ],
     [
@@ -75,7 +81,9 @@
           "l": "since"
         },
         "en": "A much stronger influence is income, since two people of the same age can shop in completely different ways depending on what they earn.",
-        "vi": "Yếu tố mạnh hơn nhiều là thu nhập, vì hai người cùng tuổi có thể mua sắm hoàn toàn khác nhau tuỳ vào mức kiếm được."
+        "vi": "Yếu tố mạnh hơn nhiều là thu nhập, vì hai người cùng tuổi có thể mua sắm hoàn toàn khác nhau tuỳ vào mức kiếm được.",
+        "role": "Yếu tố mạnh hơn",
+        "ctx": "Cùng tuổi mà thu nhập khác thì mua khác hẳn"
       },
       {
         "tool": "Mạch",
@@ -89,7 +97,9 @@
           "l": "while"
         },
         "en": "A young professional with a high salary may buy designer clothes, while a student of the same age hunts for discounts and buys only essentials.",
-        "vi": "Một người trẻ lương cao có thể mua quần áo hàng hiệu, trong khi một sinh viên cùng tuổi săn đồ giảm giá và chỉ mua thứ cần thiết."
+        "vi": "Một người trẻ lương cao có thể mua quần áo hàng hiệu, trong khi một sinh viên cùng tuổi săn đồ giảm giá và chỉ mua thứ cần thiết.",
+        "role": "Ví dụ",
+        "ctx": "Người trẻ lương cao mua đồ hiệu, sinh viên săn giảm giá"
       },
       {
         "tool": "Mạch",
@@ -103,7 +113,9 @@
           "l": "The same gap"
         },
         "en": "The same gap appears among retirees: wealthy ones spend freely on travel, whereas those on small pensions limit themselves to necessities.",
-        "vi": "Khoảng cách tương tự thấy ở người về hưu: người giàu chi thoải mái cho du lịch, còn người lương hưu thấp chỉ mua đồ thiết yếu."
+        "vi": "Khoảng cách tương tự thấy ở người về hưu: người giàu chi thoải mái cho du lịch, còn người lương hưu thấp chỉ mua đồ thiết yếu.",
+        "role": "Thêm một ví dụ",
+        "ctx": "Người về hưu giàu đi du lịch, lương hưu thấp mua đồ thiết yếu"
       }
     ],
     [
@@ -119,7 +131,9 @@
           "l": "also"
         },
         "en": "Culture and values also matter more than age: middle-aged people in societies that value thrift tend to research products carefully before buying.",
-        "vi": "Văn hoá và giá trị sống cũng quan trọng hơn tuổi: người trung niên ở những xã hội đề cao tiết kiệm thường tìm hiểu kỹ sản phẩm trước khi mua."
+        "vi": "Văn hoá và giá trị sống cũng quan trọng hơn tuổi: người trung niên ở những xã hội đề cao tiết kiệm thường tìm hiểu kỹ sản phẩm trước khi mua.",
+        "role": "Yếu tố thứ hai",
+        "ctx": "Văn hoá đề cao tiết kiệm thì tìm hiểu kỹ trước khi mua"
       },
       {
         "tool": "Mạch",
@@ -133,7 +147,9 @@
           "l": "by contrast"
         },
         "en": "Their peers in more consumer-driven cultures, by contrast, are more prone to impulse purchases.",
-        "vi": "Ngược lại, những người cùng tuổi ở nền văn hoá tiêu dùng hơn dễ mua sắm theo cảm hứng hơn."
+        "vi": "Ngược lại, những người cùng tuổi ở nền văn hoá tiêu dùng hơn dễ mua sắm theo cảm hứng hơn.",
+        "role": "So sánh",
+        "ctx": "Cùng tuổi ở văn hoá tiêu dùng thì mua theo cảm hứng"
       },
       {
         "tool": "Mạch",
@@ -147,7 +163,9 @@
           "l": "Similarly"
         },
         "en": "Similarly, an environmentally conscious person, whether twenty or sixty, is likely to choose durable or second-hand products.",
-        "vi": "Tương tự, một người quan tâm tới môi trường, dù hai mươi hay sáu mươi tuổi, đều có xu hướng chọn đồ bền hoặc đồ cũ."
+        "vi": "Tương tự, một người quan tâm tới môi trường, dù hai mươi hay sáu mươi tuổi, đều có xu hướng chọn đồ bền hoặc đồ cũ.",
+        "role": "Thêm một ví dụ",
+        "ctx": "Người quan tâm môi trường chọn đồ bền, đồ cũ dù bao nhiêu tuổi"
       }
     ],
     [

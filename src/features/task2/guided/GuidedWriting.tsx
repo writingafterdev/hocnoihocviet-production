@@ -20,6 +20,15 @@ function ToolChip({ tool, ctx, small }: { tool: string; ctx?: string; small?: bo
 /** A stakeholder step (Sự việc, Hệ quả…); `full` adds who it is about and what changes for them. */
 function StepTag({ seg, full }: { seg: Segment; full?: boolean }) {
   const m = stepChip(seg.step || '');
+  // A sentence with its own role reads like the intro's labels: what it does · its gist, in the step's colour.
+  if (seg.role) {
+    const ctx = full ? '' : seg.ctx;
+    return (
+      <span style={{ display: 'inline-block', maxWidth: '100%', borderRadius: 6, padding: full ? '4px 9px' : '2px 7px', background: m.bg, color: m.fg, fontFamily: CL.sans, fontSize: full ? 12 : 11, fontWeight: 500, lineHeight: 1.35, whiteSpace: ctx ? 'normal' : 'nowrap', verticalAlign: 'middle' }}>
+        <b style={{ fontWeight: 600 }}>{seg.role}</b>{ctx ? <span style={{ opacity: 0.85 }}>{' · '}{ctx}</span> : null}
+      </span>
+    );
+  }
   const tag = <span style={{ display: 'inline-block', borderRadius: 6, padding: full ? '2px 8px' : '1px 7px', background: m.bg, color: m.fg, fontFamily: CL.sans, fontSize: full ? 12 : 11, fontWeight: 600, lineHeight: 1.45, whiteSpace: 'nowrap', verticalAlign: 'middle' }}>{m.label}</span>;
   // Small (the essay on the left, the preview): the step and who it is about, as the intro labels show their summary.
   // The sentence being written shows only its step: the Vietnamese below says the rest.

@@ -31,7 +31,9 @@
           "t": "a broad foundation"
         },
         "en": "Those who support a balanced curriculum argue that teenagers who study every subject build a broad foundation.",
-        "vi": "Những người ủng hộ chương trình cân bằng cho rằng thiếu niên học đều mọi môn sẽ xây được nền tảng rộng."
+        "vi": "Những người ủng hộ chương trình cân bằng cho rằng thiếu niên học đều mọi môn sẽ xây được nền tảng rộng.",
+        "role": "Phía này nói gì",
+        "ctx": "Học đều các môn cho nền tảng rộng"
       },
       {
         "tool": "Mạch",
@@ -45,7 +47,9 @@
           "l": "Since"
         },
         "en": "Since few thirteen-year-olds know what they will want at eighteen, trying many subjects is how they discover where their real strengths lie.",
-        "vi": "Vì ít em mười ba tuổi biết mười tám tuổi mình muốn gì, học nhiều môn chính là cách các em tìm ra thế mạnh thật của mình."
+        "vi": "Vì ít em mười ba tuổi biết mười tám tuổi mình muốn gì, học nhiều môn chính là cách các em tìm ra thế mạnh thật của mình.",
+        "role": "Vì sao cần",
+        "ctx": "Mười ba tuổi chưa biết mình giỏi gì"
       },
       {
         "tool": "Mạch",
@@ -59,7 +63,9 @@
           "l": "When"
         },
         "en": "When they finally choose a university course, almost every option is still open to them.",
-        "vi": "Khi cuối cùng chọn ngành đại học, gần như mọi lựa chọn vẫn còn mở với các em."
+        "vi": "Khi cuối cùng chọn ngành đại học, gần như mọi lựa chọn vẫn còn mở với các em.",
+        "role": "Họ được gì",
+        "ctx": "Lúc chọn đại học vẫn vào được gần như mọi ngành"
       },
       {
         "tool": "Nối về",
@@ -73,7 +79,9 @@
           "l": "In this view"
         },
         "en": "In this view, a balanced education keeps young people's options open.",
-        "vi": "Theo quan điểm này, học đều giúp người trẻ giữ được nhiều lựa chọn."
+        "vi": "Theo quan điểm này, học đều giúp người trẻ giữ được nhiều lựa chọn.",
+        "role": "Kết lại",
+        "ctx": "Học đều giữ được nhiều lựa chọn"
       }
     ],
     [
@@ -89,7 +97,9 @@
           "l": "on the other hand"
         },
         "en": "Advocates of specialisation, on the other hand, contend that students who focus on their favourite subjects study them in far greater depth.",
-        "vi": "Ngược lại, những người ủng hộ học chuyên cho rằng học sinh tập trung vào môn mình thích sẽ học sâu hơn nhiều."
+        "vi": "Ngược lại, những người ủng hộ học chuyên cho rằng học sinh tập trung vào môn mình thích sẽ học sâu hơn nhiều.",
+        "role": "Phía kia nói gì",
+        "ctx": "Học môn mình thích thì học sâu hơn"
       },
       {
         "tool": "Mạch",
@@ -103,7 +113,9 @@
           "l": "then"
         },
         "en": "The expertise they develop can then give them an advantage in university admissions and, later, in the job market.",
-        "vi": "Chuyên môn các em có được khi đó có thể giúp các em có lợi thế khi xét tuyển đại học và sau này khi xin việc."
+        "vi": "Chuyên môn các em có được khi đó có thể giúp các em có lợi thế khi xét tuyển đại học và sau này khi xin việc.",
+        "role": "Họ được gì",
+        "ctx": "Có chuyên môn, lợi khi xét tuyển và xin việc"
       },
       {
         "tool": "Phản biện",
@@ -117,7 +129,9 @@
           "l": "By contrast"
         },
         "en": "By contrast, a student forced to give equal time to subjects they dislike may lose their motivation for learning as a whole.",
-        "vi": "Ngược lại, học sinh bị ép dành thời gian như nhau cho những môn mình ghét có thể mất động lực học nói chung."
+        "vi": "Ngược lại, học sinh bị ép dành thời gian như nhau cho những môn mình ghét có thể mất động lực học nói chung.",
+        "role": "Nếu không thì sao",
+        "ctx": "Bị ép học đều thì mất hứng học"
       },
       {
         "tool": "Nối về",
@@ -131,7 +145,9 @@
           "l": "From this perspective"
         },
         "en": "From this perspective, students learn best when they are genuinely interested.",
-        "vi": "Theo quan điểm này, học sinh học tốt nhất khi các em thật sự hứng thú."
+        "vi": "Theo quan điểm này, học sinh học tốt nhất khi các em thật sự hứng thú.",
+        "role": "Kết lại",
+        "ctx": "Học tốt nhất khi được học điều mình thích"
       }
     ],
     [
@@ -147,7 +163,9 @@
           "l": "because"
         },
         "en": "In my view, each approach suits a different stage, because a younger teenager's preferences often change from one year to the next.",
-        "vi": "Theo tôi, mỗi cách phù hợp với một giai đoạn khác nhau, vì sở thích của một thiếu niên nhỏ tuổi thường thay đổi từ năm này sang năm khác."
+        "vi": "Theo tôi, mỗi cách phù hợp với một giai đoạn khác nhau, vì sở thích của một thiếu niên nhỏ tuổi thường thay đổi từ năm này sang năm khác.",
+        "role": "Tuỳ giai đoạn",
+        "ctx": "Thiếu niên nhỏ tuổi sở thích còn thay đổi"
       },
       {
         "tool": "Mạch",
@@ -161,7 +179,9 @@
           "l": "later"
         },
         "en": "A student who drops other subjects too soon may later find they lack the background for the path they eventually choose.",
-        "vi": "Một em bỏ các môn khác quá sớm có thể sau này thấy mình thiếu nền tảng cho con đường cuối cùng mình chọn."
+        "vi": "Một em bỏ các môn khác quá sớm có thể sau này thấy mình thiếu nền tảng cho con đường cuối cùng mình chọn.",
+        "role": "Bỏ sớm thì sao",
+        "ctx": "Sau này thiếu nền tảng cho ngành đã chọn"
       },
       {
         "tool": "Phản biện",
@@ -175,7 +195,9 @@
           "l": "Once"
         },
         "en": "Once a student has a clear goal, however, such as studying medicine, dividing effort equally makes little sense when they need to master biology and chemistry.",
-        "vi": "Tuy nhiên, khi học sinh đã có mục tiêu rõ, như học ngành y, việc chia đều công sức không còn hợp lý khi em cần nắm vững sinh học và hoá học."
+        "vi": "Tuy nhiên, khi học sinh đã có mục tiêu rõ, như học ngành y, việc chia đều công sức không còn hợp lý khi em cần nắm vững sinh học và hoá học.",
+        "role": "Nhưng khi đã có mục tiêu",
+        "ctx": "Muốn học y thì phải dồn vào sinh và hoá"
       },
       {
         "tool": "Nối về",
@@ -189,7 +211,9 @@
           "l": "For this reason"
         },
         "en": "For this reason, schools should provide a common foundation first and then gradually allow students to focus, with electives and careers guidance.",
-        "vi": "Vì vậy, nhà trường nên dạy nền tảng chung trước rồi dần cho học sinh tập trung, kèm môn tự chọn và hướng nghiệp."
+        "vi": "Vì vậy, nhà trường nên dạy nền tảng chung trước rồi dần cho học sinh tập trung, kèm môn tự chọn và hướng nghiệp.",
+        "role": "Cách làm tốt hơn",
+        "ctx": "Nền tảng chung trước, rồi cho chọn dần"
       }
     ],
     [

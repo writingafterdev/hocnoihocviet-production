@@ -32,7 +32,9 @@
           "l": "as"
         },
         "en": "The greatest benefit is to older people themselves, as work gives them a daily routine, colleagues and a sense of being useful.",
-        "vi": "Lợi ích lớn nhất thuộc về chính người lớn tuổi, vì công việc cho họ nếp sinh hoạt hằng ngày, đồng nghiệp và cảm giác mình có ích."
+        "vi": "Lợi ích lớn nhất thuộc về chính người lớn tuổi, vì công việc cho họ nếp sinh hoạt hằng ngày, đồng nghiệp và cảm giác mình có ích.",
+        "role": "Ai được lợi",
+        "ctx": "Người lớn tuổi có nếp sinh hoạt, cảm giác có ích"
       },
       {
         "tool": "Mạch",
@@ -46,7 +48,9 @@
           "l": "This keeps"
         },
         "en": "This keeps them mentally sharp and emotionally healthy.",
-        "vi": "Điều này giúp họ minh mẫn và khoẻ về tinh thần."
+        "vi": "Điều này giúp họ minh mẫn và khoẻ về tinh thần.",
+        "role": "Họ được gì",
+        "ctx": "Đầu óc minh mẫn, tinh thần khoẻ"
       },
       {
         "tool": "Mạch",
@@ -60,7 +64,9 @@
           "l": "rather than"
         },
         "en": "Their income also lets them stay financially independent rather than relying on their children.",
-        "vi": "Thu nhập còn giúp họ tự lập tài chính thay vì phải dựa vào con cái."
+        "vi": "Thu nhập còn giúp họ tự lập tài chính thay vì phải dựa vào con cái.",
+        "role": "Thêm một người được lợi",
+        "ctx": "Con cái không phải chu cấp"
       },
       {
         "tool": "Phản biện",
@@ -74,7 +80,9 @@
           "l": "by contrast"
         },
         "en": "Full retirement, by contrast, often disappoints, as many retirees feel bored and isolated after the first few months.",
-        "vi": "Ngược lại, nghỉ hưu hẳn thường gây thất vọng, vì nhiều người về hưu thấy chán và cô đơn sau vài tháng đầu."
+        "vi": "Ngược lại, nghỉ hưu hẳn thường gây thất vọng, vì nhiều người về hưu thấy chán và cô đơn sau vài tháng đầu.",
+        "role": "Nếu không thì sao",
+        "ctx": "Nghỉ hưu hẳn thì vài tháng là chán, cô đơn"
       }
     ],
     [
@@ -90,7 +98,9 @@
           "l": "because"
         },
         "en": "Society also gains, because people who have spent decades in a profession hold knowledge that is hard to replace.",
-        "vi": "Xã hội cũng được lợi, vì những người làm một nghề hàng chục năm có kiến thức khó thay thế."
+        "vi": "Xã hội cũng được lợi, vì những người làm một nghề hàng chục năm có kiến thức khó thay thế.",
+        "role": "Xã hội được gì",
+        "ctx": "Người làm lâu năm có kiến thức khó thay"
       },
       {
         "tool": "Mạch",
@@ -104,7 +114,9 @@
           "l": "By staying on"
         },
         "en": "By staying on, they can pass it on to younger colleagues.",
-        "vi": "Khi ở lại làm việc, họ có thể truyền lại cho đồng nghiệp trẻ."
+        "vi": "Khi ở lại làm việc, họ có thể truyền lại cho đồng nghiệp trẻ.",
+        "role": "Ai được lợi",
+        "ctx": "Đồng nghiệp trẻ được truyền kinh nghiệm"
       },
       {
         "tool": "Nối về",
@@ -118,7 +130,9 @@
           "l": "In ageing countries"
         },
         "en": "In ageing countries, where many industries already lack workers, they help to fill gaps that might otherwise stay empty.",
-        "vi": "Ở những nước dân số già, nơi nhiều ngành đã thiếu lao động, họ giúp lấp những chỗ trống lẽ ra bỏ không."
+        "vi": "Ở những nước dân số già, nơi nhiều ngành đã thiếu lao động, họ giúp lấp những chỗ trống lẽ ra bỏ không.",
+        "role": "Kết lại",
+        "ctx": "Lấp chỗ trống ở các ngành thiếu người"
       }
     ],
     [
@@ -133,7 +147,9 @@
           "t": "physically demanding work"
         },
         "en": "Admittedly, not every job suits an older person, and some may be worn out by physically demanding work.",
-        "vi": "Phải thừa nhận rằng không phải công việc nào cũng hợp với người lớn tuổi, và một số người có thể kiệt sức vì việc nặng."
+        "vi": "Phải thừa nhận rằng không phải công việc nào cũng hợp với người lớn tuổi, và một số người có thể kiệt sức vì việc nặng.",
+        "role": "Phía kia nói gì",
+        "ctx": "Người làm việc nặng có thể kiệt sức"
       },
       {
         "tool": "Mạch",
@@ -147,7 +163,9 @@
           "l": "rather than"
         },
         "en": "For them, the answer is usually to move into lighter or part-time roles rather than stop working altogether.",
-        "vi": "Với họ, giải pháp thường là chuyển sang việc nhẹ hơn hoặc bán thời gian thay vì nghỉ hẳn."
+        "vi": "Với họ, giải pháp thường là chuyển sang việc nhẹ hơn hoặc bán thời gian thay vì nghỉ hẳn.",
+        "role": "Cách làm tốt hơn",
+        "ctx": "Chuyển sang việc nhẹ, bán thời gian chứ không nghỉ hẳn"
       },
       {
         "tool": "Phản biện",
@@ -161,7 +179,9 @@
           "l": "since"
         },
         "en": "The worry that older workers take jobs from the young is also exaggerated, since a new graduate cannot step into a role that requires decades of experience.",
-        "vi": "Nỗi lo người lớn tuổi lấy việc của người trẻ cũng bị thổi phồng, vì một sinh viên mới ra trường không thể thay vào vị trí cần hàng chục năm kinh nghiệm."
+        "vi": "Nỗi lo người lớn tuổi lấy việc của người trẻ cũng bị thổi phồng, vì một sinh viên mới ra trường không thể thay vào vị trí cần hàng chục năm kinh nghiệm.",
+        "role": "Nỗi lo bị thổi phồng",
+        "ctx": "Sinh viên mới ra trường không thay được vị trí cần nhiều năm"
       }
     ],
     [

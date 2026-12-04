@@ -31,7 +31,9 @@
           "t": "second-hand smoke"
         },
         "en": "The strongest reason for a ban is that when someone smokes in a public place, the people around them breathe in second-hand smoke.",
-        "vi": "Lý do mạnh nhất để cấm là khi ai đó hút thuốc ở nơi công cộng, những người xung quanh phải hít khói thuốc thụ động."
+        "vi": "Lý do mạnh nhất để cấm là khi ai đó hút thuốc ở nơi công cộng, những người xung quanh phải hít khói thuốc thụ động.",
+        "role": "Ai bị hại",
+        "ctx": "Người xung quanh phải hít khói thuốc"
       },
       {
         "tool": "Mạch",
@@ -45,7 +47,9 @@
           "l": "In enclosed spaces"
         },
         "en": "In enclosed spaces such as restaurants and hospital waiting rooms, the smoke lingers, raising the risk of heart and lung disease for anyone who cannot move away.",
-        "vi": "Ở những nơi kín như nhà hàng hay phòng chờ bệnh viện, khói đọng lại, làm tăng nguy cơ bệnh tim và phổi cho bất kỳ ai không thể tránh đi."
+        "vi": "Ở những nơi kín như nhà hàng hay phòng chờ bệnh viện, khói đọng lại, làm tăng nguy cơ bệnh tim và phổi cho bất kỳ ai không thể tránh đi.",
+        "role": "Vì sao nghiêm trọng",
+        "ctx": "Nơi kín khói đọng lại, tăng nguy cơ bệnh tim, phổi"
       },
       {
         "tool": "Mạch",
@@ -58,7 +62,9 @@
           "t": "no real way of avoiding it"
         },
         "en": "Children with their parents, patients waiting for treatment and staff who work whole shifts there have no real way of avoiding it.",
-        "vi": "Trẻ em đi cùng cha mẹ, bệnh nhân chờ khám và nhân viên làm cả ca ở đó không có cách nào thật sự để tránh."
+        "vi": "Trẻ em đi cùng cha mẹ, bệnh nhân chờ khám và nhân viên làm cả ca ở đó không có cách nào thật sự để tránh.",
+        "role": "Ai thiệt nhất",
+        "ctx": "Trẻ em, bệnh nhân, nhân viên làm cả ca không tránh được"
       },
       {
         "tool": "Nối về",
@@ -72,7 +78,9 @@
           "l": "because"
         },
         "en": "A ban removes this risk for them, and because illnesses from passive smoking develop over many years, the benefits will last long into the future.",
-        "vi": "Lệnh cấm xoá bỏ nguy cơ này cho họ, và vì bệnh do hút thuốc thụ động phát triển qua nhiều năm, lợi ích sẽ kéo dài về sau."
+        "vi": "Lệnh cấm xoá bỏ nguy cơ này cho họ, và vì bệnh do hút thuốc thụ động phát triển qua nhiều năm, lợi ích sẽ kéo dài về sau.",
+        "role": "Về lâu dài",
+        "ctx": "Lệnh cấm bảo vệ sức khoẻ lâu dài"
       }
     ],
     [
@@ -87,7 +95,9 @@
           "t": "something perfectly legal"
         },
         "en": "Admittedly, a ban restricts smokers, who may feel they are being stopped from doing something perfectly legal.",
-        "vi": "Phải thừa nhận rằng lệnh cấm hạn chế người hút thuốc, những người có thể thấy mình bị ngăn làm một việc hoàn toàn hợp pháp."
+        "vi": "Phải thừa nhận rằng lệnh cấm hạn chế người hút thuốc, những người có thể thấy mình bị ngăn làm một việc hoàn toàn hợp pháp.",
+        "role": "Phía kia nói gì",
+        "ctx": "Người hút thuốc bị cấm một việc hợp pháp"
       },
       {
         "tool": "Phản biện",
@@ -101,7 +111,9 @@
           "l": "However"
         },
         "en": "However, they remain free to smoke at home and in designated areas; they lose only the shared spaces where others would be affected.",
-        "vi": "Tuy nhiên, họ vẫn được hút ở nhà và ở khu vực quy định; họ chỉ mất những không gian chung nơi người khác bị ảnh hưởng."
+        "vi": "Tuy nhiên, họ vẫn được hút ở nhà và ở khu vực quy định; họ chỉ mất những không gian chung nơi người khác bị ảnh hưởng.",
+        "role": "Nhưng thật ra",
+        "ctx": "Vẫn hút ở nhà và khu riêng, chỉ mất chỗ chung"
       },
       {
         "tool": "Mạch",
@@ -115,7 +127,9 @@
           "l": "as"
         },
         "en": "Some smokers may even benefit, as fewer chances to smoke make it easier for those who want to quit.",
-        "vi": "Một số người hút thuốc thậm chí được lợi, vì ít dịp hút hơn giúp người muốn bỏ thuốc dễ bỏ hơn."
+        "vi": "Một số người hút thuốc thậm chí được lợi, vì ít dịp hút hơn giúp người muốn bỏ thuốc dễ bỏ hơn.",
+        "role": "Còn được lợi",
+        "ctx": "Người muốn bỏ thuốc dễ bỏ hơn"
       },
       {
         "tool": "Nối về",
@@ -129,7 +143,9 @@
           "l": "in other words"
         },
         "en": "The freedom they give up, in other words, was one exercised at the expense of other people's health.",
-        "vi": "Nói cách khác, quyền họ từ bỏ vốn được thực hiện bằng cái giá là sức khoẻ của người khác."
+        "vi": "Nói cách khác, quyền họ từ bỏ vốn được thực hiện bằng cái giá là sức khoẻ của người khác.",
+        "role": "Kết lại",
+        "ctx": "Quyền đó vốn trả bằng sức khoẻ người khác"
       }
     ],
     [

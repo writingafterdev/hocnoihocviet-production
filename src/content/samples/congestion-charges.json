@@ -31,7 +31,9 @@
           "t": "the extra cost"
         },
         "en": "The main drawback of congestion charges is the extra cost they place on drivers.",
-        "vi": "Nhược điểm chính của phí tắc đường là khoản chi phí thêm đặt lên người lái xe."
+        "vi": "Nhược điểm chính của phí tắc đường là khoản chi phí thêm đặt lên người lái xe.",
+        "role": "Cái hại",
+        "ctx": "Người lái xe mất thêm một khoản phí"
       },
       {
         "tool": "Mạch",
@@ -45,7 +47,9 @@
           "l": "so"
         },
         "en": "Commuters whose workplaces are poorly served by public transport, or whose hours are inflexible, cannot change how they travel, so they simply pay more.",
-        "vi": "Những người đi làm có chỗ làm ít tuyến công cộng, hoặc giờ làm không linh hoạt, không thể đổi cách đi lại, nên họ chỉ đơn giản là trả nhiều tiền hơn."
+        "vi": "Những người đi làm có chỗ làm ít tuyến công cộng, hoặc giờ làm không linh hoạt, không thể đổi cách đi lại, nên họ chỉ đơn giản là trả nhiều tiền hơn.",
+        "role": "Ai thiệt nhất",
+        "ctx": "Người không có cách đi khác chỉ trả thêm tiền"
       },
       {
         "tool": "Phản biện",
@@ -59,7 +63,9 @@
           "l": "However"
         },
         "en": "However, without the charge, these drivers already lose considerable time and fuel sitting in slow traffic.",
-        "vi": "Tuy nhiên, nếu không có phí, chính những người lái xe này vốn đã mất nhiều thời gian và xăng khi ngồi trong dòng xe chậm."
+        "vi": "Tuy nhiên, nếu không có phí, chính những người lái xe này vốn đã mất nhiều thời gian và xăng khi ngồi trong dòng xe chậm.",
+        "role": "Nhưng thật ra",
+        "ctx": "Không có phí họ vẫn mất giờ, mất xăng vì kẹt"
       },
       {
         "tool": "Mạch",
@@ -73,7 +79,9 @@
           "l": "If"
         },
         "en": "If the charge persuades even some commuters to switch, those who still need to drive enjoy faster and more predictable journeys.",
-        "vi": "Nếu khoản phí khiến dù chỉ một số người đổi phương tiện, những người vẫn phải lái xe sẽ đi nhanh hơn và dễ đoán giờ hơn."
+        "vi": "Nếu khoản phí khiến dù chỉ một số người đổi phương tiện, những người vẫn phải lái xe sẽ đi nhanh hơn và dễ đoán giờ hơn.",
+        "role": "Họ được gì",
+        "ctx": "Một số người đổi phương tiện nên đường thoáng hơn"
       }
     ],
     [
@@ -89,7 +97,9 @@
           "l": "by contrast"
         },
         "en": "The advantages, by contrast, reach the whole city, because a proportion of commuters leave their cars at home.",
-        "vi": "Ngược lại, lợi ích lan ra cả thành phố, vì một phần người đi làm để xe ở nhà."
+        "vi": "Ngược lại, lợi ích lan ra cả thành phố, vì một phần người đi làm để xe ở nhà.",
+        "role": "Cái lợi",
+        "ctx": "Một phần người đi làm để xe ở nhà"
       },
       {
         "tool": "Mạch",
@@ -103,7 +113,9 @@
           "l": "With fewer vehicles on the road"
         },
         "en": "With fewer vehicles on the road, bus passengers and delivery drivers also move more quickly through the centre.",
-        "vi": "Khi đường bớt xe, hành khách xe buýt và tài xế giao hàng cũng di chuyển nhanh hơn qua trung tâm."
+        "vi": "Khi đường bớt xe, hành khách xe buýt và tài xế giao hàng cũng di chuyển nhanh hơn qua trung tâm.",
+        "role": "Ai được lợi",
+        "ctx": "Xe buýt, xe giao hàng đi nhanh hơn"
       },
       {
         "tool": "Mạch",
@@ -117,7 +129,9 @@
           "l": "also"
         },
         "en": "Less fuel burned in the centre also means cleaner air for residents who may never drive at all.",
-        "vi": "Ít nhiên liệu bị đốt ở trung tâm hơn cũng có nghĩa là không khí sạch hơn cho những cư dân có thể chẳng bao giờ lái xe."
+        "vi": "Ít nhiên liệu bị đốt ở trung tâm hơn cũng có nghĩa là không khí sạch hơn cho những cư dân có thể chẳng bao giờ lái xe.",
+        "role": "Thêm một cái lợi",
+        "ctx": "Người không lái xe được thở không khí sạch hơn"
       },
       {
         "tool": "Phản biện",
@@ -131,7 +145,9 @@
           "l": "however"
         },
         "en": "These benefits, however, depend on alternatives: if public transport is limited or overcrowded, fewer people can change their behaviour.",
-        "vi": "Tuy nhiên, những lợi ích này phụ thuộc vào phương tiện thay thế: nếu giao thông công cộng ít hoặc quá tải, sẽ ít người thay đổi được thói quen."
+        "vi": "Tuy nhiên, những lợi ích này phụ thuộc vào phương tiện thay thế: nếu giao thông công cộng ít hoặc quá tải, sẽ ít người thay đổi được thói quen.",
+        "role": "Với điều kiện",
+        "ctx": "Phải có giao thông công cộng tốt để đổi"
       },
       {
         "tool": "Nối về",
@@ -145,7 +161,9 @@
           "l": "then"
         },
         "en": "Where good alternatives exist, then, the city as a whole gains far more than individual drivers lose.",
-        "vi": "Vậy là ở nơi có phương tiện thay thế tốt, cả thành phố được lợi nhiều hơn hẳn những gì từng người lái xe mất."
+        "vi": "Vậy là ở nơi có phương tiện thay thế tốt, cả thành phố được lợi nhiều hơn hẳn những gì từng người lái xe mất.",
+        "role": "Kết lại",
+        "ctx": "Có phương tiện thay thế thì lợi lớn hơn thiệt"
       }
     ],
     [

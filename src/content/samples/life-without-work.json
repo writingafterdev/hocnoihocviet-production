@@ -31,7 +31,9 @@
           "t": "appeal"
         },
         "en": "Admittedly, a life without work would appeal to people who see their job purely as a way of earning money.",
-        "vi": "Phải thừa nhận rằng cuộc sống không làm việc sẽ hấp dẫn những người coi công việc chỉ là cách kiếm tiền."
+        "vi": "Phải thừa nhận rằng cuộc sống không làm việc sẽ hấp dẫn những người coi công việc chỉ là cách kiếm tiền.",
+        "role": "Ai thấy hấp dẫn",
+        "ctx": "Người coi việc chỉ là cách kiếm tiền"
       },
       {
         "tool": "Mạch",
@@ -45,7 +47,9 @@
           "l": "Freed from"
         },
         "en": "Freed from deadlines, demanding managers and long commutes, they would have more time for hobbies, travel and family.",
-        "vi": "Thoát khỏi hạn chót, những người quản lý khó tính và quãng đường đi làm xa, họ sẽ có thêm thời gian cho sở thích, du lịch và gia đình."
+        "vi": "Thoát khỏi hạn chót, những người quản lý khó tính và quãng đường đi làm xa, họ sẽ có thêm thời gian cho sở thích, du lịch và gia đình.",
+        "role": "Họ được gì",
+        "ctx": "Thoát áp lực, có giờ cho sở thích, gia đình"
       },
       {
         "tool": "Phản biện",
@@ -59,7 +63,9 @@
           "l": "once the novelty wears off"
         },
         "en": "However, once the novelty wears off, many begin to feel bored and directionless, particularly when their friends are still working.",
-        "vi": "Tuy nhiên, khi cảm giác mới lạ qua đi, nhiều người bắt đầu thấy chán và mất phương hướng, nhất là khi bạn bè họ vẫn đi làm."
+        "vi": "Tuy nhiên, khi cảm giác mới lạ qua đi, nhiều người bắt đầu thấy chán và mất phương hướng, nhất là khi bạn bè họ vẫn đi làm.",
+        "role": "Nhưng sau đó",
+        "ctx": "Vài tháng là chán, mất phương hướng"
       },
       {
         "tool": "Mạch",
@@ -73,7 +79,9 @@
           "l": "This is evident"
         },
         "en": "This is evident among retirees, a considerable number of whom return to some form of work within a few years.",
-        "vi": "Điều này thấy rõ ở người về hưu, một số đáng kể trong họ quay lại làm việc dưới hình thức nào đó chỉ sau vài năm."
+        "vi": "Điều này thấy rõ ở người về hưu, một số đáng kể trong họ quay lại làm việc dưới hình thức nào đó chỉ sau vài năm.",
+        "role": "Bằng chứng",
+        "ctx": "Nhiều người về hưu lại đi làm sau vài năm"
       }
     ],
     [
@@ -89,7 +97,9 @@
           "l": "More importantly"
         },
         "en": "More importantly, for doctors, teachers and those who have turned a passion into a career, work is a source of meaning rather than an obligation.",
-        "vi": "Quan trọng hơn, với bác sĩ, giáo viên và những người biến đam mê thành nghề, công việc là nguồn ý nghĩa chứ không phải nghĩa vụ."
+        "vi": "Quan trọng hơn, với bác sĩ, giáo viên và những người biến đam mê thành nghề, công việc là nguồn ý nghĩa chứ không phải nghĩa vụ.",
+        "role": "Ai không muốn",
+        "ctx": "Bác sĩ, giáo viên, người làm nghề mình đam mê"
       },
       {
         "tool": "Mạch",
@@ -103,7 +113,9 @@
           "l": "Because"
         },
         "en": "Because their work defines who they are, giving it up would cost them a central part of their identity.",
-        "vi": "Vì công việc định nghĩa con người họ, bỏ việc đồng nghĩa với mất đi một phần cốt lõi trong bản sắc của mình."
+        "vi": "Vì công việc định nghĩa con người họ, bỏ việc đồng nghĩa với mất đi một phần cốt lõi trong bản sắc của mình.",
+        "role": "Họ mất gì",
+        "ctx": "Bỏ việc là mất một phần con người mình"
       },
       {
         "tool": "Mạch",
@@ -117,7 +129,9 @@
           "l": "also"
         },
         "en": "Work also gives structure and company to people who rely on their daily routine and colleagues for a sense of belonging.",
-        "vi": "Công việc còn cho nếp sinh hoạt và bạn đồng hành tới những người dựa vào thói quen hằng ngày và đồng nghiệp để thấy mình thuộc về đâu đó."
+        "vi": "Công việc còn cho nếp sinh hoạt và bạn đồng hành tới những người dựa vào thói quen hằng ngày và đồng nghiệp để thấy mình thuộc về đâu đó.",
+        "role": "Thêm một nhóm",
+        "ctx": "Người dựa vào nếp sinh hoạt và đồng nghiệp"
       },
       {
         "tool": "Mạch",
@@ -131,7 +145,9 @@
           "l": "For"
         },
         "en": "For them, a life without work would bring not freedom but isolation.",
-        "vi": "Với họ, cuộc sống không làm việc không mang lại tự do mà là sự cô độc."
+        "vi": "Với họ, cuộc sống không làm việc không mang lại tự do mà là sự cô độc.",
+        "role": "Họ mất gì",
+        "ctx": "Không làm việc thì cô độc chứ không tự do"
       },
       {
         "tool": "Nối về",
@@ -145,7 +161,9 @@
           "l": "It is telling"
         },
         "en": "It is telling that many such people would keep working even under demanding conditions.",
-        "vi": "Điều đáng chú ý là nhiều người như vậy vẫn sẽ tiếp tục làm việc kể cả trong điều kiện vất vả."
+        "vi": "Điều đáng chú ý là nhiều người như vậy vẫn sẽ tiếp tục làm việc kể cả trong điều kiện vất vả.",
+        "role": "Bằng chứng",
+        "ctx": "Họ vẫn chọn làm việc dù vất vả"
       }
     ],
     [

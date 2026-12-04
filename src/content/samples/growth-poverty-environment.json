@@ -31,7 +31,9 @@
           "t": "creates jobs"
         },
         "en": "Those who see growth as the answer to poverty argue that a larger economy creates jobs.",
-        "vi": "Những người coi tăng trưởng là lời giải cho nghèo đói cho rằng nền kinh tế lớn hơn sẽ tạo ra việc làm."
+        "vi": "Những người coi tăng trưởng là lời giải cho nghèo đói cho rằng nền kinh tế lớn hơn sẽ tạo ra việc làm.",
+        "role": "Phía này nói gì",
+        "ctx": "Kinh tế lớn hơn tạo thêm việc làm"
       },
       {
         "tool": "Mạch",
@@ -45,7 +47,9 @@
           "l": "rather than"
         },
         "en": "With a regular wage, a poor family can afford enough food rather than depending on an uncertain harvest.",
-        "vi": "Có lương đều đặn, một gia đình nghèo đủ tiền mua lương thực thay vì phụ thuộc vào một vụ mùa bấp bênh."
+        "vi": "Có lương đều đặn, một gia đình nghèo đủ tiền mua lương thực thay vì phụ thuộc vào một vụ mùa bấp bênh.",
+        "role": "Ai được lợi",
+        "ctx": "Gia đình nghèo có lương đều, đủ ăn"
       },
       {
         "tool": "Mạch",
@@ -59,7 +63,9 @@
           "l": "At the same time"
         },
         "en": "At the same time, governments collect more tax, which they can spend on schools, hospitals and welfare for those most in need.",
-        "vi": "Đồng thời, chính phủ thu được nhiều thuế hơn để chi cho trường học, bệnh viện và trợ cấp cho người cần nhất."
+        "vi": "Đồng thời, chính phủ thu được nhiều thuế hơn để chi cho trường học, bệnh viện và trợ cấp cho người cần nhất.",
+        "role": "Thêm một cái lợi",
+        "ctx": "Nhà nước thu thuế nhiều, chi cho trường, bệnh viện"
       }
     ],
     [
@@ -75,7 +81,9 @@
           "l": "however"
         },
         "en": "Others, however, warn that growth usually means expanding industry and exploiting natural resources.",
-        "vi": "Tuy nhiên, những người khác cảnh báo rằng tăng trưởng thường đồng nghĩa với mở rộng công nghiệp và khai thác tài nguyên."
+        "vi": "Tuy nhiên, những người khác cảnh báo rằng tăng trưởng thường đồng nghĩa với mở rộng công nghiệp và khai thác tài nguyên.",
+        "role": "Phía kia nói gì",
+        "ctx": "Tăng trưởng là mở rộng công nghiệp, khai thác tài nguyên"
       },
       {
         "tool": "Mạch",
@@ -89,7 +97,9 @@
           "l": "The result is"
         },
         "en": "The result is polluted air and water, cleared forests and rising carbon emissions.",
-        "vi": "Kết quả là không khí và nước bị ô nhiễm, rừng bị chặt và khí thải carbon tăng."
+        "vi": "Kết quả là không khí và nước bị ô nhiễm, rừng bị chặt và khí thải carbon tăng.",
+        "role": "Hậu quả",
+        "ctx": "Ô nhiễm, mất rừng, khí thải tăng"
       },
       {
         "tool": "Nối về",
@@ -103,7 +113,9 @@
           "l": "Such damage"
         },
         "en": "Such damage may take generations to repair.",
-        "vi": "Những tác hại đó có thể mất nhiều thế hệ để khắc phục."
+        "vi": "Những tác hại đó có thể mất nhiều thế hệ để khắc phục.",
+        "role": "Về lâu dài",
+        "ctx": "Nhiều thế hệ mới khắc phục được"
       }
     ],
     [
@@ -118,7 +130,9 @@
           "t": "too little wealth"
         },
         "en": "I believe both views contain some truth, but the first overstates its case: growth is vital in poor countries, where there is too little wealth for redistribution alone to help.",
-        "vi": "Tôi cho rằng cả hai quan điểm đều có phần đúng, nhưng quan điểm đầu nói quá: tăng trưởng rất cần ở nước nghèo, nơi có quá ít của cải để chỉ chia lại mà giúp được."
+        "vi": "Tôi cho rằng cả hai quan điểm đều có phần đúng, nhưng quan điểm đầu nói quá: tăng trưởng rất cần ở nước nghèo, nơi có quá ít của cải để chỉ chia lại mà giúp được.",
+        "role": "Khi nào đúng",
+        "ctx": "Nước nghèo quá ít của cải để chia lại"
       },
       {
         "tool": "Phản biện",
@@ -132,7 +146,9 @@
           "l": "because"
         },
         "en": "In wealthy nations, however, poverty persists despite decades of growth, because the gains go mainly to those already well off.",
-        "vi": "Tuy nhiên, ở các nước giàu, nghèo đói vẫn còn dù đã tăng trưởng hàng chục năm, vì lợi ích chủ yếu rơi vào tay người vốn đã khá giả."
+        "vi": "Tuy nhiên, ở các nước giàu, nghèo đói vẫn còn dù đã tăng trưởng hàng chục năm, vì lợi ích chủ yếu rơi vào tay người vốn đã khá giả.",
+        "role": "Khi nào không đúng",
+        "ctx": "Nước giàu tăng trưởng mãi người nghèo vẫn nghèo"
       },
       {
         "tool": "Mạch",
@@ -146,7 +162,9 @@
           "l": "There"
         },
         "en": "There, fairer taxes, welfare and education do more for the poor than further growth.",
-        "vi": "Ở đó, thuế công bằng hơn, phúc lợi và giáo dục giúp người nghèo nhiều hơn là tăng trưởng thêm."
+        "vi": "Ở đó, thuế công bằng hơn, phúc lợi và giáo dục giúp người nghèo nhiều hơn là tăng trưởng thêm.",
+        "role": "Cách làm tốt hơn",
+        "ctx": "Thuế công bằng, phúc lợi, giáo dục giúp họ hơn"
       },
       {
         "tool": "Mạch",
@@ -160,7 +178,9 @@
           "l": "whereas"
         },
         "en": "As for the environment, growth built on heavy industry is highly damaging, whereas growth based on services and clean energy is far less so.",
-        "vi": "Về môi trường, tăng trưởng dựa vào công nghiệp nặng gây hại rất lớn, còn tăng trưởng dựa vào dịch vụ và năng lượng sạch ít hại hơn nhiều."
+        "vi": "Về môi trường, tăng trưởng dựa vào công nghiệp nặng gây hại rất lớn, còn tăng trưởng dựa vào dịch vụ và năng lượng sạch ít hại hơn nhiều.",
+        "role": "Tuỳ kiểu tăng trưởng",
+        "ctx": "Dịch vụ, năng lượng sạch ít hại hơn công nghiệp nặng"
       },
       {
         "tool": "Mạch",
@@ -174,7 +194,9 @@
           "l": "since"
         },
         "en": "This matters for poverty too, since droughts and failed harvests caused by environmental damage push the poorest communities further into hunger.",
-        "vi": "Điều này cũng quan trọng với nghèo đói, vì hạn hán và mất mùa do môi trường bị tàn phá đẩy những cộng đồng nghèo nhất vào cảnh đói hơn."
+        "vi": "Điều này cũng quan trọng với nghèo đói, vì hạn hán và mất mùa do môi trường bị tàn phá đẩy những cộng đồng nghèo nhất vào cảnh đói hơn.",
+        "role": "Vì sao quan trọng",
+        "ctx": "Hạn hán, mất mùa đẩy người nghèo nhất vào đói"
       }
     ],
     [

@@ -31,7 +31,9 @@
           "t": "observation, creativity"
         },
         "en": "There is little doubt that painting and drawing help young people develop observation, creativity and the ability to express their feelings.",
-        "vi": "Không thể phủ nhận rằng vẽ tranh giúp người trẻ phát triển óc quan sát, sự sáng tạo và khả năng thể hiện cảm xúc."
+        "vi": "Không thể phủ nhận rằng vẽ tranh giúp người trẻ phát triển óc quan sát, sự sáng tạo và khả năng thể hiện cảm xúc.",
+        "role": "Cái lợi",
+        "ctx": "Học vẽ giúp quan sát, sáng tạo, thể hiện cảm xúc"
       },
       {
         "tool": "Mạch",
@@ -45,7 +47,9 @@
           "l": "also"
         },
         "en": "For students under academic pressure, an art lesson can also offer a welcome break between exams and homework.",
-        "vi": "Với học sinh chịu áp lực học hành, giờ mỹ thuật còn là lúc nghỉ ngơi dễ chịu giữa thi cử và bài tập."
+        "vi": "Với học sinh chịu áp lực học hành, giờ mỹ thuật còn là lúc nghỉ ngơi dễ chịu giữa thi cử và bài tập.",
+        "role": "Thêm một cái lợi",
+        "ctx": "Giờ vẽ là lúc nghỉ giữa áp lực học"
       },
       {
         "tool": "Phản biện",
@@ -59,7 +63,9 @@
           "l": "however"
         },
         "en": "These benefits, however, matter most for primary school children, because that is when such basic skills are first formed.",
-        "vi": "Tuy nhiên, những lợi ích này quan trọng nhất với trẻ tiểu học, vì đó là lúc các kỹ năng cơ bản này mới hình thành."
+        "vi": "Tuy nhiên, những lợi ích này quan trọng nhất với trẻ tiểu học, vì đó là lúc các kỹ năng cơ bản này mới hình thành.",
+        "role": "Ai được lợi nhất",
+        "ctx": "Trẻ tiểu học, lúc kỹ năng mới hình thành"
       },
       {
         "tool": "Nối về",
@@ -73,7 +79,9 @@
           "l": "therefore"
         },
         "en": "Art therefore does the most good as a compulsory subject for young children.",
-        "vi": "Vì vậy, mỹ thuật có ích nhất khi là môn bắt buộc với trẻ nhỏ."
+        "vi": "Vì vậy, mỹ thuật có ích nhất khi là môn bắt buộc với trẻ nhỏ.",
+        "role": "Kết lại",
+        "ctx": "Mỹ thuật nên bắt buộc ở những năm đầu"
       }
     ],
     [
@@ -89,7 +97,9 @@
           "l": "By high school"
         },
         "en": "By high school, most teenagers have clear interests, and many already know which course or career they intend to pursue.",
-        "vi": "Đến cấp ba, hầu hết thiếu niên đã có sở thích rõ ràng, và nhiều em đã biết mình muốn theo ngành học hay nghề nghiệp nào."
+        "vi": "Đến cấp ba, hầu hết thiếu niên đã có sở thích rõ ràng, và nhiều em đã biết mình muốn theo ngành học hay nghề nghiệp nào.",
+        "role": "Lớn lên thì khác",
+        "ctx": "Học sinh cấp ba đã có sở thích, định hướng"
       },
       {
         "tool": "Mạch",
@@ -103,7 +113,9 @@
           "l": "so"
         },
         "en": "Students who enjoy art or are still exploring would choose it as an elective, so they would lose nothing if it were optional.",
-        "vi": "Học sinh thích vẽ hoặc còn đang khám phá sẽ chọn nó làm môn tự chọn, nên không mất gì nếu nó không bắt buộc."
+        "vi": "Học sinh thích vẽ hoặc còn đang khám phá sẽ chọn nó làm môn tự chọn, nên không mất gì nếu nó không bắt buộc.",
+        "role": "Người thích thì sao",
+        "ctx": "Vẫn chọn môn này nếu là tự chọn"
       },
       {
         "tool": "Mạch",
@@ -117,7 +129,9 @@
           "l": "by contrast"
         },
         "en": "Students with no interest, by contrast, would simply sit through lessons to meet a requirement, and creativity cannot grow in someone who is only waiting for the bell.",
-        "vi": "Ngược lại, học sinh không có hứng thú chỉ ngồi cho đủ giờ theo quy định, mà sự sáng tạo không thể lớn lên ở người chỉ chờ chuông hết giờ."
+        "vi": "Ngược lại, học sinh không có hứng thú chỉ ngồi cho đủ giờ theo quy định, mà sự sáng tạo không thể lớn lên ở người chỉ chờ chuông hết giờ.",
+        "role": "Người không thích thì sao",
+        "ctx": "Chỉ ngồi cho đủ giờ, không sáng tạo thêm"
       },
       {
         "tool": "Mạch",
@@ -131,7 +145,9 @@
           "l": "For"
         },
         "en": "For them, compulsory art would only take time from the subjects they need for their future plans, adding to an already heavy workload.",
-        "vi": "Với các em, mỹ thuật bắt buộc chỉ lấy bớt thời gian của những môn cần cho kế hoạch tương lai, làm nặng thêm khối lượng học vốn đã lớn."
+        "vi": "Với các em, mỹ thuật bắt buộc chỉ lấy bớt thời gian của những môn cần cho kế hoạch tương lai, làm nặng thêm khối lượng học vốn đã lớn.",
+        "role": "Họ mất gì",
+        "ctx": "Mất giờ của môn cần cho tương lai, thêm áp lực"
       },
       {
         "tool": "Nối về",
@@ -145,7 +161,9 @@
           "l": "At this stage"
         },
         "en": "At this stage, students are better served by the freedom to choose.",
-        "vi": "Ở giai đoạn này, học sinh được lợi hơn khi có quyền tự chọn."
+        "vi": "Ở giai đoạn này, học sinh được lợi hơn khi có quyền tự chọn.",
+        "role": "Kết lại",
+        "ctx": "Cấp ba nên được tự chọn môn"
       }
     ],
     [

@@ -31,7 +31,9 @@
           "t": "motivated to do the same"
         },
         "en": "Admittedly, a teenager whose friends study hard or play sport may be motivated to do the same.",
-        "vi": "Phải thừa nhận rằng một thiếu niên có bạn bè chăm học hay chơi thể thao có thể được thúc đẩy làm theo."
+        "vi": "Phải thừa nhận rằng một thiếu niên có bạn bè chăm học hay chơi thể thao có thể được thúc đẩy làm theo.",
+        "role": "Cái lợi",
+        "ctx": "Bạn chăm học, chơi thể thao thì mình làm theo"
       },
       {
         "tool": "Mạch",
@@ -45,7 +47,9 @@
           "l": "also"
         },
         "en": "Fitting in with such a group can also give the young person a sense of belonging and confidence.",
-        "vi": "Hoà nhập vào nhóm như vậy còn cho em cảm giác thuộc về và tự tin hơn."
+        "vi": "Hoà nhập vào nhóm như vậy còn cho em cảm giác thuộc về và tự tin hơn.",
+        "role": "Thêm một cái lợi",
+        "ctx": "Có cảm giác thuộc về, tự tin hơn"
       },
       {
         "tool": "Phản biện",
@@ -59,7 +63,9 @@
           "l": "However"
         },
         "en": "However, these benefits depend entirely on which group a young person happens to join.",
-        "vi": "Tuy nhiên, những lợi ích này hoàn toàn phụ thuộc vào nhóm mà người trẻ tình cờ gia nhập."
+        "vi": "Tuy nhiên, những lợi ích này hoàn toàn phụ thuộc vào nhóm mà người trẻ tình cờ gia nhập.",
+        "role": "Nhưng phụ thuộc vào",
+        "ctx": "Lợi hay không tuỳ nhóm tình cờ gia nhập"
       },
       {
         "tool": "Mạch",
@@ -73,7 +79,9 @@
           "l": "The same pressure"
         },
         "en": "The same pressure that pushes one teenager to train harder can just as easily push another to skip classes.",
-        "vi": "Cùng sức ép khiến một em tập luyện chăm hơn cũng có thể dễ dàng khiến một em khác trốn học."
+        "vi": "Cùng sức ép khiến một em tập luyện chăm hơn cũng có thể dễ dàng khiến một em khác trốn học.",
+        "role": "Mặt trái",
+        "ctx": "Cùng sức ép đó kéo em khác đi sai hướng"
       },
       {
         "tool": "Nối về",
@@ -87,7 +95,9 @@
           "l": "so"
         },
         "en": "Good habits can be encouraged by parents, teachers and personal ambition as well, so peer pressure is far from the only route to them.",
-        "vi": "Thói quen tốt cũng có thể được khích lệ bởi cha mẹ, thầy cô và hoài bão cá nhân, nên áp lực bạn bè không phải là con đường duy nhất."
+        "vi": "Thói quen tốt cũng có thể được khích lệ bởi cha mẹ, thầy cô và hoài bão cá nhân, nên áp lực bạn bè không phải là con đường duy nhất.",
+        "role": "Không cần áp lực bạn bè",
+        "ctx": "Cha mẹ, thầy cô cũng tạo được thói quen tốt"
       }
     ],
     [
@@ -103,7 +113,9 @@
           "l": "because"
         },
         "en": "The disadvantages are more serious, because a group may engage in smoking, drinking or reckless driving.",
-        "vi": "Bất lợi thì nghiêm trọng hơn, vì một nhóm có thể hút thuốc, uống rượu hay lái xe liều lĩnh."
+        "vi": "Bất lợi thì nghiêm trọng hơn, vì một nhóm có thể hút thuốc, uống rượu hay lái xe liều lĩnh.",
+        "role": "Cái hại",
+        "ctx": "Nhóm hút thuốc, uống rượu, lái xe liều"
       },
       {
         "tool": "Mạch",
@@ -117,7 +129,9 @@
           "l": "Afraid of being excluded"
         },
         "en": "Afraid of being excluded, a teenager in that group may join in.",
-        "vi": "Vì sợ bị gạt ra ngoài, một thiếu niên trong nhóm đó có thể làm theo."
+        "vi": "Vì sợ bị gạt ra ngoài, một thiếu niên trong nhóm đó có thể làm theo.",
+        "role": "Vì sao làm theo",
+        "ctx": "Sợ bị gạt ra khỏi nhóm"
       },
       {
         "tool": "Mạch",
@@ -131,7 +145,9 @@
           "l": "then"
         },
         "en": "That teenager may then face consequences that last a lifetime, from addiction to serious injury or a criminal record.",
-        "vi": "Khi đó em có thể chịu hậu quả kéo dài cả đời, từ nghiện ngập đến chấn thương nặng hay tiền án."
+        "vi": "Khi đó em có thể chịu hậu quả kéo dài cả đời, từ nghiện ngập đến chấn thương nặng hay tiền án.",
+        "role": "Họ mất gì",
+        "ctx": "Hậu quả cả đời: nghiện, chấn thương, tiền án"
       },
       {
         "tool": "Phản biện",
@@ -145,7 +161,9 @@
           "l": "More fundamentally"
         },
         "en": "More fundamentally, even a harmless group teaches teenagers to follow others and suppress their own opinions.",
-        "vi": "Sâu xa hơn, ngay cả một nhóm vô hại cũng dạy thiếu niên chạy theo người khác và giấu đi ý kiến của mình."
+        "vi": "Sâu xa hơn, ngay cả một nhóm vô hại cũng dạy thiếu niên chạy theo người khác và giấu đi ý kiến của mình.",
+        "role": "Ngay cả khi vô hại",
+        "ctx": "Vẫn quen chạy theo người khác, giấu ý mình"
       },
       {
         "tool": "Nối về",
@@ -159,7 +177,9 @@
           "l": "This happens"
         },
         "en": "This happens at the very age when they should be learning to make independent decisions.",
-        "vi": "Điều này xảy ra đúng ở độ tuổi các em cần học cách tự đưa ra quyết định."
+        "vi": "Điều này xảy ra đúng ở độ tuổi các em cần học cách tự đưa ra quyết định.",
+        "role": "Vì sao nghiêm trọng",
+        "ctx": "Đúng lúc cần học tự quyết định"
       }
     ],
     [

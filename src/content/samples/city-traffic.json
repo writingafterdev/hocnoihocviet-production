@@ -31,7 +31,9 @@
           "t": "too slow or limited"
         },
         "en": "The most widespread cause is that public transport in many cities is too slow or limited to compete with the car.",
-        "vi": "Nguyên nhân phổ biến nhất là giao thông công cộng ở nhiều thành phố quá chậm hoặc quá hạn chế để cạnh tranh với ô tô."
+        "vi": "Nguyên nhân phổ biến nhất là giao thông công cộng ở nhiều thành phố quá chậm hoặc quá hạn chế để cạnh tranh với ô tô.",
+        "role": "Nguyên nhân thứ nhất",
+        "ctx": "Giao thông công cộng quá chậm, quá ít"
       },
       {
         "tool": "Mạch",
@@ -45,7 +47,9 @@
           "l": "When"
         },
         "en": "When buses sit in the same jams as private cars and trains do not reach the suburbs, a commuter living on the edge of the city has little reason to leave the car at home.",
-        "vi": "Khi xe buýt kẹt chung với ô tô riêng và tàu không tới ngoại ô, một người đi làm sống ở rìa thành phố chẳng có lý do gì để để xe ở nhà."
+        "vi": "Khi xe buýt kẹt chung với ô tô riêng và tàu không tới ngoại ô, một người đi làm sống ở rìa thành phố chẳng có lý do gì để để xe ở nhà.",
+        "role": "Hậu quả",
+        "ctx": "Người ở ngoại ô vẫn phải lái xe"
       },
       {
         "tool": "Mạch",
@@ -58,7 +62,9 @@
           "t": "separates homes from workplaces, schools and shops"
         },
         "en": "A second cause lies in urban planning that separates homes from workplaces, schools and shops.",
-        "vi": "Nguyên nhân thứ hai nằm ở quy hoạch đô thị tách nhà ở khỏi nơi làm việc, trường học và cửa hàng."
+        "vi": "Nguyên nhân thứ hai nằm ở quy hoạch đô thị tách nhà ở khỏi nơi làm việc, trường học và cửa hàng.",
+        "role": "Nguyên nhân thứ hai",
+        "ctx": "Nhà ở tách xa chỗ làm, trường, chợ"
       },
       {
         "tool": "Mạch",
@@ -72,7 +78,9 @@
           "l": "because"
         },
         "en": "In such cities, families need a car even for everyday errands, because the distances are too long to walk or cycle.",
-        "vi": "Ở những thành phố như vậy, các gia đình cần ô tô cho cả việc vặt hằng ngày, vì quãng đường quá xa để đi bộ hay đạp xe."
+        "vi": "Ở những thành phố như vậy, các gia đình cần ô tô cho cả việc vặt hằng ngày, vì quãng đường quá xa để đi bộ hay đạp xe.",
+        "role": "Hậu quả",
+        "ctx": "Việc vặt hằng ngày cũng phải đi xe"
       },
       {
         "tool": "Nối về",
@@ -86,7 +94,9 @@
           "l": "As the population rises"
         },
         "en": "As the population rises, the number of car journeys keeps growing, and the roads fill up.",
-        "vi": "Khi dân số tăng, số chuyến đi bằng ô tô cứ tăng theo, và đường phố kín xe."
+        "vi": "Khi dân số tăng, số chuyến đi bằng ô tô cứ tăng theo, và đường phố kín xe.",
+        "role": "Kết lại",
+        "ctx": "Dân tăng thì xe tăng, đường kẹt"
       }
     ],
     [
@@ -102,7 +112,9 @@
           "l": "therefore"
         },
         "en": "The first solution, therefore, is to make public transport a genuine alternative through bus lanes, more frequent services and rail links to outer districts.",
-        "vi": "Vì vậy, giải pháp đầu tiên là biến giao thông công cộng thành lựa chọn thật sự bằng làn xe buýt riêng, nhiều chuyến hơn và đường tàu ra các quận ngoại thành."
+        "vi": "Vì vậy, giải pháp đầu tiên là biến giao thông công cộng thành lựa chọn thật sự bằng làn xe buýt riêng, nhiều chuyến hơn và đường tàu ra các quận ngoại thành.",
+        "role": "Giải pháp thứ nhất",
+        "ctx": "Làn xe buýt riêng, nhiều chuyến, tàu ra ngoại ô"
       },
       {
         "tool": "Mạch",
@@ -116,7 +128,9 @@
           "l": "Once"
         },
         "en": "Once commuters can reach work as quickly by bus or train as by car, the main reason they drive disappears.",
-        "vi": "Khi người đi làm đến chỗ làm bằng xe buýt hay tàu nhanh như ô tô, lý do chính khiến họ lái xe biến mất."
+        "vi": "Khi người đi làm đến chỗ làm bằng xe buýt hay tàu nhanh như ô tô, lý do chính khiến họ lái xe biến mất.",
+        "role": "Kết quả",
+        "ctx": "Đi xe buýt nhanh bằng ô tô thì bỏ xe"
       },
       {
         "tool": "Mạch",
@@ -130,7 +144,9 @@
           "l": "In the longer term"
         },
         "en": "In the longer term, planning rules should encourage mixed neighbourhoods where housing, offices and services are built close together.",
-        "vi": "Về lâu dài, quy định quy hoạch nên khuyến khích các khu hỗn hợp, nơi nhà ở, văn phòng và dịch vụ được xây gần nhau."
+        "vi": "Về lâu dài, quy định quy hoạch nên khuyến khích các khu hỗn hợp, nơi nhà ở, văn phòng và dịch vụ được xây gần nhau.",
+        "role": "Giải pháp thứ hai",
+        "ctx": "Khu hỗn hợp: nhà, văn phòng, dịch vụ gần nhau"
       },
       {
         "tool": "Mạch",
@@ -144,7 +160,9 @@
           "l": "so"
         },
         "en": "Residents of such areas can walk or cycle to most places they need, so many daily car journeys are never made at all.",
-        "vi": "Cư dân ở những khu như vậy có thể đi bộ hay đạp xe tới hầu hết nơi họ cần, nên nhiều chuyến xe hằng ngày không cần đến nữa."
+        "vi": "Cư dân ở những khu như vậy có thể đi bộ hay đạp xe tới hầu hết nơi họ cần, nên nhiều chuyến xe hằng ngày không cần đến nữa.",
+        "role": "Kết quả",
+        "ctx": "Đi bộ, đạp xe được nên bớt chuyến xe"
       },
       {
         "tool": "Nối về",
@@ -158,7 +176,9 @@
           "l": "Together"
         },
         "en": "Together, these measures address both causes at their source.",
-        "vi": "Cùng nhau, các biện pháp này giải quyết cả hai nguyên nhân từ gốc."
+        "vi": "Cùng nhau, các biện pháp này giải quyết cả hai nguyên nhân từ gốc.",
+        "role": "Kết lại",
+        "ctx": "Giải quyết cả hai nguyên nhân từ gốc"
       }
     ],
     [

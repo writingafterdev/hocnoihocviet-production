@@ -31,7 +31,9 @@
           "t": "lives centred on exams"
         },
         "en": "The main argument for compulsory community service is that most teenagers lead lives centred on exams and rarely meet people outside their own circle.",
-        "vi": "Lý do chính để bắt buộc lao động công ích là hầu hết thiếu niên sống xoay quanh thi cử và hiếm khi gặp người ngoài nhóm của mình."
+        "vi": "Lý do chính để bắt buộc lao động công ích là hầu hết thiếu niên sống xoay quanh thi cử và hiếm khi gặp người ngoài nhóm của mình.",
+        "role": "Vì sao cần",
+        "ctx": "Thiếu niên chỉ xoay quanh thi cử, ít gặp người khác"
       },
       {
         "tool": "Mạch",
@@ -44,7 +46,9 @@
           "t": "people whose circumstances differ from their own"
         },
         "en": "Working at a charity or helping younger children brings these students into contact with people whose circumstances differ from their own.",
-        "vi": "Làm việc ở tổ chức từ thiện hay giúp các em nhỏ đưa những học sinh này tiếp xúc với những người có hoàn cảnh khác mình."
+        "vi": "Làm việc ở tổ chức từ thiện hay giúp các em nhỏ đưa những học sinh này tiếp xúc với những người có hoàn cảnh khác mình.",
+        "role": "Khi đi làm công ích",
+        "ctx": "Gặp người có hoàn cảnh khác mình"
       },
       {
         "tool": "Mạch",
@@ -58,7 +62,9 @@
           "l": "Through this contact"
         },
         "en": "Through this contact, they develop a sense of responsibility towards others and learn to work with people unlike themselves.",
-        "vi": "Qua sự tiếp xúc đó, các em hình thành tinh thần trách nhiệm với người khác và học cách làm việc với những người không giống mình."
+        "vi": "Qua sự tiếp xúc đó, các em hình thành tinh thần trách nhiệm với người khác và học cách làm việc với những người không giống mình.",
+        "role": "Họ được gì",
+        "ctx": "Có trách nhiệm hơn, biết làm việc với người khác"
       },
       {
         "tool": "Phản biện",
@@ -72,7 +78,9 @@
           "l": "Crucially"
         },
         "en": "Crucially, this depends on the requirement: if participation were voluntary, busy students would probably never take part, and only those already socially active would benefit.",
-        "vi": "Quan trọng là điều này phụ thuộc vào việc bắt buộc: nếu tự nguyện, học sinh bận rộn có lẽ sẽ không bao giờ tham gia, và chỉ những em vốn đã năng nổ mới được lợi."
+        "vi": "Quan trọng là điều này phụ thuộc vào việc bắt buộc: nếu tự nguyện, học sinh bận rộn có lẽ sẽ không bao giờ tham gia, và chỉ những em vốn đã năng nổ mới được lợi.",
+        "role": "Vì sao phải bắt buộc",
+        "ctx": "Tự nguyện thì học sinh bận rộn không tham gia"
       }
     ],
     [
@@ -88,7 +96,9 @@
           "l": "However"
         },
         "en": "However, many teenagers already work part-time to support their families or look after younger siblings while their parents are at work.",
-        "vi": "Tuy nhiên, nhiều thiếu niên đã đi làm thêm để phụ giúp gia đình hoặc trông em khi bố mẹ đi làm."
+        "vi": "Tuy nhiên, nhiều thiếu niên đã đi làm thêm để phụ giúp gia đình hoặc trông em khi bố mẹ đi làm.",
+        "role": "Ai không cần",
+        "ctx": "Thiếu niên đã làm thêm, trông em"
       },
       {
         "tool": "Mạch",
@@ -102,7 +112,9 @@
           "l": "For"
         },
         "en": "For these students, extra hours of service would come directly out of time they use to earn money or care for relatives.",
-        "vi": "Với những học sinh này, giờ lao động công ích thêm sẽ lấy thẳng vào thời gian các em dùng để kiếm tiền hay chăm sóc người thân."
+        "vi": "Với những học sinh này, giờ lao động công ích thêm sẽ lấy thẳng vào thời gian các em dùng để kiếm tiền hay chăm sóc người thân.",
+        "role": "Họ mất gì",
+        "ctx": "Mất giờ kiếm tiền, chăm người thân"
       },
       {
         "tool": "Mạch",
@@ -116,7 +128,9 @@
           "l": "This would"
         },
         "en": "This would put further strain on both their families and their studies, even though they hardly need a lesson in responsibility.",
-        "vi": "Điều này sẽ gây thêm áp lực cho cả gia đình lẫn việc học của các em, dù các em hầu như không cần bài học nào về trách nhiệm."
+        "vi": "Điều này sẽ gây thêm áp lực cho cả gia đình lẫn việc học của các em, dù các em hầu như không cần bài học nào về trách nhiệm.",
+        "role": "Thiệt thêm",
+        "ctx": "Gia đình và việc học đều thêm áp lực"
       },
       {
         "tool": "Nối về",
@@ -130,7 +144,9 @@
           "l": "therefore"
         },
         "en": "Schools should therefore count the work these students do at home as service, or reduce the hours required of them.",
-        "vi": "Vì vậy, nhà trường nên tính công việc các em làm ở nhà là lao động công ích, hoặc giảm số giờ bắt buộc với các em."
+        "vi": "Vì vậy, nhà trường nên tính công việc các em làm ở nhà là lao động công ích, hoặc giảm số giờ bắt buộc với các em.",
+        "role": "Cách làm tốt hơn",
+        "ctx": "Tính việc nhà là công ích, hoặc giảm giờ"
       }
     ],
     [

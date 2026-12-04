@@ -31,7 +31,9 @@
           "t": "something once limited to the wealthy"
         },
         "en": "The most important benefit is that cheap flights now allow people on modest incomes to travel abroad, something once limited to the wealthy.",
-        "vi": "Lợi ích quan trọng nhất là vé máy bay rẻ giờ cho phép người có thu nhập khiêm tốn đi nước ngoài, điều trước đây chỉ người giàu làm được."
+        "vi": "Lợi ích quan trọng nhất là vé máy bay rẻ giờ cho phép người có thu nhập khiêm tốn đi nước ngoài, điều trước đây chỉ người giàu làm được.",
+        "role": "Ai được lợi",
+        "ctx": "Người thu nhập khiêm tốn cũng đi nước ngoài được"
       },
       {
         "tool": "Mạch",
@@ -44,7 +46,9 @@
           "t": "a few weeks' savings"
         },
         "en": "A young office worker who has never left her own country can, for the price of a few weeks' savings, experience another culture first-hand.",
-        "vi": "Một nhân viên văn phòng trẻ chưa từng rời đất nước mình, chỉ với vài tuần tiền tiết kiệm, có thể tận mắt trải nghiệm một nền văn hoá khác."
+        "vi": "Một nhân viên văn phòng trẻ chưa từng rời đất nước mình, chỉ với vài tuần tiền tiết kiệm, có thể tận mắt trải nghiệm một nền văn hoá khác.",
+        "role": "Ví dụ",
+        "ctx": "Nhân viên văn phòng trẻ lần đầu trải nghiệm văn hoá khác"
       },
       {
         "tool": "Mạch",
@@ -58,7 +62,9 @@
           "l": "While she is there"
         },
         "en": "While she is there, she spends money on accommodation, food and transport, which brings income to local guesthouses and restaurants.",
-        "vi": "Trong thời gian ở đó, cô tiêu tiền vào chỗ ở, ăn uống và đi lại, mang lại thu nhập cho các nhà nghỉ và quán ăn địa phương."
+        "vi": "Trong thời gian ở đó, cô tiêu tiền vào chỗ ở, ăn uống và đi lại, mang lại thu nhập cho các nhà nghỉ và quán ăn địa phương.",
+        "role": "Lợi lan ra",
+        "ctx": "Nhà nghỉ, quán ăn nơi đến có thêm khách"
       },
       {
         "tool": "Nối về",
@@ -72,7 +78,9 @@
           "l": "so"
         },
         "en": "In areas that depend on tourism, this spending creates jobs, so cheaper travel benefits both visitors and their hosts.",
-        "vi": "Ở những vùng sống nhờ du lịch, khoản chi tiêu này tạo ra việc làm, nên du lịch rẻ có lợi cho cả du khách lẫn nơi đón họ."
+        "vi": "Ở những vùng sống nhờ du lịch, khoản chi tiêu này tạo ra việc làm, nên du lịch rẻ có lợi cho cả du khách lẫn nơi đón họ.",
+        "role": "Kết lại",
+        "ctx": "Vùng sống nhờ du lịch có thêm việc làm"
       }
     ],
     [
@@ -87,7 +95,9 @@
           "t": "more international journeys"
         },
         "en": "The strongest argument against this trend is that more international journeys mean more long-distance flights.",
-        "vi": "Lý lẽ mạnh nhất chống lại xu hướng này là càng nhiều chuyến đi quốc tế thì càng nhiều chuyến bay đường dài."
+        "vi": "Lý lẽ mạnh nhất chống lại xu hướng này là càng nhiều chuyến đi quốc tế thì càng nhiều chuyến bay đường dài.",
+        "role": "Cái hại lớn nhất",
+        "ctx": "Đi nhiều thì bay đường dài nhiều hơn"
       },
       {
         "tool": "Mạch",
@@ -101,7 +111,9 @@
           "l": "unlike"
         },
         "en": "The emissions from these flights accumulate year after year, and unlike crowding, which affects only certain destinations, the harm is global and long-lasting.",
-        "vi": "Khí thải từ các chuyến bay này tích tụ năm này qua năm khác, và khác với cảnh đông đúc vốn chỉ ảnh hưởng một số điểm đến, tác hại này mang tính toàn cầu và lâu dài."
+        "vi": "Khí thải từ các chuyến bay này tích tụ năm này qua năm khác, và khác với cảnh đông đúc vốn chỉ ảnh hưởng một số điểm đến, tác hại này mang tính toàn cầu và lâu dài.",
+        "role": "Vì sao nghiêm trọng",
+        "ctx": "Khí thải tích tụ, hại toàn cầu và lâu dài"
       },
       {
         "tool": "Phản biện",
@@ -115,7 +127,9 @@
           "l": "However"
         },
         "en": "However, this damage stems from the volume of flights and the fuel they burn rather than from travel becoming affordable.",
-        "vi": "Tuy nhiên, tác hại này đến từ số chuyến bay và nhiên liệu chúng đốt, chứ không phải từ việc đi lại trở nên rẻ."
+        "vi": "Tuy nhiên, tác hại này đến từ số chuyến bay và nhiên liệu chúng đốt, chứ không phải từ việc đi lại trở nên rẻ.",
+        "role": "Gốc của vấn đề",
+        "ctx": "Hại do lượng chuyến bay, không phải do vé rẻ"
       },
       {
         "tool": "Mạch",
@@ -129,7 +143,9 @@
           "l": "therefore"
         },
         "en": "Governments and airlines can therefore cut it through more fuel-efficient aircraft, taxes on emissions and rail travel for shorter journeys.",
-        "vi": "Vì vậy, chính phủ và các hãng bay có thể giảm tác hại đó bằng máy bay tiết kiệm nhiên liệu, thuế khí thải và đi tàu cho các chặng ngắn."
+        "vi": "Vì vậy, chính phủ và các hãng bay có thể giảm tác hại đó bằng máy bay tiết kiệm nhiên liệu, thuế khí thải và đi tàu cho các chặng ngắn.",
+        "role": "Cách giải quyết",
+        "ctx": "Máy bay tiết kiệm xăng, thuế khí thải, đi tàu chặng ngắn"
       },
       {
         "tool": "Nối về",
@@ -143,7 +159,9 @@
           "l": "This would"
         },
         "en": "This would protect the environment without taking travel away from those who have only recently gained it.",
-        "vi": "Như vậy sẽ bảo vệ môi trường mà không lấy đi cơ hội du lịch của những người mới có được nó."
+        "vi": "Như vậy sẽ bảo vệ môi trường mà không lấy đi cơ hội du lịch của những người mới có được nó.",
+        "role": "Kết lại",
+        "ctx": "Bảo vệ môi trường mà không lấy mất cơ hội đi lại"
       }
     ],
     [

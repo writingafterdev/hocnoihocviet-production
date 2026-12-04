@@ -31,7 +31,9 @@
           "t": "never been taught"
         },
         "en": "The case for compulsory training is strongest for first-time parents, many of whom have never been taught how to feed a baby safely or recognise early signs of illness.",
-        "vi": "Lý do bắt buộc học mạnh nhất là với cha mẹ lần đầu có con, nhiều người chưa từng được dạy cách cho trẻ ăn an toàn hay nhận ra dấu hiệu bệnh sớm."
+        "vi": "Lý do bắt buộc học mạnh nhất là với cha mẹ lần đầu có con, nhiều người chưa từng được dạy cách cho trẻ ăn an toàn hay nhận ra dấu hiệu bệnh sớm.",
+        "role": "Ai cần nhất",
+        "ctx": "Cha mẹ lần đầu chưa từng được dạy chăm trẻ"
       },
       {
         "tool": "Mạch",
@@ -45,7 +47,9 @@
           "l": "otherwise"
         },
         "en": "A well-designed course gives them practical knowledge that they would otherwise gain only through trial and error, often at their baby's expense.",
-        "vi": "Một khoá học tốt cho họ kiến thức thực tế mà nếu không họ chỉ học được qua thử và sai, thường là đứa trẻ phải chịu thiệt."
+        "vi": "Một khoá học tốt cho họ kiến thức thực tế mà nếu không họ chỉ học được qua thử và sai, thường là đứa trẻ phải chịu thiệt.",
+        "role": "Họ được gì",
+        "ctx": "Biết cách làm thay vì thử rồi sai trên con"
       },
       {
         "tool": "Mạch",
@@ -59,7 +63,9 @@
           "l": "since"
         },
         "en": "Crucially, only a compulsory course reaches the parents who need it most, since voluntary classes tend to fill with those who already read widely about child-rearing.",
-        "vi": "Quan trọng là chỉ khoá học bắt buộc mới đến được với những cha mẹ cần nhất, vì lớp tự nguyện thường toàn những người vốn đã đọc nhiều về nuôi dạy con."
+        "vi": "Quan trọng là chỉ khoá học bắt buộc mới đến được với những cha mẹ cần nhất, vì lớp tự nguyện thường toàn những người vốn đã đọc nhiều về nuôi dạy con.",
+        "role": "Vì sao phải bắt buộc",
+        "ctx": "Lớp tự nguyện không đến được người cần nhất"
       },
       {
         "tool": "Nối về",
@@ -73,7 +79,9 @@
           "l": "then"
         },
         "en": "The habits these parents learn with their first child then carry over to any children who follow, so the benefit lasts.",
-        "vi": "Những thói quen cha mẹ học được với đứa con đầu sau đó được giữ lại với những đứa con sau, nên lợi ích kéo dài."
+        "vi": "Những thói quen cha mẹ học được với đứa con đầu sau đó được giữ lại với những đứa con sau, nên lợi ích kéo dài.",
+        "role": "Về lâu dài",
+        "ctx": "Thói quen tốt giữ lại cho những đứa con sau"
       }
     ],
     [
@@ -89,7 +97,9 @@
           "l": "However"
         },
         "en": "However, applying the rule to every parent ignores paediatricians, nursery teachers and experienced parents, who would mostly be taught what they already know.",
-        "vi": "Tuy nhiên, áp dụng cho mọi cha mẹ là bỏ qua bác sĩ nhi, giáo viên mầm non và những cha mẹ có kinh nghiệm, những người phần lớn sẽ được dạy điều họ đã biết."
+        "vi": "Tuy nhiên, áp dụng cho mọi cha mẹ là bỏ qua bác sĩ nhi, giáo viên mầm non và những cha mẹ có kinh nghiệm, những người phần lớn sẽ được dạy điều họ đã biết.",
+        "role": "Ai không cần",
+        "ctx": "Bác sĩ nhi, giáo viên mầm non, cha mẹ nhiều con đã biết rồi"
       },
       {
         "tool": "Mạch",
@@ -103,7 +113,9 @@
           "l": "For"
         },
         "en": "For them, the course would cost time without adding anything.",
-        "vi": "Với họ, khoá học tốn thời gian mà không thêm được gì."
+        "vi": "Với họ, khoá học tốn thời gian mà không thêm được gì.",
+        "role": "Họ mất gì",
+        "ctx": "Tốn thời gian mà không học thêm được gì"
       },
       {
         "tool": "Mạch",
@@ -117,7 +129,9 @@
           "l": "so"
         },
         "en": "Parents who work very long hours may learn the right techniques but lack the energy to use them, so attending merely takes away the little time they spend with their children.",
-        "vi": "Cha mẹ làm việc rất nhiều giờ có thể học đúng cách nhưng không còn sức để áp dụng, nên đi học chỉ lấy mất chút thời gian ít ỏi họ ở bên con."
+        "vi": "Cha mẹ làm việc rất nhiều giờ có thể học đúng cách nhưng không còn sức để áp dụng, nên đi học chỉ lấy mất chút thời gian ít ỏi họ ở bên con.",
+        "role": "Thêm một nhóm thiệt",
+        "ctx": "Cha mẹ làm nhiều giờ mất thêm thời gian bên con"
       },
       {
         "tool": "Nối về",
@@ -131,7 +145,9 @@
           "l": "instead"
         },
         "en": "Authorities could instead let experienced parents pass a short test and offer shorter online versions to those with demanding jobs.",
-        "vi": "Thay vào đó, chính quyền có thể cho cha mẹ có kinh nghiệm làm một bài kiểm tra ngắn và mở bản online ngắn hơn cho người có công việc nặng."
+        "vi": "Thay vào đó, chính quyền có thể cho cha mẹ có kinh nghiệm làm một bài kiểm tra ngắn và mở bản online ngắn hơn cho người có công việc nặng.",
+        "role": "Cách làm tốt hơn",
+        "ctx": "Cho thi kiểm tra hoặc học online ngắn thay thế"
       }
     ],
     [

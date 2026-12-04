@@ -30,6 +30,7 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort()
       if (!seg.en.includes(seg.mark)) bad(`${at}: mark "${seg.mark}" is not in the sentence`);
       // Stakeholder-chain sentences (step, who, change): their highlighted phrases must be in the sentence too.
       if (seg.step && (!seg.who || !seg.change)) bad(`${at}: a sentence with a step needs who and change`);
+      if (seg.step && (!seg.role || !seg.ctx)) bad(`${at}: a sentence with a step needs role (what it does) and ctx (its gist), like the intro's labels`);
       Object.values(seg.marks || {}).forEach((m) => { if (!seg.en.includes(m)) bad(`${at}: highlight "${m}" is not in the sentence`); });
       if (/\s{2,}/.test(seg.en) || seg.en !== seg.en.trim()) bad(`${at}: extra spaces in the sentence`);
       n += seg.en.split(/\s+/).length;

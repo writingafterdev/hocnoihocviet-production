@@ -32,7 +32,9 @@
           "l": "because"
         },
         "en": "There are situations in which punishing parents is reasonable, because some children misbehave largely as a result of parents who take little interest in supervising them.",
-        "vi": "Có những trường hợp phạt cha mẹ là hợp lý, vì một số trẻ hư phần lớn do cha mẹ ít quan tâm trông nom, dù họ có điều kiện."
+        "vi": "Có những trường hợp phạt cha mẹ là hợp lý, vì một số trẻ hư phần lớn do cha mẹ ít quan tâm trông nom, dù họ có điều kiện.",
+        "role": "Khi nào hợp lý",
+        "ctx": "Cha mẹ có điều kiện nhưng bỏ mặc con"
       },
       {
         "tool": "Mạch",
@@ -46,7 +48,9 @@
           "l": "Faced with a penalty"
         },
         "en": "Faced with a penalty, these parents have a clear reason to pay closer attention and set firmer boundaries.",
-        "vi": "Khi bị phạt, những cha mẹ này có lý do rõ ràng để để ý con hơn và đặt ra giới hạn chặt hơn."
+        "vi": "Khi bị phạt, những cha mẹ này có lý do rõ ràng để để ý con hơn và đặt ra giới hạn chặt hơn.",
+        "role": "Phạt thì sao",
+        "ctx": "Cha mẹ để ý con hơn, đặt giới hạn rõ"
       },
       {
         "tool": "Mạch",
@@ -60,7 +64,9 @@
           "l": "in turn"
         },
         "en": "Their children, in turn, are less likely to misbehave again.",
-        "vi": "Đến lượt con họ cũng ít có khả năng tái phạm."
+        "vi": "Đến lượt con họ cũng ít có khả năng tái phạm.",
+        "role": "Kết quả",
+        "ctx": "Đứa trẻ ít tái phạm hơn"
       },
       {
         "tool": "Nối về",
@@ -74,7 +80,9 @@
           "l": "Without such consequences"
         },
         "en": "Without such consequences, it would be victims and the wider community who kept paying for these children's actions.",
-        "vi": "Nếu không có hậu quả như vậy, chính nạn nhân và cộng đồng sẽ tiếp tục trả giá cho hành vi của những đứa trẻ này."
+        "vi": "Nếu không có hậu quả như vậy, chính nạn nhân và cộng đồng sẽ tiếp tục trả giá cho hành vi của những đứa trẻ này.",
+        "role": "Nếu không phạt",
+        "ctx": "Nạn nhân và cộng đồng gánh hậu quả"
       }
     ],
     [
@@ -90,7 +98,9 @@
           "l": "However"
         },
         "en": "However, many parents do everything they reasonably can and still struggle, particularly once their children are teenagers who spend much of their time away from home.",
-        "vi": "Tuy nhiên, nhiều cha mẹ đã làm hết sức mà vẫn chật vật, nhất là khi con đã là thiếu niên dành nhiều thời gian ở ngoài."
+        "vi": "Tuy nhiên, nhiều cha mẹ đã làm hết sức mà vẫn chật vật, nhất là khi con đã là thiếu niên dành nhiều thời gian ở ngoài.",
+        "role": "Khi nào không hợp lý",
+        "ctx": "Cha mẹ đã cố hết sức mà con vẫn khó dạy"
       },
       {
         "tool": "Mạch",
@@ -104,7 +114,9 @@
           "l": "because"
         },
         "en": "Punishing such parents cannot make them try harder, because they are already trying; it only adds financial pressure and stress.",
-        "vi": "Phạt những cha mẹ này không khiến họ cố gắng hơn, vì họ vốn đã cố; nó chỉ thêm áp lực tiền bạc và căng thẳng."
+        "vi": "Phạt những cha mẹ này không khiến họ cố gắng hơn, vì họ vốn đã cố; nó chỉ thêm áp lực tiền bạc và căng thẳng.",
+        "role": "Phạt thì sao",
+        "ctx": "Không cố thêm được, chỉ thêm áp lực"
       },
       {
         "tool": "Mạch",
@@ -118,7 +130,9 @@
           "l": "That stress"
         },
         "en": "That stress can damage the relationship between parents and child, pushing the young person further away.",
-        "vi": "Sự căng thẳng đó có thể làm rạn nứt quan hệ giữa cha mẹ và con, đẩy đứa trẻ ra xa hơn."
+        "vi": "Sự căng thẳng đó có thể làm rạn nứt quan hệ giữa cha mẹ và con, đẩy đứa trẻ ra xa hơn.",
+        "role": "Ai thiệt thêm",
+        "ctx": "Quan hệ cha mẹ con cái xấu đi"
       },
       {
         "tool": "Nối về",
@@ -132,7 +146,9 @@
           "l": "rather than"
         },
         "en": "What these families need is support, such as parenting programmes or closer cooperation with schools, rather than penalties.",
-        "vi": "Điều các gia đình này cần là sự hỗ trợ, như các chương trình dạy kỹ năng làm cha mẹ hay phối hợp chặt hơn với nhà trường, chứ không phải hình phạt."
+        "vi": "Điều các gia đình này cần là sự hỗ trợ, như các chương trình dạy kỹ năng làm cha mẹ hay phối hợp chặt hơn với nhà trường, chứ không phải hình phạt.",
+        "role": "Cách làm tốt hơn",
+        "ctx": "Các gia đình này cần hỗ trợ chứ không cần phạt"
       }
     ],
     [

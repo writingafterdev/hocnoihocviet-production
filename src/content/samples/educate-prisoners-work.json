@@ -31,7 +31,9 @@
           "t": "lack of skills and their criminal records"
         },
         "en": "Many former prisoners return to crime because their lack of skills and their criminal records make legitimate work hard to find.",
-        "vi": "Nhiều người mãn hạn tù quay lại phạm tội vì thiếu kỹ năng và có tiền án khiến họ khó tìm được việc làm chính đáng."
+        "vi": "Nhiều người mãn hạn tù quay lại phạm tội vì thiếu kỹ năng và có tiền án khiến họ khó tìm được việc làm chính đáng.",
+        "role": "Vì sao tái phạm",
+        "ctx": "Ra tù thiếu kỹ năng, có tiền án, khó xin việc"
       },
       {
         "tool": "Mạch",
@@ -45,7 +47,9 @@
           "l": "by contrast"
         },
         "en": "A prisoner who trains as a mechanic or an electrician, by contrast, leaves with a way to earn a living and no longer needs to steal to survive.",
-        "vi": "Ngược lại, một phạm nhân học nghề thợ máy hay thợ điện ra tù với một cách kiếm sống và không cần trộm cắp để tồn tại nữa."
+        "vi": "Ngược lại, một phạm nhân học nghề thợ máy hay thợ điện ra tù với một cách kiếm sống và không cần trộm cắp để tồn tại nữa.",
+        "role": "Học nghề thì sao",
+        "ctx": "Có nghề kiếm sống, không cần trộm cắp"
       },
       {
         "tool": "Phản biện",
@@ -59,7 +63,9 @@
           "l": "since"
         },
         "en": "Longer sentences only delay the problem, since prisoners released after many years are older, still unskilled and often more connected to criminal networks.",
-        "vi": "Án dài hơn chỉ trì hoãn vấn đề, vì người ra tù sau nhiều năm đã lớn tuổi hơn, vẫn không có nghề và thường quen biết giới tội phạm nhiều hơn."
+        "vi": "Án dài hơn chỉ trì hoãn vấn đề, vì người ra tù sau nhiều năm đã lớn tuổi hơn, vẫn không có nghề và thường quen biết giới tội phạm nhiều hơn.",
+        "role": "Phạt nặng hơn thì sao",
+        "ctx": "Ra tù già hơn, vẫn không nghề, quen giới tội phạm"
       },
       {
         "tool": "Mạch",
@@ -73,7 +79,9 @@
           "l": "however"
         },
         "en": "Training works best, however, when employers are also encouraged to hire former offenders, since many businesses are reluctant to do so.",
-        "vi": "Tuy nhiên, học nghề hiệu quả nhất khi chủ doanh nghiệp cũng được khuyến khích thuê người từng phạm tội, vì nhiều nơi còn e ngại."
+        "vi": "Tuy nhiên, học nghề hiệu quả nhất khi chủ doanh nghiệp cũng được khuyến khích thuê người từng phạm tội, vì nhiều nơi còn e ngại.",
+        "role": "Với điều kiện",
+        "ctx": "Chủ doanh nghiệp cần được khuyến khích thuê họ"
       },
       {
         "tool": "Nối về",
@@ -87,7 +95,9 @@
           "l": "For"
         },
         "en": "For this group, education is the most effective way to prevent reoffending.",
-        "vi": "Với nhóm này, giáo dục là cách hiệu quả nhất để ngăn tái phạm."
+        "vi": "Với nhóm này, giáo dục là cách hiệu quả nhất để ngăn tái phạm.",
+        "role": "Kết lại",
+        "ctx": "Học nghề là cách tốt nhất chống tái phạm"
       }
     ],
     [
@@ -103,7 +113,9 @@
           "l": "However"
         },
         "en": "However, education in prison does nothing to stop a first-time offender, and a considerable share of crime is committed by people with no previous convictions.",
-        "vi": "Tuy nhiên, giáo dục trong tù không ngăn được người phạm tội lần đầu, mà một phần đáng kể tội phạm do những người chưa có tiền án gây ra."
+        "vi": "Tuy nhiên, giáo dục trong tù không ngăn được người phạm tội lần đầu, mà một phần đáng kể tội phạm do những người chưa có tiền án gây ra.",
+        "role": "Nhưng có giới hạn",
+        "ctx": "Giáo dục trong tù không với tới người phạm tội lần đầu"
       },
       {
         "tool": "Mạch",
@@ -117,7 +129,9 @@
           "l": "For"
         },
         "en": "For someone considering a crime, a visible police presence raises the risk of being caught before the offence takes place.",
-        "vi": "Với người đang tính phạm tội, cảnh sát hiện diện rõ ràng làm tăng nguy cơ bị bắt trước khi kịp ra tay."
+        "vi": "Với người đang tính phạm tội, cảnh sát hiện diện rõ ràng làm tăng nguy cơ bị bắt trước khi kịp ra tay.",
+        "role": "Vì sao cần cảnh sát",
+        "ctx": "Thấy cảnh sát thì sợ bị bắt"
       },
       {
         "tool": "Mạch",
@@ -131,7 +145,9 @@
           "l": "If"
         },
         "en": "If funding were moved from policing to prison education, first-time offenders would face fewer obstacles.",
-        "vi": "Nếu chuyển kinh phí từ cảnh sát sang giáo dục trong tù, người phạm tội lần đầu sẽ gặp ít trở ngại hơn."
+        "vi": "Nếu chuyển kinh phí từ cảnh sát sang giáo dục trong tù, người phạm tội lần đầu sẽ gặp ít trở ngại hơn.",
+        "role": "Bớt tiền cảnh sát thì sao",
+        "ctx": "Người phạm tội lần đầu ít trở ngại hơn"
       },
       {
         "tool": "Nối về",
@@ -145,7 +161,9 @@
           "l": "As a result"
         },
         "en": "As a result, the overall crime rate might not fall at all.",
-        "vi": "Kết quả là tỷ lệ tội phạm chung có thể không giảm chút nào."
+        "vi": "Kết quả là tỷ lệ tội phạm chung có thể không giảm chút nào.",
+        "role": "Kết lại",
+        "ctx": "Tỷ lệ tội phạm chung có thể không giảm"
       }
     ],
     [

@@ -21,6 +21,8 @@ export interface Segment {
   hl?: string[];
   /** Stakeholder chain (new samples): the step (Sự việc, Hệ quả, Quay lại luận điểm, Ngoại lệ), who it is about, and what changes for them. Shown instead of `tool`. */
   step?: string;
+  /** What the sentence does in plain words, like the intro's moves (Ai cần nhất, Họ được gì, Cách làm tốt hơn), shown instead of the step; its gist goes in `ctx`. */
+  role?: string;
   who?: string;
   change?: string;
   /** Phrases in `en` to highlight once revealed: w = the stakeholder, t = their trait or situation, l = the word that hooks onto the previous sentence. */
