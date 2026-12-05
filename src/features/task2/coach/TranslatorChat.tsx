@@ -8,6 +8,7 @@ import { AI_ERROR_TEXT, AiRequestError, postAi } from '../../shared/ai/request';
 import { Chip } from '@/components/base/badges/chip';
 import { ThinkingLoader } from '@/components/ui/thinking-loader';
 import type { BankPhrase } from './useCoach';
+import { tour, tourBlocked } from '@/features/tour/flag';
 
 type Dir = 'vi-en' | 'en-vi';
 interface Msg { id: number; dir: Dir; source: string; translation?: string; topic?: string; error?: string; bank?: { key: string; phrases?: BankPhrase[]; error?: string } }
@@ -84,6 +85,7 @@ export function TranslatorChat({ ideas = [], onClose, skill = 'task2', vocab }: 
   const savable = (m: Msg) => { const p = pair(m); return !!p.en && !!p.vi && p.en.length <= 300 && p.vi.length <= 600; };
   /** Files one pair under "Đã lưu" in Từ vựng. */
   const postPair = async (en: string, vi: string, topic?: string): Promise<SaveState> => {
+    if (tour.on) { tourBlocked(); return 'error'; }
     try {
       const r = await fetch('/api/vocab/mine', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ en, vi, skill, topic }) });
       return r.ok ? 'saved' : r.status === 409 ? 'full' : 'error';
