@@ -3,13 +3,14 @@
 
 .ld {
   --ld-ink: #171717; --ld-soft: #5B6170; --ld-blue: #2F62C4; --ld-line: #E7EAF0;
-  --ld-bg: radial-gradient(40% 50% at 8% 0%, #EEF3FC 0%, transparent 70%), radial-gradient(35% 45% at 100% 8%, #FFF0F5 0%, transparent 70%), radial-gradient(45% 55% at 92% 100%, #FFF7E1 0%, transparent 70%), radial-gradient(40% 50% at 12% 100%, #EDF7EA 0%, transparent 72%);
-  color: var(--ld-ink); background: #fff; overflow-x: clip;
+  color: var(--ld-ink); overflow-x: clip;
+  /* One long gradient behind every section (they are transparent): a 2400px tile of soft blue, pink, green and sun blobs that all sit inside the tile, so it repeats without a seam. */
+  background: radial-gradient(560px 420px at 6% 420px, #EEF3FC 0%, transparent 100%), radial-gradient(520px 400px at 96% 900px, #FFF0F5 0%, transparent 100%), radial-gradient(560px 420px at 4% 1500px, #EDF7EA 0%, transparent 100%), radial-gradient(560px 420px at 94% 1980px, #FFF7E1 0%, transparent 100%) 0 0 / 100% 2400px repeat-y, #fff;
 }
 .ld a { text-decoration: none; }
 .ld button { font-family: inherit; cursor: pointer; }
 .ld textarea { font-family: inherit; }
-.ld-sec { background: var(--ld-bg), #fff; box-sizing: border-box; }
+.ld-sec { box-sizing: border-box; }
 .ld-wrap { max-width: 1240px; margin: 0 auto; }
 .ld-h2 { margin: 0; font-size: 52px; line-height: 1.1; letter-spacing: -0.03em; font-weight: 800; }
 .ld-hand { font-family: 'VL Caveat', cursive; color: var(--ld-blue); }
@@ -19,12 +20,12 @@
 .ld-cta { display: inline-flex; align-items: center; gap: 8px; border-radius: 10px; font-weight: 600; color: #fff; }
 
 /* ── Nav + hero ── */
-.ld-hero { padding: 16px 32px 40px; position: relative; }
-.ld-nav { position: sticky; top: 16px; z-index: 20; max-width: 1200px; margin: 0 auto; height: 64px; box-sizing: border-box; padding: 0 10px 0 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; background: rgba(255,255,255,.9); backdrop-filter: blur(8px); border: 1px solid rgba(0,0,0,.07); border-radius: 16px; box-shadow: 0 10px 30px -14px rgba(23,40,90,.25); }
+.ld-hero { padding: 20px 32px 40px; position: relative; }
+.ld-nav { position: sticky; top: 16px; z-index: 20; width: calc(100% - 64px); max-width: 1200px; margin: 16px auto 0; height: 64px; box-sizing: border-box; padding: 0 10px 0 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; background: rgba(255,255,255,.9); backdrop-filter: blur(8px); border: 1px solid rgba(0,0,0,.07); border-radius: 16px; box-shadow: 0 10px 30px -14px rgba(23,40,90,.25); }
 .ld-nav nav { display: flex; gap: 32px; font-size: 15px; font-weight: 500; }
 .ld-nav a { color: var(--ld-ink); }
-.ld-stage { position: relative; max-width: 1376px; margin: 20px auto 0; height: 760px; border: 1px solid var(--ld-line); border-radius: 28px; overflow: hidden; background: #fff; }
-.ld-stage-bg { position: absolute; inset: 0; background: var(--ld-bg); }
+.ld-stage { position: relative; max-width: 1376px; margin: 20px auto 0; height: 760px; border: 1px solid var(--ld-line); border-radius: 28px; overflow: hidden; background: rgba(255,255,255,.55); }
+.ld-stage-bg { position: absolute; inset: 0; }
 .ld-tile { position: absolute; animation: ld-bob var(--d, 7s) ease-in-out infinite alternate; }
 .ld-tile > div { display: flex; align-items: center; justify-content: center; }
 @keyframes ld-bob { from { transform: translateY(-8px); } to { transform: translateY(10px); } }
@@ -104,6 +105,7 @@
 @media (max-width: 1000px) {
   .ld-tiles, .ld-nav nav, .ld-hint-note { display: none !important; }
   .ld-hero { padding: 12px 16px 24px; }
+  .ld-nav { width: calc(100% - 32px); margin-top: 12px; top: 12px; }
   .ld-stage { height: auto; padding-bottom: 72px; }
   .ld-hero-in { padding-top: 96px; }
   .ld-h1 { font-size: 42px; }

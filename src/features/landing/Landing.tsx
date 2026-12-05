@@ -32,8 +32,9 @@ function StartButton({ size }: { size: 'nav' | 'hero' | 'end' }) {
 function Hero() {
   const tile = (bg: string, border: string, rot: number, size: number, radius: number, shadow: string): CSSProperties => ({ width: size, height: size, borderRadius: radius, background: bg, border: '1px solid ' + border, transform: `rotate(${rot}deg)`, boxShadow: shadow });
   return (
-    <div className="ld-sec ld-hero" id="top">
-      <header className="ld-nav">
+    <>
+      {/* A direct child of <main>, so the bar stays pinned all the way down the page (inside the hero it left with it). */}
+      <header className="ld-nav" id="top">
         <Link href="/" aria-label="hocnoihocviet, trang chủ" style={{ display: 'flex', alignItems: 'center' }}><img src={WORDMARK} alt="Học Nói Học Viết" style={{ height: 36, width: 'auto', display: 'block' }} /></Link>
         <nav aria-label="Chính">
           <a href="#features">Tính năng</a><a href="#try">Thử ngay</a><a href="#reviews">Học viên</a><a href="#soon">Sắp ra mắt</a>
@@ -44,6 +45,7 @@ function Hero() {
         </div>
       </header>
 
+      <div className="ld-hero">
       <section className="ld-stage">
         <div className="ld-stage-bg" aria-hidden="true" />
         <div className="ld-tiles" aria-hidden="true">
@@ -70,7 +72,8 @@ function Hero() {
           </div>
         </div>
       </section>
-    </div>
+      </div>
+    </>
   );
 }
 
