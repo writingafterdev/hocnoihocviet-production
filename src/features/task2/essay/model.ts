@@ -19,7 +19,7 @@ export const mineOf = (k: BodyKind): 'start' | 'end' => (k === 'impact' ? 'end' 
 
 export const KIND_ASK: Record<BodyKind, { ask: string; ph: string; chip: string }> = {
   cause: { ask: 'Vì sao lại có chuyện này? Viết một nguyên nhân.', ph: 'Nguyên nhân của bạn là gì?', chip: 'Nguyên nhân' },
-  impact: { ask: 'Điều này tác động thế nào, lên ai?', ph: 'Tác động lên ai, ra sao?', chip: 'Tác động' },
+  impact: { ask: 'Điều này tác động thế nào, lên ai?', ph: 'Tác động tới ai, cụ thể là gì?', chip: 'Tác động' },
   solution: { ask: 'Làm gì để giải quyết? Viết một biện pháp.', ph: 'Biện pháp của bạn là gì?', chip: 'Giải pháp' },
 };
 

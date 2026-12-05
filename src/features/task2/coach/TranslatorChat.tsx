@@ -200,7 +200,7 @@ export function TranslatorChat({ ideas = [], onClose, skill = 'task2', vocab }: 
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
           </button>
         </div>
-        <div style={{ padding: '6px 4px 0', fontFamily: CL.sans, fontSize: 10.5, color: text.length > MAX - 50 ? CL.redText : CL.ink4 }}>{text.length > MAX - 50 ? text.length + '/' + MAX : 'Enter để gửi · Shift + Enter xuống dòng'}</div>
+        {text.length > MAX - 50 && <div style={{ padding: '6px 4px 0', fontFamily: CL.sans, fontSize: 10.5, color: CL.redText }}>{text.length + '/' + MAX}</div>}
       </div>
     </section>
   );
