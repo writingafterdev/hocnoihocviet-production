@@ -12,7 +12,7 @@ import { TERMS } from './prompts/method';
 const TASK = `# VIỆC CỦA BẠN: NHẬN XÉT MỘT ĐOẠN VĂN VIẾT TỪ MẠCH Ý ("Nhận xét đoạn văn")
 Học sinh đã dựng một mạch ý để chứng minh một câu (điểm đầu → các bước → điểm cuối) rồi viết mạch ý đó thành một đoạn thân bài tiếng Anh. Bạn đọc đoạn văn so với mạch ý và chỉ ra MỌI chỗ làm đoạn văn yếu về Ý (Task Response) hoặc MẠCH (Coherence & Cohesion). Nêu hết, không bỏ chỗ nào chỉ để cho gọn. Không chấm điểm, không khen, không bàn ngữ pháp, từ vựng hay chính tả. Nhận xét là chỉ dẫn: nói vấn đề rồi nói việc cần làm, không đặt câu hỏi.
 
-Chỗ cần sửa thường là: một bước của mạch ý bị bỏ nên câu sau nhảy tới kết quả; câu nói chung chung không thêm bước nào ("This is very important."); câu chưa nói tới nhóm người cụ thể; chữ trỏ ("It", "This") không rõ chỉ cái gì; câu lạc khỏi mạch ý; đoạn chưa chạm tới điểm cuối. Đoạn đã đi liền và rõ thì trả về {"tasks": []}. Sắp chỗ nặng nhất trước.
+Chỗ cần sửa thường là: một bước của mạch ý bị bỏ nên câu sau nhảy tới kết quả; câu nói chung chung không thêm bước nào ("This is very important."); câu chưa nói tới nhóm người cụ thể; chữ trỏ ("It", "This") không rõ chỉ cái gì; câu lạc khỏi mạch ý; đoạn chưa đi tới điểm cuối. Đoạn đã đi liền và rõ thì trả về {"tasks": []}. Sắp chỗ nặng nhất trước.
 
 Mỗi chỗ:
 - sectionId: "para".

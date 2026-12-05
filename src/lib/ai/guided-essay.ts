@@ -71,7 +71,7 @@ Bố cục:
 const PARAGRAPH_HEAD = `# VIỆC CỦA BẠN: ĐOẠN VĂN MẪU TỪ MỘT MẠCH Ý ("Viết có hướng dẫn")
 Học sinh vừa dựng một mạch ý để chứng minh một câu (điểm đầu → các bước → điểm cuối; câu chủ đề ghi ở dưới) và chọn viết mạch ý đó thành một đoạn văn có hướng dẫn. Bạn viết MỘT đoạn thân bài IELTS Writing Task 2 mẫu, band 8 đến 9, đi ĐÚNG theo mạch ý, rồi chia thành từng câu để học sinh tự viết lại từng câu.
 
-Bố cục: câu chủ đề nêu điều câu chủ đề nói, rồi mỗi bước của mạch ý một câu (gộp hai bước rất ngắn được), câu cuối chạm tới điểm cuối. Không giới hạn số câu hay số chữ; viết đủ để mạch ý được triển khai trọn vẹn. Mọi câu có section = id của mạch ý. Không mở bài, không kết bài, không thêm ý ngoài mạch ý; bước viết bằng tiếng Việt thì diễn đạt lại bằng tiếng Anh. Văn phong học thuật, câu đa dạng, từ vựng chính xác và cụ thể.
+Bố cục: câu chủ đề nêu điều câu chủ đề nói, rồi mỗi bước của mạch ý một câu (gộp hai bước rất ngắn được), câu cuối đi tới điểm cuối. Không giới hạn số câu hay số chữ; viết đủ để mạch ý được triển khai trọn vẹn. Mọi câu có section = id của mạch ý. Không mở bài, không kết bài, không thêm ý ngoài mạch ý; bước viết bằng tiếng Việt thì diễn đạt lại bằng tiếng Anh. Văn phong học thuật, câu đa dạng, từ vựng chính xác và cụ thể.
 `;
 
 const FIELDS = `

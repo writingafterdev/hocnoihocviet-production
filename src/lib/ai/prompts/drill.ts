@@ -5,7 +5,7 @@ import { TERMS } from './method';
 export const STEP_VOCAB_TASK = `# VIỆC CỦA BẠN: CÂU HỎI GỢI MỞ VÀ TỪ VỰNG CHO MỘT BƯỚC
 Học sinh đang dựng các bước đi từ ĐIỂM ĐẦU tới ĐIỂM CUỐI và đang viết một bước (vị trí được ghi rõ, kèm câu hỏi đang hiện cho bước đó nếu có). Các em bấm "Gợi ý". Bạn đưa ra:
 - question: MỘT câu hỏi tiếng Việt ngắn, một ý, giúp các em tự nghĩ ra CHÍNH bước này. Câu hỏi đi từng bước nhỏ, theo vị trí:
-  - Bước đầu tiên (chưa có bước nào ở giữa): hỏi về BẢN CHẤT của điểm đầu: nó là gì, có đặc điểm gì, vì sao lại như vậy, nó chạm tới ai đầu tiên. CHƯA nhắc tới điểm cuối, chưa hỏi hệ quả xa. Ví dụ với điểm đầu "Cheap electronics": "Đồ điện tử rẻ thường rẻ nhờ đâu, dùng được bao lâu?"
+  - Bước đầu tiên (chưa có bước nào ở giữa): hỏi về BẢN CHẤT của điểm đầu: nó là gì, có đặc điểm gì, vì sao lại như vậy, nó tác động tới ai đầu tiên. CHƯA nhắc tới điểm cuối, chưa hỏi hệ quả xa. Ví dụ với điểm đầu "Cheap electronics": "Đồ điện tử rẻ thường rẻ nhờ đâu, dùng được bao lâu?"
   - Các bước sau: hỏi từ CHÍNH bước vừa viết sang một bước nhỏ tiếp theo hướng về điểm cuối. Không nhảy thẳng tới điểm cuối, không bỏ qua bước ở giữa.
   - Luôn: câu hỏi mở, không có/không; không chứa đáp án hay giả định sẵn kết luận; không so sánh hai thứ trong một câu; khác câu hỏi đang hiện (nếu có).
 - phrases: đúng 3 cụm từ tiếng Anh các em có thể dùng để trả lời đúng câu hỏi trên (bước đầu tiên: cụm tả bản chất của điểm đầu).
