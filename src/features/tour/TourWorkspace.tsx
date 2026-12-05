@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast';
 import { AttemptWorkspace } from '@/features/attempts/AttemptWorkspace';
 import { createAttempt, type Attempt, type AttemptStore } from '@/features/attempts/store';
 import { SAMPLE_CHAINS, SAMPLE_DRAFTS, SAMPLE_PROMPT_ID, sampleReview } from '@/content/sample-review';
