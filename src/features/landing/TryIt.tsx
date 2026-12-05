@@ -16,18 +16,54 @@ type Tab = (typeof TABS)[number][0];
 
 const PROMPT = 'Caring for children is an important responsibility. Some people believe that all parents should be required to take childcare training courses. To what extent do you agree or disagree?';
 
+const pinned = () => window.matchMedia('(min-width: 1001px)').matches;
+
 export function TryIt() {
   const [tab, setTab] = useState<Tab>('idea');
+  // How far through the pinned section the page is, 0–3 (one unit per demo). Drives the tab and the bar fills.
+  const [prog, setProg] = useState(0);
+  const [pin, setPin] = useState(false);
+  const ref = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    let raf = 0;
+    const read = () => {
+      raf = 0;
+      const on = pinned(); setPin(on);
+      const el = ref.current; if (!el || !on) return;
+      const total = el.offsetHeight - window.innerHeight; if (total <= 0) return;
+      const p = Math.min(1, Math.max(0, -el.getBoundingClientRect().top / total)) * TABS.length;
+      setProg(p);
+      setTab(TABS[Math.min(TABS.length - 1, Math.floor(p))][0]);
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(read); };
+    read();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); if (raf) cancelAnimationFrame(raf); };
+  }, []);
+
+  // Clicking a step scrolls to the start of its stretch (when pinned), so the page and the tab stay in step.
+  const pick = (i: number) => {
+    const el = ref.current;
+    if (el && pinned()) {
+      const total = el.offsetHeight - window.innerHeight;
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo({ top: top + total * (i / TABS.length) + 2, behavior: 'smooth' });
+    } else { setTab(TABS[i][0]); setProg(i + 1); }
+  };
+
   const at = TABS.findIndex((t) => t[0] === tab);
+  const fill = (i: number) => (pin ? Math.min(1, Math.max(0, prog - i)) : i <= at ? 1 : 0) * 100 + '%';
   return (
-    <section className="ld-sec ld-try" id="try">
-      <div className="ld-wrap" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+    <section ref={ref} className="ld-sec ld-try ld-try-pin" id="try">
+      <div className="ld-wrap ld-try-stick" style={{ alignItems: 'center' }}>
         <h2 className="ld-h2" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16, flexWrap: 'wrap' }}>
           <img src={WORDMARK} alt="Học Nói Học Viết" style={{ height: 64, width: 'auto', display: 'block' }} /><span>có gìiii?</span>
         </h2>
         <div role="tablist" aria-label="Tính năng" className="ld-steps">
           {TABS.map(([k, label], i) => (
-            <button key={k} role="tab" type="button" className="ld-step" aria-selected={tab === k} data-on={i <= at ? '1' : '0'} onClick={() => setTab(k)}>{label}</button>
+            <button key={k} role="tab" type="button" className="ld-step" aria-selected={tab === k} style={{ ['--fill' as string]: fill(i) } as CSSProperties} onClick={() => pick(i)}>{label}</button>
           ))}
         </div>
         <div className="ld-frame">

@@ -39,8 +39,12 @@
 /* ── Try ── */
 .ld-try { padding: 88px 32px 72px; }
 .ld-steps { margin-top: 32px; width: 100%; max-width: 600px; display: flex; gap: 8px; }
-.ld-step { flex: 1; min-width: 0; height: 34px; padding: 0 0 10px; border: none; font-size: 15px; font-weight: 600; text-align: left; background: linear-gradient(#E2E6ED, #E2E6ED) bottom / 100% 3px no-repeat; color: #8A909C; }
-.ld-step[data-on='1'] { background-image: linear-gradient(var(--ld-blue), var(--ld-blue)); }
+/* Each step's thin bar fills (--fill, 0–100%) as the pinned section is scrolled through. */
+.ld-step { --fill: 0%; flex: 1; min-width: 0; height: 34px; padding: 0 0 10px; border: none; font-size: 15px; font-weight: 600; text-align: left; background: linear-gradient(var(--ld-blue), var(--ld-blue)) left bottom / var(--fill) 3px no-repeat, linear-gradient(#E2E6ED, #E2E6ED) left bottom / 100% 3px no-repeat; color: #8A909C; }
+/* Pinned: the section is three screens tall and its content sticks, so scrolling walks through the three demos before the page moves on. */
+.ld-try-pin { height: 300vh; padding: 0 32px; }
+.ld-try-stick { position: sticky; top: 0; height: 100vh; box-sizing: border-box; padding: 32px 0 24px; display: flex; flex-direction: column; justify-content: center; }
+.ld-try-pin .ld-frame-in { height: min(640px, calc(100vh - 220px)); }
 .ld-step[aria-selected='true'] { color: var(--ld-ink); }
 .ld-frame { width: 100%; margin-top: 24px; border-radius: 16px; border: 1px solid #E5E7EB; background: #fff; box-shadow: 0 40px 80px -48px rgba(23,40,90,.45); overflow: hidden; }
 .ld-frame-in { padding: 20px 28px 24px; height: 640px; box-sizing: border-box; display: flex; flex-direction: column; }
@@ -109,6 +113,9 @@
   .ld-ghost { height: auto; min-height: 48px; padding: 10px 18px; justify-content: center; text-align: center; }
   .ld-h2 { font-size: 36px; }
   .ld-try, .ld-bento-sec, .ld-soon-sec { padding: 64px 16px 48px; }
+  .ld-try-pin { height: auto; }
+  .ld-try-stick { position: static; height: auto; padding: 0; }
+  .ld-try-pin .ld-frame-in { height: 640px; }
   .ld-frame { overflow-x: auto; }
   .ld-frame-in { min-width: 1100px; }
   .ld-steps { max-width: none; }
