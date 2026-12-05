@@ -3,6 +3,9 @@
  * else sees the countdown (middleware), and no new account can be created (lib/auth). At this moment both turn off by
  * themselves; nothing needs deploying.
  */
+/** Master switch for the countdown gate. false = the site is open to everyone now (landing, guest mode, sign-up); true = the countdown holds it until LAUNCH_AT. */
+export const COUNTDOWN_ON = false;
+
 export const LAUNCH_AT = Date.parse('2026-12-20T20:00:00+07:00');
 
-export const launched = (now = Date.now()) => now >= LAUNCH_AT;
+export const launched = (now = Date.now()) => !COUNTDOWN_ON || now >= LAUNCH_AT;
