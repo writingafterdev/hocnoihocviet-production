@@ -1,5 +1,6 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { APIError, betterAuth } from 'better-auth';
+import { launched } from './launch';
 
 function createAuth(env: CloudflareEnv, origin: string, urlOrigin: string) {
   const allowed = (env.ALLOWED_EMAILS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
@@ -17,6 +18,8 @@ function createAuth(env: CloudflareEnv, origin: string, urlOrigin: string) {
       user: {
         create: {
           before: async (user) => {
+            // Before launch only the accounts that already exist can sign in.
+            if (!launched()) throw new APIError('FORBIDDEN', { message: 'not_open' });
             if (allowed.length && !allowed.includes(user.email.toLowerCase())) {
               throw new APIError('FORBIDDEN', { message: 'not_allowed' });
             }
