@@ -62,7 +62,7 @@ function Hero() {
           <p className="ld-lead">Tự lập luận, tự viết, tự tự tự làm mọi thứ.....với sự hỗ trợ của chúng mình hi</p>
           <div className="ld-hero-btns" style={{ position: 'relative', marginTop: 36, display: 'flex', gap: 12, alignItems: 'center' }}>
             <StartButton size="hero" />
-            <Link href="/thu/essay" className="ld-ghost">Nhìn qua chút thôi... (không cần tài khoản)</Link>
+            <Link href="/home" className="ld-ghost">Nhìn qua chút thôi... (không cần tài khoản)</Link>
             <div className="ld-hint-note" aria-hidden="true" style={{ position: 'absolute', left: -210, top: 34, display: 'flex', alignItems: 'flex-start', gap: 4 }}>
               <span className="ld-hand" style={{ fontSize: 25, transform: 'rotate(-6deg)', whiteSpace: 'nowrap', marginTop: 18 }}>viết thử ngay bên dưới</span>
               <svg width="60" height="40" viewBox="0 0 60 40" fill="none" stroke="#2F62C4" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 32C20 30 38 22 52 8" /><path d="M40 8h12v12" /></svg>

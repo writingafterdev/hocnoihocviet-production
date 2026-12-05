@@ -1,8 +1,8 @@
 /** Client side of the AI routes (/api/ai/*). */
 import { SignedOutError } from '../../attempts/store';
-import { tour, tourBlocked } from '../../tour/flag';
+import { guest, guestBlocked } from '../../guest/guest';
 
-export type AiErrorCode = 'not_configured' | 'limit' | 'refused' | 'bad_output' | 'upstream' | 'network' | 'invalid' | 'timeout' | 'tour';
+export type AiErrorCode = 'not_configured' | 'limit' | 'refused' | 'bad_output' | 'upstream' | 'network' | 'invalid' | 'timeout' | 'guest';
 
 export class AiRequestError extends Error {
   constructor(public code: AiErrorCode) { super(code); }
@@ -18,14 +18,14 @@ export const AI_ERROR_TEXT: Record<AiErrorCode, string> = {
   network: 'Mạng đang chập chờn. Thử lại nhé.',
   invalid: 'Dữ liệu gửi đi chưa hợp lệ. Tải lại trang rồi thử lại.',
   timeout: 'AI mất quá lâu để trả lời. Thử lại nhé (lượt này không bị tính).',
-  tour: 'Đây là bài mẫu để xem thử nên AI chưa chạy. Đăng nhập để dùng thật nhé.',
+  guest: 'Phần này cần AI nên bạn đăng nhập để dùng nhé.',
 };
 
 /** How long the browser waits per route before giving up (ms): a bit more than the server's two attempts. */
 const WAIT_MS: Record<string, number> = { 'chain-check': 200_000, 'chain-hint': 150_000, 'vocab-bank': 150_000, 'step-vocab': 150_000, 'end-hint': 120_000, 'step-scan': 150_000, 'note-check': 90_000, 'essay-review': 320_000, 'essay-fix': 260_000, 'guided-plan': 300_000, 'task1-plan': 300_000, 'task1-hint': 90_000, 'task1-arrange': 90_000, 'task1-review': 320_000, 'task1-fix': 260_000, 'paragraph-review': 150_000, translate: 100_000, 'vocab-paragraph': 200_000, 'vocab-groups': 30_000 };
 
 export async function postAi<T>(path: string, body: unknown): Promise<T> {
-  if (tour.on) { tourBlocked(); throw new AiRequestError('tour'); }
+  if (guest.on) { guestBlocked(); throw new AiRequestError('guest'); }
   let res: Response;
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), WAIT_MS[path] || 120_000);
@@ -48,7 +48,7 @@ export async function postAi<T>(path: string, body: unknown): Promise<T> {
  * can still be used.
  */
 export async function postAiStream(path: string, body: unknown): Promise<{ text: string; stop: string }> {
-  if (tour.on) { tourBlocked(); throw new AiRequestError('tour'); }
+  if (guest.on) { guestBlocked(); throw new AiRequestError('guest'); }
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), WAIT_MS[path] || 120_000);
   try {

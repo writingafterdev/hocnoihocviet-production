@@ -15,7 +15,8 @@ import { chainsFor, directionKey, directionQuestion, stanceOf, withExtra, wordin
 import { DirectionScreen } from '../task2/essay/DirectionScreen';
 import { WriteScreen } from '../task2/essay/WriteScreen';
 import { MODE_LABEL } from '../library/ModePickerModal';
-import { attemptStore, modeOf, SignedOutError, type Attempt, type AttemptStore, type EssayState } from './store';
+import { guest } from '../guest/guest';
+import { attemptStore, modeOf, SignedOutError, type Attempt, type EssayState } from './store';
 
 type Status = 'loading' | 'ready' | 'missing' | 'error';
 type SaveState = 'saved' | 'saving' | 'failed';
@@ -31,13 +32,7 @@ const essayOpen = (a: Attempt) => modeOf(a) === 'free' || !!a.essay.mode || !!a.
 const SAVE_LABEL: Record<SaveState, string> = { saved: 'Đã lưu', saving: 'Đang lưu…', failed: 'Chưa lưu được · thử lại' };
 
 /** One attempt. Viết có hướng dẫn: ① Dựng mạch at /write/[id]/chains, ② Viết bài at /essay. Tự viết: only /essay. Autosaves. */
-/**
- * The guest tour reuses this workspace: `store` holds the sample in memory, `root` replaces /write/[id] in the
- * addresses, `home` is where the back links go, and `header` replaces the save status.
- */
-interface TourProps { store?: AttemptStore; root?: string; home?: { href: string; label: string }; header?: React.ReactNode }
-
-export function AttemptWorkspace({ attemptId, store = attemptStore, root, home = { href: '/writing', label: 'Thư viện đề' }, header }: { attemptId: string } & TourProps) {
+export function AttemptWorkspace({ attemptId }: { attemptId: string }) {
   const router = useRouter();
   const path = usePathname();
   const view = path.endsWith('/essay') ? 'essay' : path.endsWith('/direction') ? 'direction' : 'chains';
@@ -52,7 +47,7 @@ export function AttemptWorkspace({ attemptId, store = attemptStore, root, home =
 
   useEffect(() => {
     let alive = true;
-    store.get(attemptId).then(
+    attemptStore.get(attemptId).then(
       (a) => {
         if (!alive) return;
         savedKey.current = a ? contentKey(a) : null;
@@ -66,7 +61,7 @@ export function AttemptWorkspace({ attemptId, store = attemptStore, root, home =
   const persist = (a: Attempt) => {
     const key = contentKey(a);
     setSave('saving');
-    store.save(a).then(
+    attemptStore.save(a).then(
       () => { savedKey.current = key; if (latest.current && contentKey(latest.current) === key) setSave('saved'); },
       (e) => { if (e instanceof SignedOutError) toLogin(); else setSave('failed'); },
     );
@@ -82,7 +77,7 @@ export function AttemptWorkspace({ attemptId, store = attemptStore, root, home =
 
   // Save on leaving the page or hiding the tab (also stores the Desk timer).
   useEffect(() => {
-    const flush = () => { if (latest.current) store.save(latest.current).catch(() => {}); };
+    const flush = () => { if (latest.current) attemptStore.save(latest.current).catch(() => {}); };
     const onHide = () => { if (document.visibilityState === 'hidden') flush(); };
     window.addEventListener('pagehide', flush);
     document.addEventListener('visibilitychange', onHide);
@@ -92,13 +87,12 @@ export function AttemptWorkspace({ attemptId, store = attemptStore, root, home =
   // Opening ② Viết bài by its address before it is open goes back to ① Dựng mạch; Tự viết has no ① Dựng mạch.
   useEffect(() => {
     if (status !== 'ready' || !attempt) return;
-    const base = root || '/write/' + attempt.id;
-    if (view === 'essay' && !essayOpen(attempt)) router.replace(base + '/chains');
-    if (view !== 'essay' && modeOf(attempt) === 'free') router.replace(base + '/essay');
+    if (view === 'essay' && !essayOpen(attempt)) router.replace('/write/' + attempt.id + '/chains');
+    if (view !== 'essay' && modeOf(attempt) === 'free') router.replace('/write/' + attempt.id + '/essay');
     // ① Chọn hướng bài comes first while there are no chains yet; prompts without a verdict question have no such step.
     const pick = modeOf(attempt) === 'guided' && !!directionQuestion(findPrompt(attempt.promptId)!);
-    if (view === 'chains' && pick && !attempt.chains.length) router.replace(base + '/direction');
-    if (view === 'direction' && (!pick || (!attempt.direction && attempt.chains.length))) router.replace(base + '/chains');
+    if (view === 'chains' && pick && !attempt.chains.length) router.replace('/write/' + attempt.id + '/direction');
+    if (view === 'direction' && (!pick || (!attempt.direction && attempt.chains.length))) router.replace('/write/' + attempt.id + '/chains');
   }, [status, view]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (status !== 'ready') {
@@ -131,7 +125,7 @@ export function AttemptWorkspace({ attemptId, store = attemptStore, root, home =
   const setCheck = (id: string, r: CheckResult | null) =>
     setAttempt((a) => { const checks = { ...(a.checks || {}) }; if (r) checks[id] = r; else delete checks[id]; return { ...a, checks, updatedAt: Date.now() }; });
   const setEssay = (fn: (e: EssayState) => EssayState) => setAttempt((a) => ({ ...a, essay: fn(a.essay), updatedAt: Date.now() }));
-  const base = root || '/write/' + attempt.id;
+  const base = '/write/' + attempt.id;
   // ② Viết bài opens only through "Viết bài" on ① Dựng mạch (two built chains, then the Tự viết / có hướng dẫn choice),
   // or once the essay has started. Until then the step is shown locked.
   const started = essayOpen(attempt);
@@ -149,7 +143,7 @@ export function AttemptWorkspace({ attemptId, store = attemptStore, root, home =
   const free = modeOf(attempt) === 'free';
   const freeLeft = (
     <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
-      <Link href={home.href} className="cl-link" style={backLinkStyle}><ClIcon name="left" size={14} />{home.label}</Link>
+      <Link href="/writing" className="cl-link" style={backLinkStyle}><ClIcon name="left" size={14} />Thư viện đề</Link>
       <span style={{ borderRadius: 6, padding: '2px 8px', background: '#F5F5F5', color: '#404040', fontFamily: 'var(--font-sans)', fontSize: 12, fontWeight: 500 }}>{MODE_LABEL.free}</span>
     </div>
   );
@@ -162,9 +156,11 @@ export function AttemptWorkspace({ attemptId, store = attemptStore, root, home =
 
   return (
     <div style={{ height: '100%', background: '#fff', display: 'flex', flexDirection: 'column' }}>
-      {header ?? <WorkspaceHeader status={
+      <WorkspaceHeader status={guest.on ? (
+        <Link href={'/login?next=' + encodeURIComponent(base + '/' + view)} className="cl-link" style={{ fontFamily: 'var(--font-sans)', fontSize: 12, fontWeight: 500, color: '#2F62C4' }}>Đăng nhập để lưu bài</Link>
+      ) : (
         <button type="button" className="cl-btn" disabled={save !== 'failed'} onClick={() => persist(attempt)} aria-live="polite" style={{ fontFamily: 'var(--font-sans)', fontSize: 12, fontWeight: 500, color: save === 'failed' ? '#B33A1A' : '#A3A3A3', cursor: save === 'failed' ? 'pointer' : 'default' }}>{SAVE_LABEL[save === 'failed' ? 'failed' : contentKey(attempt) !== savedKey.current ? 'saving' : 'saved']}</button>
-      } />}
+      )} />
       <div style={{ flex: 1, minHeight: 0 }}>
         {view === 'direction' && !free && directionQuestion(prompt) ? (
           <DirectionScreen prompt={prompt} direction={attempt.direction ? { route: attempt.direction.route, way: attempt.direction.way } : null}
@@ -179,12 +175,12 @@ export function AttemptWorkspace({ attemptId, store = attemptStore, root, home =
               }
               router.push(base + '/chains');
             }}
-            toolbarLeft={left(home.href, home.label, 0)} />
+            toolbarLeft={left('/writing', 'Thư viện đề', 0)} />
         ) : free ? (
           view === 'essay' && <WriteScreen prompt={prompt} chains={[]} setChains={setChains} essay={attempt.essay} setEssay={setEssay} toolbarLeft={freeLeft} chainsHref={base + '/essay'} free />
         ) : view === 'chains' ? (
           <BuildScreen prompt={prompt} chains={attempt.chains} setChains={setChains} checks={attempt.checks || {}} setCheck={setCheck}
-            toolbarLeft={left(picks ? base + '/direction' : home.href, picks ? 'Chọn hướng bài' : home.label, at(0))}
+            toolbarLeft={left(picks ? base + '/direction' : '/writing', picks ? 'Chọn hướng bài' : 'Thư viện đề', at(0))}
             started={started} guidedOnly={attempt.mode === 'guided'}
             addExtra={attempt.direction?.more && !started ? () => setChains((cs) => withExtra(prompt, attempt.direction!, attempt.direction!.more!, cs)) : undefined}
             onNext={(mode) => {
