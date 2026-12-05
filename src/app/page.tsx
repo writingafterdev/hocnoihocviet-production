@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
-import { Login } from '@/features/auth/Login';
+import { Landing } from '@/features/landing/Landing';
 
-export const metadata: Metadata = { title: 'Đăng nhập · hocnoihocviet' };
+export const metadata: Metadata = {
+  title: 'hocnoihocviet · Luyện viết IELTS bằng ý của chính bạn',
+  description: 'Dựng mạch ý, viết từng câu với gợi ý nhỏ, nhận nhận xét rồi tự sửa. Luyện viết IELTS Task 1, Task 2, chép mẫu và từ vựng, giải thích bằng tiếng Việt.',
+};
 
-/** No landing page for now: the root is the login page (signed-in visitors go on to /home). */
+/** The public landing page. Sign-in lives at /login (signed-in visitors go on to /home from there). */
 export default function Page() {
-  return <Suspense><Login /></Suspense>;
+  return <Landing />;
 }
