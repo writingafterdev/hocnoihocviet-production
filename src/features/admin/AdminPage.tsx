@@ -185,6 +185,8 @@ export function AdminPage() {
 
         <AiModels />
 
+        <SharedDevices />
+
         <section id="hoc-vien">
           <div className="adm-card" style={{ overflow: 'hidden', borderRadius: 18 }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px 16px', padding: '20px 24px' }}>
@@ -240,5 +242,34 @@ export function AdminPage() {
 
       </main>
     </div>
+  );
+}
+
+type DeviceGroup = { device: string; today: number; lastSeen: number; accounts: { id: string; name: string; email: string; joined: string; firstSeen: number; lastSeen: number }[] };
+
+/** Browsers that two or more accounts used in the last 30 days. They already share one free daily allowance. */
+function SharedDevices() {
+  const [data, setData] = useState<{ total: number; items: DeviceGroup[] } | null>(null);
+  useEffect(() => { fetch('/api/admin/devices', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then(setData).catch(() => {}); }, []);
+  if (!data) return null;
+  const when = (ms: number) => (dayOf(ms) === dayOf(Date.now()) ? hhmm(ms) : dm(ms));
+  return (
+    <Panel label="Tài khoản dùng chung thiết bị" value={data.total} chip="30 ngày" chipTone={data.total ? 'down' : 'flat'}>
+      {data.items.length ? (
+        <ul className="ak-list">
+          {data.items.map((g) => (
+            <li key={g.device} style={{ alignItems: 'flex-start' }}>
+              <span>
+                {g.accounts.length} tài khoản<div className="adm-sub">Thiết bị {g.device} · dùng gần nhất {when(g.lastSeen)}</div>
+                <div className="adm-dev-accts">
+                  {g.accounts.map((a) => <div key={a.id}><b>{a.name}</b> <span className="adm-sub">{a.email} · từ {dm(a.firstSeen)}</span></div>)}
+                </div>
+              </span>
+              <span className="adm-num">{g.today} lượt hôm nay</span>
+            </li>
+          ))}
+        </ul>
+      ) : <p className="adm-sub">Chưa có thiết bị nào dùng nhiều tài khoản.</p>}
+    </Panel>
   );
 }

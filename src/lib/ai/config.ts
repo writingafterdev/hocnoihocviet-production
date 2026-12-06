@@ -8,6 +8,10 @@ export interface Usage { input: number; output: number }
 export const DAILY_LIMIT = { chain: 40, hint: 80, essay: 5, fix: 60, translate: 60, vocab: 30 } as const;
 export type AiKind = keyof typeof DAILY_LIMIT;
 
+/** A new account's first days: smaller allowances, so a throwaway account is worth little. */
+export const NEW_ACCOUNT_DAYS = 3;
+export const NEW_ACCOUNT_LIMIT: Record<AiKind, number> = { chain: 20, hint: 40, essay: 2, fix: 30, translate: 30, vocab: 15 };
+
 /** Accounts with no daily AI limit (user ids, not emails). Their uses are still counted. */
 const UNLIMITED_USERS = new Set(['JBUjMdui1yeDaE5bnm7jLtarK5VRUNTI']);
 const UNLIMITED = 100_000;

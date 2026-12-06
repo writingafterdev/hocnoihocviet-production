@@ -15,6 +15,7 @@ const OWN: { table: string; col: string; order?: string }[] = [
   { table: 'goal', col: 'userId' },
   { table: 'review_cache', col: 'userId', order: 'createdAt' },
   { table: 'profile_look', col: 'userId' },
+  { table: 'device_seen', col: 'userId', order: 'firstSeen' },
 ];
 
 const parse = (v: unknown) => { if (typeof v !== 'string') return v; try { return JSON.parse(v); } catch { return v; } };
@@ -39,7 +40,7 @@ export async function exportUser(user: { id: string; name: string; email: string
 /** Deletes the student and everything tied to them. Done table by table (not only by cascade) so nothing is left if foreign keys are off. */
 export async function deleteUser(userId: string) {
   const d = await db();
-  const tables = ['attempt', 'task1_attempt', 'vocab_custom', 'vocab_progress', 'drill_attempt', 'ai_usage', 'ai_ticket', 'ai_error', 'consent', 'goal', 'review_cache', 'profile_look', 'session', 'account'];
+  const tables = ['attempt', 'task1_attempt', 'vocab_custom', 'vocab_progress', 'drill_attempt', 'ai_usage', 'ai_ticket', 'ai_error', 'consent', 'goal', 'review_cache', 'profile_look', 'device_seen', 'session', 'account'];
   const stmts = [];
   for (const t of tables) {
     stmts.push(d.prepare(`delete from "${t}" where "userId" = ?`).bind(userId));

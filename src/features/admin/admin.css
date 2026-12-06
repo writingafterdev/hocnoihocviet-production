@@ -93,3 +93,4 @@
 .ak-heat-l[data-on='true'], .ak-heat-c[data-on='true'] { color: #171717; font-weight: 600; }
 .ak-heat-tip { margin-top: 8px; font-size: 13px; color: #525252; }
 .ak-heat-tip b { color: #171717; font-variant-numeric: tabular-nums; }
+.adm-dev-accts { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; font-weight: 400; }
