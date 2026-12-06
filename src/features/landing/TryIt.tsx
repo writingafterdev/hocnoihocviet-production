@@ -9,7 +9,6 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
  * ③ Chép mẫu: type the English sentence over masked word chips.
  */
 
-const WORDMARK = '/assets/brand/wordmark.svg';
 const CONFETTI = '/illustrations/lettering-new-with-confetti-and-stars.svg';
 const TABS = [['idea', 'Phát triển ý'], ['loop', 'Luyện viết'], ['copy', 'Chép mẫu']] as const;
 type Tab = (typeof TABS)[number][0];
@@ -56,21 +55,27 @@ export function TryIt() {
   const at = TABS.findIndex((t) => t[0] === tab);
   const fill = (i: number) => (pin ? Math.min(1, Math.max(0, prog - i)) : i <= at ? 1 : 0) * 100 + '%';
   return (
-    <section ref={ref} className="ld-sec ld-try ld-try-pin" id="try">
-      <div className="ld-wrap ld-try-stick" style={{ alignItems: 'center' }}>
-        <h2 className="ld-h2" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16, flexWrap: 'wrap' }}>
-          <img src={WORDMARK} alt="Học Nói Học Viết" style={{ height: 64, width: 'auto', display: 'block' }} /><span>có gìiii?</span>
-        </h2>
-        <div role="tablist" aria-label="Tính năng" className="ld-steps">
-          {TABS.map(([k, label], i) => (
-            <button key={k} role="tab" type="button" className="ld-step" aria-selected={tab === k} style={{ ['--fill' as string]: fill(i) } as CSSProperties} onClick={() => pick(i)}>{label}</button>
-          ))}
-        </div>
-        <div className="ld-frame">
-          <div className="ld-frame-in">
-            {tab === 'idea' && <Idea />}
-            {tab === 'loop' && <Loop />}
-            {tab === 'copy' && <Copy />}
+    <section ref={ref} className="ld-try-pin" id="try">
+      <div className="ld-try-stick">
+        {/* The tray: a soft gradient with the app's illustrations peeking out behind the window. */}
+        <div className="ld-tray">
+          <div className="ld-tiles" aria-hidden="true">
+            <img className="ld-tile" src="/illustrations/man-coming-up-with-innovative-idea.svg" alt="" style={{ ['--d' as string]: '7.5s', left: 6, bottom: 18, width: 132 } as CSSProperties} />
+            <img className="ld-tile" src="/illustrations/people-flying-on-a-rocket-and-reaching-stars.svg" alt="" style={{ ['--d' as string]: '8.2s', right: 4, top: 10, width: 120 } as CSSProperties} />
+          </div>
+          <div role="tablist" aria-label="Tính năng" className="ld-steps">
+            {TABS.map(([k, label], i) => (
+              <button key={k} role="tab" type="button" className="ld-step" aria-selected={tab === k} style={{ ['--fill' as string]: fill(i) } as CSSProperties} onClick={() => pick(i)}>{label}</button>
+            ))}
+          </div>
+          <div className="ld-bezel">
+            <div className="ld-frame">
+              <div className="ld-frame-in">
+                {tab === 'idea' && <Idea />}
+                {tab === 'loop' && <Loop />}
+                {tab === 'copy' && <Copy />}
+              </div>
+            </div>
           </div>
         </div>
       </div>

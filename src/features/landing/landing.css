@@ -20,35 +20,40 @@
 .ld-cta { display: inline-flex; align-items: center; gap: 8px; border-radius: 10px; font-weight: 600; color: #fff; }
 
 /* ── Nav + hero ── */
-.ld-hero { padding: 20px 32px 40px; position: relative; }
 .ld-nav { position: sticky; top: 16px; z-index: 20; width: calc(100% - 64px); max-width: 1200px; margin: 16px auto 0; height: 64px; box-sizing: border-box; padding: 0 10px 0 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; background: rgba(255,255,255,.9); backdrop-filter: blur(8px); border: 1px solid rgba(0,0,0,.07); border-radius: 16px; box-shadow: 0 10px 30px -14px rgba(23,40,90,.25); }
 .ld-nav nav { display: flex; gap: 32px; font-size: 15px; font-weight: 500; }
 .ld-nav a { color: var(--ld-ink); }
-.ld-stage { position: relative; max-width: 1376px; margin: 20px auto 0; height: 760px; border: 1px solid var(--ld-line); border-radius: 28px; overflow: hidden; background: rgba(255,255,255,.55); }
-.ld-stage-bg { position: absolute; inset: 0; }
-.ld-tile { position: absolute; animation: ld-bob var(--d, 7s) ease-in-out infinite alternate; }
-.ld-tile > div { display: flex; align-items: center; justify-content: center; }
-@keyframes ld-bob { from { transform: translateY(-8px); } to { transform: translateY(10px); } }
-.ld-hero-in { position: relative; z-index: 2; max-width: 920px; margin: 0 auto; padding: 170px 24px 0; text-align: center; display: flex; flex-direction: column; align-items: center; }
-.ld-h1 { margin: 0; font-size: 66px; line-height: 1.08; letter-spacing: -0.035em; font-weight: 800; }
+/* Headline left, lead and buttons right, both resting on the same line. */
+.ld-head { max-width: 1320px; margin: 0 auto; box-sizing: border-box; padding: 64px 40px 40px; display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 40px; align-items: end; }
+.ld-h1 { margin: 0; font-size: 62px; line-height: 1.06; letter-spacing: -0.035em; font-weight: 800; }
 .ld-strike { position: relative; display: inline-block; color: #A3AAB8; }
 .ld-strike svg { position: absolute; left: -4%; top: 34%; width: 108%; height: 44px; overflow: visible; }
 .ld-kao { color: var(--ld-blue); font-weight: 600; letter-spacing: 0; white-space: nowrap; }
-.ld-lead { margin: 26px 0 0; max-width: 600px; font-size: 19px; line-height: 1.55; color: var(--ld-soft); }
+.ld-lead { margin: 0 0 24px; font-size: 18px; line-height: 1.55; color: var(--ld-soft); }
+.ld-hero-btns { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .ld-ghost { height: 48px; padding: 0 22px; display: inline-flex; align-items: center; border-radius: 10px; font-size: 16px; font-weight: 600; color: var(--ld-ink); background: #fff; border: 1px solid #DDE1E8; }
 
-/* ── Try ── */
-.ld-try { padding: 88px 32px 72px; }
-.ld-steps { margin-top: 32px; width: 100%; max-width: 600px; display: flex; gap: 8px; }
+/* ── Try: the demo tray right under the headline ── */
+.ld-tray { position: relative; box-sizing: border-box; height: 100%; border-radius: 24px; padding: 24px 64px 40px; display: flex; flex-direction: column; align-items: center; overflow: hidden;
+  background: radial-gradient(60% 80% at 0% 100%, #B9CDF3 0%, transparent 70%), radial-gradient(50% 70% at 100% 100%, #FBD6E3 0%, transparent 70%), radial-gradient(40% 50% at 100% 0%, #FFEFC2 0%, transparent 70%), #EEF3FC; }
+.ld-tiles { position: absolute; inset: 0; pointer-events: none; }
+.ld-tile { position: absolute; animation: ld-bob var(--d, 7s) ease-in-out infinite alternate; }
+@keyframes ld-bob { from { transform: translateY(-8px); } to { transform: translateY(10px); } }
+.ld-steps { position: relative; width: 100%; max-width: 600px; display: flex; gap: 8px; }
 /* Each step's thin bar fills (--fill, 0–100%) as the pinned section is scrolled through. */
-.ld-step { --fill: 0%; flex: 1; min-width: 0; height: 34px; padding: 0 0 10px; border: none; font-size: 15px; font-weight: 600; text-align: left; background: linear-gradient(var(--ld-blue), var(--ld-blue)) left bottom / var(--fill) 3px no-repeat, linear-gradient(#E2E6ED, #E2E6ED) left bottom / 100% 3px no-repeat; color: #8A909C; }
-/* Pinned: the section is three screens tall and its content sticks, so scrolling walks through the three demos before the page moves on. */
-.ld-try-pin { height: 300vh; padding: 0 32px; }
-.ld-try-stick { position: sticky; top: 0; height: 100vh; box-sizing: border-box; padding: 32px 0 24px; display: flex; flex-direction: column; justify-content: center; }
-.ld-try-pin .ld-frame-in { height: min(640px, calc(100vh - 220px)); }
+.ld-step { --fill: 0%; flex: 1; min-width: 0; height: 34px; padding: 0 0 10px; border: none; font-size: 15px; font-weight: 600; text-align: left; background: linear-gradient(var(--ld-blue), var(--ld-blue)) left bottom / var(--fill) 3px no-repeat, linear-gradient(rgba(47,98,196,.18), rgba(47,98,196,.18)) left bottom / 100% 3px no-repeat; color: #6E7686; }
 .ld-step[aria-selected='true'] { color: var(--ld-ink); }
-.ld-frame { width: 100%; margin-top: 24px; border-radius: 16px; border: 1px solid #E5E7EB; background: #fff; box-shadow: 0 40px 80px -48px rgba(23,40,90,.45); overflow: hidden; }
+/* The window: a frosted bezel around the white app frame. */
+.ld-bezel { position: relative; width: 100%; max-width: 1200px; margin-top: 20px; padding: 8px; box-sizing: border-box; border-radius: 22px; background: rgba(255,255,255,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.9), 0 2px 6px rgba(18,40,110,.05), 0 44px 80px -36px rgba(18,40,110,.34); }
+.ld-frame { width: 100%; border-radius: 15px; background: #fff; box-shadow: 0 0 0 1px rgba(10,15,28,.08); overflow: hidden; }
 .ld-frame-in { padding: 20px 28px 24px; height: 640px; box-sizing: border-box; display: flex; flex-direction: column; }
+/* Pinned: the section is three screens tall plus the stretch it rises from under the headline; its tray sticks just
+   under the nav, so scrolling walks through the three demos before the page moves on. */
+.ld-try-pin { height: 300vh; padding: 0 20px; margin-top: -72px; }
+/* The stick's top padding (room for the nav) overlaps the headline at rest, so only the tray takes clicks. */
+.ld-try-stick { position: sticky; top: 0; height: 100vh; box-sizing: border-box; padding: 92px 0 20px; pointer-events: none; }
+.ld-try-stick > * { pointer-events: auto; }
+.ld-try-pin .ld-frame-in { height: min(640px, calc(100vh - 92px - 20px - 64px - 54px - 16px)); }
 .ld-card { border-radius: 12px; border: 1px solid rgba(0,0,0,.1); background: #fff; }
 .ld-cap { font-size: 12px; font-weight: 500; color: #737373; }
 .ld-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; border-radius: 10px; background: #fff; color: #404040; border: 1px solid #ebebeb; box-shadow: 0 1px 2px rgba(0,0,0,.06); font-size: 14px; font-weight: 500; padding: 0 12px; white-space: nowrap; }
@@ -103,20 +108,20 @@
 
 /* ── Phones and small tablets ── */
 @media (max-width: 1000px) {
-  .ld-tiles, .ld-nav nav, .ld-hint-note { display: none !important; }
-  .ld-hero { padding: 12px 16px 24px; }
+  .ld-nav nav { display: none !important; }
   .ld-nav { width: calc(100% - 32px); margin-top: 12px; top: 12px; }
-  .ld-stage { height: auto; padding-bottom: 72px; }
-  .ld-hero-in { padding-top: 96px; }
+  .ld-head { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 48px 16px 28px; }
   .ld-h1 { font-size: 42px; }
-  .ld-lead { font-size: 17px; }
-  .ld-hero-btns { flex-direction: column; align-items: stretch !important; }
+  .ld-lead { font-size: 17px; margin-bottom: 18px; }
+  .ld-hero-btns { flex-direction: column; align-items: stretch; }
   .ld-hero-btns .pro-fill > a { flex: 1; justify-content: center; }
   .ld-ghost { height: auto; min-height: 48px; padding: 10px 18px; justify-content: center; text-align: center; }
   .ld-h2 { font-size: 36px; }
-  .ld-try, .ld-bento-sec, .ld-soon-sec { padding: 64px 16px 48px; }
-  .ld-try-pin { height: auto; }
+  .ld-bento-sec, .ld-soon-sec { padding: 64px 16px 48px; }
+  .ld-try-pin { height: auto; padding: 0 12px; margin-top: 0; }
   .ld-try-stick { position: static; height: auto; padding: 0; }
+  .ld-tray { height: auto; padding: 18px 12px 20px; }
+  .ld-tiles { display: none; }
   .ld-try-pin .ld-frame-in { height: 640px; }
   .ld-frame { overflow-x: auto; }
   .ld-frame-in { min-width: 1100px; }

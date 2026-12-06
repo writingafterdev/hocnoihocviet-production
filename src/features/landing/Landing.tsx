@@ -30,7 +30,6 @@ function StartButton({ size }: { size: 'nav' | 'hero' | 'end' }) {
 }
 
 function Hero() {
-  const tile = (bg: string, border: string, rot: number, size: number, radius: number, shadow: string): CSSProperties => ({ width: size, height: size, borderRadius: radius, background: bg, border: '1px solid ' + border, transform: `rotate(${rot}deg)`, boxShadow: shadow });
   return (
     <>
       {/* A direct child of <main>, so the bar stays pinned all the way down the page (inside the hero it left with it). */}
@@ -45,33 +44,21 @@ function Hero() {
         </div>
       </header>
 
-      <div className="ld-hero">
-      <section className="ld-stage">
-        <div className="ld-stage-bg" aria-hidden="true" />
-        <div className="ld-tiles" aria-hidden="true">
-          <div className="ld-tile" style={{ ['--d' as string]: '7.5s', left: 74, top: 295 } as CSSProperties}><div style={tile('#FFF7E1', '#FBE7AE', -8, 160, 26, '0 24px 40px -24px rgba(120,90,10,.45)')}><img src={ILL.idea} alt="" style={{ width: 136 }} /></div></div>
-          <div className="ld-tile" style={{ ['--d' as string]: '6.8s', right: 78, top: 68 } as CSSProperties}><div style={tile('#EEF3FC', '#D3E0F5', 8, 150, 26, '0 24px 40px -24px rgba(47,98,196,.45)')}><img src={ILL.typing} alt="" style={{ width: 126 }} /></div></div>
-          <div className="ld-tile" style={{ ['--d' as string]: '8.2s', right: 147, top: 530 } as CSSProperties}><div style={tile('#FFF0F5', '#FBD6E3', -10, 136, 24, '0 24px 40px -24px rgba(180,60,100,.4)')}><img src={ILL.rocket} alt="" style={{ width: 114 }} /></div></div>
-        </div>
-
-        <div className="ld-hero-in">
-          <h1 className="ld-h1">
-            <span>Band cao đâu cần</span>{' '}
-            <span className="ld-strike">văn mẫu<svg viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M5 24C58 13 112 30 176 19s144-13 219-4" fill="none" stroke="#2F62C4" strokeWidth="7" strokeLinecap="round" /><path d="M34 33c80-9 190-2 338-7" fill="none" stroke="#2F62C4" strokeWidth="5" strokeLinecap="round" /></svg></span>
-            <span>.</span><br />
-            <span>Be original <span className="ld-kao">(｡•̀ᴗ-)✧</span></span>
-          </h1>
+      {/* The headline on the left, the lead and the buttons on the right; the demo tray follows straight after (TryIt). */}
+      <div className="ld-head">
+        <h1 className="ld-h1">
+          <span>Band cao đâu cần</span>{' '}
+          <span className="ld-strike">văn mẫu<svg viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M5 24C58 13 112 30 176 19s144-13 219-4" fill="none" stroke="#2F62C4" strokeWidth="7" strokeLinecap="round" /><path d="M34 33c80-9 190-2 338-7" fill="none" stroke="#2F62C4" strokeWidth="5" strokeLinecap="round" /></svg></span>
+          <span>.</span><br />
+          <span>Be original <span className="ld-kao">(｡•̀ᴗ-)✧</span></span>
+        </h1>
+        <div className="ld-head-side">
           <p className="ld-lead">Tự lập luận, tự viết, tự tự tự làm mọi thứ.....với sự hỗ trợ của chúng mình hi</p>
-          <div className="ld-hero-btns" style={{ position: 'relative', marginTop: 36, display: 'flex', gap: 12, alignItems: 'center' }}>
+          <div className="ld-hero-btns">
             <StartButton size="hero" />
-            <Link href="/home" className="ld-ghost">Nhìn qua chút thôi... (không cần tài khoản)</Link>
-            <div className="ld-hint-note" aria-hidden="true" style={{ position: 'absolute', left: -210, top: 34, display: 'flex', alignItems: 'flex-start', gap: 4 }}>
-              <span className="ld-hand" style={{ fontSize: 25, transform: 'rotate(-6deg)', whiteSpace: 'nowrap', marginTop: 18 }}>viết thử ngay bên dưới</span>
-              <svg width="60" height="40" viewBox="0 0 60 40" fill="none" stroke="#2F62C4" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 32C20 30 38 22 52 8" /><path d="M40 8h12v12" /></svg>
-            </div>
+            <Link href="/home" className="ld-ghost">Nhìn qua chút thôi...</Link>
           </div>
         </div>
-      </section>
       </div>
     </>
   );
