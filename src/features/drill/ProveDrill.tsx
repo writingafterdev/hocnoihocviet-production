@@ -7,7 +7,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { sfx } from '@/lib/sfx';
 import { WorkspaceHeader } from '@/components/shell/BrandHeader';
 import { chainsOfMacro, drillPrompt, findDrillStatement } from '@/content/drill';
-import { findMacro, type MacroChain } from '@/content/macros';
+import { chartOf, findGroup, firstGroupOfChart } from '@/content/macros';
 import { sentenceParts, plainSentence, STATEMENTS, type Statement } from '@/content/statements';
 import { toast } from '@/components/ui/toast';
 import { CL } from '../task2/chainlab/constants';
@@ -27,7 +27,7 @@ import { ENDS } from '../task2/coach/ends';
 import { Sentence, sentenceStyle } from './Sentence';
 import { useDrillSave } from './useDrillSave';
 import { useDrillSounds } from './useDrillSounds';
-import { HersChain, MacroChip, RunDone, RunProgress } from './MacroRun';
+import { MacroChip, RunDone, RunProgress } from './MacroRun';
 
 const shuffle = <T,>(xs: T[]) => { const a = [...xs]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -72,7 +72,6 @@ export function ProveDrill() {
   // The deck is shuffled when a kind is picked (in the browser only), so server and client renders agree.
   const s = deck && deck.length ? deck[i % deck.length] : null;
   const prompt = s ? drillPrompt(s.promptId) : null;
-  const hers = s && 'hers' in s ? (s as MacroChain).hers : null;
   const coach = useCoach(s?.promptId || '', { kind: s?.kind || 'impact', tone: s?.tone || null, start: s?.start || '', end: s?.end || '', steps, sentence: s ? plainSentence(s.sentence) : '', stakeholder: s?.stakeholder });
   const rolling = !!reel;
   /** Per-step help: vocabulary when asked, then a rewording panel and the next question after each Enter. */
@@ -180,8 +179,7 @@ export function ProveDrill() {
   /** The check's notes, in the right panel like an essay's comments, kept on the steps the check read (fixed ones crossed off). */
   const liveNotes = coach.result ? place(steps, coach.result.notes, checkedSteps(coach.result.snap)) : [];
   // The right column after a check: the notes, and in a macro run her chain under them (shown even with no notes).
-  const showHers = checked && !!hers && !rolling;
-  const showNotes = (liveNotes.length > 0 || showHers) && !rolling && !!s;
+  const showNotes = liveNotes.length > 0 && !rolling && !!s;
   const onReviewed = useDrillSave({ s, landed, coach, clean, steps, markDone: (id) => setDone((d) => new Set(d).add(id)) });
   // "Làm lại câu này" from Mạch ý đã chứng minh: /prove?s=<id> opens that statement straight away. Read through the
   // router (not location.search, which still holds the previous address while a client navigation's effects run).
@@ -199,12 +197,14 @@ export function ProveDrill() {
   }, [wanted]); // eslint-disable-line react-hooks/exhaustive-deps
   // "Luyện A1" on the Input page: /prove?m=A1 starts that macro's run.
   useEffect(() => {
-    if (!wantedMacro || !findMacro(wantedMacro) || opened.current === 'm:' + wantedMacro) return;
+    const first = wantedMacro ? firstGroupOfChart(wantedMacro) : null;
+    if (!first || opened.current === 'm:' + wantedMacro) return;
     opened.current = 'm:' + wantedMacro;
-    startRun(wantedMacro);
+    startRun(first.code);
     router.replace('/prove', { scroll: false });
   }, [wantedMacro]); // eslint-disable-line react-hooks/exhaustive-deps
-  const runMacro = run ? findMacro(run) : null;
+  const runMacro = run ? findGroup(run) : null;
+  const runChart = run ? chartOf(run) : null;
   const chip = s ? kindChip(s) : null;
 
   return (
@@ -212,7 +212,7 @@ export function ProveDrill() {
       <WorkspaceHeader />
       <div style={{ flex: 1, minHeight: 0, width: '100%', maxWidth: 1560, margin: '0 auto', padding: '24px 32px 24px', display: 'flex', flexDirection: 'column' }}>
         {!deck ? <StatementLibrary view={view} setView={setView} done={done} onOpen={open} onRandom={choose} onMacro={startRun} />
-          : finished && run ? <RunDone code={run} total={deck.length} onNext={startRun} onReread={() => router.push('/tai-lieu/' + run)} onLibrary={backToPick} />
+          : finished && run ? <RunDone code={run} total={deck.length} onNext={startRun} onReread={runChart ? () => router.push('/tai-lieu/' + runChart.code) : undefined} onLibrary={backToPick} />
           : para && s && prompt ? <DrillParagraph key={s.id + para} s={s} prompt={prompt} steps={steps} guided={para === 'guided'} onReviewed={onReviewed} onBack={() => setPara(null)} onNext={() => { nextAfter.current = true; setPara(null); }}
           saved={drafts.current.get([s.id, para, ...steps.map((x) => x.trim()).filter(Boolean)].join('|'))}
           onSave={(d) => drafts.current.set([s.id, para, ...steps.map((x) => x.trim()).filter(Boolean)].join('|'), d)} /> : <>
@@ -297,7 +297,6 @@ export function ProveDrill() {
                       const key = noteKey(n), done = (coach.result?.fixed || []).includes(key);
                       return <NoteCard key={key} note={n} k={k} on={active === k} faded={false} onPick={() => setActive(active === k ? null : k)} delay={noteDelay(k)} done={done} busy={coach.noteBusy.includes(key)} miss={coach.noteMiss[key]} />;
                     })}
-                    {showHers && <HersChain boxes={hers!} />}
                   </div>
                 )}
               </SidePanel>

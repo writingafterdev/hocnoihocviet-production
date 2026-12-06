@@ -1,9 +1,9 @@
 'use client';
 
-import { findMacro, nextMacro, SECTION_COLOR, type Box, type Macro } from '@/content/macros';
+import { findGroup, nextGroup, SECTION_COLOR, type Macro } from '@/content/macros';
 import { ProBeam } from '@/components/ui/pro-beam';
 import { CL } from '../task2/chainlab/constants';
-import { ClIcon, ClLabel, toolbarBtn } from '../task2/chainlab/ui/primitives';
+import { ClIcon, toolbarBtn } from '../task2/chainlab/ui/primitives';
 import { primaryBtn } from '../task2/coach/ui';
 
 /** A macro's code in its section's colours (A tomato, B blue, C green). */
@@ -24,26 +24,9 @@ export function RunProgress({ at, total }: { at: number; total: number }) {
   );
 }
 
-/** "Mạch của missbacxiu": her chain as she drew it (English only), box by box, under the notes after Kiểm tra to compare with the student's. */
-export function HersChain({ boxes }: { boxes: Box[] }) {
-  return (
-    <section className="co-rise" style={{ flexShrink: 0, marginTop: 6, borderRadius: 12, background: '#F7F9FD', border: '1px solid #DCE7F7', padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-      <ClLabel>Mạch của missbacxiu</ClLabel>
-      <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column' }}>
-        {boxes.map(([en], k) => (
-          <li key={k} style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-            {k > 0 && <span aria-hidden="true" style={{ margin: '3px 0 3px 7px', color: '#77A1DD', fontSize: 12, lineHeight: 1 }}>↓</span>}
-            <span style={{ fontFamily: CL.sans, fontSize: 14, fontWeight: 500, lineHeight: 1.45, color: CL.ink }}>{en}</span>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
 /** After the last chain of a macro: congratulations, the next macro, and a way back to her chart. */
-export function RunDone({ code, total, onNext, onReread, onLibrary }: { code: string; total: number; onNext: (code: string) => void; onReread: () => void; onLibrary: () => void }) {
-  const m = findMacro(code), next = nextMacro(code);
+export function RunDone({ code, total, onNext, onReread, onLibrary }: { code: string; total: number; onNext: (code: string) => void; onReread?: () => void; onLibrary: () => void }) {
+  const m = findGroup(code), next = nextGroup(code);
   if (!m) return null;
   return (
     <div className="co-rise" style={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', justifyContent: 'center', padding: '32px 16px' }}>
@@ -62,7 +45,7 @@ export function RunDone({ code, total, onNext, onReread, onLibrary }: { code: st
           </button>
         )}
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
-          <button type="button" className="cl-btn" onClick={onReread} style={toolbarBtn(false)}>Đọc lại {m.code}</button>
+          {onReread && <button type="button" className="cl-btn" onClick={onReread} style={toolbarBtn(false)}>Đọc lại {m.code}</button>}
           {next
             ? <ProBeam><button type="button" className="cl-btn cl-primary" onClick={() => onNext(next.code)} style={primaryBtn}>Cùng học chain tiếp theo nào<ClIcon name="right" size={13} /></button></ProBeam>
             : <button type="button" className="cl-btn cl-primary" onClick={onLibrary} style={primaryBtn}>Về thư viện</button>}

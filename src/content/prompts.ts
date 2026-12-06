@@ -10,6 +10,7 @@
  * Move this into D1 once prompts are edited from an admin page.
  */
 import type { PromptSpec, Question, Shape } from '@/features/task2/chainlab/types';
+import { BANK } from './bank';
 
 export type Task = 'task1' | 'task2';
 
@@ -614,7 +615,11 @@ const ENTRIES: Entry[] = [
   { id: 'young-offenders-adults', source: BOOK, category: 'Agree or Disagree', topic: 'Government & Criminal Justice', text: 'Young people who commit crimes should be treated the same way as adults. To what extent do you agree or disagree with this statement?', questions: ag('To what extent do you agree or disagree with this statement?'), reqs: ['Xét chữ "the same way": có phải người trẻ phạm tội nào cũng nên bị xử như người lớn.', 'Phân biệt nhóm phạm tội lần đầu với nhóm phạm tội bạo lực nghiêm trọng.'], driver: 'Treating young offenders the same way as adults', stakeholders: ['Người trẻ phạm tội', 'Nạn nhân', 'Gia đình', 'Hệ thống tư pháp', 'Xã hội'] },
 ];
 
-export const PROMPTS: Prompt[] = ENTRIES.map((e) => ({ ...e, task: 'task2' as const }));
+/** The question bank from the "hnhv | questions" sheet (bank.ts), after the hand-made entries. */
+const BANK_SOURCE = 'hocnoihocviet · bộ đề';
+const BANK_ENTRIES: Entry[] = BANK.map((b) => ({ ...b, source: BANK_SOURCE, reqs: b.category === 'Discussion' ? DISCUSS_REQS : [], stakeholders: [] }));
+
+export const PROMPTS: Prompt[] = [...ENTRIES, ...BANK_ENTRIES].map((e) => ({ ...e, task: 'task2' as const }));
 
 const BY_ID = new Map(PROMPTS.map((p) => [p.id, p]));
 export const findPrompt = (id: string): Prompt | null => BY_ID.get(id) || null;

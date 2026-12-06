@@ -2,7 +2,7 @@
 
 import { Checkbox } from '@/components/base/checkbox/checkbox';
 import { Pagination } from '@/components/base/pagination/pagination';
-import { chainsOfMacro, MACROS, SECTION_LABEL, type Macro, type Section } from '@/content/macros';
+import { chainsOfMacro, MACRO_GROUPS, SECTION_LABEL, type MacroGroup, type Section } from '@/content/macros';
 import { findPrompt, TOPIC_ILLUSTRATION, TOPICS_TASK2, type Topic } from '@/content/prompts';
 import { sentenceParts, STATEMENTS, type Statement, type StatementKind } from '@/content/statements';
 import { Filter } from '../library/PromptLibrary';
@@ -83,11 +83,11 @@ export function StatementLibrary({ view, setView, done, onOpen, onRandom, onMacr
   const { src, topics, status, page } = view;
   const setPage = (n: number) => setView({ ...view, page: n });
   const toggle = (key: 'topics' | 'status', v: string) => { const arr = view[key]; setView({ ...view, [key]: arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v], page: 0 }); };
-  const doneOf = (m: Macro) => chainsOfMacro(m.code).filter((c) => done.has(c.id)).length;
+  const doneOf = (m: MacroGroup) => chainsOfMacro(m.code).filter((c) => done.has(c.id)).length;
   // Her macros have no topic of the app's, so picking a topic shows only the app's statements.
-  const macros = topics.length ? [] : MACROS.filter((m) => (!src.length || src.includes(m.section)) && (!status.length || status.includes(doneOf(m) === chainsOfMacro(m.code).length ? 'done' : 'todo')));
+  const macros = topics.length ? [] : MACRO_GROUPS.filter((m) => (!src.length || src.includes(m.section)) && (!status.length || status.includes(doneOf(m) === chainsOfMacro(m.code).length ? 'done' : 'todo')));
   const statements = src.length ? [] : STATEMENTS.filter((s) => (!topics.length || topics.includes(topicOf(s) || '')) && (!status.length || status.includes(done.has(s.id) ? 'done' : 'todo')));
-  const items: ({ m: Macro } | { s: Statement })[] = [...macros.map((m) => ({ m })), ...statements.map((s) => ({ s }))];
+  const items: ({ m: MacroGroup } | { s: Statement })[] = [...macros.map((m) => ({ m })), ...statements.map((s) => ({ s }))];
   /** "Câu ngẫu nhiên" draws from the statements and every chain of the macros listed. */
   const pool: Statement[] = [...macros.flatMap((m) => chainsOfMacro(m.code)), ...statements];
   const filtered = statements;
@@ -154,7 +154,7 @@ export function StatementLibrary({ view, setView, done, onOpen, onRandom, onMacr
 }
 
 /** One of missbacxiu's macros: its code, how many chains, its title, and how many of them the student has done. */
-function MacroRow({ m, done, onOpen }: { m: Macro; done: number; onOpen: () => void }) {
+function MacroRow({ m, done, onOpen }: { m: MacroGroup; done: number; onOpen: () => void }) {
   const total = chainsOfMacro(m.code).length;
   return (
     <button type="button" onClick={onOpen} className="pl-card" style={{ display: 'flex', alignItems: 'center', gap: 14, padding: 10, width: '100%', textAlign: 'left', font: 'inherit', color: '#171717', cursor: 'pointer', border: 'none', borderRadius: 12, background: '#fff', boxShadow: '0 0 0 1px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.05)' }}>
@@ -166,7 +166,7 @@ function MacroRow({ m, done, onOpen }: { m: Macro; done: number; onOpen: () => v
           <MacroChip m={m} size={11.5} />
           <span style={{ borderRadius: 4, background: '#F5F5F5', padding: '2px 7px', fontSize: 11.5, fontWeight: 600, color: '#525252' }}>{total} mạch</span>
         </div>
-        <p style={{ fontFamily: 'var(--font-sans)', fontSize: 14, fontWeight: 500, lineHeight: 1.5, margin: 0 }}>{m.title}{m.sub && <span style={{ color: '#737373' }}> · {m.sub}</span>}</p>
+        <p style={{ fontFamily: 'var(--font-sans)', fontSize: 14, fontWeight: 500, lineHeight: 1.5, margin: 0 }}>{m.title}</p>
       </div>
       {done >= total
         ? <span aria-label="Đã làm" style={{ flexShrink: 0, width: 24, marginRight: 8, textAlign: 'center', fontSize: 15, fontWeight: 700, color: '#2D6E1E' }}>✓</span>

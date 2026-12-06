@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
 import { ProBeam } from '@/components/ui/pro-beam';
-import { chainsOfMacro, MACROS, SECTION_COLOR, SECTION_LABEL, type Box, type Branch, type LeadItem, type Macro, type MacroMap, type Tone } from '@/content/macros';
+import { chainsOfChart, MACROS, SECTION_COLOR, SECTION_LABEL, type Box, type Branch, type LeadItem, type Macro, type MacroMap, type Tone } from '@/content/macros';
 
 /**
  * One of missbacxiu's macros, one per page: its code and title, each map on a panel tinted by what it shows (green for
@@ -221,7 +221,7 @@ const Chevron = ({ color = 'currentColor', back }: { color?: string; back?: bool
 export function MacroChart({ m }: { m: Macro }) {
   const k = MACROS.findIndex((x) => x.code === m.code);
   const prev = MACROS[k - 1], next = MACROS[k + 1];
-  const n = chainsOfMacro(m.code).length;
+  const n = chainsOfChart(m.code).length;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' }}>
