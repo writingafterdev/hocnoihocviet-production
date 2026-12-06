@@ -1,17 +1,38 @@
 /** Client side of the AI routes (/api/ai/*). */
 import { SignedOutError } from '../../attempts/store';
 import { guest, guestBlocked } from '../../guest/guest';
+import { markOut } from '../../pro/allowance';
+import { isCardKind, LIMIT_LINE } from '../../pro/LimitCard';
 
 export type AiErrorCode = 'not_configured' | 'limit' | 'refused' | 'bad_output' | 'upstream' | 'network' | 'invalid' | 'timeout' | 'guest';
 
 export class AiRequestError extends Error {
-  constructor(public code: AiErrorCode) { super(code); }
+  /** `kind`: for "limit", which allowance ran out (chain, essay, translate…). */
+  constructor(public code: AiErrorCode, public kind?: string) { super(code); }
+}
+
+/** Builds the error for a failed response, and marks a used-up allowance so its card shows. */
+function failed(data: { error?: string; detail?: string } | null) {
+  const code = ((data && data.error) || 'upstream') as AiErrorCode;
+  const kind = code === 'limit' ? data?.detail : undefined;
+  if (kind) markOut(kind);
+  return new AiRequestError(code, kind);
+}
+
+/**
+ * What to show for a failed call. A used-up weekly or monthly allowance gives '' (its card shows instead, see
+ * LimitCard); a daily one gives its own line.
+ */
+export function aiErrorText(e: unknown): string {
+  if (!(e instanceof AiRequestError)) return AI_ERROR_TEXT.network;
+  if (e.code === 'limit' && e.kind) return isCardKind(e.kind) ? '' : LIMIT_LINE[e.kind as keyof typeof LIMIT_LINE] || AI_ERROR_TEXT.limit;
+  return AI_ERROR_TEXT[e.code];
 }
 
 /** What to tell the student when a call fails. */
 export const AI_ERROR_TEXT: Record<AiErrorCode, string> = {
   not_configured: 'Phần chấm bằng AI chưa được bật.',
-  limit: 'Bạn đã dùng hết lượt miễn phí cho phần này. Bật Pro ở trang Bảng giá (đang miễn phí) để dùng không giới hạn.',
+  limit: 'Phần này bạn dùng hết lượt rồi nè, lên Pro thì dùng thả ga luôn.',
   refused: 'AI không xử lý được nội dung này. Thử sửa lại rồi gửi lại.',
   bad_output: 'AI trả về kết quả lỗi. Thử lại sau ít phút.',
   upstream: 'Máy chủ AI đang bận. Thử lại sau ít phút.',
@@ -38,7 +59,7 @@ export async function postAi<T>(path: string, body: unknown): Promise<T> {
   }
   if (res.status === 401) throw new SignedOutError();
   const data = await res.json().catch(() => null);
-  if (!res.ok) throw new AiRequestError((data && data.error) || 'upstream');
+  if (!res.ok) throw failed(data);
   return data as T;
 }
 
@@ -61,7 +82,7 @@ export async function postAiStream(path: string, body: unknown): Promise<{ text:
     if (res.status === 401) throw new SignedOutError();
     if (!res.ok || !res.body) {
       const data = await res.json().catch(() => null);
-      throw new AiRequestError((data && data.error) || 'upstream');
+      throw failed(data);
     }
     const reader = res.body.getReader();
     const dec = new TextDecoder();

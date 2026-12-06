@@ -9,7 +9,7 @@ import { Checkbox } from '@/components/base/checkbox/checkbox';
 import { GW_VOCAB_PALETTE, type GuidedSample } from '../task2/guided/data';
 import { GuidedWriting } from '../task2/guided/GuidedWriting';
 import { GuidedBone } from '../task2/guided/GuidedBone';
-import { AI_ERROR_TEXT, AiRequestError, postAi } from '../shared/ai/request';
+import { aiErrorText, AiRequestError, postAi } from '../shared/ai/request';
 import { SignedOutError } from '../attempts/store';
 import { topicsFor } from '@/lib/vocab-topics';
 import { vocabHref, type VocabSkillId } from './nav';
@@ -406,7 +406,7 @@ export function VocabBuilder({ skillId, topicId }: { skillId: VocabSkillId | nul
       if (!fail(e)) {
         const used = fallback(afterId, phrases, groups, at);
         if (!used && e instanceof AiRequestError && e.code === 'not_configured') setNote('Chủ đề này chưa có đoạn mẫu.');
-        else if (!(e instanceof AiRequestError && e.code === 'not_configured')) setNote(used ? 'Chưa tạo được đoạn mới (' + (e instanceof AiRequestError ? AI_ERROR_TEXT[e.code] : AI_ERROR_TEXT.network) + '). Đang dùng đoạn có sẵn.' : e instanceof AiRequestError ? AI_ERROR_TEXT[e.code] : AI_ERROR_TEXT.network);
+        else if (!(e instanceof AiRequestError && e.code === 'not_configured')) setNote(used ? 'Chưa tạo được đoạn mới (' + (aiErrorText(e)) + '). Đang dùng đoạn có sẵn.' : aiErrorText(e));
       }
     }
     setMaking(false);

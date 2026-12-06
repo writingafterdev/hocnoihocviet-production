@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import type { ChainCheckOut, ChainIn, ChainNote } from '@/lib/ai/chain-coach';
 import { SignedOutError } from '../../attempts/store';
-import { AI_ERROR_TEXT, AiRequestError, postAi } from '../../shared/ai/request';
+import { aiErrorText, AiRequestError, postAi } from '../../shared/ai/request';
+import { refreshAllowance } from '../../pro/allowance';
 
 export type { ChainNote, ChainIn };
 
@@ -109,10 +110,6 @@ export function enterHits(n: PlacedNote, i: number, steps: string[], checked: st
   return n.step === i && !!checked && (steps[i] || '').trim() !== (checked[n.at - 1] || '').trim();
 }
 
-const errText = (e: unknown) => {
-  if (e instanceof SignedOutError) { location.href = '/login?next=' + encodeURIComponent(location.pathname); return ''; }
-  return e instanceof AiRequestError ? AI_ERROR_TEXT[e.code] : AI_ERROR_TEXT.network;
-};
 
 /**
  * "Bí? Gợi ý" and "Kiểm tra" for one chain. The check result keeps a snapshot of the chain it read, so the
@@ -125,6 +122,13 @@ export function useCoach(promptId: string, chain: ChainIn, initial?: CheckResult
   const [checking, setChecking] = useState(false);
   const [result, setResultState] = useState<CheckResult | null>(initial || null);
   const [error, setError] = useState('');
+  /** A used-up weekly allowance (chain: new mạch ý, hint: Gợi ý): its card shows in place of the error. */
+  const [locked, setLocked] = useState<'chain' | 'hint' | null>(null);
+  const errText = (e: unknown) => {
+    if (e instanceof SignedOutError) { location.href = '/login?next=' + encodeURIComponent(location.pathname); return ''; }
+    if (e instanceof AiRequestError && e.code === 'limit' && (e.kind === 'chain' || e.kind === 'hint')) setLocked(e.kind);
+    return aiErrorText(e);
+  };
   /** Notes being re-checked after Enter, and what is still missing on the ones that weren't fixed yet. */
   const [noteBusy, setNoteBusy] = useState<string[]>([]);
   const [noteMiss, setNoteMiss] = useState<Record<string, string>>({});
@@ -139,7 +143,7 @@ export function useCoach(promptId: string, chain: ChainIn, initial?: CheckResult
     setAsking(true); setError('');
     try {
       const h = await postAi<Hint>('chain-hint', { promptId, chain, asked });
-      setHint(h); setAsked((a) => [...a, h.q].slice(-6));
+      setHint(h); setAsked((a) => [...a, h.q].slice(-6)); refreshAllowance();
     } catch (e) { setError(errText(e)); }
     setAsking(false);
   };
@@ -158,6 +162,7 @@ export function useCoach(promptId: string, chain: ChainIn, initial?: CheckResult
       }
       const r = await postAi<ChainCheckOut>('chain-check', { promptId, chain, ...(prev ? { prev } : {}), ...(trusted.length ? { trusted } : {}) });
       setResult({ ...r, snap, placed: place(chain.steps, r.notes), fixed: [] });
+      if (!prev) refreshAllowance();
       setNoteMiss({});
       setHint(null);
     } catch (e) { setError(errText(e)); }
@@ -205,7 +210,7 @@ export function useCoach(promptId: string, chain: ChainIn, initial?: CheckResult
   /** Clears everything when the chain is replaced (next statement, another body paragraph). */
   const reset = () => { setHint(null); setAsked([]); setResult(null); setError(''); setNoteBusy([]); setNoteMiss({}); };
 
-  return { hint, asking, askHint, closeHint: () => setHint(null), checking, runCheck, result, fresh, filled, error, reset, allFixed, checkStep, noteBusy, noteMiss };
+  return { hint, asking, askHint, closeHint: () => setHint(null), checking, runCheck, result, fresh, filled, error, locked, reset, allFixed, checkStep, noteBusy, noteMiss };
 }
 
 export const NOTE_STYLE: Record<ChainNote['type'], { label: string; bg: string; fg: string }> = {

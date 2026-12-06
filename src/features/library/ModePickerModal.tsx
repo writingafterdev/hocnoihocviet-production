@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
+import { useLeft } from '../pro/allowance';
+import { LIMIT_CARD, ProLink, ringStyle } from '../pro/LimitCard';
 import { X } from 'lucide-react';
 import { ProBeam } from '@/components/ui/pro-beam';
 import type { Prompt } from '@/content/prompts';
@@ -59,12 +61,13 @@ const SketchGuided = (
 );
 
 /** `pro`: the card wears the Pro look (moving gradient with grain, white title, the sketch on its light tile); selected shows as an outline around it. */
-function ModeOption({ selected, onClick, title, sketch, pro }: { selected: boolean; onClick: () => void; title: string; sketch: ReactNode; pro?: boolean }) {
+function ModeOption({ selected, onClick, title, sketch, pro, note }: { selected: boolean; onClick: () => void; title: string; sketch: ReactNode; pro?: boolean; note?: ReactNode }) {
   const card = (
     <button type="button" role="radio" aria-checked={selected} onClick={onClick}
       style={{ cursor: 'pointer', textAlign: 'left', font: 'inherit', borderRadius: 10, border: 'none', boxShadow: selected ? '0 0 0 2px #171717' : '0 0 0 1px #E5E5E5', outline: pro && selected ? '2px solid #171717' : 'none', outlineOffset: 2, background: '#fff', padding: 16, display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0 }}>
       {sketch}
       <span style={{ fontFamily: 'var(--font-sans)', fontSize: 15, fontWeight: 600, color: '#171717' }}>{title}</span>
+      {note && <span style={{ marginTop: -8, fontFamily: 'var(--font-sans)', fontSize: 12.5, color: '#737373' }}>{note}</span>}
     </button>
   );
   return pro ? <ProBeam className="pro-block">{card}</ProBeam> : card;
@@ -82,12 +85,17 @@ const ago = (t: number) => {
 export function ModePickerModal({ prompt, onClose, onStart, onResume }: { prompt: Prompt; onClose: () => void; onStart: (mode: WritingMode) => void; onResume: (attempt: Attempt) => void }) {
   const [last, setLast] = useState<Attempt | null>(null);
   useEffect(() => { attemptStore.listForPrompt(prompt.id).then((list) => setLast(list.find((a) => !a.essay.review) || null)).catch(() => {}); }, [prompt.id]);
-  return <ModePickerDialog text={prompt.text} onClose={onClose} onStart={onStart} last={last ? { mode: modeOf(last), updatedAt: last.updatedAt, resume: () => onResume(last) } : null} />;
+  return <ModePickerDialog text={prompt.text} capGuided onClose={onClose} onStart={onStart} last={last ? { mode: modeOf(last), updatedAt: last.updatedAt, resume: () => onResume(last) } : null} />;
 }
 
 /** The popup itself, shared by Task 1 and Task 2: the prompt, the two modes (each with its sketch), start, and resume when there is an attempt in progress. */
-export function ModePickerDialog({ text, last, onClose, onStart, sketches }: { text: string; last: { mode: WritingMode; updatedAt: number; resume: () => void } | null; onClose: () => void; onStart: (mode: WritingMode) => void; sketches?: Partial<Record<WritingMode, ReactNode>> }) {
+export function ModePickerDialog({ text, last, onClose, onStart, sketches, capGuided }: { text: string; last: { mode: WritingMode; updatedAt: number; resume: () => void } | null; onClose: () => void; onStart: (mode: WritingMode) => void; sketches?: Partial<Record<WritingMode, ReactNode>>; capGuided?: boolean }) {
   const [mode, setMode] = useState<WritingMode>('free');
+  // Task 2's Viết có hướng dẫn is capped for free accounts (1 a month); Task 1's isn't.
+  const left = useLeft('guided');
+  const guidedLeft = capGuided ? left : null;
+  const guidedOut = guidedLeft === 0;
+  useEffect(() => { if (guidedOut) setMode('free'); }, [guidedOut]);
   const [starting, setStarting] = useState(false);
   const [closing, setClosing] = useState(false);
   // Closing plays the quicker scale-down before the modal unmounts.
@@ -108,7 +116,15 @@ export function ModePickerDialog({ text, last, onClose, onStart, sketches }: { t
         <p id="mode-title" style={{ fontFamily: 'var(--font-sans)', fontSize: 15, fontWeight: 600, color: '#171717', margin: '0 0 14px' }}>Chọn chế độ làm bài</p>
         <div role="radiogroup" aria-labelledby="mode-title" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14, marginBottom: 22 }}>
           <ModeOption selected={mode === 'free'} onClick={() => setMode('free')} title={MODE_LABEL.free} sketch={sketches?.free || SketchFree} />
-          <ModeOption selected={mode === 'guided'} onClick={() => setMode('guided')} title={MODE_LABEL.guided} sketch={sketches?.guided || SketchGuided} pro />
+          {guidedOut ? (
+            <div style={{ ...ringStyle, display: 'flex' }}>
+              <div style={{ flex: 1, background: '#fff', borderRadius: 10.5, padding: 16, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 8, fontFamily: 'var(--font-sans)' }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 600, color: '#171717' }}>{MODE_LABEL.guided}<span style={{ borderRadius: 6, padding: '2px 7px', fontSize: 10.5, fontWeight: 700, letterSpacing: '.04em', color: '#fff', background: 'linear-gradient(135deg,#2F62C4,#8B5CF6 55%,#FF5C33)' }}>PRO</span></span>
+                <span style={{ fontSize: 13, lineHeight: 1.5, color: '#525252', marginBottom: 4 }}>{LIMIT_CARD.guided.title}. {LIMIT_CARD.guided.text}</span>
+                <ProLink />
+              </div>
+            </div>
+          ) : <ModeOption selected={mode === 'guided'} onClick={() => setMode('guided')} title={MODE_LABEL.guided} sketch={sketches?.guided || SketchGuided} pro note={guidedLeft != null ? <>Tháng này bạn còn <b style={{ color: '#171717' }}>{guidedLeft}</b> bài nha</> : null} />}
         </div>
         <button type="button" className="cl-primary" disabled={starting} onClick={() => { setStarting(true); rememberMode(mode); onStart(mode); }} style={{ width: '100%', height: 46, borderRadius: 10, border: 'none', color: '#fff', fontFamily: 'var(--font-sans)', fontSize: 13, fontWeight: 600, cursor: 'pointer', opacity: starting ? 0.6 : 1 }}>{last ? 'Bắt đầu bài mới' : 'Bắt đầu làm bài'}</button>
         {last && (

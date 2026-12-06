@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Illustration } from '@/components/brand/Illustration';
 import { CL } from '../chainlab/constants';
 import { ClIcon, ClLabel } from '../chainlab/ui/primitives';
-import { AI_ERROR_TEXT, AiRequestError, postAi } from '../../shared/ai/request';
+import { aiErrorText, AiRequestError, postAi } from '../../shared/ai/request';
 import { Chip } from '@/components/base/badges/chip';
 import { ThinkingLoader } from '@/components/ui/thinking-loader';
 import type { BankPhrase } from './useCoach';
@@ -56,7 +56,7 @@ export function TranslatorChat({ ideas = [], onClose, skill = 'task2', vocab }: 
       const r = await postAi<{ translation: string; topic?: string }>('translate', { text: source, dir, skill });
       setMsgs((xs) => xs.map((x) => (x.id === id ? { ...x, translation: r.translation, topic: r.topic } : x)));
     } catch (e) {
-      const error = e instanceof AiRequestError ? (e.code === 'bad_output' ? 'Không dịch được đoạn này. Mục Dịch chỉ dịch qua lại Việt – Anh.' : AI_ERROR_TEXT[e.code]) : AI_ERROR_TEXT.network;
+      const error = e instanceof AiRequestError && e.code === 'bad_output' ? 'Không dịch được đoạn này. Mục Dịch chỉ dịch qua lại Việt – Anh.' : aiErrorText(e);
       setMsgs((xs) => xs.map((x) => (x.id === id ? { ...x, error } : x)));
     }
     setPending(false);
@@ -71,7 +71,7 @@ export function TranslatorChat({ ideas = [], onClose, skill = 'task2', vocab }: 
       const phrases = await vocab.ask();
       setMsgs((xs) => xs.map((x) => (x.id === id ? { ...x, bank: { key, phrases } } : x)));
     } catch (e) {
-      const error = e instanceof AiRequestError ? AI_ERROR_TEXT[e.code] : AI_ERROR_TEXT.network;
+      const error = aiErrorText(e);
       setMsgs((xs) => xs.map((x) => (x.id === id ? { ...x, bank: { key, error } } : x)));
     }
     setPending(false);

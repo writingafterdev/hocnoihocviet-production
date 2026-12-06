@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import type { T1Prompt } from '@/content/task1';
 import { SignedOutError, type EssayState } from '../attempts/store';
-import { AI_ERROR_TEXT, AiRequestError, postAi } from '../shared/ai/request';
+import { aiErrorText, AiRequestError, postAi } from '../shared/ai/request';
 import { CL } from '../task2/chainlab/constants';
 import { TranslatorChat } from '../task2/coach/TranslatorChat';
 import type { EssaySection } from '../task2/desk/scoring';
@@ -49,7 +49,7 @@ export function GuidedColumn({ prompt, request, sections, essay, setEssay }: { p
       setEssay((e) => (e.guided ? { ...e, guided: { ...e.guided, plan: r.sentences, at: 0 } } : e));
     } catch (e) {
       if (e instanceof SignedOutError) { location.href = '/login?next=' + encodeURIComponent(location.pathname); return; }
-      setError(e instanceof AiRequestError ? AI_ERROR_TEXT[e.code] : AI_ERROR_TEXT.network);
+      setError(aiErrorText(e));
     }
     setLoading(false);
   };

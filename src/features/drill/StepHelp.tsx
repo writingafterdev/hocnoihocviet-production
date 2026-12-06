@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { CL } from '../task2/chainlab/constants';
 import { miniBtn } from '../task2/coach/ChainEditor';
 import type { ChainIn } from '../task2/coach/useCoach';
-import { AI_ERROR_TEXT, AiRequestError, postAi } from '../shared/ai/request';
+import { aiErrorText, postAi } from '../shared/ai/request';
 import { findPrompt } from '@/content/prompts';
 import { ProBeam } from '@/components/ui/pro-beam';
 import { ThinkingLoader } from '@/components/ui/thinking-loader';
@@ -28,7 +28,7 @@ export function sameSentence(a: string, b: string) {
   return common / Math.max(x.length, y.length) >= 0.85;
 }
 
-const errText = (e: unknown) => (e instanceof AiRequestError ? AI_ERROR_TEXT[e.code] : AI_ERROR_TEXT.network);
+const errText = (e: unknown) => (aiErrorText(e));
 const card: React.CSSProperties = { borderRadius: 10, border: '1px solid #E5E5E5', background: '#fff', padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 7 };
 const panel: React.CSSProperties = { borderRadius: 12, border: '1px solid #DCE7F7', background: '#F7F9FD', padding: '10px 14px', display: 'flex', flexDirection: 'column', gap: 8 };
 const label: React.CSSProperties = { fontFamily: CL.sans, fontSize: 12, fontWeight: 500, color: CL.ink5 };

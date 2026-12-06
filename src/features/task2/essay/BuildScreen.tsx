@@ -16,7 +16,9 @@ import { chainIn, endOf, KIND_ASK, kindOf, middleOf, newBody, questionOf, startO
 import { Chip } from '@/components/base/badges/chip';
 import { ProBeam } from '@/components/ui/pro-beam';
 import { ThinkingLoader } from '@/components/ui/thinking-loader';
-import { AI_ERROR_TEXT, AiRequestError, postAi } from '../../shared/ai/request';
+import { refreshAllowance, useLeft } from '../../pro/allowance';
+import { LimitCard } from '../../pro/LimitCard';
+import { aiErrorText, postAi } from '../../shared/ai/request';
 import { ENDS } from '../coach/ends';
 
 export interface BuildProps {
@@ -126,6 +128,8 @@ function BodyCard({ prompt, chain, num, canDelete, onChange, onDelete, onFlip, c
 }) {
   const kind = kindOf(prompt, chain), q = questionOf(prompt, chain), info = KIND_ASK[kind];
   const coach = useCoach(prompt.id, chainIn(prompt, chain), check, onCheck);
+  // The first Kiểm tra of a mạch ý takes one of the week's new mạch ý; a recheck doesn't.
+  const chainOut = useLeft('chain') === 0 && !coach.result;
   const { steps: _steps, ...base } = chainIn(prompt, chain); // eslint-disable-line @typescript-eslint/no-unused-vars
   /** Same per-step help as Phát triển ý: "Gợi ý" (a guiding question as the placeholder + phrases), then rewording after Enter. */
   const help = useStepHelp(prompt.id, base, middleOf(chain).length ? middleOf(chain) : [''], '');
@@ -149,8 +153,9 @@ function BodyCard({ prompt, chain, num, canDelete, onChange, onDelete, onFlip, c
     try {
       const r = await postAi<{ q: string; answer: string }>('end-hint', { promptId: prompt.id, chain: chainIn(prompt, chain), which, role: chain.role?.text || '' });
       setEndHint({ given, state: 'done', q: r.q, answer: r.answer });
+      refreshAllowance();
     } catch (e) {
-      setEndHint({ given, state: 'error', error: e instanceof AiRequestError ? AI_ERROR_TEXT[e.code] : AI_ERROR_TEXT.network });
+      setEndHint({ given, state: 'error', error: aiErrorText(e) });
     }
   };
 
@@ -181,9 +186,10 @@ function BodyCard({ prompt, chain, num, canDelete, onChange, onDelete, onFlip, c
           ) : !isAnswer && (
             <span style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 2 }}>
               <ProBeam><button type="button" className="cl-btn" onClick={() => askEnd(which)} style={hintBtn}>Gợi ý</button></ProBeam>
-              {h?.state === 'error' && <span style={{ fontFamily: CL.sans, fontSize: 12, fontWeight: 500, color: CL.redText }}>{h.error}</span>}
+              {h?.state === 'error' && h.error && <span style={{ fontFamily: CL.sans, fontSize: 12, fontWeight: 500, color: CL.redText }}>{h.error}</span>}
             </span>
           ))}
+        {isMine && h?.state === 'error' && !h.error && <LimitCard kind="hint" style={{ marginTop: 8 }} />}
       </div>
     );
   };
@@ -229,12 +235,14 @@ function BodyCard({ prompt, chain, num, canDelete, onChange, onDelete, onFlip, c
               check={{ result: coach.result, fresh: coach.fresh, checking: coach.checking, busy: coach.noteBusy, miss: coach.noteMiss, onStepEnter: (k, now) => coach.checkStep(k, now) }}
               checking={coach.checking} clean={!!coach.result && ((coach.fresh && coach.result.placed.length === 0) || coach.allFixed)}
             />
+            {coach.locked === 'hint' && <LimitCard kind="hint" style={{ marginTop: 12 }} />}
+            {chainOut && <LimitCard kind="chain" style={{ marginTop: 12 }} />}
           </div>
           <div style={{ borderTop: '1px solid ' + CL.ink1, background: CL.panel, padding: '10px 22px', display: 'flex', alignItems: 'center', gap: 8 }}>
             <button type="button" className="cl-btn cl-link" onClick={() => onChange({ ...chain, built: false })} style={{ ...miniBtn, border: 'none', background: 'transparent', color: CL.ink5 }}>Đổi hai đầu</button>
             {coach.result && !coach.fresh && <span style={{ fontFamily: CL.sans, fontSize: 11.5, color: CL.ink4 }}>Bạn đã sửa mạch ý sau lần kiểm tra trước.</span>}
-            <ProBeam className="ml-auto"><button type="button" className="cl-btn cl-add" onClick={() => { onFocus(); onPick(null); coach.runCheck(); }} disabled={!filled || coach.checking || coach.fresh}
-              style={{ ...miniBtn, marginLeft: 'auto', color: CL.ink, opacity: !filled || coach.checking || coach.fresh ? 0.4 : 1 }}>{coach.checking ? 'Đang kiểm tra…' : coach.result ? 'Kiểm tra lại' : 'Kiểm tra mạch'}</button></ProBeam>
+            <ProBeam className="ml-auto"><button type="button" className="cl-btn cl-add" onClick={() => { onFocus(); onPick(null); coach.runCheck(); }} disabled={!filled || coach.checking || coach.fresh || chainOut}
+              style={{ ...miniBtn, marginLeft: 'auto', color: CL.ink, opacity: !filled || coach.checking || coach.fresh || chainOut ? 0.4 : 1 }}>{coach.checking ? 'Đang kiểm tra…' : coach.result ? 'Kiểm tra lại' : 'Kiểm tra mạch'}</button></ProBeam>
           </div>
         </>
       )}

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import type { Prompt } from '@/content/prompts';
 import { plainSentence, type Statement } from '@/content/statements';
 import type { EssayState } from '../attempts/store';
-import { AI_ERROR_TEXT, AiRequestError, postAi } from '../shared/ai/request';
+import { aiErrorText, postAi } from '../shared/ai/request';
 import { CL } from '../task2/chainlab/constants';
 import type { Chain } from '../task2/chainlab/types';
 import { backLinkStyle, ClIcon, ClLabel, toolbarBtn } from '../task2/chainlab/ui/primitives';
@@ -67,7 +67,7 @@ export function DrillParagraph({ s, prompt, steps, guided: startGuided, onBack, 
       setReview({ tasks, solved: [], checks: {}, edits: {} });
       setOpen(tasks[0]?.item.key || null);
       onReviewed?.(body, tasks);
-    } catch (e) { setError(e instanceof AiRequestError ? AI_ERROR_TEXT[e.code] : AI_ERROR_TEXT.network); }
+    } catch (e) { setError(aiErrorText(e)); }
     setReviewing(false);
   };
 
@@ -83,7 +83,7 @@ export function DrillParagraph({ s, prompt, steps, guided: startGuided, onBack, 
     try {
       const v = await checkFix(prompt, [chain], t.plan, text, after);
       setReview((r) => (r ? { ...r, checks: { ...r.checks, [key]: v }, solved: v.solved ? [...r.solved.filter((x) => x !== key), key] : r.solved.filter((x) => x !== key) } : r));
-    } catch (e) { setFixError(e instanceof AiRequestError ? AI_ERROR_TEXT[e.code] : AI_ERROR_TEXT.network); }
+    } catch (e) { setFixError(aiErrorText(e)); }
     setChecking(null);
   };
 

@@ -1,6 +1,8 @@
 'use client';
 
 import { Volume2, VolumeX } from 'lucide-react';
+import { useLeft } from '../pro/allowance';
+import { LimitCard } from '../pro/LimitCard';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { sfx } from '@/lib/sfx';
@@ -76,6 +78,8 @@ export function ProveDrill() {
   /** Per-step help: vocabulary when asked, then a rewording panel and the next question after each Enter. */
   const help = useStepHelp(s?.promptId || '', { kind: s?.kind || 'impact', tone: s?.tone || null, start: s?.start || '', end: s?.end || '', stakeholder: s?.stakeholder }, steps, s?.ask || '', 2);
   useEffect(() => { if (coach.error) toast.error(coach.error); }, [coach.error]);
+  // The first Kiểm tra of a mạch ý takes one of the week's new mạch ý; a recheck doesn't.
+  const chainOut = useLeft('chain') === 0 && !coach.result;
 
   const { sound, toggleSound } = useDrillSounds(steps.length, coach.hint);
   useEffect(() => {
@@ -262,6 +266,8 @@ export function ProveDrill() {
                         blockPaste={help.isSamplePaste} onBlockedPaste={() => toast('Không dán được câu mẫu: hãy gõ lại bằng tay.')}
                         stepQuestion={help.stepQuestion} onSubmitStep={help.onSubmitStep} belowStep={help.belowStep}
                       />
+                      {coach.locked === 'hint' && <LimitCard kind="hint" style={{ marginTop: 12 }} />}
+                      {chainOut && <LimitCard kind="chain" style={{ marginTop: 12 }} />}
                     </div>
                     {/* The bottom of the chain: Kiểm tra where the student finishes writing; once checked, the paragraph comes next. */}
                     {!rolling && (
@@ -272,7 +278,7 @@ export function ProveDrill() {
                           <ProBeam><button type="button" className="cl-btn cl-primary" onClick={() => setPara('guided')} style={primaryBtn}>Viết có hướng dẫn</button></ProBeam>
                         </>}
                         {!checked
-                          ? <span style={{ marginLeft: 'auto' }}><ProBeam><button type="button" className="cl-btn cl-primary" onClick={check} disabled={!coach.filled || coach.checking} style={{ ...primaryBtn, opacity: coach.filled && !coach.checking ? 1 : 0.35 }}>{coach.checking ? 'Đang kiểm tra…' : 'Kiểm tra'}</button></ProBeam></span>
+                          ? <span style={{ marginLeft: 'auto' }}><ProBeam><button type="button" className="cl-btn cl-primary" onClick={check} disabled={!coach.filled || coach.checking || chainOut} style={{ ...primaryBtn, opacity: coach.filled && !coach.checking && !chainOut ? 1 : 0.35 }}>{coach.checking ? 'Đang kiểm tra…' : 'Kiểm tra'}</button></ProBeam></span>
                           : !clean && <button type="button" className="cl-btn" onClick={check} disabled={coach.fresh || coach.checking || !coach.filled} style={{ ...toolbarBtn(false), color: CL.ink, opacity: coach.fresh || coach.checking ? 0.4 : 1 }}>{coach.checking ? 'Đang kiểm tra…' : 'Kiểm tra lại'}</button>}
                       </div>
                     )}

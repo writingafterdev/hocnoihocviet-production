@@ -51,11 +51,11 @@ export async function reserve(userId: string, kind: AiKind) {
     const d = await take(DB, 'device_usage', device, day, kind, from, limits[kind]);
     const now = Date.now();
     await DB.prepare('insert into device_seen (device, userId, firstSeen, lastSeen) values (?, ?, ?, ?) on conflict (device, userId) do update set lastSeen = excluded.lastSeen').bind(device, userId, now, now).run().catch(() => {});
-    if (!d.meta.changes) throw new AiError('limit');
+    if (!d.meta.changes) throw new AiError('limit', kind);
   }
   const unDevice = () => (device ? DB.prepare('update device_usage set count = count - 1 where device = ? and day = ? and kind = ? and count > 0').bind(device, day, kind).run() : Promise.resolve());
   const res = await take(DB, 'ai_usage', userId, day, kind, from, limits[kind]);
-  if (!res.meta.changes) { await unDevice(); throw new AiError('limit'); }
+  if (!res.meta.changes) { await unDevice(); throw new AiError('limit', kind); }
   return {
     refund: async () => { await DB.prepare('update ai_usage set count = count - 1 where userId = ? and day = ? and kind = ? and count > 0').bind(userId, day, kind).run(); await unDevice(); },
     record: (u: Usage) => recordTokens(DB, userId, kind, u, day),

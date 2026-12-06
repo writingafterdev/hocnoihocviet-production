@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ code: str
 export default async function Page({ params }: { params: Promise<{ code: string }> }) {
   const m = findMacro((await params).code);
   if (!m) notFound();
-  if (!(await visitorIsPro())) return <ProLock title="Tài liệu dành cho Pro" text="Toàn bộ macro của missbacxiu, có bản tiếng Việt, mở cho tài khoản Pro. Hiện mình đang cho dùng thử Pro miễn phí." />;
+  if (!(await visitorIsPro())) return <ProLock title="Kho tài liệu của missbacxiu" text="Macro, từ vựng, bài mẫu theo từng chủ đề, có cả bản tiếng Việt. Lên Pro là mở hết cho bạn luôn." />;
   return (
     <div className="md-page" style={{ maxWidth: 1320, margin: '0 auto', fontFamily: 'var(--font-sans)', color: '#171717' }}>
       <style>{MACRO_DOC_CSS}</style>

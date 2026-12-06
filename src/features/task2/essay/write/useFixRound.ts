@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { Prompt } from '@/content/prompts';
 import type { EssayState } from '../../../attempts/store';
-import { AI_ERROR_TEXT, AiRequestError } from '../../../shared/ai/request';
+import { aiErrorText } from '../../../shared/ai/request';
 import type { Chain } from '../../chainlab/types';
 import type { EssayReview } from '../../desk/scoring';
 import { passes, type FixTask } from '../FixFlow';
@@ -68,7 +68,7 @@ export function useFixRound({ notes, sending, essay, setEssay, review, prompt, c
     }
     setCheckingFix(key); setFixError('');
     try { verdict(await checkFix(prompt, chains, task, before, after)); }
-    catch (e) { setFixError(e instanceof AiRequestError ? AI_ERROR_TEXT[e.code] : AI_ERROR_TEXT.network); }
+    catch (e) { setFixError(aiErrorText(e)); }
     setCheckingFix(null);
   };
 

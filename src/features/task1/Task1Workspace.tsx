@@ -5,9 +5,12 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { WorkspaceHeader } from '@/components/shell/BrandHeader';
 import { WorkspaceBone } from '@/components/ui/page-bone';
+import { ProBeam } from '@/components/ui/pro-beam';
+import { refreshAllowance, useLeft } from '../pro/allowance';
+import { LeftNote, LimitCard } from '../pro/LimitCard';
 import { findTask1Prompt } from '@/content/task1';
 import { SignedOutError, type EssayState } from '../attempts/store';
-import { AI_ERROR_TEXT, AiRequestError, postAi } from '../shared/ai/request';
+import { aiErrorText, postAi } from '../shared/ai/request';
 import { CL } from '../task2/chainlab/constants';
 import { backLinkStyle, ClIcon } from '../task2/chainlab/ui/primitives';
 import { Charts } from './Chart';
@@ -58,6 +61,7 @@ export function Task1Workspace({ attemptId }: { attemptId: string }) {
   const [openFix, setOpenFix] = useState<string | null>(null);
   const [checkingFix, setCheckingFix] = useState<string | null>(null);
   const [fixError, setFixError] = useState('');
+  const gradesLeft = useLeft('task1');
 
   if (status !== 'ready' || !a) {
     return (
@@ -129,8 +133,8 @@ export function Task1Workspace({ attemptId }: { attemptId: string }) {
     const paras = paragraphsOf(mode, a.essay, sections);
     if (!paras.length) { setGradeError('Bài còn trống.'); return; }
     setGrading(true); setGradeError(''); setReading(paras);
-    try { const r = await postAi<{ review: Task1Review }>('task1-review', { promptId: prompt.id, paragraphs: paras }); setActive(null); setTab('ta'); upd({ review: r.review }); }
-    catch (e) { if (e instanceof SignedOutError) { toLogin(); return; } setGradeError(e instanceof AiRequestError ? AI_ERROR_TEXT[e.code] : AI_ERROR_TEXT.network); }
+    try { const r = await postAi<{ review: Task1Review }>('task1-review', { promptId: prompt.id, paragraphs: paras }); setActive(null); setTab('ta'); upd({ review: r.review }); refreshAllowance(); }
+    catch (e) { if (e instanceof SignedOutError) { toLogin(); return; } setGradeError(aiErrorText(e)); }
     setGrading(false); setReading(null);
   };
   const writing = a.step === 'write';
@@ -156,7 +160,7 @@ export function Task1Workspace({ attemptId }: { attemptId: string }) {
     if ((t.crit === 'lr' || t.crit === 'gra') && t.model) { verdict({ solved: false, reply: 'Chưa khớp cách sửa. Bấm "Gợi ý thêm" để xem chữ cái đầu của từng từ.', ask: '' }); return; }
     setCheckingFix(key); setFixError('');
     try { verdict(await postAi<{ solved: boolean; reply: string; ask: string }>('task1-fix', { promptId: prompt.id, action: 'check', task: { crit: t.crit, label: t.title.slice(0, 100), text: t.item.text.slice(0, 800), how: (t.how || '').slice(0, 400), quote: t.item.quote }, before, after })); }
-    catch (e) { if (e instanceof SignedOutError) { toLogin(); return; } setFixError(e instanceof AiRequestError ? AI_ERROR_TEXT[e.code] : AI_ERROR_TEXT.network); }
+    catch (e) { if (e instanceof SignedOutError) { toLogin(); return; } setFixError(aiErrorText(e)); }
     setCheckingFix(null);
   };
   const fixer: Fixer | null = graded && tasks.length ? {
@@ -185,7 +189,7 @@ export function Task1Workspace({ attemptId }: { attemptId: string }) {
       const comments = graded.comments.filter((c) => !c.quote || (paras[c.section - 1] || '').includes(c.quote));
       setActive(null); setTab('ta');
       setA((x) => x && ({ ...x, updatedAt: Date.now(), essay: writeBack(mode, x.essay, sections.map((t) => t.id), paras), review: { ...graded, scores: r.scores, comments, paragraphs: paras, rescore: { notes: r.notes } }, prevScores: graded.scores, fix: null }));
-    } catch (e) { if (e instanceof SignedOutError) { toLogin(); return; } setGradeError(e instanceof AiRequestError ? AI_ERROR_TEXT[e.code] : AI_ERROR_TEXT.network); }
+    } catch (e) { if (e instanceof SignedOutError) { toLogin(); return; } setGradeError(aiErrorText(e)); }
     setGrading(false); setReading(null);
   };
   const saveLabel = save === 'failed' ? 'Chưa lưu được · thử lại' : unsaved ? 'Đang lưu…' : 'Đã lưu';
@@ -214,15 +218,17 @@ export function Task1Workspace({ attemptId }: { attemptId: string }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             {gradeError && <span role="alert" style={{ fontSize: 12.5, color: CL.redText }}>{gradeError}</span>}
             {nextStep && <button type="button" className="cl-btn cl-primary" disabled={!nextStep.ok} onClick={nextStep.run} style={{ ...primary, cursor: nextStep.ok ? 'pointer' : 'default' }}>{nextStep.label}</button>}
-            {writing && !a.review && (grading ? <span role="status" style={{ fontSize: 13, fontWeight: 500, color: CL.ink5 }}>Đang chấm bài…</span> : <span className="pro-fill"><button type="button" className="cl-btn" onClick={submit} style={primary}>Nộp bài</button></span>)}
+            {writing && !a.review && (grading ? <span role="status" style={{ fontSize: 13, fontWeight: 500, color: CL.ink5 }}>Đang chấm bài…</span> : <><LeftNote kind="task1" /><ProBeam><button type="button" className="cl-btn cl-primary" onClick={submit} disabled={gradesLeft === 0} style={{ ...primary, opacity: gradesLeft === 0 ? 0.45 : 1, cursor: gradesLeft === 0 ? 'default' : 'pointer' }}>Nộp bài</button></ProBeam></>)}
             {writing && a.review && grading && <span role="status" style={{ fontSize: 13, fontWeight: 500, color: CL.ink5 }}>Đang chấm lại…</span>}
             {writing && a.review && !grading && (fixer ? <>
               <span style={{ fontSize: 12.5, color: CL.ink5, marginRight: 4 }}>Đã sửa <b style={{ color: CL.ink }}>{solvedN}</b> / {tasks.length}</span>
-              {/* The Pro look only styles a live button: until one comment is fixed it stays the plain blue, faded. */}
-              <span className={solvedN ? 'pro-fill' : ''}><button type="button" className={'cl-btn' + (solvedN ? '' : ' cl-primary')} onClick={resubmitFix} disabled={!solvedN} style={{ ...primary, opacity: solvedN ? 1 : 0.45 }}>Viết lại</button></span>
+              {/* The Pro look (Pro accounts) only styles a live button: until one comment is fixed it stays the plain blue, faded. */}
+              {solvedN ? <ProBeam><button type="button" className="cl-btn cl-primary" onClick={resubmitFix} style={primary}>Viết lại</button></ProBeam>
+                : <button type="button" className="cl-btn cl-primary" disabled style={{ ...primary, opacity: 0.45 }}>Viết lại</button>}
             </> : <button type="button" className="cl-btn cl-primary" onClick={() => { setActive(null); upd({ review: null, fix: null, prevScores: null }); }} style={primary}>Viết lại</button>)}
           </div>
         </div>
+        {writing && !a.review && !grading && <LimitCard kind="task1" style={{ marginBottom: 12 }} />}
 
         <main style={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: writing ? (a.review || reading ? '360px minmax(0, 1fr) 380px' : '360px minmax(0, 1fr) 330px') : 'minmax(0, 1fr) 520px', gap: 16 }}>
           <section style={{ minHeight: 0, overflowY: 'auto', borderRadius: 12, border: '1px solid ' + CL.border, background: '#fff', padding: writing ? '16px' : '18px 20px 24px', display: 'flex', flexDirection: 'column', gap: writing ? 16 : 28 }}>

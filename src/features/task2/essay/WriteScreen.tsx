@@ -4,7 +4,9 @@ import { useGoal } from '@/features/goal/useGoal';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Prompt } from '@/content/prompts';
 import { SignedOutError, type EssayState } from '../../attempts/store';
-import { AI_ERROR_TEXT, AiRequestError } from '../../shared/ai/request';
+import { refreshAllowance, useLeft } from '../../pro/allowance';
+import { LeftNote, LimitCard } from '../../pro/LimitCard';
+import { aiErrorText } from '../../shared/ai/request';
 import { CL } from '../chainlab/constants';
 import type { Chain } from '../chainlab/types';
 import { ClLabel, PromptText, toolbarBtn } from '../chainlab/ui/primitives';
@@ -65,6 +67,8 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
   const [focus, setFocus] = useState<string | null>(null);
   const paraRefs = useRef<Record<string, HTMLElement | null>>({});
   const [sending, setSending] = useState(false);
+  // A first Nộp bài needs a grading left this month (a Viết lại doesn't count).
+  const out = useLeft('essay') === 0 && !review;
   /** While grading: the review so far (scores first, then each criterion's comments as they land). Never saved. */
   const [live, setLive] = useState<EssayReview | null>(null);
   const [error, setError] = useState('');
@@ -112,12 +116,13 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
       // A Viết lại is graded again in full, toward the target, from the last scores; its early rounds are free.
       const last = review?.source === 'ai' ? review : null;
       const r = await requestEssayReview(prompt, sections, drafts, chains, stance, { target, prevTicket: last?.ticket, prev: last?.scores, floor: last ? floor : null }, setLive);
+      if (!last) refreshAllowance();
       setEssay((e) => ({ ...e, review: r, fixing: false, fix: null, prevScores: e.review ? e.review.scores : null, target, history: e.review?.source === 'ai' ? [...(e.history || []), snapshot(e.review)].slice(-8) : e.history }));
       setTab('tr');
       setChat(false);
     } catch (e) {
       if (e instanceof SignedOutError) { location.href = '/login?next=' + encodeURIComponent(location.pathname); return; }
-      setError(e instanceof AiRequestError ? AI_ERROR_TEXT[e.code] : AI_ERROR_TEXT.network);
+      setError(aiErrorText(e));
     }
     setLive(null);
     setSending(false);
@@ -242,9 +247,10 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {error && <span role="alert" style={{ fontFamily: CL.sans, fontSize: 12, color: CL.redText, marginRight: 4 }}>{error}</span>}
+          {editing && !review && !sending && <LeftNote kind="essay" />}
           <button type="button" className="cl-btn" onClick={() => setChat(!chat)} aria-pressed={chat} style={toolbarBtn(chat)}>Dịch</button>
           {editing
-            ? <ProBeam><button type="button" className="cl-btn cl-primary" onClick={() => submit()} disabled={sending || !words || guidedOn} style={{ ...primaryBtn, opacity: sending || !words || guidedOn ? 0.4 : 1 }}>{sending ? 'Đang chấm…' : review ? 'Viết lại' : 'Nộp bài'}</button></ProBeam>
+            ? <ProBeam><button type="button" className="cl-btn cl-primary" onClick={() => submit()} disabled={sending || !words || guidedOn || out} style={{ ...primaryBtn, opacity: sending || !words || guidedOn || out ? 0.4 : 1 }}>{sending ? 'Đang chấm…' : review ? 'Viết lại' : 'Nộp bài'}</button></ProBeam>
             : sending ? <ProBeam><button type="button" className="cl-btn cl-primary" disabled style={{ ...primaryBtn, opacity: 0.45 }}>Đang chấm…</button></ProBeam>
             : tasks.length ? <>
               <span style={{ fontFamily: CL.sans, fontSize: 12.5, color: CL.ink5, marginRight: 4 }}>Đã sửa <b style={{ color: CL.ink }}>{solvedN}</b> / {tasks.length}</span>
@@ -254,6 +260,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
         </div>
       </div>
 
+      {editing && !review && !sending && <LimitCard kind="essay" style={{ marginBottom: 12 }} />}
       <CoachGrid
         open={chat || !!review || sending}
         main={

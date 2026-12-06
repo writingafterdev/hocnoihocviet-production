@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import type { Prompt } from '@/content/prompts';
-import { AI_ERROR_TEXT, AiRequestError, postAi } from '../../shared/ai/request';
+import { aiErrorText, postAi } from '../../shared/ai/request';
 import { CL, CL_CIRC } from '../chainlab/constants';
 import type { Question } from '../chainlab/types';
 import { ClIcon, PromptText, toolbarBtn } from '../chainlab/ui/primitives';
@@ -104,7 +104,7 @@ export function DirectionScreen({ prompt, direction, setDirection, willRebuild, 
     setError('');
     postAi<{ wording: DirectionWording }>('direction', { promptId: prompt.id }).then(
       (r) => { cache.set(prompt.id, r.wording); setWording(r.wording); },
-      (e) => setError(e instanceof AiRequestError ? AI_ERROR_TEXT[e.code] : AI_ERROR_TEXT.network),
+      (e) => setError(aiErrorText(e)),
     );
   };
   useEffect(() => { if (!wording) load(); }, [prompt.id]); // eslint-disable-line react-hooks/exhaustive-deps

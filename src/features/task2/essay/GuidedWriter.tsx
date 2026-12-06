@@ -1,10 +1,12 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { refreshAllowance } from '../../pro/allowance';
+import { LIMIT_CARD, ProLink, ringStyle } from '../../pro/LimitCard';
 import type { Prompt } from '@/content/prompts';
 import type { GuidedSentence } from '@/lib/ai/guided-essay';
 import { SignedOutError, type EssayState } from '../../attempts/store';
-import { AI_ERROR_TEXT, AiRequestError, postAi } from '../../shared/ai/request';
+import { aiErrorText, AiRequestError, postAi } from '../../shared/ai/request';
 import { CL } from '../chainlab/constants';
 import type { Chain } from '../chainlab/types';
 import { primaryBtn } from '../coach/ui';
@@ -65,9 +67,11 @@ export function useGuidedPlan(prompt: Prompt, chains: Chain[], essay: EssayState
       const r = await postAi<{ sentences: GuidedSentence[] }>('guided-plan', { promptId: prompt.id, chains: chainsOut(ready), stance, ...(sentence ? { sentence } : {}) });
       if (!r.sentences?.length) throw new AiRequestError('bad_output');
       setEssay((e) => (e.guided ? { ...e, guided: { ...e.guided, plan: r.sentences, at: 0 } } : e));
+      if (!sentence) refreshAllowance();
     } catch (e) {
       if (e instanceof SignedOutError) { location.href = '/login?next=' + encodeURIComponent(location.pathname); return; }
-      setError(e instanceof AiRequestError ? AI_ERROR_TEXT[e.code] : AI_ERROR_TEXT.network);
+      // This month's Viết có hướng dẫn is used up: the writer shows the Pro card (see GuidedWriter).
+      setError(e instanceof AiRequestError && e.code === 'limit' && e.kind === 'guided' ? LIMIT_CARD.guided.title : aiErrorText(e));
     }
     setLoading(false);
   };
@@ -99,7 +103,18 @@ export function GuidedWriter({ sections, essay, setEssay, plan, error, loading, 
   if (!plan) {
     return (
       <div style={error ? { flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24, textAlign: 'center' } : { flex: 1, display: 'flex', flexDirection: 'column' }}>
-        {error ? (
+        {error === LIMIT_CARD.guided.title ? (
+          <div role="status" style={{ ...ringStyle, maxWidth: 440 }}>
+            <div style={{ background: '#fff', borderRadius: 10.5, padding: '18px 20px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, fontFamily: CL.sans }}>
+              <b style={{ fontSize: 14.5, fontWeight: 600, color: '#171717' }}>{LIMIT_CARD.guided.title}</b>
+              <span style={{ fontSize: 13, lineHeight: 1.5, color: '#525252' }}>{LIMIT_CARD.guided.text}</span>
+              <span style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+                <button type="button" className="cl-btn" onClick={handOver} style={ghostBtn}>Tự viết</button>
+                <ProLink />
+              </span>
+            </div>
+          </div>
+        ) : error ? (
           <>
             <span role="alert" style={{ fontFamily: CL.sans, fontSize: 13, color: CL.redText }}>{error}</span>
             <span style={{ display: 'flex', gap: 8 }}>
