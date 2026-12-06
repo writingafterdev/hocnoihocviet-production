@@ -49,9 +49,12 @@ export function toSkeleton(sk: SkeletonOut | undefined, sectionIds?: string[]): 
   return bodies.length ? { thesis: txt(sk.thesis), bodies, conclusion: txt(sk.conclusion) } : undefined;
 }
 
-export function toScores(out: { criteria?: Criteria; summary?: string; praise?: string; skeleton?: SkeletonOut }, sectionIds?: string[]): Pick<EssayReview, 'scores' | 'summary' | 'criteria' | 'praise' | 'skeleton'> {
+export function toScores(out: { position?: { answers_claim?: boolean; body_supports?: boolean }; criteria?: Criteria; summary?: string; praise?: string; skeleton?: SkeletonOut }, sectionIds?: string[]): Pick<EssayReview, 'scores' | 'summary' | 'criteria' | 'praise' | 'skeleton'> {
   const cr = out.criteria || ({} as Criteria);
-  const tr = clampBand(cr.tr?.score), cc = clampBand(cr.cc?.score), lr = clampBand(cr.lr?.score), gra = clampBand(cr.gra?.score);
+  // The position check comes before the scores: an essay that answers a different question than the prompt's claim, or
+  // whose bodies don't prove its position (both sides listed side by side, then one called heavier), has TR 6 at most.
+  const offTask = out.position?.answers_claim === false || out.position?.body_supports === false;
+  const tr = Math.min(clampBand(cr.tr?.score), offTask ? 6 : 9), cc = clampBand(cr.cc?.score), lr = clampBand(cr.lr?.score), gra = clampBand(cr.gra?.score);
   const txt = (x: unknown) => (typeof x === 'string' ? x.trim() : '');
   const skeleton = toSkeleton(out.skeleton, sectionIds);
   return {

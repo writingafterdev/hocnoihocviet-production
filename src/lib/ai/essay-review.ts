@@ -32,8 +32,15 @@ const COMMENT = (criteria: string[]) => ({
 const SCORE_SCHEMA = {
   type: 'object',
   additionalProperties: false,
-  required: ['criteria', 'summary', 'praise'],
+  required: ['position', 'criteria', 'summary', 'praise'],
   properties: {
+    // Written before the scores, so the TR band rests on it (and code caps TR at 6 when it fails; see essay-parse).
+    position: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['claim', 'answer', 'answers_claim', 'body_supports'],
+      properties: { claim: { type: 'string' }, answer: { type: 'string' }, answers_claim: { type: 'boolean' }, body_supports: { type: 'boolean' } },
+    },
     criteria: {
       type: 'object',
       additionalProperties: false,
@@ -79,7 +86,7 @@ Học sinh tự viết, không dựng mạch ý trước. Sau khi chấm, học 
 - thesis: lập trường hoặc câu trả lời mà mở bài nêu, tiếng Việt, một cụm ngắn (tối đa khoảng 14 chữ), bám chữ của học sinh. Mở bài trống hoặc không nêu: "Chưa nêu lập trường".
 - bodies: mỗi đoạn thân bài có chữ là một mục, đúng thứ tự, sectionId = id của section đó. steps: mạch ý mà đoạn đó THẬT SỰ lập luận, từ ý đoạn văn khẳng định (bước đầu) tới chỗ lập luận dừng lại (bước cuối), 2 đến 6 bước. Mỗi bước là một cụm tiếng Anh ngắn (tối đa khoảng 10 chữ) lấy từ chính chữ của học sinh; không thêm bước học sinh không viết, không sửa cho hay hơn. weak = true khi mạch ý mỏng (chỉ nêu ý rồi dừng, không giải thích) hoặc nhảy bước (từ một việc thẳng tới kết quả xa mà thiếu việc ở giữa); không thì false.
 - conclusion: kết bài nói gì, tiếng Việt, một cụm ngắn. Kết bài trống: "Chưa có kết bài".`;
-const ONLY_SCORES_FREE = SKELETON_TASK + '\nTrả về JSON: {"criteria": {...}, "summary": string, "praise": string, "skeleton": {...}}.';
+const ONLY_SCORES_FREE = SKELETON_TASK + '\nTrả về JSON: {"position": {...}, "criteria": {...}, "summary": string, "praise": string, "skeleton": {...}}.';
 
 /** "flow": every sentence of every paragraph, kept or not, so no leftover sentence slips through. */
 const FLOW_SCHEMA = {
@@ -117,7 +124,7 @@ const COMMENTS_SCHEMA = (criteria: string[]) => ({
   properties: { comments: { type: 'array', items: COMMENT(criteria) } },
 });
 
-const ONLY_SCORES = '\n\n# LẦN GỌI NÀY\nChỉ trả về criteria, summary và praise. KHÔNG viết comments; các nhận xét chi tiết do những lần gọi khác viết. Vẫn đọc kỹ cả bài và chấm đúng theo bảng mô tả band ở trên. Trả về JSON: {"criteria": {...}, "summary": string, "praise": string}.';
+const ONLY_SCORES = '\n\n# LẦN GỌI NÀY\nTrước khi chấm, điền position: claim = mệnh đề đề bài đưa ra, chép đủ mọi chữ giới hạn (tần suất, mức độ, phạm vi, ai, ở đâu); answer = câu trả lời của bài cho đúng mệnh đề đó, một câu tiếng Việt, theo mở bài và kết bài; answers_claim = bài có nói đồng ý hay không (hay mức độ) với CHÍNH mệnh đề đó, kể cả chữ giới hạn, không phải trả lời một câu khác như lợi hay hại nhiều hơn; body_supports = thân bài có chứng minh đúng câu trả lời đó không (không bênh điều ngược với chữ giới hạn, và nếu lập trường nói một phía nặng hơn thì bài có thật sự đặt hai phía lên cân, không chỉ kể song song). answers_claim hay body_supports là false thì TR tối đa 6, và why của TR nói rõ vì sao.\nChỉ trả về position, criteria, summary và praise. KHÔNG viết comments; các nhận xét chi tiết do những lần gọi khác viết. Vẫn đọc kỹ cả bài và chấm đúng theo bảng mô tả band ở trên. Trả về JSON: {"position": {...}, "criteria": {...}, "summary": string, "praise": string}.';
 const ONLY_COMMENTS = (id: string, name: string) => `\n\n# LẦN GỌI NÀY\nChỉ viết nhận xét chi tiết (comments) cho MỘT tiêu chí: ${name} (criterion = "${id}"). Không chấm điểm, không viết summary hay praise, không nhận xét tiêu chí khác (các lần gọi khác làm phần đó). Đọc hết cả bài và nêu mọi chỗ làm bài mất điểm ở tiêu chí này.` + (id === 'lr' || id === 'gra' ? LR_GRA_SPLIT : '') + (id === 'lr' ? LR_UPGRADE : '') + FIX_FIELDS(id) + `\nTrả về JSON: {"comments": [...]}.`;
 
 /**
@@ -131,7 +138,7 @@ const ONLY_FLOW = `
 Chỉ viết nhận xét về Task Response VÀ Coherence and Cohesion (criterion "tr" hoặc "cc"), cho cả bài. Không chấm điểm, không viết summary hay praise, không nhận xét riêng về từ vựng hay ngữ pháp (lần gọi khác làm phần đó).
 
 Làm theo đúng thứ tự này:
-1. Với từng đoạn (mở bài, từng thân bài, kết bài), tự viết trong đầu MỘT bản của đoạn đó ở band MỤC TIÊU. Giữ lập trường, giữ ý, ví dụ và số liệu hợp lý của học sinh, giữ những câu đã tốt. Bỏ câu không giúp gì cho ý chính của đoạn (câu kể một sự thật chung, câu nói chuyện khác, câu còn sót lại không nối vào câu trước hay câu sau). Gộp những câu nói lặp một ý. Thêm bước còn thiếu giữa nguyên nhân và kết quả. Mỗi câu nối vào điều câu trước vừa nói. Không đưa ý mới mà học sinh không có, trừ một bước nối ngắn khi thật cần.
+1. Với từng đoạn (mở bài, từng thân bài, kết bài), tự viết trong đầu MỘT bản của đoạn đó ở band MỤC TIÊU. Giữ ý, ví dụ và số liệu hợp lý của học sinh, giữ những câu đã tốt. Giữ lập trường của học sinh, TRỪ KHI nó chưa trả lời đúng mệnh đề của đề (kể cả chữ giới hạn như "regularly", "at home and at school") hoặc chưa được thân bài chứng minh (kể lợi, hại song song rồi kết luận một phía nặng hơn): khi đó bản của bạn đổi sang lập trường mà thân bài của học sinh thật sự chứng minh và trả lời đúng mệnh đề, thường là đồng ý một phần với ranh giới rõ. Lập trường mới phải khớp điều thân bài thật sự bênh, kể cả chữ giới hạn: thân bài bênh "a proper amount" hay "in moderation" thì lập trường là chỉ đồng ý một phần (có chừng mực, có chọn lọc), KHÔNG phải đồng ý với "regularly" kèm điều kiện. Viết lại câu nêu lập trường ở mở bài; ở thân bài nói về phía kia (tác hại), viết lại câu cuối để đáp lại chính những tác hại đó theo lập trường mới (vd những tác hại này đến từ việc xem nhiều và không kiểm soát, nên trẻ chỉ nên xem có chọn lọc, không phải thường xuyên); và câu kết luận ở kết bài nói lại đúng lập trường đó. Mở bài, câu đáp lại ở thân bài và kết bài phải nói cùng một lập trường. Những câu viết lại vì lập trường là criterion "tr", label nói rõ (vd "Lập trường chưa trả lời đúng đề", "Kết bài chưa khớp lập trường"), how nói rõ lập trường mới. Bỏ câu không giúp gì cho ý chính của đoạn (câu kể một sự thật chung, câu nói chuyện khác, câu còn sót lại không nối vào câu trước hay câu sau). Gộp những câu nói lặp một ý. Thêm bước còn thiếu giữa nguyên nhân và kết quả. Mỗi câu nối vào điều câu trước vừa nói. Không đưa ý mới mà học sinh không có, trừ một bước nối ngắn khi thật cần.
 2. Trả về từng đoạn có chữ (paragraphs, sectionId = id của đoạn), và trong mỗi đoạn LIỆT KÊ ĐỦ MỌI CÂU của học sinh, đúng thứ tự, không bỏ câu nào: sentence = chép NGUYÊN VĂN câu đó. Với mỗi câu, quyết định theo bản ở bước 1:
   - keep = true: câu được giữ nguyên trong bản đó. Câu chỉ có lỗi từ vựng hay ngữ pháp nhỏ mà ý và cách nối đã ổn cũng là keep = true (lần gọi khác sửa lỗi đó). Các trường còn lại để rỗng, join = 0.
   - keep = false, bỏ câu: fix = "", vi = "", label nói vì sao câu thừa (vd "Câu này không nối với ý đoạn", "Câu này nói lại ý trên", "Câu này lạc sang chuyện khác"), how bắt đầu bằng "bỏ câu này".
@@ -210,13 +217,16 @@ export function essayWarm(prompt: Prompt, sections: SectionIn[], chains: Chain[]
   return { kind: 'essay' as const, effort: 'high' as const, task: TASK, input: essayInput(prompt, sections, chains, stance, goal), grounded: false };
 }
 
+/** Bumped whenever the grading prompts change, so essays graded under the old ones are graded again. */
+const GRADING_VERSION = 2;
+
 /**
- * What decides a grading, as one fingerprint: the prompt, the target band, each section's text with its spacing evened
+ * What decides a grading, as one fingerprint (and the grading prompts' version): the prompt, the target band, each section's text with its spacing evened
  * out (capitals and punctuation kept, since grammar is graded), and the chains and stance. Same fingerprint, same review.
  */
 export async function essayFingerprint(promptId: string, target: number, sections: SectionIn[], chains: Chain[], stance: string) {
   const text = (t: string) => t.replace(/\s+/g, ' ').trim();
-  const key = JSON.stringify({ p: promptId, t: target, s: sections.map((x) => [x.id, text(x.text)]), c: chains, st: text(stance) });
+  const key = JSON.stringify({ v: GRADING_VERSION, p: promptId, t: target, s: sections.map((x) => [x.id, text(x.text)]), c: chains, st: text(stance) });
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key));
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
