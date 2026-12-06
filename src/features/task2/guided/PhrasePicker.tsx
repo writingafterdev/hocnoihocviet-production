@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { CL } from '../chainlab/constants';
 import { GW_VOCAB_PALETTE, type Segment } from './data';
 
@@ -52,6 +52,17 @@ export function PhrasePicker({ seg, topic }: { seg: Segment; topic?: string }) {
   }, [seg.en]);
   const ranges = useMemo(() => phraseRanges(seg), [seg]);
   const colourOf = (t: { a: number; b: number }) => ranges.find((r) => t.a < r.b && t.b > r.a);
+  // Words grouped into runs that share one band: the pick, one cool phrase, or plain text.
+  const runs = useMemo(() => {
+    const out: { kind: 'none' | 'pick' | number; ids: number[] }[] = [];
+    tokens.forEach((t, i) => {
+      const kind = sel && i >= sel.a && i <= sel.b ? 'pick' : colourOf(t)?.k ?? 'none';
+      const last = out[out.length - 1];
+      if (last && last.kind === kind) last.ids.push(i); else out.push({ kind, ids: [i] });
+    });
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tokens, ranges, sel]);
 
   const tap = (i: number) => setSel((s) => (!s ? { a: i, b: i } : s.a === s.b ? (i === s.a ? null : { a: Math.min(s.a, i), b: Math.max(s.a, i) }) : { a: i, b: i }));
   const picked = sel ? seg.en.slice(tokens[sel.a].a, tokens[sel.b].b).replace(EDGE, '') : '';
@@ -78,20 +89,18 @@ export function PhrasePicker({ seg, topic }: { seg: Segment; topic?: string }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <p style={{ margin: 0, fontFamily: CL.serif, fontSize: 15.5, lineHeight: 2, color: CL.ink8, textAlign: 'left' }}>
-        {tokens.map((t, i) => {
-          const on = (j: number) => !!sel && j >= sel.a && j <= sel.b;
-          const bgOf = (j: number) => { const c = colourOf(tokens[j]); return on(j) ? '#2F62C4' : c ? phraseColor(c.k).hl : 'transparent'; };
-          const bg = bgOf(i);
-          // The space after a word keeps the colour when the next word is in the same phrase (or the same pick), so a phrase reads as one band.
-          const next = i < tokens.length - 1 ? i + 1 : -1;
-          const joined = next >= 0 && (on(i) ? on(next) : bg !== 'transparent' && colourOf(t) === colourOf(tokens[next]) && !on(next));
-          return (
-            <span key={i}>
-              <span role="button" tabIndex={0} onClick={() => tap(i)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(i); } }}
-                style={{ cursor: 'pointer', padding: '2px 0', background: bg, color: on(i) ? '#fff' : undefined }}>{t.t}</span>
-              {next >= 0 && <span style={{ padding: '2px 0', background: joined ? bg : 'transparent' }}> </span>}
-            </span>
+        {runs.map((r, ri) => {
+          const word = (i: number) => (
+            <span key={i} role="button" tabIndex={0} onClick={() => tap(i)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(i); } }} style={{ cursor: 'pointer' }}>{tokens[i].t}</span>
           );
+          const words = r.ids.flatMap((i, n) => (n ? [' ', word(i)] : [word(i)]));
+          const gap = ri < runs.length - 1 ? ' ' : '';
+          if (r.kind === 'none') return <Fragment key={ri}>{words}{gap}</Fragment>;
+          // Same band as the vocab practice paragraphs: soft colour, small round corners. A pick is the soft brand blue with a blue underline.
+          const band: React.CSSProperties = r.kind === 'pick'
+            ? { background: '#DCE7F7', color: '#2F62C4', boxShadow: 'inset 0 -2px 0 #2F62C4' }
+            : { background: phraseColor(r.kind).hl };
+          return <Fragment key={ri}><span style={{ ...band, borderRadius: 3, padding: '0 2px', boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' }}>{words}</span>{gap}</Fragment>;
         })}
       </p>
 
