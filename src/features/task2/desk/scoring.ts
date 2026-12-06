@@ -94,11 +94,12 @@ export const CRITERION_STYLE: Record<string, { short: string; line: string; soft
  * How a quoted problem is marked in the essay: a soft tint of the criterion's colour behind the words, no
  * underline; the one in focus gets the full tint.
  */
-export const markStyle = (crit: string, on: boolean): React.CSSProperties => {
+export const markStyle = (crit: string, on: boolean, dim = false): React.CSSProperties => {
   const st = CRITERION_STYLE[crit];
   return {
     color: 'inherit', padding: '1px 0', borderRadius: 3,
-    background: on ? st.soft : 'color-mix(in srgb, ' + st.soft + ' 55%, transparent)',
+    // The picked comment's words in a deeper tint of its colour; while one is picked, the others fade back.
+    background: on ? 'color-mix(in srgb, ' + st.line + ' 30%, ' + st.soft + ')' : 'color-mix(in srgb, ' + st.soft + (dim ? ' 30%' : ' 55%') + ', transparent)',
     boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone', transition: 'background .25s',
   };
 };

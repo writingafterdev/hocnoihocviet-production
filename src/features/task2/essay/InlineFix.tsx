@@ -138,8 +138,10 @@ export function FixCard({ task, where, comment, open, onOpen, edit, setEdit, sol
  * the first letter of each word; then the box for the new words and "Kiểm tra" (both gone once fixed). `preparing`: the AI's
  * questions and hints are still on their way (the comment's own text stands in until then).
  */
-export function FixBody({ task, edit, setEdit, solved, verdict, checking, error, onCheck, preparing }: {
+export function FixBody({ task, edit, setEdit, solved, verdict, checking, error, onCheck, preparing, onClose }: {
   task: FixTask; edit: string; setEdit: (v: string) => void; solved: boolean; verdict?: CheckOut; checking: boolean; error: string; onCheck: () => void; preparing?: boolean;
+  /** "Để sau": closes the fix and leaves it for later (what was typed stays). */
+  onClose?: () => void;
 }) {
   const [hints, setHints] = useState(false);
   /** First-letter words the student tapped to see in full: one word at a time. */
@@ -159,7 +161,7 @@ export function FixBody({ task, edit, setEdit, solved, verdict, checking, error,
           <span style={{ fontFamily: CL.sans, fontSize: 13.5, fontWeight: 600, lineHeight: 1.45, color: CL.ink }}><span style={{ fontWeight: 500, color: CL.ink5 }}>Cách sửa: </span>{task.how || 'bỏ câu này.'}</span>
         </div>
         {solved && <span className="co-unfold" style={{ borderRadius: 10, background: CL.mintSoft, padding: '9px 12px', fontFamily: CL.sans, fontSize: 13, lineHeight: 1.5, color: CL.greenText }}>{verdict?.reply || 'Đã bỏ câu này.'}</span>}
-        {!solved && <span style={{ display: 'flex' }}><button type="button" className="cl-btn cl-primary" onClick={onCheck} style={{ ...primaryBtn, height: 32, fontSize: 13, marginLeft: 'auto' }}>Bỏ câu này</button></span>}
+        {!solved && <span style={{ display: 'flex', gap: 8 }}>{onClose && <button type="button" className="cl-btn" onClick={onClose} style={smallBtn}>Để sau</button>}<button type="button" className="cl-btn cl-primary" onClick={onCheck} style={{ ...primaryBtn, height: 32, fontSize: 13, marginLeft: 'auto' }}>Bỏ câu này</button></span>}
       </>
     );
   }
@@ -186,7 +188,8 @@ export function FixBody({ task, edit, setEdit, solved, verdict, checking, error,
             })}
           </span>
         </>}
-        <textarea ref={box} className="co-ta" autoFocus value={edit} onChange={(e) => setEdit(e.target.value)} aria-label="Câu thay thế" placeholder="Gõ câu thay cho chỗ bị gạch…" rows={2}
+        <textarea ref={box} className="co-ta" autoFocus value={edit} onChange={(e) => setEdit(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); if (edit.trim() && !checking) onCheck(); } }} aria-label="Câu thay thế" placeholder="Gõ câu thay cho chỗ bị gạch…" rows={2}
           style={{ resize: 'none', boxSizing: 'border-box', border: '1px solid #77A1DD', borderRadius: 8, boxShadow: '0 0 0 3px #EEF3FC', outline: 'none', padding: '8px 12px', fontFamily: CL.serif, fontSize: 14, lineHeight: 1.55, color: CL.ink, background: '#fff', fieldSizing: 'content' } as React.CSSProperties} />
       </div>
       {solved && <span className="co-unfold" style={{ borderRadius: 10, background: CL.mintSoft, padding: '9px 12px', fontFamily: CL.sans, fontSize: 13, lineHeight: 1.5, color: CL.greenText }}>{verdict?.reply || 'Đã sửa xong chỗ này.'}</span>}
@@ -201,6 +204,7 @@ export function FixBody({ task, edit, setEdit, solved, verdict, checking, error,
       {error && <span role="alert" style={{ fontFamily: CL.sans, fontSize: 12.5, color: CL.redText }}>{error}</span>}
       {/* Fixed: nothing left to do here. Two layers of help only: the guiding question, then "Gợi ý thêm" for the first-letter hints. */}
       {!solved && <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+        {onClose && <button type="button" className="cl-btn" onClick={onClose} style={smallBtn}>Để sau</button>}
         {model && !hints && <button type="button" className="cl-btn" onClick={() => setHints(true)} style={smallBtn}>Gợi ý thêm</button>}
         {checking
           ? <span style={{ marginLeft: 'auto' }}><ThinkingLoader size="sm" phases={['Đang đọc câu bạn sửa', 'Đang so với nhận xét', 'Đang xem đã ổn chưa']} interval={1800} /></span>

@@ -12,6 +12,7 @@ const OWN: { table: string; col: string; order?: string }[] = [
   { table: 'vocab_progress', col: 'userId' },
   { table: 'drill_attempt', col: 'userId', order: 'createdAt' },
   { table: 'ai_usage', col: 'userId', order: 'day' },
+  { table: 'goal', col: 'userId' },
 ];
 
 const parse = (v: unknown) => { if (typeof v !== 'string') return v; try { return JSON.parse(v); } catch { return v; } };
@@ -36,7 +37,7 @@ export async function exportUser(user: { id: string; name: string; email: string
 /** Deletes the student and everything tied to them. Done table by table (not only by cascade) so nothing is left if foreign keys are off. */
 export async function deleteUser(userId: string) {
   const d = await db();
-  const tables = ['attempt', 'task1_attempt', 'vocab_custom', 'vocab_progress', 'drill_attempt', 'ai_usage', 'ai_ticket', 'ai_error', 'consent', 'session', 'account'];
+  const tables = ['attempt', 'task1_attempt', 'vocab_custom', 'vocab_progress', 'drill_attempt', 'ai_usage', 'ai_ticket', 'ai_error', 'consent', 'goal', 'session', 'account'];
   const stmts = [];
   for (const t of tables) {
     stmts.push(d.prepare(`delete from "${t}" where "userId" = ?`).bind(userId));
@@ -52,4 +53,18 @@ export async function deleteUser(userId: string) {
 export async function recordConsent(userId: string, version: string) {
   const d = await db();
   await d.prepare('insert into consent (userId, version, acceptedAt) values (?, ?, ?) on conflict (userId) do update set version = excluded.version, acceptedAt = excluded.acceptedAt').bind(userId, version, Date.now()).run();
+}
+
+/** The band the student aims for, or null when they have not said yet. */
+export async function getGoal(userId: string): Promise<number | null> {
+  const d = await db();
+  try {
+    const r = await d.prepare('select band from goal where userId = ?').bind(userId).first<{ band: number }>();
+    return r ? r.band : null;
+  } catch { return null; }
+}
+
+export async function setGoal(userId: string, band: number) {
+  const d = await db();
+  await d.prepare('insert into goal (userId, band, setAt) values (?, ?, ?) on conflict (userId) do update set band = excluded.band, setAt = excluded.setAt').bind(userId, band, Date.now()).run();
 }

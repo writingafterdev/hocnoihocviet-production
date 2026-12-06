@@ -12,9 +12,9 @@ type Verdict = { solved: boolean; reply: string; ask: string };
  * One comment in the feedback panel. Picking it highlights its words in the essay; "Sửa" opens its fix inside the card.
  * Once fixed, everything below the title folds away.
  */
-export function NoteCard({ note, on, onPick, task: t, open, solved, editing, sending, stale, edit, setEdit, verdict, checking, fixError, onCheck, onOpenFix }: {
+export function NoteCard({ note, on, onPick, task: t, open, solved, editing, sending, stale, edit, setEdit, verdict, checking, fixError, onCheck, onOpenFix, onCloseFix }: {
   note: Note; on: boolean; onPick: () => void; task: FixTask | null; open: boolean; solved: boolean; editing: boolean; sending: boolean; stale: boolean;
-  edit: string; setEdit: (v: string) => void; verdict?: Verdict; checking: boolean; fixError: string; onCheck: () => void; onOpenFix: () => void;
+  edit: string; setEdit: (v: string) => void; verdict?: Verdict; checking: boolean; fixError: string; onCheck: () => void; onOpenFix: () => void; onCloseFix: () => void;
 }) {
   const st = CRITERION_STYLE[note.crit];
   return (
@@ -36,7 +36,7 @@ export function NoteCard({ note, on, onPick, task: t, open, solved, editing, sen
         {note.item.example && !t && <span style={{ fontFamily: CL.sans, fontSize: 12.5, lineHeight: 1.5, color: CL.greenText }}>Ví dụ: <i style={{ fontFamily: CL.serif }}>{note.item.example}</i></span>}
         {t && !editing && (open ? (
           <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} style={{ display: 'flex', flexDirection: 'column', gap: 9, cursor: 'default', marginTop: 2 }}>
-            <FixBody task={t} edit={edit} setEdit={setEdit} solved={solved} verdict={verdict} checking={checking} error={fixError} onCheck={onCheck} />
+            <FixBody task={t} edit={edit} setEdit={setEdit} solved={solved} verdict={verdict} checking={checking} error={fixError} onCheck={onCheck} onClose={onCloseFix} />
           </div>
         ) : (
           <span style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 2 }}>

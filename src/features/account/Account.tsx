@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { signOut, useSession } from '@/lib/auth-client';
 import { HistoryHeader } from '@/features/attempts/HistoryUI';
+import { GoalSetting } from '@/features/goal/GoalOnboarding';
 
 const card: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 16, padding: '14px 18px 14px 14px', borderRadius: 12, background: '#fff', boxShadow: '0 0 0 1px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.05)' };
 const btn: React.CSSProperties = { height: 36, padding: '0 14px', borderRadius: 8, border: '1px solid #E5E5E5', background: '#fff', color: '#171717', fontSize: 13.5, fontWeight: 500, cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center' };
@@ -36,6 +37,13 @@ export function Account() {
           <p style={{ fontSize: 14.5, lineHeight: 1.6, color: '#525252' }}>Bạn cần đăng nhập để xem và quản lý dữ liệu của mình. <Link href="/login?next=/account" style={{ color: '#2F62C4', fontWeight: 600 }}>Đăng nhập</Link></p>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div style={{ ...card, flexDirection: 'column', alignItems: 'stretch', gap: 12, padding: '14px 18px 18px' }}>
+              <span>
+                <span style={{ display: 'block', fontSize: 14.5, fontWeight: 600 }}>Band mục tiêu</span>
+                <span style={{ display: 'block', marginTop: 2, fontSize: 13, lineHeight: 1.5, color: '#737373' }}>Mọi bài được nhận xét theo band này, áp dụng từ lần chấm tiếp theo.</span>
+              </span>
+              <GoalSetting />
+            </div>
             <div style={card}>
               <span style={{ width: 56, height: 56, flexShrink: 0, borderRadius: 8, background: '#F5F5F5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}

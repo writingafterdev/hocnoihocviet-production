@@ -1,5 +1,6 @@
 'use client';
 
+import { useGoal } from '@/features/goal/useGoal';
 import { collapseSidebar } from '@/components/shell/AppSidebar';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Prompt } from '@/content/prompts';
@@ -11,7 +12,7 @@ import { ClLabel, PromptText, toolbarBtn } from '../chainlab/ui/primitives';
 import { CoachGrid, SidePanel } from '../coach/CoachGrid';
 import { TranslatorChat } from '../coach/TranslatorChat';
 import { primaryBtn } from '../coach/ui';
-import { CRITERION_STYLE, draftsKey, requestEssayReview, retryEssayPart, TARGET_DEFAULT, wordCount, type EssayReview, type EssaySection } from '../desk/scoring';
+import { CRITERION_STYLE, draftsKey, requestEssayReview, retryEssayPart, wordCount, type EssayReview, type EssaySection } from '../desk/scoring';
 import { applyEdits } from './InlineFix';
 import { GuidedHeader, GuidedWriter, useGuidedPlan } from './GuidedWriter';
 import { MiniChain } from './MiniChain';
@@ -41,9 +42,6 @@ export interface WriteProps {
   stance?: string;
 }
 
-/** The target band is remembered per student (this browser) and starts at 8. */
-const TARGET_KEY = 'hnhv:target';
-const savedTarget = () => { try { const t = Number(localStorage.getItem(TARGET_KEY)); return t >= 7 && t <= 9 ? t : TARGET_DEFAULT; } catch { return TARGET_DEFAULT; } };
 
 /** A past grading, kept small: the essay it graded (its drafts key), the scores, the summary and each comment. */
 const snapshot = (r: EssayReview) => ({
@@ -93,8 +91,8 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
     return () => clearInterval(t);
   }, [editing]);
 
-  const target = essay.target || savedTarget();
-  const setTarget = (t: number) => { try { localStorage.setItem(TARGET_KEY, String(t)); } catch { /* private mode */ } setEssay((e) => ({ ...e, target: t })); };
+  /** The band the student chose at onboarding (8 until they choose): every grading aims at it. */
+  const { target } = useGoal();
   const words = sections.reduce((n, s) => n + wordCount(essay.drafts[s.id]), 0);
   const notes: Note[] = useMemo(() => {
     if (!panel) return [];
@@ -287,7 +285,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
             <SidePanel on={(!!review || sending) && !chat} grow={3}>
               <div className="cl-scroll" style={{ height: '100%', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 14, padding: '2px 2px 4px' }}>
           {sending && !scores && <ReviewBone />}
-          {panel && scores && <ScoreCard panel={panel} scores={scores} prevScores={essay.prevScores} tab={tab} onTab={(id) => { setTab(id); setActive(null); }} retry={retry} retrying={retrying} target={target} onTarget={setTarget} />}
+          {panel && scores && <ScoreCard panel={panel} scores={scores} prevScores={essay.prevScores} tab={tab} onTab={(id) => { setTab(id); setActive(null); }} retry={retry} retrying={retrying} />}
           {panel && (panel.loading?.includes(tab)
             ? <><span style={{ alignSelf: 'flex-start' }}><ThinkingLoader size="sm" phases={['Đang đọc lại bài', 'Đang chọn chỗ cần sửa', 'Đang viết nhận xét']} timer /></span><CommentBone /><CommentBone /></>
             : <ClLabel>{tabNotes.length ? tabNotes.length + ' nhận xét' : 'Không có nhận xét'}</ClLabel>)}
@@ -297,7 +295,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
               <NoteCard key={note.item.key + note.crit} note={note} on={on} onPick={() => setActive(on ? null : note)} task={t}
                 open={!!t && openFix === key && !editing} solved={!!t && !!essay.fix?.solved.includes(key)} editing={editing} sending={sending} stale={stale}
                 edit={edits[key] || ''} setEdit={(v) => setEdit(key, v)} verdict={essay.fix?.checks?.[key]} checking={checkingFix === key} fixError={fixError}
-                onCheck={() => t && checkTask(t)} onOpenFix={() => openFixFor(note)} />
+                onCheck={() => t && checkTask(t)} onOpenFix={() => openFixFor(note)} onCloseFix={() => { setOpenFix(null); setFixError(''); }} />
             );
           })}
               </div>

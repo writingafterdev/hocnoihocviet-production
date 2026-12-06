@@ -6,7 +6,7 @@ import type { Chain } from '@/features/task2/chainlab/types';
 const text = (x: unknown, max: number) => typeof x === 'string' && x.length <= max;
 const validTask = (t: unknown): t is PlanTask => {
   const x = t as PlanTask;
-  return !!x && text(x.sectionId, 100) && (x.criterion === 'tr' || x.criterion === 'cc') && text(x.quote, 600) && text(x.title, 100) && Array.isArray(x.ask) && x.ask.length <= 3 && x.ask.every((q) => text(q, 400)) && text(x.starter, 200) && text(x.aim, 800) && (x.model === undefined || text(x.model, 800)) && (x.vi === undefined || text(x.vi, 800));
+  return !!x && text(x.sectionId, 100) && ['tr', 'cc', 'lr', 'gra'].includes(x.criterion) && text(x.quote, 600) && text(x.title, 100) && Array.isArray(x.ask) && x.ask.length <= 3 && x.ask.every((q) => text(q, 400)) && text(x.starter, 200) && text(x.aim, 800) && (x.model === undefined || text(x.model, 800)) && (x.vi === undefined || text(x.vi, 800));
 };
 
 /** The fix round. action "check": is one fix solved in the edited paragraph. Takes one "fix" use. */

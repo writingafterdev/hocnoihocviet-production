@@ -58,13 +58,9 @@ export function useFixRound({ notes, sending, essay, setEssay, review, prompt, c
     }
     // Written along the hidden fix (the first-letter hints): solved at once, nothing to ask the AI.
     if (matchesFix(t, edits[key] || '')) { verdict({ solved: true, reply: 'Đã sửa đúng chỗ này.', ask: '' }); return; }
-    // Vocabulary and grammar have one right fix: not matching it is not solved yet.
-    if ((t.crit === 'lr' || t.crit === 'gra') && t.model) {
-      verdict({ solved: false, reply: 'Chưa khớp cách sửa. Bấm "Gợi ý thêm" để xem chữ cái đầu của từng từ.', ask: '' });
-      return;
-    }
-    // Ideas and flow in an AI review: checked by the AI, with the planned task or the comment itself.
-    const task = (review?.source === 'ai' ? { sectionId: sec, criterion: t.crit as 'tr' | 'cc', quote: t.item.quote!, title: t.title, ask: t.ask, how: t.how, starter: t.starter || '', aim: t.item.text.replace(/\*\*/g, '') } : null);
+    // Anything else, in an AI review, the AI judges: ideas and flow against the comment, and a vocabulary or grammar fix
+    // in the student's own words on whether it is correct (the suggested fix is only one right way).
+    const task = (review?.source === 'ai' ? { sectionId: sec, criterion: t.crit as 'tr' | 'cc' | 'lr' | 'gra', quote: t.item.quote!, title: t.title, ask: t.ask.slice(0, 3), how: t.how, starter: t.starter || '', aim: t.item.text.replace(/\*\*/g, ''), ...(t.model && (t.crit === 'lr' || t.crit === 'gra') ? { model: t.model.slice(0, 800) } : {}) } : null);
     if (!task) {
       const ok = passes(t, after, before);
       verdict({ solved: ok, reply: ok ? t.ok : 'Câu mới còn ngắn quá. Làm theo cách sửa ở trên thay vì chỉ xoá câu cũ.', ask: '' });

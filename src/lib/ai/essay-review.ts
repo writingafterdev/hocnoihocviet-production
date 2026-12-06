@@ -176,14 +176,15 @@ Học sinh sửa ngay trong nhận xét: chữ trong quote bị gạch đi, họ
 - how: ${id === 'tr' || id === 'cc' ? 'CÁCH SỬA: MỘT câu chỉ dẫn tiếng Việt, viết thường ở đầu, bắt đầu bằng động từ ("viết lại…", "thêm…", "nói rõ…", "bỏ…"), nói đúng ý mà fix ở trên thêm vào (cùng người, cùng việc với fix). Không đặt câu hỏi, không chép sẵn câu tiếng Anh.' : 'chuỗi rỗng "" (lỗi từ vựng, ngữ pháp: chữ cái đầu của fix là đủ).'}
 - example: chuỗi rỗng "".`;
 
-/** The band the student is aiming for (chosen on the score card) and, on a Viết lại, the scores it starts from. */
+/** The band the student is aiming for (chosen once at onboarding) and, on a Viết lại, the scores it starts from. */
 export interface Goal { target: number; prev?: { tr: number; cc: number; lr: number; gra: number } | null }
 
 const essayInput = (prompt: Prompt, sections: SectionIn[], chains: Chain[], stance: string, goal: Goal) => {
   const words = sections.reduce((n, s) => n + (s.text.trim() ? s.text.trim().split(/\s+/).length : 0), 0);
   const essay = sections.map((s) => `<section id="${s.id}" label="${s.label}">\n${s.text.trim() || '(trống)'}\n</section>`).join('\n');
   const prev = goal.prev ? `\n\nĐIỂM LẦN TRƯỚC: TR ${goal.prev.tr}, CC ${goal.prev.cc}, LR ${goal.prev.lr}, GRA ${goal.prev.gra}` : '';
-  return describePrompt(prompt) + `\n\nMỤC TIÊU: band ${goal.target}` + prev + '\n\n' + describeChains(prompt, chains, stance) + `\n\nBÀI VIẾT (${words} từ)\n` + essay;
+  const aim = goal.target < 9 ? ` (nếu bài đã đạt hoặc vượt band ${goal.target} thì coi MỤC TIÊU là band ${goal.target + 1}: mọi nhận xét, bản viết lại và nâng cấp từ nhắm band ${goal.target + 1})` : '';
+  return describePrompt(prompt) + `\n\nMỤC TIÊU: band ${goal.target}` + aim + prev + '\n\n' + describeChains(prompt, chains, stance) + `\n\nBÀI VIẾT (${words} từ)\n` + essay;
 };
 
 /**

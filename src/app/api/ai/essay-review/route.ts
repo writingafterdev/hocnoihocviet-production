@@ -18,7 +18,7 @@ function goalOf(target: unknown, prev: unknown): Goal {
   const t = Math.round(Number(target));
   const p = prev as Record<string, unknown> | null;
   const ok = !!p && typeof p === 'object' && ['tr', 'cc', 'lr', 'gra'].every((k) => Number.isFinite(Number(p[k])) && Number(p[k]) >= 1 && Number(p[k]) <= 9);
-  return { target: t >= 7 && t <= 9 ? t : 8, prev: ok ? { tr: Number(p.tr), cc: Number(p.cc), lr: Number(p.lr), gra: Number(p.gra) } : null };
+  return { target: t >= 6 && t <= 9 ? t : 8, prev: ok ? { tr: Number(p.tr), cc: Number(p.cc), lr: Number(p.lr), gra: Number(p.gra) } : null };
 }
 
 /**
