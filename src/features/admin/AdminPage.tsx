@@ -5,24 +5,18 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { PageHeader } from '@/components/shell/BrandHeader';
 import './admin.css';
 import { AiModels } from './AiModels';
-import { Area } from '@/components/charts/area';
-import { AreaChart } from '@/components/charts/area-chart';
-import { ChartCard } from '@/components/charts/ChartCard';
-import { Grid } from '@/components/charts/grid';
-import { HBars } from '@/components/charts/HBars';
-import { Ring } from '@/components/charts/ring';
-import { RingChart } from '@/components/charts/ring-chart';
-import { ChartTooltip } from '@/components/charts/tooltip';
-import { XAxis } from '@/components/charts/x-axis';
+import { fmt, HeatGrid, Panel, Rings, Segmented, StackedArea, TabBars, Tiles, TrackBars } from './AdminKit';
 
-const KIND_NAME: Record<string, string> = { essay: 'Chấm bài viết', chain: 'Kiểm tra mạch', hint: 'Gợi ý', translate: 'Dịch', vocab: 'Từ vựng' };
+const KIND_NAME: Record<string, string> = { essay: 'Chấm bài viết', chain: 'Kiểm tra mạch', hint: 'Gợi ý', fix: 'Sửa câu', translate: 'Dịch', vocab: 'Từ vựng' };
+const KIND_COLOR: Record<string, string> = { essay: '#2F62C4', chain: '#2D881A', hint: '#F2B01E', fix: '#FF5C33', translate: '#E8709A', vocab: '#77A1DD' };
+const KIND_ORDER = ['essay', 'chain', 'fix', 'hint', 'translate', 'vocab'];
 const ERROR_NAME: Record<string, string> = { upstream: 'Nhà cung cấp AI báo lỗi', timeout: 'AI trả lời quá lâu', bad_output: 'AI trả về kết quả lỗi', refused: 'AI từ chối nội dung', not_configured: 'AI chưa được bật' };
 
 interface Overview {
   generatedAt: number;
   students: { total: number; newThisWeek: number; active7d: number };
   today: { essays: number; essayAtLimit: number; uses: number; tokens: number; activeStudents: number };
-  series: { day: string; total: number }[];
+  series: ({ day: string; total: number } & Record<string, number | string>)[];
   features: { kind: string; limit: number; uses: number; students: number; atLimit: number; tokensIn: number; tokensOut: number }[];
   errors: { total24h: number; byCode: Record<string, number>; recent: { code: string; route: string | null; n: number; last: number; detail: string | null }[] };
   health: { apiKey: boolean; model: string; endpoint: string; decisionModel: boolean; migrations: number | null };
@@ -48,16 +42,6 @@ const WEEKDAY = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ N�
 const dateLine = (ms: number) => { const d = new Date(ms + VN); return WEEKDAY[d.getUTCDay()] + ', ' + d.getUTCDate() + ' tháng ' + (d.getUTCMonth() + 1); };
 
 const Icon = ({ children }: { children: ReactNode }) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>;
-
-function Stat({ label, value, tone, children }: { label: string; value: string; tone?: string; children: ReactNode }) {
-  return (
-    <div className="adm-card" style={{ padding: '22px 24px' }}>
-      <div className="adm-label">{label}</div>
-      <div className="adm-num" style={{ marginTop: 12, fontSize: 36, fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1, color: tone }}>{value}</div>
-      <div style={{ marginTop: 14, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, fontSize: 13, color: '#525252' }}>{children}</div>
-    </div>
-  );
-}
 
 export function AdminPage() {
   const router = useRouter();
@@ -116,8 +100,6 @@ export function AdminPage() {
     return <div className="adm" style={{ minHeight: '100%', background: '#fff' }}>{head}<p style={{ maxWidth: 1200, margin: '0 auto', padding: '8px 40px', fontSize: 14, color: state === 'error' ? '#B33A1A' : '#737373' }} role={state === 'error' ? 'alert' : undefined}>{state === 'error' ? 'Không tải được số liệu. Thử tải lại trang.' : 'Đang tải…'}</p></div>;
   }
 
-  const peak = Math.max(10, ...ov.series.map((s) => s.total));
-  const missing = ov.content.promptsTotal - ov.content.samplesHave;
   const errCodes = Object.entries(ov.errors.byCode).sort((a, b) => b[1] - a[1]);
   const totalPages = sp ? Math.max(1, Math.ceil(sp.total / PAGE)) : 1;
   const th = (t: string, extra?: React.CSSProperties) => <div role="columnheader" className="adm-th" style={{ padding: '12px 16px', ...extra }}>{t}</div>;
@@ -126,137 +108,85 @@ export function AdminPage() {
   return (
     <div className="adm" style={{ minHeight: '100%', background: '#fff' }}>
       {head}
-      <main style={{ maxWidth: 1560, margin: '0 auto', padding: '24px 32px 24px', display: 'flex', flexDirection: 'column', gap: 32 }}>
-
-        <section id="tong-quan" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 20 }}>
-            <div>
-              <p className="adm-label" style={{ margin: '0 0 8px', letterSpacing: '.2em', color: '#737373' }}>Quản trị · {dateLine(ov.generatedAt)}</p>
-              <h1 style={{ margin: 0, fontFamily: 'var(--font-sans)', fontSize: 38, fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1.05 }}>Tổng quan</h1>
-              <p style={{ margin: '12px 0 0', fontSize: 15, lineHeight: 1.6, color: '#716D63', maxWidth: 560 }}>Học viên, lượt dùng AI, lỗi và nội dung, cập nhật lúc <span className="adm-num">{hhmm(ov.generatedAt)}</span>.</p>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              {[7, 14, 30].map((d) => <button key={d} type="button" className="adm-btn" aria-pressed={days === d} onClick={() => setDays(d)}>{d} ngày</button>)}
-              <button type="button" className="adm-btn icon" aria-label="Tải lại số liệu" onClick={refresh}><Icon><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></Icon></button>
-            </div>
+      <main style={{ maxWidth: 1560, margin: '0 auto', padding: '20px 32px 32px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, marginBottom: 4 }}>
+          <div>
+            <h1 style={{ margin: 0, fontSize: 30, fontWeight: 700, letterSpacing: '-0.025em' }}>Tổng quan</h1>
+            <p style={{ margin: '4px 0 0', fontSize: 14, color: '#6E7686' }}>{dateLine(ov.generatedAt)} · cập nhật lúc <span className="adm-num">{hhmm(ov.generatedAt)}</span></p>
           </div>
-          <nav className="adm-tabs" aria-label="Các mục quản trị" style={{ display: 'flex', flexWrap: 'wrap', gap: 6, paddingTop: 16, borderTop: '1px solid #F0F0F0' }}>
-            <a href="#tong-quan">Tổng quan</a><a href="#ai">Dùng AI</a><a href="#hoc-vien">Học viên</a><a href="#noi-dung">Nội dung</a>
-          </nav>
-        </section>
-
-        <section aria-label="Số liệu chính" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 16 }}>
-          <Stat label="Học viên" value={num(ov.students.total)}>
-            {ov.students.newThisWeek > 0 && <span className="adm-pill ok">+{ov.students.newThisWeek} tuần này</span>}
-            <span><span className="adm-num">{ov.students.active7d}</span> hoạt động 7 ngày qua</span>
-          </Stat>
-          <Stat label="Bài đã chấm hôm nay" value={num(ov.today.essays)}>
-            <span><span className="adm-num">{ov.today.essayAtLimit}</span> học viên đã dùng hết lượt chấm</span>
-          </Stat>
-          <Stat label="Lượt dùng AI hôm nay" value={num(ov.today.uses)}>
-            <span><span className="adm-num">{num(ov.today.tokens)}</span> token (chưa gồm chấm bài)</span>
-          </Stat>
-          <Stat label="Lỗi AI trong 24 giờ" value={num(ov.errors.total24h)} tone={ov.errors.total24h ? '#D2401B' : undefined}>
-            {errCodes.length ? errCodes.map(([c, n]) => <span key={c} className="adm-pill bad">{c} ×{n}</span>) : <span className="adm-pill ok">Không có lỗi</span>}
-          </Stat>
-        </section>
-
-        <section id="ai" style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' }}>
-          <div style={{ flex: '999 1 600px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div className="adm-card" style={{ padding: '22px 24px 20px' }}>
-              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
-                <h2 className="adm-h2">Lượt dùng AI theo ngày</h2>
-                <span style={{ fontSize: 13, color: '#737373' }}>Cao nhất <span className="adm-num">{peak}</span> lượt · hôm nay tính đến <span className="adm-num">{hhmm(ov.generatedAt)}</span></span>
-              </div>
-              <div style={{ marginTop: 12 }}>
-                <AreaChart data={ov.series.map((x) => ({ date: new Date(x.day + 'T00:00:00'), 'Lượt dùng AI': x.total }))} xDataKey="date" aspectRatio="3.2 / 1" margin={{ top: 16, right: 16, bottom: 28, left: 16 }}>
-                  <Grid horizontal />
-                  <Area dataKey="Lượt dùng AI" fill="var(--chart-1)" stroke="var(--chart-1)" />
-                  <XAxis />
-                  <ChartTooltip />
-                </AreaChart>
-              </div>
-            </div>
-
-            <div className="adm-card" style={{ overflow: 'hidden' }}>
-              <div style={{ padding: '20px 24px 16px' }}><h2 className="adm-h2">Theo tính năng hôm nay</h2></div>
-              <div style={{ overflowX: 'auto' }}>
-                <table style={{ width: '100%', minWidth: 640, borderCollapse: 'collapse', fontSize: 14 }}>
-                  <thead>
-                    <tr style={{ background: '#F5F5F5' }}>
-                      <th className="adm-th" scope="col" style={{ textAlign: 'left', padding: '12px 24px' }}>Tính năng</th>
-                      <th className="adm-th" scope="col" style={{ textAlign: 'right', padding: '12px 16px' }}>Lượt</th>
-                      <th className="adm-th" scope="col" style={{ textAlign: 'right', padding: '12px 16px' }}>Token vào / ra</th>
-                      <th className="adm-th" scope="col" style={{ textAlign: 'left', padding: '12px 16px', width: 220 }}>Chạm giới hạn ngày</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {ov.features.map((f) => (
-                      <tr key={f.kind} className="adm-row" style={{ borderTop: '1px solid #F0F0F0' }}>
-                        <th scope="row" style={{ textAlign: 'left', padding: '14px 24px', fontWeight: 600 }}>{KIND_NAME[f.kind]}<div className="adm-sub">{f.limit} lượt mỗi người mỗi ngày</div></th>
-                        <td className="adm-num" style={{ textAlign: 'right', padding: '14px 16px' }}>{num(f.uses)}</td>
-                        <td className="adm-num" style={{ textAlign: 'right', padding: '14px 16px', color: '#525252' }}>{f.tokensIn + f.tokensOut ? num(f.tokensIn) + ' / ' + num(f.tokensOut) : '—'}</td>
-                        <td style={{ padding: '14px 16px' }}>
-                          <div className={'adm-bar' + (f.atLimit ? ' red' : '')}><i style={{ width: (f.students ? Math.max(f.atLimit ? 4 : 0, Math.round((f.atLimit / f.students) * 100)) : 0) + '%' }} /></div>
-                          <div className="adm-sub" style={{ marginTop: 6 }}><span className="adm-num">{f.atLimit}</span> / <span className="adm-num">{f.students}</span> học viên đã dùng</div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-            <AiModels />
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Segmented<number> label="Khoảng thời gian" value={days} onChange={setDays} options={[{ v: 7, t: '7 ngày' }, { v: 14, t: '14 ngày' }, { v: 30, t: '30 ngày' }]} />
+            <button type="button" className="adm-btn icon sm" aria-label="Tải lại số liệu" onClick={refresh}><Icon><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></Icon></button>
           </div>
+        </div>
 
-          <div style={{ flex: '1 1 340px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <ChartCard eyebrow="Nội dung" title="Bài mẫu đã có">
-              <div className="relative mx-auto w-full max-w-[260px]">
-                <RingChart size={260} strokeWidth={18} baseInnerRadius={70} data={[{ label: 'Bài mẫu', value: ov.content.samplesHave, maxValue: Math.max(1, ov.content.promptsTotal), color: 'var(--chart-3)' }]}>
-                  <Ring index={0} showGlow={false} />
-                </RingChart>
-                <div className="pointer-events-none absolute inset-0 grid place-content-center text-center">
-                  <div className="text-[30px] font-semibold leading-none tracking-[-0.02em] text-ink tabular-nums">{ov.content.samplesHave} / {ov.content.promptsTotal}</div>
-                  <div className="mt-1 text-xs text-ink-soft">{missing > 0 ? 'còn thiếu ' + missing + ' bài mẫu' : 'đã đủ bài mẫu'}</div>
-                </div>
-              </div>
-            </ChartCard>
-            {ov.features.some((f) => f.uses > 0) && (
-              <ChartCard eyebrow="Hôm nay" title="Lượt dùng theo tính năng">
-                <HBars items={ov.features.filter((f) => f.uses > 0).map((f) => ({ label: KIND_NAME[f.kind] || f.kind, value: f.uses, text: num(f.uses) }))} />
-              </ChartCard>
-            )}
+        <div className="adm-row3">
+          <Panel label="Học viên" value={fmt(ov.students.total)} chip={ov.students.newThisWeek ? `+${ov.students.newThisWeek} tuần này` : undefined}>
+            <Tiles items={[{ label: 'Hoạt động 7 ngày', value: fmt(ov.students.active7d), color: '#2F62C4' }, { label: 'Hôm nay', value: fmt(ov.today.activeStudents), color: '#2D881A' }]} />
+          </Panel>
+          <Panel label="Lượt dùng AI hôm nay" value={fmt(ov.today.uses)}>
+            <Tiles items={[{ label: 'Bài đã chấm', value: fmt(ov.today.essays), color: KIND_COLOR.essay }, { label: 'Hết lượt chấm', value: fmt(ov.today.essayAtLimit), color: '#FF5C33' }, { label: 'Token', value: fmt(ov.today.tokens) }]} />
+          </Panel>
+          <Panel label="Lỗi AI trong 24 giờ" value={fmt(ov.errors.total24h)} chip={ov.errors.total24h ? 'Cần xem' : 'Ổn'} chipTone={ov.errors.total24h ? 'down' : 'up'}>
+            <Tiles items={errCodes.length ? errCodes.slice(0, 3).map(([c, n]) => ({ label: ERROR_NAME[c] || c, value: fmt(n), color: '#D2401B' })) : [{ label: 'Không có lỗi', value: '0', color: '#2D881A' }]} />
+          </Panel>
+        </div>
 
-            <div className="adm-card" style={{ padding: '22px 24px' }}>
-              <h2 className="adm-h2">Sức khoẻ hệ thống</h2>
-              <ul style={{ listStyle: 'none', margin: '14px 0 0', padding: 0 }}>
-                <li className="adm-li"><span style={{ flexGrow: 1, fontSize: 14, fontWeight: 500 }}>Khoá API<div className="adm-sub">{ov.health.apiKey ? 'Đã đặt trong Cloudflare' : 'Chưa đặt: AI đang tắt'}</div></span><span className={'adm-pill ' + (ov.health.apiKey ? 'ok' : 'bad')}><i className="adm-dot" />{ov.health.apiKey ? 'Ổn' : 'Thiếu'}</span></li>
-                <li className="adm-li"><span style={{ flexGrow: 1, minWidth: 0, fontSize: 14, fontWeight: 500 }}>Mô hình đang dùng<div className="adm-sub" style={{ overflowWrap: 'anywhere' }}>{ov.health.model} · {ov.health.endpoint}</div></span><span className={'adm-pill ' + (/^(anthropic\/)?claude-/.test(ov.health.model) || ov.health.model.startsWith('Gemini') ? 'ok' : 'info')}>{/^(anthropic\/)?claude-/.test(ov.health.model) ? 'Claude' : ov.health.model.startsWith('Gemini') ? 'Gemini' : 'Thử nghiệm'}</span></li>
-                <li className="adm-li"><span style={{ flexGrow: 1, fontSize: 14, fontWeight: 500 }}>Mô hình phân nhóm từ vựng<div className="adm-sub">{ov.health.decisionModel ? 'Đã cấu hình' : 'Chưa cấu hình: dùng nhóm có sẵn'}</div></span><span className={'adm-pill ' + (ov.health.decisionModel ? 'ok' : 'idle')}>{ov.health.decisionModel ? 'Bật' : 'Tắt'}</span></li>
-                <li className="adm-li"><span style={{ flexGrow: 1, fontSize: 14, fontWeight: 500 }}>Cơ sở dữ liệu<div className="adm-sub">{ov.health.migrations != null ? <><span className="adm-num">{ov.health.migrations}</span> bản cập nhật cấu trúc đã chạy</> : 'Không đọc được danh sách bản cập nhật'}</div></span><span className={'adm-pill ' + (ov.health.migrations != null ? 'ok' : 'warn')}><i className="adm-dot" />{ov.health.migrations != null ? 'Ổn' : 'Kiểm tra'}</span></li>
-              </ul>
+        <div className="adm-row2">
+          <Panel label="Lượt dùng AI theo ngày" value={fmt(ov.series.reduce((s, x) => s + x.total, 0))} chip={`${days} ngày`} chipTone="flat">
+            <StackedArea labels={ov.series.map((x) => dm(new Date(x.day + 'T00:00:00+07:00').getTime()))} series={KIND_ORDER.slice().reverse().map((k) => ({ key: k, color: KIND_COLOR[k], values: ov.series.map((x) => Number(x[k]) || 0) }))} />
+            <Tiles items={KIND_ORDER.map((k) => ({ label: KIND_NAME[k], value: fmt(ov.series.reduce((s, x) => s + (Number(x[k]) || 0), 0)), color: KIND_COLOR[k] }))} />
+          </Panel>
+          <Panel label="Nội dung và học viên">
+            <Tiles items={[
+              { label: 'Bài mẫu', value: `${ov.content.samplesHave}/${ov.content.promptsTotal}`, color: '#2D881A' },
+              { label: 'Hoạt động 7 ngày', value: `${ov.students.active7d}/${ov.students.total}`, color: '#2F62C4' },
+              { label: 'Dùng hôm nay', value: `${ov.today.activeStudents}/${ov.students.total}`, color: '#E8709A' },
+            ]} />
+            <div style={{ flex: 1, display: 'grid', placeItems: 'center', padding: '8px 0' }}>
+              <Rings rings={[
+                { label: 'Bài mẫu', value: ov.content.samplesHave, max: ov.content.promptsTotal, color: '#2D881A' },
+                { label: 'Hoạt động 7 ngày', value: ov.students.active7d, max: Math.max(1, ov.students.total), color: '#2F62C4' },
+                { label: 'Dùng hôm nay', value: ov.today.activeStudents, max: Math.max(1, ov.students.total), color: '#E8709A' },
+              ]} />
             </div>
+          </Panel>
+        </div>
 
-            <div className="adm-card" style={{ padding: '22px 24px' }}>
-              <h2 className="adm-h2">Lỗi gần đây</h2>
-              {ov.errors.recent.length ? (
-                <ul style={{ listStyle: 'none', margin: '14px 0 0', padding: 0 }}>
-                  {ov.errors.recent.map((e) => (
-                    <li key={e.code + (e.route || '')} className="adm-li" style={{ alignItems: 'flex-start' }}>
-                      <span className="adm-num" style={{ flexShrink: 0, fontSize: 12, color: '#737373', paddingTop: 3 }}>{dayOf(e.last) === dayOf(Date.now()) ? hhmm(e.last) : dm(e.last)}</span>
-                      <span style={{ flexGrow: 1, minWidth: 0, fontSize: 14, fontWeight: 500 }}>{ERROR_NAME[e.code] || e.code}<div className="adm-sub" style={{ overflowWrap: 'anywhere' }}>{(e.route || 'không rõ') + (e.detail ? ' · ' + e.detail : '')}</div></span>
-                      <span className={'adm-pill ' + (e.code === 'bad_output' ? 'warn' : 'bad')}>×{e.n}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : <p style={{ margin: '14px 0 0', fontSize: 14, color: '#525252' }}>Chưa có lỗi nào trong 7 ngày qua.</p>}
-              <p className="adm-sub" style={{ margin: '14px 0 0', lineHeight: 1.5 }}>Lỗi vượt giới hạn CPU của Worker không ghi được ở đây. Xem trong Cloudflare, mục Logs.</p>
-            </div>
-          </div>
-        </section>
+        <div className="adm-row2">
+          <Panel label="Bài chấm theo ngày" value={fmt(ov.series.reduce((s, x) => s + (Number(x.essay) || 0), 0))} chip={ov.loop.avgBandChange != null ? `Sửa bài ${ov.loop.avgBandChange > 0 ? '+' : ''}${String(ov.loop.avgBandChange).replace('.', ',')} band` : undefined} chipTone={ov.loop.avgBandChange != null && ov.loop.avgBandChange < 0 ? 'down' : 'up'}>
+            <TrackBars labels={ov.series.map((x) => dm(new Date(x.day + 'T00:00:00+07:00').getTime()))} values={ov.series.map((x) => Number(x.essay) || 0)} color="#2F62C4" />
+            <Tiles items={[{ label: 'Nộp lại sau khi sửa', value: fmt(ov.loop.resubmitted), color: '#2D881A' }, { label: 'Band thay đổi TB', value: ov.loop.avgBandChange == null ? '—' : (ov.loop.avgBandChange > 0 ? '+' : '') + String(ov.loop.avgBandChange).replace('.', ','), color: '#2F62C4' }]} />
+          </Panel>
+          <TabBars aside="Hôm nay · 24 giờ" tabs={[
+            { key: 'kind', label: 'Tính năng', items: ov.features.filter((f) => f.uses > 0).sort((a, b) => b.uses - a.uses).map((f) => ({ label: KIND_NAME[f.kind] || f.kind, value: f.uses, text: `${fmt(f.uses)} · ${f.atLimit}/${f.students} hết lượt`, color: KIND_COLOR[f.kind] + '33' })), empty: 'Hôm nay chưa ai dùng AI.' },
+            { key: 'err', label: 'Lỗi', items: errCodes.map(([c, n]) => ({ label: ERROR_NAME[c] || c, value: n, color: '#FFE1D7' })), empty: 'Không có lỗi trong 24 giờ.' },
+            { key: 'cat', label: 'Bài mẫu theo dạng', items: ov.content.byCategory.map((c) => ({ label: c.category, value: c.total ? c.have / c.total : 0, text: `${c.have}/${c.total}`, color: '#DDEFD8' })) },
+            { key: 'topic', label: 'Từ đã lưu', items: ov.savedTopics.map((t) => ({ label: t.topic, value: t.n, color: '#FDE3EC' })), empty: 'Chưa ai lưu từ nào.' },
+          ]} />
+        </div>
+
+        <div className="adm-row2">
+          <Panel label="Tính năng theo ngày" value={fmt(ov.today.uses)} chip="hôm nay" chipTone="flat">
+            <HeatGrid rows={KIND_ORDER.map((k) => KIND_NAME[k])} cols={ov.series.map((x) => dm(new Date(x.day + 'T00:00:00+07:00').getTime()))} cell={(r, c) => Number(ov.series[c][KIND_ORDER[r]]) || 0} />
+          </Panel>
+          <Panel label="Sức khoẻ hệ thống" value={ov.health.apiKey && ov.health.migrations != null ? 'Ổn' : 'Kiểm tra'} chip={ov.errors.recent.length ? `${ov.errors.recent.length} nhóm lỗi 7 ngày` : undefined} chipTone="down">
+            <ul className="ak-list">
+              <li><span>Khoá API<div className="adm-sub">{ov.health.apiKey ? 'Đã đặt trong Cloudflare' : 'Chưa đặt: AI đang tắt'}</div></span><span className={'adm-pill ' + (ov.health.apiKey ? 'ok' : 'bad')}>{ov.health.apiKey ? 'Ổn' : 'Thiếu'}</span></li>
+              <li><span>Mô hình<div className="adm-sub" style={{ overflowWrap: 'anywhere' }}>{ov.health.model} · {ov.health.endpoint}</div></span></li>
+              <li><span>Phân nhóm từ vựng<div className="adm-sub">{ov.health.decisionModel ? 'Đã cấu hình' : 'Dùng nhóm có sẵn'}</div></span><span className={'adm-pill ' + (ov.health.decisionModel ? 'ok' : 'idle')}>{ov.health.decisionModel ? 'Bật' : 'Tắt'}</span></li>
+              <li><span>Cơ sở dữ liệu<div className="adm-sub">{ov.health.migrations != null ? <><span className="adm-num">{ov.health.migrations}</span> bản cập nhật cấu trúc</> : 'Không đọc được'}</div></span><span className={'adm-pill ' + (ov.health.migrations != null ? 'ok' : 'warn')}>{ov.health.migrations != null ? 'Ổn' : 'Kiểm tra'}</span></li>
+              {ov.errors.recent.slice(0, 4).map((e) => (
+                <li key={e.code + (e.route || '')}><span>{ERROR_NAME[e.code] || e.code}<div className="adm-sub" style={{ overflowWrap: 'anywhere' }}>{(dayOf(e.last) === dayOf(Date.now()) ? hhmm(e.last) : dm(e.last)) + ' · ' + (e.route || 'không rõ') + (e.detail ? ' · ' + e.detail : '')}</div></span><span className={'adm-pill ' + (e.code === 'bad_output' ? 'warn' : 'bad')}>×{e.n}</span></li>
+              ))}
+            </ul>
+          </Panel>
+        </div>
+
+        <AiModels />
 
         <section id="hoc-vien">
-          <div className="adm-card" style={{ overflow: 'hidden' }}>
+          <div className="adm-card" style={{ overflow: 'hidden', borderRadius: 18 }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px 16px', padding: '20px 24px' }}>
               <h2 className="adm-h2" style={{ flexGrow: 1 }}>Học viên</h2>
               <label style={{ position: 'relative', flex: '0 1 280px', minWidth: 200, display: 'block' }}>
@@ -308,36 +238,6 @@ export function AdminPage() {
           </div>
         </section>
 
-        <section id="noi-dung" style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' }}>
-          <div className="adm-card" style={{ flex: '1 1 480px', minWidth: 0, padding: '22px 24px' }}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
-              <h2 className="adm-h2">Bài mẫu Chép mẫu</h2>
-              <span style={{ fontSize: 13, color: '#737373' }}><span className="adm-num">{ov.content.samplesHave}</span> trên <span className="adm-num">{ov.content.promptsTotal}</span> đề đã có</span>
-            </div>
-            <div className="adm-bar green" style={{ height: 8, marginTop: 18 }}><i style={{ width: (ov.content.promptsTotal ? (ov.content.samplesHave / ov.content.promptsTotal) * 100 : 0) + '%' }} /></div>
-            <div style={{ marginTop: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
-              {ov.content.byCategory.map((c) => (
-                <div key={c.category}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 13, marginBottom: 6 }}><span>{c.category}</span><span className="adm-num" style={{ color: '#737373' }}>{c.have} / {c.total}</span></div>
-                  <div className="adm-bar"><i style={{ width: (c.total ? (c.have / c.total) * 100 : 0) + '%' }} /></div>
-                </div>
-              ))}
-            </div>
-            <p style={{ margin: '24px 0 0', fontSize: 13, color: '#737373' }}>{missing > 0 ? <>Còn <span className="adm-num">{missing}</span> đề chưa có bài mẫu.</> : 'Mọi đề đã có bài mẫu.'}</p>
-          </div>
-          <div className="adm-card" style={{ flex: '1 1 320px', minWidth: 0, padding: '22px 24px' }}>
-            <h2 className="adm-h2">Vòng Sửa bài</h2>
-            <div style={{ marginTop: 16, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 16 }}>
-              <div><div className="adm-num" style={{ fontSize: 32, lineHeight: 1, fontWeight: 700, letterSpacing: '-0.03em' }}>{ov.loop.resubmitted}</div><div style={{ marginTop: 8, fontSize: 13, color: '#525252' }}>bài nộp lại sau khi sửa</div></div>
-              <div><div className="adm-num" style={{ fontSize: 32, lineHeight: 1, fontWeight: 700, letterSpacing: '-0.03em', color: ov.loop.avgBandChange != null && ov.loop.avgBandChange > 0 ? '#2D881A' : undefined }}>{ov.loop.avgBandChange == null ? '—' : (ov.loop.avgBandChange > 0 ? '+' : '') + String(ov.loop.avgBandChange).replace('.', ',')}</div><div style={{ marginTop: 8, fontSize: 13, color: '#525252' }}>band thay đổi trung bình</div></div>
-            </div>
-            <div style={{ height: 1, background: '#F0F0F0', margin: '20px 0' }} />
-            <h3 className="adm-h2" style={{ fontSize: 14 }}>Từ đã lưu từ Dịch</h3>
-            {ov.savedTopics.length ? (
-              <div style={{ marginTop: 12, display: 'flex', flexWrap: 'wrap', gap: 8 }}>{ov.savedTopics.map((t) => <span key={t.topic} className="adm-pill idle">{t.topic} · {t.n}</span>)}</div>
-            ) : <p style={{ margin: '12px 0 0', fontSize: 13, color: '#737373' }}>Chưa ai lưu từ nào.</p>}
-          </div>
-        </section>
       </main>
     </div>
   );
