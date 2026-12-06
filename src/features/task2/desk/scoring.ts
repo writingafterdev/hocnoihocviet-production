@@ -254,13 +254,17 @@ export async function requestEssayReview(spec: PromptSpec, sections: EssaySectio
   });
   let head: ReturnType<typeof toScores> | null = null;
   const got: Record<string, ReviewItem[]> = {};
+  // Whether the flow call itself saw a different question. When only the scores call did, the flow's rewrites (CC too)
+  // were written toward a changed position, so none of them is shown.
+  let flowWrong = false;
+  const hide = (id: string) => !!head?.misread && (id === 'tr' || (id === 'cc' && !flowWrong));
   const emit = () => {
     if (!head || !onPart) return;
-    onPart({ ...head, key: draftsKey(drafts), source: 'ai', groups: CRITERIA.map(([id, title]) => ({ id, title, items: id === 'tr' && head!.misread ? [] : got[id] || [] })), loading: CRITERIA.map(([id]) => id).filter((id) => !(id in got)) });
+    onPart({ ...head, key: draftsKey(drafts), source: 'ai', groups: CRITERIA.map(([id, title]) => ({ id, title, items: hide(id) ? [] : got[id] || [] })), loading: CRITERIA.map(([id]) => id).filter((id) => !(id in got)) });
   };
   const [scored, ...parts] = await Promise.allSettled([
     call('scores').then((out) => { const h = toScores(out, body.sections.map((s) => s.id)); const up = withFloor(h.scores, goal.floor), raised = CRITERIA.map(([c]) => c).filter((c) => up[c as Crit] > h.scores[c as Crit]); head = { ...h, scores: up, ...(raised.length ? { raised } : {}) }; emit(); return head; }),
-    ...PARTS.map(([part, crits]) => call(part).then((out) => split(crits, out, body.sections, body.chains)).then(
+    ...PARTS.map(([part, crits]) => call(part).then((out) => { if (part === 'flow') flowWrong = (out.position as { wrong?: boolean } | undefined)?.wrong === true; return split(crits, out, body.sections, body.chains); }).then(
       (r) => { Object.assign(got, r); emit(); return r; },
       (e) => { crits.forEach((c) => { got[c] = []; }); emit(); throw e; },
     )),
@@ -269,7 +273,7 @@ export async function requestEssayReview(spec: PromptSpec, sections: EssaySectio
   const byCrit: Record<string, ReviewItem[]> = {};
   PARTS.forEach(([, crits], k) => { const r = parts[k]; if (r.status === 'fulfilled') Object.assign(byCrit, r.value); });
   // Answered a different question: the notice says so, and no sentence is rewritten toward an essay the student didn't write.
-  if (scored.value.misread) byCrit.tr = [];
+  if (scored.value.misread) { byCrit.tr = []; if (!flowWrong) byCrit.cc = []; }
   // TR and CC come first, so a word fix inside a sentence they rewrite or cut gives way to them.
   const kept = dropOverlaps(CRITERIA.flatMap(([id]) => byCrit[id] || []));
   const groups = CRITERIA.map(([id, title]) => ({ id, title, items: (byCrit[id] || []).filter((it) => kept.has(it)) }));
