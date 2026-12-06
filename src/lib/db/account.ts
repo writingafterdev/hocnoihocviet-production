@@ -14,6 +14,7 @@ const OWN: { table: string; col: string; order?: string }[] = [
   { table: 'ai_usage', col: 'userId', order: 'day' },
   { table: 'goal', col: 'userId' },
   { table: 'review_cache', col: 'userId', order: 'createdAt' },
+  { table: 'profile_look', col: 'userId' },
 ];
 
 const parse = (v: unknown) => { if (typeof v !== 'string') return v; try { return JSON.parse(v); } catch { return v; } };
@@ -38,7 +39,7 @@ export async function exportUser(user: { id: string; name: string; email: string
 /** Deletes the student and everything tied to them. Done table by table (not only by cascade) so nothing is left if foreign keys are off. */
 export async function deleteUser(userId: string) {
   const d = await db();
-  const tables = ['attempt', 'task1_attempt', 'vocab_custom', 'vocab_progress', 'drill_attempt', 'ai_usage', 'ai_ticket', 'ai_error', 'consent', 'goal', 'review_cache', 'session', 'account'];
+  const tables = ['attempt', 'task1_attempt', 'vocab_custom', 'vocab_progress', 'drill_attempt', 'ai_usage', 'ai_ticket', 'ai_error', 'consent', 'goal', 'review_cache', 'profile_look', 'session', 'account'];
   const stmts = [];
   for (const t of tables) {
     stmts.push(d.prepare(`delete from "${t}" where "userId" = ?`).bind(userId));
@@ -68,4 +69,23 @@ export async function getGoal(userId: string): Promise<number | null> {
 export async function setGoal(userId: string, band: number) {
   const d = await db();
   await d.prepare('insert into goal (userId, band, setAt) values (?, ?, ?) on conflict (userId) do update set band = excluded.band, setAt = excluded.setAt').bind(userId, band, Date.now()).run();
+}
+
+export interface Look { avatar: string | null; cover: string | null }
+
+export async function getLook(userId: string): Promise<Look> {
+  const d = await db();
+  try {
+    const r = await d.prepare('select avatar, cover from profile_look where userId = ?').bind(userId).first<Look>();
+    return { avatar: r?.avatar ?? null, cover: r?.cover ?? null };
+  } catch { return { avatar: null, cover: null }; }
+}
+
+/** Sets the picture and/or the cover; a field left undefined keeps its value, null puts the default back. */
+export async function setLook(userId: string, patch: Partial<Look>) {
+  const now = await getLook(userId);
+  const next = { avatar: patch.avatar === undefined ? now.avatar : patch.avatar, cover: patch.cover === undefined ? now.cover : patch.cover };
+  const d = await db();
+  await d.prepare('insert into profile_look (userId, avatar, cover, updatedAt) values (?, ?, ?, ?) on conflict (userId) do update set avatar = excluded.avatar, cover = excluded.cover, updatedAt = excluded.updatedAt').bind(userId, next.avatar, next.cover, Date.now()).run();
+  return next;
 }

@@ -1,23 +1,24 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSession } from '@/lib/auth-client';
 import { usePro } from '@/lib/pro';
 import { attemptStore } from '@/features/attempts/store';
 import { task1Store } from '@/features/task1/store';
+import { fromTask1, fromTask2, type Item } from '@/features/attempts/AttemptHistory';
 import { listAttempts } from '@/features/drill/drill-attempts';
 import { bandOf } from '@/features/task2/desk/scoring';
 import { AccountData } from './Account';
 import './profile.css';
 
 const DAY = 86400000;
-const WEEKS = 30;
+const WEEKS = 26;
 const dayKey = (t: number) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
 const ddmm = (t: number) => { const d = new Date(t); return `${d.getDate()}/${d.getMonth() + 1}`; };
 const initials = (name: string) => name.trim().split(/\s+/).slice(-2).map((w) => w[0]).join('').toUpperCase();
 
-interface Data { essays: number; chains: number; grades: { t: number; band: number }[]; days: Map<number, number> }
+interface Data { t2: Item[]; t1: Item[]; chains: number; grades: { t: number; band: number }[]; days: Map<number, number> }
 
 /** Everything the profile shows, read from the stores the app already has: Task 2 and Task 1 essays (with each grading),
  *  proved mạch ý, and the saved words. A store that fails to load just counts as empty. */
@@ -44,9 +45,8 @@ function useProfileData(): Data | null {
       for (const x of drills) hit(x.createdAt);
       for (const v of (vocab.items || []) as { createdAt?: number }[]) hit(v.createdAt);
       grades.sort((a, b) => a.t - b.t);
-      const written = t2.filter((a) => (a.essay?.drafts && Object.values(a.essay.drafts).some((x) => typeof x === 'string' && x.trim())) || a.essay?.review).length
-        + t1.filter((a) => a.review || a.step === 'write').length;
-      setD({ essays: written, chains: drills.length, grades, days });
+      const recent = (l: (Item | null)[]) => (l.filter(Boolean) as Item[]).sort((a, b) => b.updatedAt - a.updatedAt);
+      setD({ t2: recent(t2.map(fromTask2)), t1: recent(t1.map(fromTask1)), chains: drills.length, grades, days });
     });
   }, []);
   return d;
@@ -59,6 +59,39 @@ function longestStreak(days: Map<number, number>) {
   return best;
 }
 
+/** Reads a picked image and shrinks it in the browser to a JPEG data URL that covers w×h (centred). */
+function shrink(file: File, w: number, h: number): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.max(w / img.width, h / img.height);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d')!.drawImage(img, (w - img.width * s) / 2, (h - img.height * s) / 2, img.width * s, img.height * s);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image')); };
+    img.src = url;
+  });
+}
+
+/** The picture and cover the student set (null = default), and a way to change either. */
+function useLook() {
+  const [look, setLook] = useState<{ avatar: string | null; cover: string | null }>({ avatar: null, cover: null });
+  const [failed, setFailed] = useState(false);
+  useEffect(() => { fetch('/api/me/look', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((d) => d && setLook(d), () => {}); }, []);
+  const save = async (patch: { avatar?: string | null; cover?: string | null }) => {
+    const before = look;
+    setLook({ ...look, ...patch }); setFailed(false);
+    const r = await fetch('/api/me/look', { method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch) }).catch(() => null);
+    if (!r || !r.ok) { setLook(before); setFailed(true); }
+  };
+  return { look, save, failed };
+}
+
+const Camera = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>;
+
 /** The last WEEKS weeks, a column per week (Monday on top), each day shaded by how much was done that day. */
 function Heatmap({ days }: { days: Map<number, number> }) {
   const today = dayKey(Date.now());
@@ -66,8 +99,7 @@ function Heatmap({ days }: { days: Map<number, number> }) {
   const start = monday - (WEEKS - 1) * 7 * DAY;
   const cells = Array.from({ length: WEEKS * 7 }, (_, i) => {
     const t = dayKey(start + i * DAY + DAY / 2);
-    const n = t > today ? -1 : days.get(dayKey(t)) || 0;
-    return { t, n };
+    return { t, n: t > today ? -1 : days.get(t) || 0 };
   });
   const tone = (n: number) => (n < 0 ? 'transparent' : n === 0 ? '#EEF1F6' : n === 1 ? '#C9D8F3' : n <= 3 ? '#8CAEE8' : n <= 6 ? '#4F7FD6' : '#2F62C4');
   return (
@@ -79,7 +111,7 @@ function Heatmap({ days }: { days: Map<number, number> }) {
 
 /** Each grading's overall band in order, as a line over a soft blue fill (4 to 9 on the scale). */
 function BandChart({ grades }: { grades: Data['grades'] }) {
-  const W = 640, H = 180, lo = 4, hi = 9;
+  const W = 640, H = 160, lo = 4, hi = 9;
   const x = (i: number) => (grades.length === 1 ? W / 2 : (i / (grades.length - 1)) * W);
   const y = (b: number) => H - 8 - ((Math.min(hi, Math.max(lo, b)) - lo) / (hi - lo)) * (H - 24);
   const line = grades.map((g, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(g.band).toFixed(1)}`).join('');
@@ -94,77 +126,123 @@ function BandChart({ grades }: { grades: Data['grades'] }) {
   );
 }
 
-/** "Trang cá nhân": who the student is, how much they have done and how their band has moved, then their account and data. */
+/** "Bài gần đây": the latest essays, Task 2 or Task 1, each opening where it was left. */
+function Recent({ d }: { d: Data | null }) {
+  const [tab, setTab] = useState<'t2' | 't1'>('t2');
+  const list = d ? d[tab].slice(0, 6) : [];
+  return (
+    <section className="pf-card pf-box pf-recent">
+      <div className="pf-box-h">
+        <h2>Bài gần đây</h2>
+        <div role="tablist" aria-label="Bài viết" className="pf-tabs">
+          {([['t2', 'Task 2'], ['t1', 'Task 1']] as const).map(([k, l]) => <button key={k} role="tab" type="button" aria-selected={tab === k} onClick={() => setTab(k)}>{l}</button>)}
+        </div>
+      </div>
+      {!d ? <p className="pf-muted">Đang tải…</p> : !list.length ? (
+        <div className="pf-none"><p>Chưa có bài {tab === 't2' ? 'Task 2' : 'Task 1'} nào nè.</p><Link href={tab === 't2' ? '/writing' : '/task1'} className="pf-btn">Viết bài</Link></div>
+      ) : (
+        <ul>
+          {list.map((it) => (
+            <li key={it.id}>
+              <Link href={it.href}>
+                <span className="pf-r-text">{it.text}</span>
+                <span className="pf-r-meta">{it.category} · {ddmm(it.updatedAt)}</span>
+                <b data-none={it.band == null}>{it.band != null ? it.band.toFixed(1) : 'Đang viết'}</b>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      {d && d[tab].length > 6 && <Link href="/attempts" className="pf-more">Xem tất cả {d[tab].length} bài</Link>}
+    </section>
+  );
+}
+
+/** "Trang cá nhân": who the student is (picture and cover they can change), how much they have done, how their band has
+ *  moved and their latest essays, then their account and data. */
 export function Profile() {
   const { data: session, isPending } = useSession();
   const pro = usePro();
   const d = useProfileData();
+  const { look, save, failed } = useLook();
+  const avatarIn = useRef<HTMLInputElement>(null);
+  const coverIn = useRef<HTMLInputElement>(null);
   const user = (session as unknown as { user?: { name?: string; email?: string; image?: string | null } } | null)?.user;
 
   const stats = useMemo(() => {
     if (!d) return null;
     const best = d.grades.reduce((m, g) => Math.max(m, g.band), 0);
-    return [
-      [String(d.essays), 'Bài đã viết'],
-      [best ? best.toFixed(1) : '–', 'Band cao nhất'],
-      [String(d.chains), 'Mạch ý đã chứng minh'],
-      [`${longestStreak(d.days)} ngày`, 'Chuỗi dài nhất'],
-    ];
+    return [[String(d.t2.length + d.t1.length), 'Bài đã viết'], [best ? best.toFixed(1) : '–', 'Band cao nhất'], [String(d.chains), 'Mạch ý đã chứng minh'], [`${longestStreak(d.days)} ngày`, 'Chuỗi dài nhất']];
   }, [d]);
 
   if (!isPending && !session) {
     return <div className="pf"><p className="pf-out">Bạn cần đăng nhập để xem trang cá nhân. <Link href="/login?next=/account">Đăng nhập</Link></p></div>;
   }
 
+  const pick = (kind: 'avatar' | 'cover') => async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0]; e.target.value = '';
+    if (!f) return;
+    const url = await shrink(f, kind === 'avatar' ? 256 : 1600, kind === 'avatar' ? 256 : 400).catch(() => null);
+    if (url) save({ [kind]: url });
+  };
+
   const last = d?.grades.at(-1)?.band;
   const first = d?.grades[0]?.band;
   const moved = last != null && first != null && d!.grades.length > 1 ? last - first : 0;
+  const photo = look.avatar || user?.image;
 
   return (
     <div className="pf">
       <section className="pf-card pf-me">
-        <div className="pf-banner" aria-hidden="true">
-          <img src="/illustrations/people-flying-on-a-rocket-and-reaching-stars.svg" alt="" style={{ right: 36, top: 14, width: 150 }} />
-          <img src="/illustrations/man-coming-up-with-innovative-idea.svg" alt="" style={{ right: 210, bottom: -6, width: 112 }} />
+        <div className="pf-cover" style={look.cover ? { backgroundImage: `url(${look.cover})` } : undefined}>
+          <div className="pf-cover-btns">
+            {look.cover && <button type="button" className="pf-chip" onClick={() => save({ cover: null })}>Bỏ ảnh bìa</button>}
+            <button type="button" className="pf-chip" onClick={() => coverIn.current?.click()}><Camera />Đổi ảnh bìa</button>
+          </div>
         </div>
-        <div className="pf-who">
-          <span className="pf-avatar">{user?.image ? <img src={user.image} alt="" referrerPolicy="no-referrer" /> : initials(user?.name || user?.email || '?')}</span>
-          <div className="pf-name">
+        <div className="pf-me-in">
+          <div className="pf-who">
+            <button type="button" className="pf-avatar" aria-label="Đổi ảnh đại diện" onClick={() => avatarIn.current?.click()}>
+              {photo ? <img src={photo} alt="" referrerPolicy="no-referrer" /> : initials(user?.name || user?.email || '?')}
+              <span className="pf-avatar-cam"><Camera /></span>
+            </button>
             <h1>{user?.name || ' '}</h1>
             <p>{user?.email}{pro && <span className="pf-pro">PRO</span>}</p>
+            {look.avatar && <button type="button" className="pf-link" onClick={() => save({ avatar: null })}>Dùng lại ảnh Google</button>}
+            {failed && <p role="alert" className="pf-err">Chưa lưu được ảnh. Thử lại nhé.</p>}
+          </div>
+          <div className="pf-stats">
+            {(stats ?? [['…', 'Bài đã viết'], ['…', 'Band cao nhất'], ['…', 'Mạch ý đã chứng minh'], ['…', 'Chuỗi dài nhất']]).map(([v, l]) => (
+              <div key={l}><b>{v}</b><span>{l}</span></div>
+            ))}
           </div>
         </div>
-        <div className="pf-stats">
-          {(stats ?? [['…', 'Bài đã viết'], ['…', 'Band cao nhất'], ['…', 'Mạch ý đã chứng minh'], ['…', 'Chuỗi dài nhất']]).map(([v, l]) => (
-            <div key={l}><b>{v}</b><span>{l}</span></div>
-          ))}
-        </div>
-        <div className="pf-act">
-          <div className="pf-act-h"><span>Hoạt động</span><span className="pf-legend">Ít<i style={{ background: '#EEF1F6' }} /><i style={{ background: '#C9D8F3' }} /><i style={{ background: '#8CAEE8' }} /><i style={{ background: '#4F7FD6' }} /><i style={{ background: '#2F62C4' }} />Nhiều</span></div>
-          <Heatmap days={d?.days ?? new Map()} />
-        </div>
+        <input ref={avatarIn} type="file" accept="image/*" hidden onChange={pick('avatar')} />
+        <input ref={coverIn} type="file" accept="image/*" hidden onChange={pick('cover')} />
       </section>
 
-      <section className="pf-card pf-soft">
-        <div className="pf-soft-h">
-          <span>Band qua các lần chấm</span>
-          <p>{last != null ? <>{last.toFixed(1)}{moved !== 0 && <em data-up={moved > 0}>{moved > 0 ? '+' : ''}{moved.toFixed(1)}</em>}</> : '–'}</p>
+      <div className="pf-grid">
+        <div className="pf-col">
+          <section className="pf-card pf-box">
+            <div className="pf-box-h"><h2>Hoạt động</h2><span className="pf-legend">Ít<i style={{ background: '#EEF1F6' }} /><i style={{ background: '#C9D8F3' }} /><i style={{ background: '#8CAEE8' }} /><i style={{ background: '#4F7FD6' }} /><i style={{ background: '#2F62C4' }} />Nhiều</span></div>
+            <Heatmap days={d?.days ?? new Map()} />
+          </section>
+          <section className="pf-card pf-box pf-band">
+            <div className="pf-box-h"><h2>Band qua các lần chấm</h2></div>
+            <p className="pf-big">{last != null ? <>{last.toFixed(1)}{moved !== 0 && <em data-up={moved > 0}>{moved > 0 ? '+' : ''}{moved.toFixed(1)}</em>}</> : '–'}</p>
+            {d && d.grades.length ? (
+              <>
+                <BandChart grades={d.grades} />
+                <div className="pf-axis"><span>{ddmm(d.grades[0].t)}</span><span>{ddmm(d.grades.at(-1)!.t)}</span></div>
+              </>
+            ) : <p className="pf-muted">{d ? 'Nộp bài đầu tiên là band của bạn hiện ở đây nè.' : 'Đang tải…'}</p>}
+          </section>
         </div>
-        {d && d.grades.length ? (
-          <>
-            <BandChart grades={d.grades} />
-            <div className="pf-axis"><span>{ddmm(d.grades[0].t)}</span><span>{ddmm(d.grades.at(-1)!.t)}</span></div>
-          </>
-        ) : (
-          <div className="pf-empty">
-            <img src="/illustrations/climbing-a-ladder-to-achieve-dreams-and-goals.svg" alt="" />
-            <p>{d ? 'Nộp bài đầu tiên là band của bạn hiện ở đây nè.' : 'Đang tải…'}</p>
-            {d && <Link href="/writing" className="pf-btn">Viết bài</Link>}
-          </div>
-        )}
-      </section>
-
-      <div className="pf-card pf-data"><AccountData /></div>
+        <div className="pf-col">
+          <Recent d={d} />
+          <div className="pf-card pf-box"><AccountData /></div>
+        </div>
+      </div>
     </div>
   );
 }

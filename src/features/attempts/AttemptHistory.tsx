@@ -26,15 +26,15 @@ const T1_STEP = { compare: 'Đang tìm điểm nổi bật', plan: 'Đang chia �
 const TASKS = ['Task 1', 'Task 2'];
 
 /** One attempt as the list shows it, whichever task it belongs to. */
-interface Item { id: string; task: 'Task 1' | 'Task 2'; promptId: string; text: string; category: string; topic?: string; img: string | ((size: number) => ReactNode); mode: string; words: number; band: number | null; note: string; updatedAt: number; href: string }
+export interface Item { id: string; task: 'Task 1' | 'Task 2'; promptId: string; text: string; category: string; topic?: string; img: string | ((size: number) => ReactNode); mode: string; words: number; band: number | null; note: string; updatedAt: number; href: string }
 
-function fromTask2(a: Attempt): Item | null {
+export function fromTask2(a: Attempt): Item | null {
   const p = findPrompt(a.promptId);
   if (!p || isEmpty(a)) return null;
   return { id: a.id, task: 'Task 2', promptId: p.id, text: p.text, category: p.category, topic: p.topic, img: TOPIC_ILLUSTRATION[p.topic], mode: MODE_LABEL[modeOf(a)], words: wordsOf(a), band: bandOf(a), note: 'Đang dựng mạch ý', updatedAt: a.updatedAt, href: attemptHref(a) };
 }
 const t1Text = (p: T1Prompt) => p.text.replace(/ (Summari[sz]e|Provide an overview) .*$/, '');
-function fromTask1(a: Task1Attempt): Item | null {
+export function fromTask1(a: Task1Attempt): Item | null {
   const p = findTask1Prompt(a.promptId);
   const words = Object.values(a.essay.drafts || {}).reduce((n, t) => n + wordCount(t), 0);
   if (!p || (!words && !a.found.length)) return null;
