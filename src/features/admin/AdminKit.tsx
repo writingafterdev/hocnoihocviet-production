@@ -62,8 +62,28 @@ const smooth = (pts: [number, number][]) => {
   }).join('');
 };
 
-/** Series stacked on top of each other over the same x labels, each a soft fill under its own line. */
-export function StackedArea({ labels, series, height = 220 }: { labels: string[]; series: { key: string; color: string; values: number[] }[]; height?: number }) {
+/** Which label index the pointer is over, from its x across an SVG drawn at W wide with the plot starting at L. */
+const pick = (e: React.PointerEvent<SVGSVGElement>, W: number, L: number, n: number, slotted: boolean) => {
+  const r = e.currentTarget.getBoundingClientRect();
+  const px = ((e.clientX - r.left) / r.width) * W;
+  const i = slotted ? Math.floor(((px - L) / (W - L)) * n) : Math.round(((px - L) / (W - L - 4)) * (n - 1));
+  return Math.max(0, Math.min(n - 1, i));
+};
+
+/** A small card that follows the hovered point: a title and one row per value. */
+function Tip({ left, title, rows }: { left: number; title: string; rows: { label: string; value: string; color?: string }[] }) {
+  return (
+    <div className="ak-tip" style={{ left: `${left}%`, transform: `translateX(${left > 60 ? 'calc(-100% - 12px)' : '12px'})` }}>
+      <b>{title}</b>
+      {rows.map((r) => <span key={r.label}>{r.color && <i style={{ background: r.color }} />}{r.label}<em>{r.value}</em></span>)}
+    </div>
+  );
+}
+
+/** Series stacked on top of each other over the same x labels, each a soft fill under its own line. Hovering shows the
+ *  day's line, a dot on each layer and every series' count. */
+export function StackedArea({ labels, series, height = 220 }: { labels: string[]; series: { key: string; name: string; color: string; values: number[] }[]; height?: number }) {
+  const [hov, setHov] = useState<number | null>(null);
   const W = 640, H = height, L = 36, B = 22, T = 8;
   const n = labels.length;
   const tops = labels.map((_, i) => series.reduce((s, x) => s + (x.values[i] || 0), 0));
@@ -78,25 +98,33 @@ export function StackedArea({ labels, series, height = 220 }: { labels: string[]
   });
   const every = Math.ceil(n / 8);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="ak-svg" role="img" aria-label="Biểu đồ vùng">
-      {[0, 0.5, 1].map((f) => <g key={f}><line x1={L} x2={W} y1={y(max * f)} y2={y(max * f)} className="ak-grid" /><text x={L - 8} y={y(max * f) + 4} textAnchor="end" className="ak-tick">{fmt(max * f)}</text></g>)}
-      {layers.map(({ s, lo, hi }) => {
-        const top = smooth(hi.map((v, i) => [x(i), y(v)]));
-        const bottom = lo.map((v, i) => [x(i), y(v)] as [number, number]).reverse();
-        return (
-          <g key={s.key}>
-            <path d={`${top}L${bottom.map(([a, b]) => `${a},${b}`).join('L')}Z`} fill={s.color} fillOpacity="0.16" />
-            <path d={top} fill="none" stroke={s.color} strokeWidth="2" strokeLinejoin="round" />
-          </g>
-        );
-      })}
-      {labels.map((l, i) => (i % every === 0 || i === n - 1) && <text key={i} x={x(i)} y={H - 4} textAnchor="middle" className="ak-tick">{l}</text>)}
-    </svg>
+    <div className="ak-chart">
+      <svg viewBox={`0 0 ${W} ${H}`} className="ak-svg" role="img" aria-label="Biểu đồ vùng" onPointerMove={(e) => setHov(pick(e, W, L, n, false))} onPointerLeave={() => setHov(null)}>
+        {[0, 0.5, 1].map((f) => <g key={f}><line x1={L} x2={W} y1={y(max * f)} y2={y(max * f)} className="ak-grid" /><text x={L - 8} y={y(max * f) + 4} textAnchor="end" className="ak-tick">{fmt(max * f)}</text></g>)}
+        {layers.map(({ s, lo, hi }) => {
+          const top = smooth(hi.map((v, i) => [x(i), y(v)]));
+          const bottom = lo.map((v, i) => [x(i), y(v)] as [number, number]).reverse();
+          return (
+            <g key={s.key}>
+              <path d={`${top}L${bottom.map(([a, b]) => `${a},${b}`).join('L')}Z`} fill={s.color} fillOpacity="0.16" />
+              <path d={top} fill="none" stroke={s.color} strokeWidth="2" strokeLinejoin="round" />
+            </g>
+          );
+        })}
+        {hov != null && <line x1={x(hov)} x2={x(hov)} y1={T} y2={H - B} stroke="#9AA1AE" strokeDasharray="3 4" />}
+        {hov != null && layers.map(({ s, hi }) => (s.values[hov] ? <circle key={s.key} cx={x(hov)} cy={y(hi[hov])} r="4" fill="#fff" stroke={s.color} strokeWidth="2" /> : null))}
+        {labels.map((l, i) => (i % every === 0 || i === n - 1) && <text key={i} x={x(i)} y={H - 4} textAnchor="middle" className="ak-tick">{l}</text>)}
+        <rect x={L} y={0} width={W - L} height={H} fill="transparent" />
+      </svg>
+      {hov != null && <Tip left={(x(hov) / W) * 100} title={`${labels[hov]} · ${fmt(tops[hov])} lượt`} rows={series.slice().reverse().filter((s) => s.values[hov]).map((s) => ({ label: s.name, value: fmt(s.values[hov]), color: s.color }))} />}
+    </div>
   );
 }
 
-/** One rounded bar per label rising from the floor, each standing in a full-height pale track. */
-export function TrackBars({ labels, values, color, height = 220 }: { labels: string[]; values: number[]; color: string; height?: number }) {
+/** One rounded bar per label rising from the floor, each standing in a full-height pale track. Hovering a bar lights
+ *  its track and shows its count. */
+export function TrackBars({ labels, values, color, unit = '', height = 220 }: { labels: string[]; values: number[]; color: string; unit?: string; height?: number }) {
+  const [hov, setHov] = useState<number | null>(null);
   const W = 640, H = height, L = 36, B = 22, T = 6;
   const n = labels.length;
   const max = nice(Math.max(1, ...values));
@@ -104,53 +132,71 @@ export function TrackBars({ labels, values, color, height = 220 }: { labels: str
   const y = (v: number) => T + (1 - v / max) * (H - T - B);
   const every = Math.ceil(n / 10);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="ak-svg" role="img" aria-label="Biểu đồ cột">
-      {[0, 0.5, 1].map((f) => <text key={f} x={L - 8} y={y(max * f) + 4} textAnchor="end" className="ak-tick">{fmt(max * f)}</text>)}
-      {values.map((v, i) => {
-        const cx = L + slot * i + (slot - bw) / 2, r = Math.min(8, bw / 2);
-        return (
-          <g key={i}>
-            <rect x={cx} y={T} width={bw} height={H - T - B} rx={r} fill="#EBEEF4" />
-            {v > 0 && <rect x={cx} y={y(v)} width={bw} height={Math.max(r * 2, H - B - y(v))} rx={r} fill={color}><title>{labels[i]}: {v}</title></rect>}
-          </g>
-        );
-      })}
-      {labels.map((l, i) => (i % every === 0 || i === n - 1) && <text key={i} x={L + slot * i + slot / 2} y={H - 4} textAnchor="middle" className="ak-tick">{l}</text>)}
-    </svg>
+    <div className="ak-chart">
+      <svg viewBox={`0 0 ${W} ${H}`} className="ak-svg" role="img" aria-label="Biểu đồ cột" onPointerMove={(e) => setHov(pick(e, W, L, n, true))} onPointerLeave={() => setHov(null)}>
+        {[0, 0.5, 1].map((f) => <text key={f} x={L - 8} y={y(max * f) + 4} textAnchor="end" className="ak-tick">{fmt(max * f)}</text>)}
+        {values.map((v, i) => {
+          const cx = L + slot * i + (slot - bw) / 2, r = Math.min(8, bw / 2);
+          return (
+            <g key={i} opacity={hov == null || hov === i ? 1 : 0.45}>
+              <rect x={cx} y={T} width={bw} height={H - T - B} rx={r} fill={hov === i ? '#DCE3EE' : '#EBEEF4'} />
+              {v > 0 && <rect x={cx} y={y(v)} width={bw} height={Math.max(r * 2, H - B - y(v))} rx={r} fill={color} />}
+            </g>
+          );
+        })}
+        {labels.map((l, i) => (i % every === 0 || i === n - 1) && <text key={i} x={L + slot * i + slot / 2} y={H - 4} textAnchor="middle" className="ak-tick">{l}</text>)}
+      </svg>
+      {hov != null && <Tip left={((L + slot * hov + slot / 2) / W) * 100} title={labels[hov]} rows={[{ label: unit || 'Số lượng', value: fmt(values[hov]), color }]} />}
+    </div>
   );
 }
 
-/** Concentric rings, outermost first, each filled to value/max over a pale track of its own colour. */
+/** Concentric rings, outermost first, each filled to value/max over a pale track of its own colour. The middle names the
+ *  hovered ring (or the first) with its value and share. */
 export function Rings({ rings, size = 210 }: { rings: { label: string; value: number; max: number; color: string }[]; size?: number }) {
+  const [hov, setHov] = useState<number | null>(null);
   const c = size / 2, w = 18, gap = 6;
+  const shown = rings[hov ?? 0];
   return (
-    <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} className="ak-rings" role="img" aria-label={rings.map((r) => `${r.label} ${r.value}/${r.max}`).join(', ')}>
-      {rings.map((r, i) => {
-        const rad = c - w / 2 - i * (w + gap), len = 2 * Math.PI * rad, f = r.max ? Math.min(1, r.value / r.max) : 0;
-        return (
-          <g key={r.label} transform={`rotate(-90 ${c} ${c})`}>
-            <circle cx={c} cy={c} r={rad} fill="none" stroke={r.color} strokeOpacity="0.16" strokeWidth={w} />
-            {f > 0 && <circle cx={c} cy={c} r={rad} fill="none" stroke={r.color} strokeWidth={w} strokeLinecap="round" strokeDasharray={`${Math.max(0.001, f * len)} ${len}`} />}
-          </g>
-        );
-      })}
-    </svg>
+    <div className="ak-rings-wrap" style={{ width: size, height: size }}>
+      <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} className="ak-rings" role="img" aria-label={rings.map((r) => `${r.label} ${r.value}/${r.max}`).join(', ')} onPointerLeave={() => setHov(null)}>
+        {rings.map((r, i) => {
+          const rad = c - w / 2 - i * (w + gap), len = 2 * Math.PI * rad, f = r.max ? Math.min(1, r.value / r.max) : 0;
+          return (
+            <g key={r.label} transform={`rotate(-90 ${c} ${c})`} opacity={hov == null || hov === i ? 1 : 0.35} onPointerEnter={() => setHov(i)} style={{ cursor: 'default' }}>
+              <circle cx={c} cy={c} r={rad} fill="none" stroke={r.color} strokeOpacity="0.16" strokeWidth={w} />
+              {f > 0 && <circle cx={c} cy={c} r={rad} fill="none" stroke={r.color} strokeWidth={w} strokeLinecap="round" strokeDasharray={`${Math.max(0.001, f * len)} ${len}`} />}
+            </g>
+          );
+        })}
+      </svg>
+      {shown && (
+        <div className="ak-rings-mid">
+          <b>{shown.max ? Math.round((shown.value / shown.max) * 100) : 0}%</b>
+          <span>{shown.label}</span>
+        </div>
+      )}
+    </div>
   );
 }
 
-/** Rows × columns of cells, each shaded by its value against the grid's highest. */
+/** Rows × columns of cells, each shaded by its value against the grid's highest. Hovering a cell names it and its count. */
 export function HeatGrid({ rows, cols, cell, color = '#2F62C4' }: { rows: string[]; cols: string[]; cell: (r: number, c: number) => number; color?: string }) {
+  const [hov, setHov] = useState<[number, number] | null>(null);
   const all = rows.flatMap((_, r) => cols.map((__, c) => cell(r, c)));
   const max = Math.max(1, ...all);
   const every = Math.ceil(cols.length / 8);
   return (
-    <div className="ak-heat" style={{ gridTemplateColumns: `auto repeat(${cols.length}, minmax(0, 1fr))` }}>
-      {rows.map((rl, r) => [
-        <span key={'l' + r} className="ak-heat-l">{rl}</span>,
-        ...cols.map((cl, c) => { const v = cell(r, c); return <i key={r + '-' + c} title={`${rl} · ${cl}: ${v}`} style={{ background: v ? color : '#EBEEF4', opacity: v ? 0.22 + 0.78 * (v / max) : 1 }} />; }),
-      ])}
-      <span />
-      {cols.map((cl, c) => <span key={'c' + c} className="ak-heat-c">{c % every === 0 || c === cols.length - 1 ? cl : ''}</span>)}
+    <div className="ak-chart">
+      <div className="ak-heat" style={{ gridTemplateColumns: `auto repeat(${cols.length}, minmax(0, 1fr))` }} onPointerLeave={() => setHov(null)}>
+        {rows.map((rl, r) => [
+          <span key={'l' + r} className="ak-heat-l" data-on={hov?.[0] === r}>{rl}</span>,
+          ...cols.map((cl, c) => { const v = cell(r, c); return <i key={r + '-' + c} data-on={hov?.[0] === r && hov?.[1] === c} onPointerEnter={() => setHov([r, c])} style={{ background: v ? color : '#EBEEF4', opacity: v ? 0.22 + 0.78 * (v / max) : 1 }} />; }),
+        ])}
+        <span />
+        {cols.map((cl, c) => <span key={'c' + c} className="ak-heat-c" data-on={hov?.[1] === c}>{c % every === 0 || c === cols.length - 1 || hov?.[1] === c ? cl : ''}</span>)}
+      </div>
+      {hov && <div className="ak-heat-tip">{rows[hov[0]]} · {cols[hov[1]]}: <b>{fmt(cell(hov[0], hov[1]))}</b> lượt</div>}
     </div>
   );
 }

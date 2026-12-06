@@ -134,7 +134,7 @@ export function AdminPage() {
 
         <div className="adm-row2">
           <Panel label="Lượt dùng AI theo ngày" value={fmt(ov.series.reduce((s, x) => s + x.total, 0))} chip={`${days} ngày`} chipTone="flat">
-            <StackedArea labels={ov.series.map((x) => dm(new Date(x.day + 'T00:00:00+07:00').getTime()))} series={KIND_ORDER.slice().reverse().map((k) => ({ key: k, color: KIND_COLOR[k], values: ov.series.map((x) => Number(x[k]) || 0) }))} />
+            <StackedArea labels={ov.series.map((x) => dm(new Date(x.day + 'T00:00:00+07:00').getTime()))} series={KIND_ORDER.slice().reverse().map((k) => ({ key: k, name: KIND_NAME[k], color: KIND_COLOR[k], values: ov.series.map((x) => Number(x[k]) || 0) }))} />
             <Tiles items={KIND_ORDER.map((k) => ({ label: KIND_NAME[k], value: fmt(ov.series.reduce((s, x) => s + (Number(x[k]) || 0), 0)), color: KIND_COLOR[k] }))} />
           </Panel>
           <Panel label="Nội dung và học viên">
@@ -155,7 +155,7 @@ export function AdminPage() {
 
         <div className="adm-row2">
           <Panel label="Bài chấm theo ngày" value={fmt(ov.series.reduce((s, x) => s + (Number(x.essay) || 0), 0))} chip={ov.loop.avgBandChange != null ? `Sửa bài ${ov.loop.avgBandChange > 0 ? '+' : ''}${String(ov.loop.avgBandChange).replace('.', ',')} band` : undefined} chipTone={ov.loop.avgBandChange != null && ov.loop.avgBandChange < 0 ? 'down' : 'up'}>
-            <TrackBars labels={ov.series.map((x) => dm(new Date(x.day + 'T00:00:00+07:00').getTime()))} values={ov.series.map((x) => Number(x.essay) || 0)} color="#2F62C4" />
+            <TrackBars labels={ov.series.map((x) => dm(new Date(x.day + 'T00:00:00+07:00').getTime()))} values={ov.series.map((x) => Number(x.essay) || 0)} color="#2F62C4" unit="Bài đã chấm" />
             <Tiles items={[{ label: 'Nộp lại sau khi sửa', value: fmt(ov.loop.resubmitted), color: '#2D881A' }, { label: 'Band thay đổi TB', value: ov.loop.avgBandChange == null ? '—' : (ov.loop.avgBandChange > 0 ? '+' : '') + String(ov.loop.avgBandChange).replace('.', ','), color: '#2F62C4' }]} />
           </Panel>
           <TabBars aside="Hôm nay · 24 giờ" tabs={[
