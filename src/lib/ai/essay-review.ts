@@ -92,8 +92,14 @@ const ONLY_SCORES_FREE = SKELETON_TASK + '\nTrả về JSON: {"position": {...},
 const FLOW_SCHEMA = {
   type: 'object',
   additionalProperties: false,
-  required: ['paragraphs'],
+  required: ['position', 'paragraphs'],
   properties: {
+    position: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['student', 'bodies', 'final'],
+      properties: { student: { type: 'string' }, bodies: { type: 'string' }, final: { type: 'string' } },
+    },
     paragraphs: {
       type: 'array',
       items: {
@@ -137,14 +143,25 @@ const ONLY_FLOW = `
 # LẦN GỌI NÀY
 Chỉ viết nhận xét về Task Response VÀ Coherence and Cohesion (criterion "tr" hoặc "cc"), cho cả bài. Không chấm điểm, không viết summary hay praise, không nhận xét riêng về từ vựng hay ngữ pháp (lần gọi khác làm phần đó).
 
+LẬP TRƯỜNG (điền position trước khi viết paragraphs):
+- student: lập trường học sinh nêu ở mở bài, tiếng Việt, đủ mọi vế (vd "Mẹ nên chăm con, nhưng bố cũng cần chăm sóc và dạy con").
+- bodies: mỗi thân bài thật sự bênh điều gì, một câu tiếng Việt, theo chính các câu trong đoạn.
+- final: lập trường bài sẽ nêu sau khi sửa, tiếng Việt.
+Cách chọn final: lập trường của học sinh đã trả lời đúng mệnh đề của đề (kể cả chữ giới hạn như "regularly", "at home and at school") và được thân bài chứng minh thì final = student, không đổi gì. Nếu chưa, SỬA ÍT NHẤT CÓ THỂ: giữ nguyên ý, cấu trúc và mọi vế của lập trường học sinh, chỉ đổi đúng chỗ thân bài không chứng minh hay chỗ chưa trả lời đúng mệnh đề (thêm ranh giới, chữ giới hạn, nói rõ đồng ý tới đâu, nói rõ vì sao một phía nặng hơn). KHÔNG BAO GIỜ biến lập trường hai vế hay đồng ý một phần thành một phía; không bỏ một vế mà một thân bài đang bênh; không đưa vào lập trường điều không thân bài nào bênh. Phép thử: mỗi thân bài, như học sinh đã viết, phải là một lý do cho final; nếu có thân bài không còn ủng hộ final thì final đã đổi quá xa, chọn lại gần lập trường của học sinh hơn. Thân bài bênh "a proper amount" hay "in moderation" thì final đồng ý một phần (có chừng mực, có chọn lọc), không phải đồng ý với "regularly" kèm điều kiện.
+Khi final khác student:
+- Ở mở bài, viết lại MỌI câu đang mang lập trường cũ (cả câu "On the other hand…" hay câu nói vế thứ hai), hoặc gộp chúng thành một, để mở bài không còn sót nửa lập trường cũ. Đọc lại cả mở bài sau khi sửa: nó phải nói đúng final.
+- Ở thân bài, chỉ viết lại câu chủ đề hay câu cuối khi cần để nối đoạn với final (vd ở đoạn nói về phía kia, câu cuối đáp lại chính những điều vừa nêu theo final); giữ lý lẽ và ví dụ của học sinh.
+- Câu kết luận ở kết bài nói lại đúng final.
+- Những câu viết lại vì lập trường là criterion "tr", label nói rõ (vd "Lập trường chưa trả lời đúng đề", "Kết bài chưa khớp lập trường"), how nói rõ lập trường mới và rằng nó giữ ý của học sinh.
+
 Làm theo đúng thứ tự này:
-1. Với từng đoạn (mở bài, từng thân bài, kết bài), tự viết trong đầu MỘT bản của đoạn đó ở band MỤC TIÊU. Giữ ý, ví dụ và số liệu hợp lý của học sinh, giữ những câu đã tốt. Giữ lập trường của học sinh, TRỪ KHI nó chưa trả lời đúng mệnh đề của đề (kể cả chữ giới hạn như "regularly", "at home and at school") hoặc chưa được thân bài chứng minh (kể lợi, hại song song rồi kết luận một phía nặng hơn): khi đó bản của bạn đổi sang lập trường mà thân bài của học sinh thật sự chứng minh và trả lời đúng mệnh đề, thường là đồng ý một phần với ranh giới rõ. Lập trường mới phải khớp điều thân bài thật sự bênh, kể cả chữ giới hạn: thân bài bênh "a proper amount" hay "in moderation" thì lập trường là chỉ đồng ý một phần (có chừng mực, có chọn lọc), KHÔNG phải đồng ý với "regularly" kèm điều kiện. Viết lại câu nêu lập trường ở mở bài; ở thân bài nói về phía kia (tác hại), viết lại câu cuối để đáp lại chính những tác hại đó theo lập trường mới (vd những tác hại này đến từ việc xem nhiều và không kiểm soát, nên trẻ chỉ nên xem có chọn lọc, không phải thường xuyên); và câu kết luận ở kết bài nói lại đúng lập trường đó. Mở bài, câu đáp lại ở thân bài và kết bài phải nói cùng một lập trường. Những câu viết lại vì lập trường là criterion "tr", label nói rõ (vd "Lập trường chưa trả lời đúng đề", "Kết bài chưa khớp lập trường"), how nói rõ lập trường mới. Bỏ câu không giúp gì cho ý chính của đoạn (câu kể một sự thật chung, câu nói chuyện khác, câu còn sót lại không nối vào câu trước hay câu sau). Gộp những câu nói lặp một ý. Thêm bước còn thiếu giữa nguyên nhân và kết quả. Mỗi câu nối vào điều câu trước vừa nói. Không đưa ý mới mà học sinh không có, trừ một bước nối ngắn khi thật cần.
+1. Với từng đoạn (mở bài, từng thân bài, kết bài), tự viết trong đầu MỘT bản của đoạn đó ở band MỤC TIÊU. Giữ ý, ví dụ và số liệu hợp lý của học sinh, giữ những câu đã tốt. Lập trường: làm theo mục LẬP TRƯỜNG dưới đây trước, rồi mọi câu bạn viết lại ở mọi đoạn đều phục vụ đúng lập trường cuối (final) đó. Bỏ câu không giúp gì cho ý chính của đoạn (câu kể một sự thật chung, câu nói chuyện khác, câu còn sót lại không nối vào câu trước hay câu sau). Gộp những câu nói lặp một ý. Thêm bước còn thiếu giữa nguyên nhân và kết quả. Mỗi câu nối vào điều câu trước vừa nói. Không đưa ý mới mà học sinh không có, trừ một bước nối ngắn khi thật cần.
 2. Trả về từng đoạn có chữ (paragraphs, sectionId = id của đoạn), và trong mỗi đoạn LIỆT KÊ ĐỦ MỌI CÂU của học sinh, đúng thứ tự, không bỏ câu nào: sentence = chép NGUYÊN VĂN câu đó. Với mỗi câu, quyết định theo bản ở bước 1:
   - keep = true: câu được giữ nguyên trong bản đó. Câu chỉ có lỗi từ vựng hay ngữ pháp nhỏ mà ý và cách nối đã ổn cũng là keep = true (lần gọi khác sửa lỗi đó). Các trường còn lại để rỗng, join = 0.
   - keep = false, bỏ câu: fix = "", vi = "", label nói vì sao câu thừa (vd "Câu này không nối với ý đoạn", "Câu này nói lại ý trên", "Câu này lạc sang chuyện khác"), how bắt đầu bằng "bỏ câu này".
   - keep = false, viết lại: fix = đúng câu tương ứng trong bản ở bước 1 (thiếu bước, không nối được vào câu trước, câu chủ đề chưa nói rõ ý chính, khái quát hay phóng đại quá mức, từ nối sai quan hệ, ý lặp).
   - Gộp: khi câu này và một hay vài câu NGAY SAU nó nói lặp một ý hoặc nên thành một câu, đặt ở câu đầu: keep = false, fix = một câu gộp, join = số câu ngay sau được gộp vào. Những câu được gộp vẫn liệt kê ở đúng chỗ, với keep = false và mọi trường rỗng, join = 0.
-3. Tự kiểm tra trước khi trả lời: đọc lần lượt các câu keep và các fix (fix rỗng = câu bị bỏ) của một đoạn, đoạn văn phải đọc liền thành đúng bản ở bước 1. Học sinh sẽ sửa hết, nên mỗi fix phải nối được với câu đứng trước và sau nó TRONG BẢN ĐÃ SỬA.
+3. Tự kiểm tra trước khi trả lời: đọc lần lượt các câu keep và các fix (fix rỗng = câu bị bỏ) của một đoạn, đoạn văn phải đọc liền thành đúng bản ở bước 1. Rồi đọc mở bài, câu chủ đề và câu cuối của từng thân bài, và kết bài, đều theo bản đã sửa: tất cả phải nói cùng final, và mỗi thân bài là một lý do cho final. Học sinh sẽ sửa hết, nên mỗi fix phải nối được với câu đứng trước và sau nó TRONG BẢN ĐÃ SỬA.
 - Đoạn đã đạt MỤC TIÊU ở cả TR và CC: mọi câu keep = true. Không bịa lỗi.
 - criterion = "tr" khi chỗ đó là về ý: câu thừa hay lạc ý, ý lặp không thêm gì, thiếu bước, khái quát hay phóng đại quá mức, lập trường chưa rõ. criterion = "cc" khi về cách nối và sắp ý: câu không nối vào câu trước, từ nối sai quan hệ hay máy móc, chữ trỏ không rõ, thứ tự ý.
 - fix là câu đúng hoàn chỉnh ở band MỤC TIÊU: nếu câu gốc có lỗi từ vựng hay ngữ pháp thì fix sửa luôn.
@@ -152,7 +169,7 @@ Làm theo đúng thứ tự này:
   - label: vấn đề, 2–6 chữ, lời thường. text: tiếng Việt, khoảng 40 chữ, vì sao đó là vấn đề và giám khảo nghĩ gì khi đọc tới đó.
   - vi: nghĩa tiếng Việt tự nhiên của fix ("" khi bỏ câu).
   - how: CÁCH SỬA: MỘT câu chỉ dẫn tiếng Việt, viết thường ở đầu, bắt đầu bằng động từ ("bỏ câu này…", "gộp…", "viết lại…", "thêm…", "nói rõ…"), nói đúng điều fix làm. Không đặt câu hỏi, không chép sẵn câu tiếng Anh.
-Trả về JSON: {"paragraphs": [{"sectionId": string, "sentences": [{"sentence": string, "keep": boolean, "criterion": "tr"|"cc", "label": string, "text": string, "fix": string, "vi": string, "how": string, "join": number}]}]}.`;
+Trả về JSON: {"position": {"student": string, "bodies": string, "final": string}, "paragraphs": [{"sectionId": string, "sentences": [{"sentence": string, "keep": boolean, "criterion": "tr"|"cc", "label": string, "text": string, "fix": string, "vi": string, "how": string, "join": number}]}]}.`;
 
 /** LR also lifts the student's own plainest words toward the target band, not only errors. */
 const LR_UPGRADE = `
@@ -218,7 +235,7 @@ export function essayWarm(prompt: Prompt, sections: SectionIn[], chains: Chain[]
 }
 
 /** Bumped whenever the grading prompts change, so essays graded under the old ones are graded again. */
-const GRADING_VERSION = 2;
+const GRADING_VERSION = 3;
 
 /**
  * What decides a grading, as one fingerprint (and the grading prompts' version): the prompt, the target band, each section's text with its spacing evened
