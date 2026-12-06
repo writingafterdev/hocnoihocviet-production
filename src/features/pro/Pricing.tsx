@@ -1,31 +1,50 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useSession } from '@/lib/auth-client';
 import { takeSample, usePro } from '@/lib/pro';
 import { FREE_LIMIT } from '@/lib/ai/config';
 import './pricing.css';
 
-const Tick = ({ c = '#2F62C4' }: { c?: string }) => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
+const WORDMARK = '/assets/brand/wordmark.svg';
+const ART = '/illustrations/person-reaching-for-star-on-podium-using-books-achievement-through-education-personal-growth-and-learning-motivation.svg';
+
+const Tick = ({ c }: { c: string }) => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
+const List = ({ items, c }: { items: ReactNode[]; c: string }) => <ul className="pr-list">{items.map((x, i) => <li key={i}><Tick c={c} /><span>{x}</span></li>)}</ul>;
+const Name = () => <h2 className="pr-name">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={WORDMARK} alt="hocnoihocviet" /><span className="pr-badge">PRO</span></h2>;
 
 const FREE = [
   <><b>{FREE_LIMIT.chain.n} mạch ý</b> mới mỗi tuần</>,
   <><b>{FREE_LIMIT.hint.n} lượt Gợi ý</b> mỗi tuần</>,
-  <><b>{FREE_LIMIT.essay.n} bài Task 2</b> được chấm mỗi tháng</>,
-  <><b>{FREE_LIMIT.task1.n} bài Task 1</b> được chấm mỗi tháng</>,
+  <><b>{FREE_LIMIT.essay.n} bài Task 2</b> và <b>{FREE_LIMIT.task1.n} bài Task 1</b> được chấm mỗi tháng</>,
   <><b>{FREE_LIMIT.guided.n} bài Viết có hướng dẫn</b> mỗi tháng</>,
   <>Dịch <b>{FREE_LIMIT.translate.n} lượt</b> mỗi ngày</>,
 ];
-const PRO = [
-  <><b>Không giới hạn</b> mạch ý, Gợi ý và Dịch</>,
-  <><b>Chấm không giới hạn</b> Task 1 và Task 2</>,
+const MONTH = [
+  <><b>Không giới hạn</b> phát triển ý, Gợi ý và Dịch</>,
+  <><b>Chấm bài không giới hạn</b>, <b>VIẾT MỎI TAY :&apos;), </b>cả Task 1 và Task 2.</>,
   <><b>Viết có hướng dẫn</b> bao nhiêu bài cũng được</>,
-  <><b>Tài liệu</b>: toàn bộ macro của missbacxiu, có bản tiếng Việt</>,
-  <>Đăng nhập trên <b>1 điện thoại và 1 máy tính</b></>,
+  <><b>Tài liệu</b>: toàn bộ macro của missbacxiu, có bản tiếng Việt, và thêm nhiều trong tương lai</>,
+  <>Các tính năng sắp tới như <b>SPEAKING...</b></>,
+];
+const QUARTER = [
+  <><b>Mọi thứ của Pro</b>, trong 3 tháng</>,
+  <>Quá nà nà nà <b>đủ</b> cho <b>một lộ trình ôn thi</b> trọn vẹn</>,
+  <>Tiết kiệm <b>nhì</b>, sau gói miễn phí :&apos;)</>,
+];
+const ROWS: [string, string, string, boolean?][] = [
+  ['Phát triển ý', `${FREE_LIMIT.chain.n} mạch mỗi tuần`, 'Không giới hạn'],
+  ['Gợi ý', `${FREE_LIMIT.hint.n} mỗi tuần`, 'Không giới hạn'],
+  ['Chấm Task 2', `${FREE_LIMIT.essay.n} mỗi tháng`, 'Không giới hạn'],
+  ['Chấm Task 1', `${FREE_LIMIT.task1.n} mỗi tháng`, 'Không giới hạn'],
+  ['Viết có hướng dẫn', `${FREE_LIMIT.guided.n} bài mỗi tháng`, 'Không giới hạn'],
+  ['Dịch', `${FREE_LIMIT.translate.n} mỗi ngày`, 'Không giới hạn'],
+  ['Tài liệu bí mật...', 'Không có', 'Toàn bộ', true],
+  ['Thiết bị', 'Các tài khoản trên một trình duyệt dùng chung lượt', '1 điện thoại và 1 máy tính'],
 ];
 
-/** Bảng giá: Free and Pro side by side. Payments aren't live, so Pro is one click and free for now. */
+/** Bảng giá: Free, Pro by the month and Pro for 3 months. Payments aren't live, so either Pro button turns Pro on for free. */
 export function Pricing() {
   const { data, isPending } = useSession();
   const pro = usePro();
@@ -39,32 +58,78 @@ export function Pricing() {
     setBusy(false);
     if (!ok) setFailed(true);
   };
+  const action = (label: string, main: boolean) => {
+    if (isPending) return <span className="pr-btn mute" />;
+    if (pro) return <span className="pr-btn on">Bạn đang dùng Pro</span>;
+    if (!signedIn) {
+      const link = <Link href="/login?next=/pricing" className={'pr-btn' + (main ? '' : ' line')}>Đăng nhập để dùng thử</Link>;
+      return main ? <span className="pro-fill">{link}</span> : link;
+    }
+    const btn = <button type="button" className={'pr-btn' + (main ? '' : ' line')} disabled={busy} onClick={take}>{busy ? 'Đang bật…' : label}</button>;
+    return main ? <span className="pro-fill">{btn}</span> : btn;
+  };
 
   return (
     <div className="pr">
-      <div className="pr-head">
-        <h1>Bảng giá</h1>
-        <p>Miễn phí đủ để bạn viết đều mỗi tuần. Pro cho bạn luyện bao nhiêu cũng được.</p>
-      </div>
-      <div className="pr-grid">
-        <section className="pr-card">
-          <h2 className="pr-name">Miễn phí</h2>
-          <p className="pr-price"><b>0đ</b></p>
-          <p className="pr-sub">&nbsp;</p>
-          <ul className="pr-list">{FREE.map((x, i) => <li key={i}><Tick c="#737373" /><span>{x}</span></li>)}</ul>
-          <span className="pr-btn plain">{signedIn && !pro ? 'Bạn đang dùng gói này' : 'Miễn phí'}</span>
+      <div className="pr-in">
+        <section className="pr-head">
+          <h1>Luyện viết khôngggggg giớiiiii hạnnnnn</h1>
+          <p>Miễn phí cũng được thoai nhưng Pro sẽ pro hơn màaaa</p>
         </section>
-        <section className="pr-card pro">
-          <h2 className="pr-name">Pro <span className="pr-badge">PRO</span></h2>
-          <p className="pr-price"><b>149.000đ</b><span>/ tháng</span></p>
-          <p className="pr-sub">Đang miễn phí cho mọi người, có thu phí sẽ báo trước</p>
-          <ul className="pr-list">{PRO.map((x, i) => <li key={i}><Tick /><span>{x}</span></li>)}</ul>
-          {isPending ? <span className="pr-btn plain" /> : pro ? <span className="pr-btn on">Bạn đang dùng Pro</span> : signedIn ? (
-            <span className="pro-fill"><button type="button" className="pr-btn" disabled={busy} onClick={take}>{busy ? 'Đang bật…' : 'Dùng thử Pro miễn phí'}</button></span>
-          ) : (
-            <span className="pro-fill"><Link href="/login?next=/pricing" className="pr-btn">Đăng nhập để dùng thử Pro</Link></span>
-          )}
-          {failed && <p className="pr-err">Chưa bật được Pro. Thử lại nhé.</p>}
+
+        <section className="pr-grid">
+          <div className="pr-card pr-free">
+            <h2 className="pr-name">Miễn phí</h2>
+            <p className="pr-price"><b>0đ</b></p>
+            <List items={FREE} c="#A3A3A3" />
+            <span className="pr-btn mute">{signedIn && !pro ? 'Gói bạn đang dùng' : 'Miễn phí'}</span>
+          </div>
+
+          <div className="pr-ring">
+            <div className="pr-card">
+              <Name />
+              <p className="pr-price"><b>149.000đ</b><span>/ tháng</span></p>
+              <p className="pr-line pr-free-now">Đang miễn phí cho mọi người</p>
+              <List items={MONTH} c="#2F62C4" />
+              {action('Dùng thử Pro miễn phí', true)}
+              {failed && <p className="pr-err">Chưa bật được Pro. Thử lại nhé.</p>}
+            </div>
+          </div>
+
+          <div className="pr-ring soft">
+            <div className="pr-card">
+              <div className="pr-top"><Name /><span className="pr-off">Giảm 33%</span></div>
+              <p className="pr-price"><b>300.000đ</b><span>/ 3 tháng</span></p>
+              <p className="pr-line"><s>447.000đ</s> · chỉ <b>100.000đ</b> mỗi tháng</p>
+              <p className="pr-line pr-free-now">Đang miễn phí cho mọi người</p>
+              <List items={QUARTER} c="#2F62C4" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="pr-art" src={ART} alt="" />
+              {action('Chọn gói 3 tháng', false)}
+            </div>
+          </div>
+        </section>
+
+        <section className="pr-cmp">
+          <h2>So sánh hai gói</h2>
+          <div className="pr-table">
+            <table>
+              <thead>
+                <tr><th>Tính năng</th><th>Miễn phí</th><th className="pro-col"><span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><span className="pr-pro-text">Pro</span><span className="pr-badge">PRO</span></span></th></tr>
+              </thead>
+              <tbody>
+                {ROWS.map(([what, free, p, none]) => (
+                  <tr key={what}><td>{what}</td><td className={none ? 'none' : ''}>{free}</td><td className="pro-col"><span className="pr-pro-text">{p}</span></td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="pr-faq">
+          <div><h3>Bao giờ thì thu phí?</h3><p>Chưa có ngày. Trước khi thu phí, chúng mình sẽ báo cho bạn biết.</p></div>
+          <div><h3>Lượt miễn phí tính lại khi nào?</h3><p>Mạch ý và Gợi ý vào thứ Hai, chấm bài vào ngày 1 mỗi tháng, Dịch mỗi ngày.</p></div>
+          <div><h3>Đăng nhập máy thứ ba thì sao?</h3><p>Máy cũ cùng loại sẽ tự đăng xuất, nên bạn luôn vào được trên máy mới nhất.</p></div>
         </section>
       </div>
     </div>
