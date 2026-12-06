@@ -49,21 +49,25 @@ export function toSkeleton(sk: SkeletonOut | undefined, sectionIds?: string[]): 
   return bodies.length ? { thesis: txt(sk.thesis), bodies, conclusion: txt(sk.conclusion) } : undefined;
 }
 
-export function toScores(out: { position?: { answers_claim?: boolean; body_supports?: boolean; fit?: string; asks?: string; reuse?: string }; criteria?: Criteria; summary?: string; praise?: string; skeleton?: SkeletonOut }, sectionIds?: string[]): Pick<EssayReview, 'scores' | 'summary' | 'criteria' | 'praise' | 'skeleton' | 'misread' | 'missed'> {
+export function toScores(out: { position?: { answers_claim?: boolean; body_supports?: boolean; absolute?: string; full_agree?: boolean; absolute_argued?: boolean; fit?: string; asks?: string; reuse?: string }; criteria?: Criteria; summary?: string; praise?: string; skeleton?: SkeletonOut }, sectionIds?: string[]): Pick<EssayReview, 'scores' | 'summary' | 'criteria' | 'praise' | 'skeleton' | 'misread' | 'missed'> {
   const cr = out.criteria || ({} as Criteria);
   // The position check comes before the scores: an essay that answers a different question than the prompt's claim, or
   // whose bodies don't prove its position (both sides listed side by side, then one called heavier), has TR 6 at most.
   // An essay that answers a different question altogether (the prompt misread, or one side of a comparison only) has 5.
   const offTask = out.position?.answers_claim === false || out.position?.body_supports === false;
-  const wrong = out.position?.fit === 'wrong';
+  // So does full agreement with an absolute word (all, only, the best…) the bodies never argue: such a word can hardly be
+  // proved (there is always an exception), so the stance itself must change; decided here, not left to the model.
+  const abs = typeof out.position?.absolute === 'string' ? out.position.absolute.trim() : '';
+  const unargued = !!abs && out.position?.full_agree === true && out.position?.absolute_argued === false;
+  const wrong = out.position?.fit === 'wrong' || unargued;
   const tr = Math.min(clampBand(cr.tr?.score), wrong ? 5 : offTask ? 6 : 9), cc = clampBand(cr.cc?.score), lr = clampBand(cr.lr?.score), gra = clampBand(cr.gra?.score);
   const txt = (x: unknown) => (typeof x === 'string' ? x.trim() : '');
   const skeleton = toSkeleton(out.skeleton, sectionIds);
-  const asks = txt(out.position?.asks);
+  const asks = txt(out.position?.asks) || (unargued ? `Đề nói "${abs}". Chữ này gần như không chứng minh được vì luôn có ngoại lệ, nên lập trường dễ bảo vệ nhất là không đồng ý hoặc chỉ đồng ý một phần, với ranh giới rõ.` : '');
   return {
     ...(skeleton ? { skeleton } : {}),
     ...(wrong && asks ? { misread: { asks, reuse: txt(out.position?.reuse) } } : {}),
-    ...(out.position?.fit === 'adjust' && asks ? { missed: asks } : {}),
+    ...(!wrong && out.position?.fit === 'adjust' && asks ? { missed: asks } : {}),
     summary: txt(out.summary),
     praise: txt(out.praise),
     criteria: Object.fromEntries(CRITERIA.map(([id]) => {
