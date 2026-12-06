@@ -3,15 +3,15 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { signOut, useSession } from '@/lib/auth-client';
-import { HistoryHeader } from '@/features/attempts/HistoryUI';
 import { GoalSetting } from '@/features/goal/GoalOnboarding';
 
 const card: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 16, padding: '14px 18px 14px 14px', borderRadius: 12, background: '#fff', boxShadow: '0 0 0 1px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.05)' };
 const btn: React.CSSProperties = { height: 36, padding: '0 14px', borderRadius: 8, border: '1px solid #E5E5E5', background: '#fff', color: '#171717', fontSize: 13.5, fontWeight: 500, cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center' };
 const dangerSolid: React.CSSProperties = { ...btn, border: 'none', background: '#D2401B', color: '#fff', fontWeight: 600 };
 
-/** "Tài khoản và dữ liệu": download everything the app keeps about the student, or delete the account and all of it. */
-export function Account() {
+/** "Tài khoản và dữ liệu", the lower half of the profile page: the target band, downloading everything the app keeps
+ *  about the student, and deleting the account and all of it. */
+export function AccountData() {
   const { data, isPending } = useSession();
   const [asking, setAsking] = useState(false);
   const [word, setWord] = useState('');
@@ -30,9 +30,8 @@ export function Account() {
   };
 
   return (
-    <div style={{ minHeight: '100%', background: '#fff' }}>
-      <main style={{ maxWidth: 760, margin: '0 auto', padding: '24px 32px', fontFamily: 'var(--font-sans)', color: '#171717' }}>
-        <HistoryHeader img="guard-with-shield-and-key-protecting-private-information" tint="#EEF3FC" title="Tài khoản và dữ liệu" />
+    <section aria-label="Tài khoản và dữ liệu">
+      <h2 style={{ margin: '0 0 12px', fontSize: 18, fontWeight: 700, letterSpacing: '-0.01em' }}>Tài khoản và dữ liệu</h2>
         {!isPending && !data ? (
           <p style={{ fontSize: 14.5, lineHeight: 1.6, color: '#525252' }}>Bạn cần đăng nhập để xem và quản lý dữ liệu của mình. <Link href="/login?next=/account" style={{ color: '#2F62C4', fontWeight: 600 }}>Đăng nhập</Link></p>
         ) : (
@@ -89,7 +88,6 @@ export function Account() {
             <p style={{ margin: '8px 0 0', fontSize: 13, color: '#737373' }}>Xem thêm <Link href="/privacy" style={{ color: '#2F62C4' }}>Chính sách quyền riêng tư</Link>.</p>
           </div>
         )}
-      </main>
-    </div>
+    </section>
   );
 }

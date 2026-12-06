@@ -9,7 +9,7 @@ import { ProBeam } from '@/components/ui/pro-beam';
 
 const initials = (name: string) => name.trim().split(/\s+/).slice(-2).map((w) => w[0]).join('').toUpperCase();
 
-/** Avatar (Google photo or initials) with "Bài đã viết" and "Đăng xuất". Shows a login link when signed out. */
+/** Avatar (Google photo or initials) with "Trang cá nhân" and "Đăng xuất". Shows a login link when signed out. */
 export function UserMenu({ placement = 'down', variant = 'avatar' }: { placement?: 'down' | 'up'; variant?: 'avatar' | 'row' }) {
   const router = useRouter();
   const { data, isPending } = useSession();
@@ -71,8 +71,7 @@ export function UserMenu({ placement = 'down', variant = 'avatar' }: { placement
             </div>
             <div style={{ fontFamily: 'var(--font-sans)', fontSize: 12, color: '#737373', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user.email}</div>
           </div>
-          <Link role="menuitem" href="/attempts" onClick={() => setOpen(false)} className="cl-rv" style={item}>Bài đã viết</Link>
-          <Link role="menuitem" href="/account" onClick={() => setOpen(false)} className="cl-rv" style={item}>Tài khoản và dữ liệu</Link>
+          <Link role="menuitem" href="/account" onClick={() => setOpen(false)} className="cl-rv" style={item}>Trang cá nhân</Link>
           {admin && <Link role="menuitem" href="/admin" onClick={() => setOpen(false)} className="cl-rv" style={item}>Quản trị</Link>}
           <button role="menuitem" type="button" className="cl-rv" style={item} onClick={() => setPro(!pro)}>{pro ? 'Tắt chế độ Pro (thử)' : 'Bật chế độ Pro (thử)'}</button>
           <button role="menuitem" type="button" className="cl-rv" style={item} onClick={() => signOut({ fetchOptions: { onSuccess: () => { router.push('/'); router.refresh(); } } })}>Đăng xuất</button>

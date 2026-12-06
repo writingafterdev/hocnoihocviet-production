@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import { Account } from '@/features/account/Account';
+import { Profile } from '@/features/account/Profile';
 
-export const metadata: Metadata = { title: 'Tài khoản và dữ liệu · hocnoihocviet' };
+export const metadata: Metadata = { title: 'Trang cá nhân · hocnoihocviet' };
 
 export default function Page() {
-  return <Account />;
+  return <Profile />;
 }

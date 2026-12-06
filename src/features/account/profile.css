@@ -1,0 +1,54 @@
+/* Trang cá nhân: a centred column of cards (white, one blue, soft panels). */
+.pf { max-width: 720px; margin: 0 auto; padding: 24px 20px 64px; display: flex; flex-direction: column; gap: 16px; font-family: var(--font-sans); color: #171717; }
+.pf-out { font-size: 14.5px; color: #525252; }
+.pf-out a { color: #2F62C4; font-weight: 600; }
+.pf-card { border-radius: 20px; }
+.pf-me { background: #fff; border: 1px solid #E7EAF0; overflow: hidden; padding-bottom: 18px; }
+
+.pf-banner { position: relative; height: 150px; overflow: hidden;
+  background: radial-gradient(60% 110% at 0% 100%, #B9CDF3 0%, transparent 70%), radial-gradient(50% 100% at 100% 100%, #FBD6E3 0%, transparent 70%), radial-gradient(45% 80% at 70% 0%, #FFEFC2 0%, transparent 70%), #EEF3FC; }
+.pf-banner img { position: absolute; }
+
+.pf-who { position: relative; display: flex; align-items: flex-end; gap: 16px; padding: 0 20px; margin-top: -40px; }
+.pf-avatar { flex: 0 0 auto; width: 84px; height: 84px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #DCE7F7; color: #2F62C4; font-size: 28px; font-weight: 600; box-shadow: 0 0 0 4px #fff; }
+.pf-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.pf-name { flex: 1; min-width: 0; padding-bottom: 2px; }
+.pf-name h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pf-name p { margin: 2px 0 0; display: flex; align-items: center; gap: 8px; font-size: 14px; color: #737373; }
+.pf-pro { border-radius: 6px; padding: 1px 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .04em; color: #fff; background: linear-gradient(135deg, #2F62C4, #8B5CF6 55%, #FF5C33); }
+
+.pf-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 18px 20px 0; }
+.pf-stats div { padding: 10px 12px; border-radius: 12px; background: #F7F9FD; }
+.pf-stats b { display: block; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pf-stats span { display: block; margin-top: 2px; font-size: 12.5px; color: #737373; }
+
+.pf-act { padding: 20px 20px 0; }
+.pf-act-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13.5px; color: #525252; }
+.pf-legend { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: #9AA1AE; }
+.pf-legend i { width: 11px; height: 11px; border-radius: 3px; }
+.pf-heat { display: grid; grid-template-rows: repeat(7, 1fr); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
+.pf-heat span { aspect-ratio: 1; border-radius: 4px; }
+
+.pf-soft { background: #F7F9FD; padding: 18px 0 14px; overflow: hidden; }
+.pf-soft-h { padding: 0 20px; }
+.pf-soft-h span { font-size: 13.5px; color: #525252; }
+.pf-soft-h p { margin: 2px 0 0; display: flex; align-items: center; gap: 8px; font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pf-soft-h em { font-style: normal; border-radius: 6px; padding: 1px 7px; font-size: 13px; font-weight: 600; background: #EDF7EA; color: #2D6E1E; }
+.pf-soft-h em[data-up='false'] { background: #FFF0EB; color: #B33A1A; }
+.pf-chart { display: block; width: 100%; height: 180px; margin-top: 8px; }
+.pf-axis { display: flex; justify-content: space-between; padding: 6px 20px 0; font-size: 12px; color: #9AA1AE; }
+.pf-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 20px 20px 10px; text-align: center; }
+.pf-empty img { width: 120px; }
+.pf-empty p { margin: 0; font-size: 14px; color: #5B6170; }
+.pf-btn { height: 36px; padding: 0 14px; display: inline-flex; align-items: center; border-radius: 10px; background: #2F62C4; color: #fff; font-size: 14px; font-weight: 600; }
+
+.pf-data { background: #fff; border: 1px solid #E7EAF0; padding: 20px; }
+
+@media (max-width: 640px) {
+  .pf { padding: 16px 12px 48px; }
+  .pf-banner img { display: none; }
+  .pf-who { flex-wrap: wrap; }
+    .pf-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pf-heat { gap: 2px; }
+  .pf-heat span { border-radius: 2px; }
+}
