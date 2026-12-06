@@ -78,7 +78,7 @@ function Bento() {
   return (
     <section className="ld-sec ld-bento-sec" id="features">
       <div className="ld-wrap">
-        <h2 className="ld-h2" style={{ textAlign: 'center' }}>Mọi thứ cần để lên band, in a nutshell...</h2>
+        <h2 className="ld-h2" style={{ textAlign: 'center' }}>And soooo muuuuch moooreeee</h2>
         <div className="ld-bento-box">
           <div className="ld-bento">
             <article style={{ gridColumn: 'span 2', gridRow: 'span 2', padding: 28, display: 'flex', flexDirection: 'column' }}>
