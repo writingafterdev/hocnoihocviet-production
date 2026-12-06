@@ -11,7 +11,7 @@ import { ClLabel, PromptText, toolbarBtn } from '../chainlab/ui/primitives';
 import { CoachGrid, SidePanel } from '../coach/CoachGrid';
 import { TranslatorChat } from '../coach/TranslatorChat';
 import { primaryBtn } from '../coach/ui';
-import { CRITERION_STYLE, draftsKey, requestEssayReview, retryEssayPart, wordCount, type EssayReview, type EssaySection } from '../desk/scoring';
+import { CRITERIA, CRITERION_STYLE, draftsKey, requestEssayReview, retryEssayPart, saveEssayReview, wordCount, type EssayReview, type EssaySection, type GradeGoal } from '../desk/scoring';
 import { applyEdits } from './InlineFix';
 import { GuidedHeader, GuidedWriter, useGuidedPlan } from './GuidedWriter';
 import { MiniChain } from './MiniChain';
@@ -104,14 +104,14 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
   const setDraft = (id: string, v: string) => setEssay((e) => ({ ...e, drafts: { ...e.drafts, [id]: v } }));
   const move = (i: number, d: -1 | 1) => setChains((cs) => { const a = [...cs]; [a[i], a[i + d]] = [a[i + d], a[i]]; return a; });
 
-  const submit = async (override?: Record<string, string>) => {
+  const submit = async (override?: Record<string, string>, floor?: GradeGoal['floor']) => {
     const drafts = override || essay.drafts;
     if (sending || !words) return;
     setSending(true); setError(''); setActive(null); setLive(null); setChat(false); setTab('tr');
     try {
       // A Viết lại is graded again in full, toward the target, from the last scores; its early rounds are free.
       const last = review?.source === 'ai' ? review : null;
-      const r = await requestEssayReview(prompt, sections, drafts, chains, stance, { target, prevTicket: last?.ticket, prev: last?.scores }, setLive);
+      const r = await requestEssayReview(prompt, sections, drafts, chains, stance, { target, prevTicket: last?.ticket, prev: last?.scores, floor: last ? floor : null }, setLive);
       setEssay((e) => ({ ...e, review: r, fixing: false, fix: null, prevScores: e.review ? e.review.scores : null, target, history: e.review?.source === 'ai' ? [...(e.history || []), snapshot(e.review)].slice(-8) : e.history }));
       setTab('tr');
       setChat(false);
@@ -135,7 +135,10 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
         failed = failed.filter((x) => !got[x]);
       } catch { /* stays failed */ }
     }
-    setEssay((e) => ({ ...e, review: e.review ? { ...e.review, groups, failed: failed.length ? failed : undefined } : e.review }));
+    const done: EssayReview = { ...review, groups, failed: failed.length ? failed : undefined };
+    setEssay((e) => ({ ...e, review: e.review ? { ...e.review, groups, failed: done.failed } : e.review }));
+    // Complete now: kept, so the same essay sent again gets this review.
+    if (!done.failed) saveEssayReview(prompt, sections, essay.drafts, chains, stance, done);
     setRetrying(false);
   };
 
@@ -162,7 +165,24 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
     const drafts = Object.fromEntries(Object.entries(essay.drafts).map(([id, t]) => [id, applyEdits(t, tasks.filter((x) => x.item.sectionId === id), fix.edits || {})]));
     setOpenFix(null);
     setEssay((e) => ({ ...e, drafts, fix: null }));
-    submit(drafts);
+    submit(drafts, fixFloor(fix));
+  };
+  /**
+   * The least each criterion may get after this round, so fixing never costs a band: when every rewrite put in passed
+   * Kiểm tra and nothing else was changed, no criterion goes below the last grading, and a criterion whose comments were
+   * all fixed goes up one band. Anything else (a rewrite that didn't pass, other edits) is graded as it is.
+   */
+  const fixFloor = (fix: NonNullable<typeof essay.fix>): GradeGoal['floor'] => {
+    const last = review?.source === 'ai' ? review.scores : null;
+    if (!last) return null;
+    const put = tasks.filter((t) => (fix.edits?.[t.item.key] || '').trim());
+    const clean = put.every((t) => fix.solved.includes(t.item.key)) && sections.every((x) => (essay.drafts[x.id] || '') === (fix.before?.[x.id] ?? essay.drafts[x.id] ?? ''));
+    if (!clean) return null;
+    return Object.fromEntries(CRITERIA.map(([c]) => {
+      const mine = tasks.filter((t) => t.crit === c);
+      const all = mine.length > 0 && mine.every((t) => fix.solved.includes(t.item.key));
+      return [c, last[c as 'tr'] + (all ? 1 : 0)];
+    }));
   };
 
   const hitFor = (c: Chain) => (gNow ? (gNow.section === c.id && gNow.step >= 0 ? { at: gNow.step, bg: '#EEF3FC' } : null)

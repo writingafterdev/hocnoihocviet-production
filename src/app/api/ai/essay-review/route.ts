@@ -1,7 +1,8 @@
 import { aiErrorResponse } from '@/lib/ai/errors';
 import { askStream, warmCache } from '@/lib/ai/ask';
-import { claimTicket, refundTicket, startTicket } from '@/lib/ai/quota';
-import { essayCall, essayWarm, type Goal, type SectionIn } from '@/lib/ai/essay-review';
+import { claimTicket, ownsTicket, refundTicket, startTicket } from '@/lib/ai/quota';
+import { essayCall, essayFingerprint, essayWarm, type Goal, type SectionIn } from '@/lib/ai/essay-review';
+import { getCachedReview, putCachedReview } from '@/lib/db/review-cache';
 import { readAiRequest } from '@/lib/ai/http';
 import { json } from '@/lib/http';
 import { CRITERIA } from '@/features/task2/desk/scoring';
@@ -26,18 +27,32 @@ function goalOf(target: unknown, prev: unknown): Goal {
  * sends the last grading's ticket as `prevTicket`, and its first rounds are free); then "scores", "flow", "lr" and "gra"
  * are sent in parallel with that ticket, each claimable once. Each part returns the AI's raw event stream; the browser
  * assembles the review.
+ *
+ * The same essay always gets the same review: "start" first looks the essay up by its fingerprint and, when it was graded
+ * before, returns that review (`cached`) without taking a use; once the browser has a complete review it sends it back as
+ * part "save" (with the grading's ticket) to be kept under that fingerprint.
  */
 export async function POST(request: Request) {
-  const r = await readAiRequest<{ promptId: string; chains: Chain[]; stance: string; sections: SectionIn[]; part?: string; ticket?: string; prevTicket?: string; target?: number; prev?: unknown }>(request);
+  const r = await readAiRequest<{ promptId: string; chains: Chain[]; stance: string; sections: SectionIn[]; part?: string; ticket?: string; prevTicket?: string; target?: number; prev?: unknown; review?: unknown }>(request);
   if (r instanceof Response) return r;
   const { sections, chains, stance, part, ticket, prevTicket } = r.body;
   const goal = goalOf(r.body.target, r.body.prev);
   if (!validSections(sections) || !sections.some((s) => s.text.trim())) return json({ error: 'invalid' }, 400);
+  const st = String(stance || '').slice(0, 400);
   try {
+    const hash = await essayFingerprint(r.prompt.id, goal.target, sections, Array.isArray(chains) ? chains : [], st);
+    if (part === 'save') {
+      const rv = r.body.review as { scores?: unknown; groups?: unknown; failed?: unknown } | null;
+      if (typeof ticket !== 'string' || !rv || typeof rv !== 'object' || !rv.scores || !Array.isArray(rv.groups) || rv.failed) return json({ error: 'invalid' }, 400);
+      if (!(await ownsTicket(r.userId, ticket.slice(0, 64)))) return json({ error: 'invalid' }, 403);
+      return json({ saved: await putCachedReview(r.userId, hash, rv) });
+    }
     if (part === 'start') {
+      const cached = await getCachedReview(r.userId, hash).catch(() => null);
+      if (cached) return json({ cached });
       const t = await startTicket(r.userId, 'essay', typeof prevTicket === 'string' ? prevTicket.slice(0, 64) : undefined);
       // Write the shared prompt + essay to the cache (about a second) before the browser sends the parts at once.
-      await warmCache(essayWarm(r.prompt, sections, chains, String(stance || '').slice(0, 400), goal));
+      await warmCache(essayWarm(r.prompt, sections, chains, st, goal));
       return json({ ticket: t });
     }
     if (!PARTS.includes(part) || typeof ticket !== 'string') return json({ error: 'invalid' }, 400);
@@ -45,7 +60,7 @@ export async function POST(request: Request) {
     // The reply is streamed to the browser as it is written (a long reply must stream, or the provider's
     // gateway drops it after about 100 s); the browser parses it.
     try {
-      return await askStream(essayCall(part, r.prompt, sections, chains, String(stance || '').slice(0, 400), goal));
+      return await askStream(essayCall(part, r.prompt, sections, chains, st, goal));
     } catch (err) {
       // Without scores there is no review: give the use back. (A stream that breaks later can't be seen here.)
       if (part === 'scores') await refundTicket(r.userId, ticket).catch(() => {});

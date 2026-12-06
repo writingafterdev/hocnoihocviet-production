@@ -48,6 +48,8 @@ export interface EssayReview {
    * mạch ý as argued (claim first, where it lands last) with `weak` when it is thin or jumps, and the conclusion.
    */
   skeleton?: { thesis: string; bodies: { sectionId: string; steps: string[]; weak: boolean }[]; conclusion: string };
+  /** Criteria the fix-round floor raised above the AI's band (its descriptor quotes were for the lower band, so they are hidden). */
+  raised?: string[];
   /** While grading (never saved): criteria whose comments haven't arrived yet. */
   loading?: string[];
 }
@@ -175,8 +177,40 @@ export function reviewEssay(spec: PromptSpec, sections: EssaySection[], drafts: 
 /** The band the student aims for (chosen on the score card); every comment and fix is written toward it. */
 export const TARGET_DEFAULT = 8;
 
-/** Where a grading stands: the target band and, on a Viết lại, the last grading's ticket and scores. */
-export interface GradeGoal { target: number; prevTicket?: string; prev?: BandScores | null }
+type Crit = 'tr' | 'cc' | 'lr' | 'gra';
+/**
+ * Where a grading stands: the target band and, on a Viết lại, the last grading's ticket and scores, and `floor`: the
+ * least each criterion may get after a fix round (worked out in WriteScreen: never below the last grading, one band up
+ * when every comment of that criterion was fixed). The AI's bands are raised to it in code, never lowered.
+ */
+export interface GradeGoal { target: number; prevTicket?: string; prev?: BandScores | null; floor?: Partial<Record<Crit, number>> | null }
+
+/** The scores raised to the floor, and the overall band worked out again from them. */
+export function withFloor(scores: BandScores, floor?: Partial<Record<Crit, number>> | null): BandScores {
+  if (!floor) return scores;
+  const up = (c: Crit) => Math.min(9, Math.max(scores[c], floor[c] ?? 0));
+  const tr = up('tr'), cc = up('cc'), lr = up('lr'), gra = up('gra');
+  return { tr, cc, lr, gra, band: bandOf(tr, cc, lr, gra) };
+}
+
+const reviewBody = (spec: PromptSpec, sections: EssaySection[], drafts: Record<string, string>, chains: Chain[], stance: string, target: number) => ({
+  promptId: spec.id,
+  sections: sections.map((s) => ({ id: s.id, label: s.label, text: drafts[s.id] || '' })),
+  chains: chains.map(({ check, ...c }) => c),
+  stance,
+  target,
+});
+
+/**
+ * Keeps a complete AI review on the server under the essay's fingerprint, so the same essay sent again gets this same
+ * review back. Best effort: if it fails, the next send is simply graded again.
+ */
+export function saveEssayReview(spec: PromptSpec, sections: EssaySection[], drafts: Record<string, string>, chains: Chain[], stance: string, review: EssayReview) {
+  if (review.source !== 'ai' || review.failed?.length || !review.ticket || !review.target) return;
+  const { loading, ...rv } = review;
+  void loading;
+  postAi('essay-review', { ...reviewBody(spec, sections, drafts, chains, stance, review.target), part: 'save', ticket: review.ticket, review: rv }).catch(() => {});
+}
 
 /** The parts of a grading after "scores": TR and CC come from one "flow" call, LR and GRA from one each. */
 const PARTS: [string, string[]][] = [['flow', ['tr', 'cc']], ['lr', ['lr']], ['gra', ['gra']]];
@@ -193,16 +227,16 @@ const needs = (part: string) => (part === 'scores' ? ['criteria', 'summary'] : p
  */
 export async function requestEssayReview(spec: PromptSpec, sections: EssaySection[], drafts: Record<string, string>, chains: Chain[], stance: string, goal: GradeGoal, onPart?: (partial: EssayReview) => void): Promise<EssayReview> {
   const body = {
-    promptId: spec.id,
-    sections: sections.map((s) => ({ id: s.id, label: s.label, text: drafts[s.id] || '' })),
-    chains: chains.map(({ check, ...c }) => c),
-    stance,
-    target: goal.target,
+    ...reviewBody(spec, sections, drafts, chains, stance, goal.target),
     ...(goal.prev ? { prev: { tr: goal.prev.tr, cc: goal.prev.cc, lr: goal.prev.lr, gra: goal.prev.gra } } : {}),
   };
   let ticket: string;
   try {
-    ({ ticket } = await postAi<{ ticket: string }>('essay-review', { ...body, part: 'start', ...(goal.prevTicket ? { prevTicket: goal.prevTicket } : {}) }));
+    const started = await postAi<{ ticket?: string; cached?: EssayReview }>('essay-review', { ...body, part: 'start', ...(goal.prevTicket ? { prevTicket: goal.prevTicket } : {}) });
+    // Graded before, word for word: the same review again (no use taken).
+    if (started.cached && started.cached.scores) return { ...started.cached, key: draftsKey(drafts), target: goal.target, loading: undefined };
+    if (!started.ticket) throw new AiRequestError('bad_output');
+    ticket = started.ticket;
   } catch (e) {
     if (e instanceof AiRequestError && e.code === 'not_configured') return reviewEssay(spec, sections, drafts, chains, stance);
     throw e;
@@ -219,7 +253,7 @@ export async function requestEssayReview(spec: PromptSpec, sections: EssaySectio
     onPart({ ...head, key: draftsKey(drafts), source: 'ai', groups: CRITERIA.map(([id, title]) => ({ id, title, items: got[id] || [] })), loading: CRITERIA.map(([id]) => id).filter((id) => !(id in got)) });
   };
   const [scored, ...parts] = await Promise.allSettled([
-    call('scores').then((out) => { head = toScores(out, body.sections.map((s) => s.id)); emit(); return head; }),
+    call('scores').then((out) => { const h = toScores(out, body.sections.map((s) => s.id)); const up = withFloor(h.scores, goal.floor), raised = CRITERIA.map(([c]) => c).filter((c) => up[c as Crit] > h.scores[c as Crit]); head = { ...h, scores: up, ...(raised.length ? { raised } : {}) }; emit(); return head; }),
     ...PARTS.map(([part, crits]) => call(part).then((out) => split(crits, out, body.sections, body.chains)).then(
       (r) => { Object.assign(got, r); emit(); return r; },
       (e) => { crits.forEach((c) => { got[c] = []; }); emit(); throw e; },
@@ -233,7 +267,9 @@ export async function requestEssayReview(spec: PromptSpec, sections: EssaySectio
   const groups = CRITERIA.map(([id, title]) => ({ id, title, items: (byCrit[id] || []).filter((it) => kept.has(it)) }));
   const failed = PARTS.filter((_, k) => parts[k].status === 'rejected').flatMap(([, crits]) => crits);
   // The ticket is always kept: the next Viết lại sends it, so its round is counted.
-  return { ...scored.value, key: draftsKey(drafts), source: 'ai', groups, target: goal.target, ticket, ...(failed.length ? { failed } : {}) };
+  const review: EssayReview = { ...scored.value, key: draftsKey(drafts), source: 'ai', groups, target: goal.target, ticket, ...(failed.length ? { failed } : {}) };
+  saveEssayReview(spec, sections, drafts, chains, stance, review);
+  return review;
 }
 
 /**
@@ -241,7 +277,7 @@ export async function requestEssayReview(spec: PromptSpec, sections: EssaySectio
  * review made before "flow"), "lr", "gra". Returns the comments per criterion.
  */
 export async function retryEssayPart(review: EssayReview, spec: PromptSpec, sections: EssaySection[], drafts: Record<string, string>, chains: Chain[], stance: string, part: string): Promise<Record<string, ReviewItem[]>> {
-  const body = { promptId: spec.id, sections: sections.map((s) => ({ id: s.id, label: s.label, text: drafts[s.id] || '' })), chains: chains.map(({ check, ...c }) => c), stance, target: review.target || TARGET_DEFAULT };
+  const body = reviewBody(spec, sections, drafts, chains, stance, review.target || TARGET_DEFAULT);
   const { text, stop } = await postAiStream('essay-review', { ...body, part, ticket: review.ticket });
   let out: Record<string, unknown>;
   try { out = parseReply<Record<string, unknown>>(text, stop, needs(part)); } catch { throw new AiRequestError('bad_output'); }

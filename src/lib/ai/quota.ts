@@ -106,3 +106,9 @@ export async function refundTicket(userId: string, ticket: string) {
     .bind(ticket, userId).first<{ day: string; kind: string }>();
   if (row) await DB.prepare('update ai_usage set count = count - 1 where userId = ? and day = ? and kind = ? and count > 0').bind(userId, row.day, row.kind).run();
 }
+
+/** True when the ticket exists and belongs to this user (for storing the review it graded). */
+export async function ownsTicket(userId: string, ticket: string) {
+  const { DB } = await env();
+  return !!(await DB.prepare('select 1 from ai_ticket where id = ? and userId = ?').bind(ticket, userId).first());
+}

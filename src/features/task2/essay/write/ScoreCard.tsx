@@ -78,7 +78,7 @@ export function ScoreCard({ panel, scores, prevScores, tab, onTab, retry, retryi
         })}
       </div>
       {panel.criteria?.[tab]?.why && (() => {
-        const c = panel.criteria[tab], v = scores[tab as 'tr'], plain = (x?: string) => (x || '').replace(/\*\*/g, '');
+        const c = panel.criteria[tab], v = scores[tab as 'tr'], lifted = !!panel.raised?.includes(tab), plain = (x?: string) => (x || '').replace(/\*\*/g, '');
         const quote = { fontFamily: CL.serif, fontSize: 13, fontStyle: 'italic', color: CL.ink6 } as const;
         return (
           <div style={{ padding: '14px 18px 16px', display: 'flex', flexDirection: 'column', gap: 8, fontFamily: CL.sans, fontSize: 13, lineHeight: 1.55 }}>
@@ -86,9 +86,9 @@ export function ScoreCard({ panel, scores, prevScores, tab, onTab, retry, retryi
             {/* The next step stays in view; the analysis behind it folds after a few lines. */}
             {c.next && !panel.rescore && <span style={{ color: CL.ink, fontWeight: 600 }}>→ {plain(c.next)}</span>}
             <Clamp key={tab} height={112} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {c.bandQuote && !panel.rescore && <span style={quote}>Band {v}: “{c.bandQuote}”</span>}
+              {c.bandQuote && !panel.rescore && !lifted && <span style={quote}>Band {v}: “{c.bandQuote}”</span>}
               <span style={{ color: CL.ink7 }}>{plain(c.why)}</span>
-              {c.nextQuote && !panel.rescore && v < 9 && <span style={quote}>Band {v + 1}: “{c.nextQuote}”</span>}
+              {c.nextQuote && !panel.rescore && !lifted && v < 9 && <span style={quote}>Band {v + 1}: “{c.nextQuote}”</span>}
               {c.gap && <span style={{ color: CL.ink7 }}>{plain(c.gap)}</span>}
             </Clamp>
           </div>

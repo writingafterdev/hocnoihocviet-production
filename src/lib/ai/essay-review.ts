@@ -209,3 +209,14 @@ export function essayCall(part: string, prompt: Prompt, sections: SectionIn[], c
 export function essayWarm(prompt: Prompt, sections: SectionIn[], chains: Chain[], stance: string, goal: Goal) {
   return { kind: 'essay' as const, effort: 'high' as const, task: TASK, input: essayInput(prompt, sections, chains, stance, goal), grounded: false };
 }
+
+/**
+ * What decides a grading, as one fingerprint: the prompt, the target band, each section's text with its spacing evened
+ * out (capitals and punctuation kept, since grammar is graded), and the chains and stance. Same fingerprint, same review.
+ */
+export async function essayFingerprint(promptId: string, target: number, sections: SectionIn[], chains: Chain[], stance: string) {
+  const text = (t: string) => t.replace(/\s+/g, ' ').trim();
+  const key = JSON.stringify({ p: promptId, t: target, s: sections.map((x) => [x.id, text(x.text)]), c: chains, st: text(stance) });
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
