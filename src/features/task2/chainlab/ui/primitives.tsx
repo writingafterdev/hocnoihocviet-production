@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { CL, CL_KIND_STYLE } from '../constants';
+import { keyTerms } from '../../essay/key-terms';
 
 const ICON_PATHS: Record<string, ReactNode> = {
   chev: <path d="M6 9l6 6 6-6" />,
@@ -33,11 +34,31 @@ export function ClLabel({ children, color = CL.ink5, style }: { children: ReactN
  * The essay question as a reference beside the work, the same on every screen, in the Cambridge exam-paper style: a thin
  * square box with the question in bold italics. `style` goes on the outer wrapper (its padding, a divider).
  */
-export function PromptText({ text, style }: { text: string; style?: CSSProperties }) {
+export function PromptText({ text, reqs, style }: { text: string; reqs?: string[]; style?: CSSProperties }) {
+  // The words that decide what the question really asks get a soft band, and under the question a short note each.
+  const terms = keyTerms(text, reqs);
+  const parts: ReactNode[] = [];
+  let at = 0;
+  terms.forEach((t, k) => {
+    if (t.from > at) parts.push(text.slice(at, t.from));
+    parts.push(<mark key={k} style={{ background: '#FFEFC2', color: 'inherit', borderRadius: 3, padding: '0 2px' }}>{text.slice(t.from, t.to)}</mark>);
+    at = t.to;
+  });
+  parts.push(text.slice(at));
+  const notes = terms.filter((t, k) => terms.findIndex((u) => u.note === t.note) === k);
   return (
     <div style={style}>
       <div style={{ border: '1px solid ' + CL.ink3, padding: '14px 16px' }}>
-        <p style={{ margin: 0, fontFamily: CL.sans, fontSize: 13, fontWeight: 600, fontStyle: 'italic', lineHeight: 1.55, color: '#20252D', textWrap: 'pretty' } as CSSProperties}>{text}</p>
+        <p style={{ margin: 0, fontFamily: CL.sans, fontSize: 13, fontWeight: 600, fontStyle: 'italic', lineHeight: 1.55, color: '#20252D', textWrap: 'pretty' } as CSSProperties}>{parts}</p>
+        {notes.length > 0 && (
+          <ul style={{ listStyle: 'none', margin: '10px 0 0', padding: '10px 0 0', borderTop: '1px solid ' + CL.ink2, display: 'flex', flexDirection: 'column', gap: 6 }}>
+            {notes.map((t) => (
+              <li key={t.from} style={{ fontFamily: CL.sans, fontSize: 12.5, lineHeight: 1.5, color: CL.ink6 }}>
+                <b style={{ fontWeight: 600, color: CL.ink, background: '#FFEFC2', borderRadius: 3, padding: '0 3px' }}>{text.slice(t.from, t.to)}</b>{' '}{t.note}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );

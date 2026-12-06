@@ -49,16 +49,20 @@ export function toSkeleton(sk: SkeletonOut | undefined, sectionIds?: string[]): 
   return bodies.length ? { thesis: txt(sk.thesis), bodies, conclusion: txt(sk.conclusion) } : undefined;
 }
 
-export function toScores(out: { position?: { answers_claim?: boolean; body_supports?: boolean }; criteria?: Criteria; summary?: string; praise?: string; skeleton?: SkeletonOut }, sectionIds?: string[]): Pick<EssayReview, 'scores' | 'summary' | 'criteria' | 'praise' | 'skeleton'> {
+export function toScores(out: { position?: { answers_claim?: boolean; body_supports?: boolean; fit?: string; asks?: string; reuse?: string }; criteria?: Criteria; summary?: string; praise?: string; skeleton?: SkeletonOut }, sectionIds?: string[]): Pick<EssayReview, 'scores' | 'summary' | 'criteria' | 'praise' | 'skeleton' | 'misread'> {
   const cr = out.criteria || ({} as Criteria);
   // The position check comes before the scores: an essay that answers a different question than the prompt's claim, or
   // whose bodies don't prove its position (both sides listed side by side, then one called heavier), has TR 6 at most.
+  // An essay that answers a different question altogether (the prompt misread, or one side of a comparison only) has 5.
   const offTask = out.position?.answers_claim === false || out.position?.body_supports === false;
-  const tr = Math.min(clampBand(cr.tr?.score), offTask ? 6 : 9), cc = clampBand(cr.cc?.score), lr = clampBand(cr.lr?.score), gra = clampBand(cr.gra?.score);
+  const wrong = out.position?.fit === 'wrong';
+  const tr = Math.min(clampBand(cr.tr?.score), wrong ? 5 : offTask ? 6 : 9), cc = clampBand(cr.cc?.score), lr = clampBand(cr.lr?.score), gra = clampBand(cr.gra?.score);
   const txt = (x: unknown) => (typeof x === 'string' ? x.trim() : '');
   const skeleton = toSkeleton(out.skeleton, sectionIds);
+  const asks = txt(out.position?.asks);
   return {
     ...(skeleton ? { skeleton } : {}),
+    ...(wrong && asks ? { misread: { asks, reuse: txt(out.position?.reuse) } } : {}),
     summary: txt(out.summary),
     praise: txt(out.praise),
     criteria: Object.fromEntries(CRITERIA.map(([id]) => {

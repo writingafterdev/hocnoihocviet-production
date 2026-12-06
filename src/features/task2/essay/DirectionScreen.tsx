@@ -136,7 +136,7 @@ export function DirectionScreen({ prompt, direction, setDirection, willRebuild, 
         open={chat}
         main={
           <main className="co-col cl-scroll" style={{ minWidth: 0, overflowY: 'auto', gap: 16, paddingBottom: 24 }}>
-            <PromptText text={prompt.text} style={{ flexShrink: 0, background: '#fff' }} />
+            <PromptText text={prompt.text} reqs={prompt.reqs} style={{ flexShrink: 0, background: '#fff' }} />
             {prompt.questions.filter((q) => q.n < vq.n).map((q, i) => <AutoPart key={q.n} n={i + 1} q={q} />)}
             <section style={{ flexShrink: 0, borderRadius: 12, border: '1px solid ' + CL.border, background: '#fff', overflow: 'hidden' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 56, padding: '0 22px', borderBottom: '1px solid ' + CL.ink1 }}>

@@ -48,6 +48,12 @@ export interface EssayReview {
    * mạch ý as argued (claim first, where it lands last) with `weak` when it is thin or jumps, and the conclusion.
    */
   skeleton?: { thesis: string; bodies: { sectionId: string; steps: string[]; weak: boolean }[]; conclusion: string };
+  /**
+   * The essay answers a different question from the prompt (misread, or one side of a comparison only): what the prompt
+   * really asks and which of the student's ideas still serve it. TR is 5 at most, no sentence rewrites for ideas are shown
+   * (the student rewrites it), and the next Viết lại is graded as a new essay (no floor).
+   */
+  misread?: { asks: string; reuse: string };
   /** Criteria the fix-round floor raised above the AI's band (its descriptor quotes were for the lower band, so they are hidden). */
   raised?: string[];
   /** While grading (never saved): criteria whose comments haven't arrived yet. */
@@ -250,7 +256,7 @@ export async function requestEssayReview(spec: PromptSpec, sections: EssaySectio
   const got: Record<string, ReviewItem[]> = {};
   const emit = () => {
     if (!head || !onPart) return;
-    onPart({ ...head, key: draftsKey(drafts), source: 'ai', groups: CRITERIA.map(([id, title]) => ({ id, title, items: got[id] || [] })), loading: CRITERIA.map(([id]) => id).filter((id) => !(id in got)) });
+    onPart({ ...head, key: draftsKey(drafts), source: 'ai', groups: CRITERIA.map(([id, title]) => ({ id, title, items: id === 'tr' && head!.misread ? [] : got[id] || [] })), loading: CRITERIA.map(([id]) => id).filter((id) => !(id in got)) });
   };
   const [scored, ...parts] = await Promise.allSettled([
     call('scores').then((out) => { const h = toScores(out, body.sections.map((s) => s.id)); const up = withFloor(h.scores, goal.floor), raised = CRITERIA.map(([c]) => c).filter((c) => up[c as Crit] > h.scores[c as Crit]); head = { ...h, scores: up, ...(raised.length ? { raised } : {}) }; emit(); return head; }),
@@ -262,6 +268,8 @@ export async function requestEssayReview(spec: PromptSpec, sections: EssaySectio
   if (scored.status === 'rejected') throw scored.reason;
   const byCrit: Record<string, ReviewItem[]> = {};
   PARTS.forEach(([, crits], k) => { const r = parts[k]; if (r.status === 'fulfilled') Object.assign(byCrit, r.value); });
+  // Answered a different question: the notice says so, and no sentence is rewritten toward an essay the student didn't write.
+  if (scored.value.misread) byCrit.tr = [];
   // TR and CC come first, so a word fix inside a sentence they rewrite or cut gives way to them.
   const kept = dropOverlaps(CRITERIA.flatMap(([id]) => byCrit[id] || []));
   const groups = CRITERIA.map(([id, title]) => ({ id, title, items: (byCrit[id] || []).filter((it) => kept.has(it)) }));

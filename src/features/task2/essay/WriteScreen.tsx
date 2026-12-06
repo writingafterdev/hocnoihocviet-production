@@ -173,7 +173,8 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
    * all fixed goes up one band. Anything else (a rewrite that didn't pass, other edits) is graded as it is.
    */
   const fixFloor = (fix: NonNullable<typeof essay.fix>): GradeGoal['floor'] => {
-    const last = review?.source === 'ai' ? review.scores : null;
+    // After a misread the rewrite is a new essay: graded as it is.
+    const last = review?.source === 'ai' && !review.misread ? review.scores : null;
     if (!last) return null;
     const put = tasks.filter((t) => (fix.edits?.[t.item.key] || '').trim());
     const clean = put.every((t) => fix.solved.includes(t.item.key)) && sections.every((x) => (essay.drafts[x.id] || '') === (fix.before?.[x.id] ?? essay.drafts[x.id] ?? ''));
@@ -258,7 +259,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
         main={
         <main className="co-col co-write3" style={{ minWidth: 0 }}>
           <aside aria-label={free ? 'Đề bài và ghi chú' : 'Dàn bài'} style={{ minHeight: 0, display: 'flex', flexDirection: 'column', borderRadius: 12, border: '1px solid ' + CL.border, background: '#fff', overflow: 'hidden' }}>
-            <PromptText text={prompt.text} style={{ padding: '18px 20px 16px', borderBottom: '1px solid ' + CL.ink1 }} />
+            <PromptText text={prompt.text} reqs={prompt.reqs} style={{ padding: '18px 20px 16px', borderBottom: '1px solid ' + CL.ink1 }} />
             {free ? (panel?.skeleton ? (
               <div className="cl-scroll" style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '14px 16px 18px', display: 'flex', flexDirection: 'column', gap: 12 }}>
                 <SkeletonView skeleton={panel.skeleton} sections={sections} onOpen={openPara} />

@@ -277,7 +277,7 @@ export function BuildScreen({ prompt, chains, setChains, checks, setCheck, toolb
         open={chat}
         main={
         <main className="co-col cl-scroll" style={{ minWidth: 0, overflowY: 'auto', gap: 16, paddingBottom: 24 }}>
-          <PromptText text={prompt.text} style={{ flexShrink: 0, background: '#fff' }} />
+          <PromptText text={prompt.text} reqs={prompt.reqs} style={{ flexShrink: 0, background: '#fff' }} />
           {chains.map((c, i) => (
             <BodyCard key={c.id} prompt={prompt} chain={c} num={i + 1} canDelete={chains.length > 1}
               onChange={update} onDelete={() => remove(c.id)} onFlip={() => { update(flipped(c)); setCheck(c.id, null); }}

@@ -38,8 +38,11 @@ const SCORE_SCHEMA = {
     position: {
       type: 'object',
       additionalProperties: false,
-      required: ['claim', 'answer', 'answers_claim', 'body_supports'],
-      properties: { claim: { type: 'string' }, answer: { type: 'string' }, answers_claim: { type: 'boolean' }, body_supports: { type: 'boolean' } },
+      required: ['claim', 'answer', 'answers_claim', 'body_supports', 'fit', 'asks', 'reuse'],
+      properties: {
+        claim: { type: 'string' }, answer: { type: 'string' }, answers_claim: { type: 'boolean' }, body_supports: { type: 'boolean' },
+        fit: { type: 'string', enum: ['ok', 'adjust', 'wrong'] }, asks: { type: 'string' }, reuse: { type: 'string' },
+      },
     },
     criteria: {
       type: 'object',
@@ -97,8 +100,8 @@ const FLOW_SCHEMA = {
     position: {
       type: 'object',
       additionalProperties: false,
-      required: ['student', 'bodies', 'final'],
-      properties: { student: { type: 'string' }, bodies: { type: 'string' }, final: { type: 'string' } },
+      required: ['student', 'bodies', 'wrong', 'final'],
+      properties: { student: { type: 'string' }, bodies: { type: 'string' }, wrong: { type: 'boolean' }, final: { type: 'string' } },
     },
     paragraphs: {
       type: 'array',
@@ -130,7 +133,7 @@ const COMMENTS_SCHEMA = (criteria: string[]) => ({
   properties: { comments: { type: 'array', items: COMMENT(criteria) } },
 });
 
-const ONLY_SCORES = '\n\n# LẦN GỌI NÀY\nTrước khi chấm, điền position: claim = mệnh đề đề bài đưa ra, chép đủ mọi chữ giới hạn (tần suất, mức độ, phạm vi, ai, ở đâu); answer = câu trả lời của bài cho đúng mệnh đề đó, một câu tiếng Việt, theo mở bài và kết bài; answers_claim = bài có nói đồng ý hay không (hay mức độ) với CHÍNH mệnh đề đó, kể cả chữ giới hạn, không phải trả lời một câu khác như lợi hay hại nhiều hơn; body_supports = thân bài có chứng minh đúng câu trả lời đó không (không bênh điều ngược với chữ giới hạn, và nếu lập trường nói một phía nặng hơn thì bài có thật sự đặt hai phía lên cân, không chỉ kể song song). answers_claim hay body_supports là false thì TR tối đa 6, và why của TR nói rõ vì sao.\nChỉ trả về position, criteria, summary và praise. KHÔNG viết comments; các nhận xét chi tiết do những lần gọi khác viết. Vẫn đọc kỹ cả bài và chấm đúng theo bảng mô tả band ở trên. Trả về JSON: {"position": {...}, "criteria": {...}, "summary": string, "praise": string}.';
+const ONLY_SCORES = '\n\n# LẦN GỌI NÀY\nTrước khi chấm, điền position: claim = mệnh đề đề bài đưa ra, chép đủ mọi chữ giới hạn (tần suất, mức độ, phạm vi, ai, ở đâu); answer = câu trả lời của bài cho đúng mệnh đề đó, một câu tiếng Việt, theo mở bài và kết bài; answers_claim = bài có nói đồng ý hay không (hay mức độ) với CHÍNH mệnh đề đó, kể cả chữ giới hạn, không phải trả lời một câu khác như lợi hay hại nhiều hơn; body_supports = thân bài có chứng minh đúng câu trả lời đó không (không bênh điều ngược với chữ giới hạn, và nếu lập trường nói một phía nặng hơn thì bài có thật sự đặt hai phía lên cân, không chỉ kể song song). answers_claim hay body_supports là false thì TR tối đa 6, và why của TR nói rõ vì sao.\nfit: "ok" khi answers_claim và body_supports đều true. "adjust" khi thân bài vẫn bàn đúng điều đề hỏi, chỉ lập trường lệch một chữ giới hạn hay chưa so sánh đủ, nên chỉ cần sửa lập trường và vài câu chủ đề, câu kết đoạn. "wrong" khi bài trả lời một câu hỏi khác. Phép thử: câu nhắc lại đề ở mở bài có nói đúng điều đề hỏi không, với đúng nghĩa các chữ khoá? Nếu nó nhắc lại thành một mệnh đề khác (đổi nghĩa chữ khoá, vd "entitled to time off" thành "should not work") và thân bài lập luận theo mệnh đề khác đó (bênh hay bác điều đề không nói), thì là "wrong", kể cả khi thân bài cùng chủ đề và nêu được vài ý dùng lại được. Các trường hợp "wrong": đọc sai điều đề hỏi (vd đề hỏi người cha có nên ĐƯỢC NGHỈ PHÉP (entitled to time off) mà bài bàn người cha có nên ĐI LÀM hay không), hay đề hỏi so sánh mà cả bài chỉ bàn một bên; thân bài bàn chuyện khác nên sửa vài câu không cứu được. fit = "wrong" thì TR tối đa 5. asks: khi fit khác "ok", một câu tiếng Việt nói đề thật sự hỏi gì, nhắc đúng những chữ khoá (vd "Đề hỏi có nên cho MỌI người cha QUYỀN nghỉ phép sau khi con ra đời không, không phải người cha có nên ngừng đi làm"); "" khi ok. reuse: khi fit = "wrong", 1–3 câu tiếng Việt nói ý nào của học sinh vẫn dùng lại được cho đúng câu hỏi và dùng thế nào, chỉ rõ đoạn (vd "Ý ở Thân bài 1 về thu nhập gia đình thành lý do nghỉ phép nên có lương hoặc ngắn ngày"); "" khi khác.\nChỉ trả về position, criteria, summary và praise. KHÔNG viết comments; các nhận xét chi tiết do những lần gọi khác viết. Vẫn đọc kỹ cả bài và chấm đúng theo bảng mô tả band ở trên. Trả về JSON: {"position": {...}, "criteria": {...}, "summary": string, "praise": string}.';
 const ONLY_COMMENTS = (id: string, name: string) => `\n\n# LẦN GỌI NÀY\nChỉ viết nhận xét chi tiết (comments) cho MỘT tiêu chí: ${name} (criterion = "${id}"). Không chấm điểm, không viết summary hay praise, không nhận xét tiêu chí khác (các lần gọi khác làm phần đó). Đọc hết cả bài và nêu mọi chỗ làm bài mất điểm ở tiêu chí này.` + (id === 'lr' || id === 'gra' ? LR_GRA_SPLIT : '') + (id === 'lr' ? LR_UPGRADE : '') + FIX_FIELDS(id) + `\nTrả về JSON: {"comments": [...]}.`;
 
 /**
@@ -146,6 +149,7 @@ Chỉ viết nhận xét về Task Response VÀ Coherence and Cohesion (criterio
 LẬP TRƯỜNG (điền position trước khi viết paragraphs):
 - student: lập trường học sinh nêu ở mở bài, tiếng Việt, đủ mọi vế (vd "Mẹ nên chăm con, nhưng bố cũng cần chăm sóc và dạy con").
 - bodies: mỗi thân bài thật sự bênh điều gì, một câu tiếng Việt, theo chính các câu trong đoạn.
+- wrong: true khi bài trả lời một câu hỏi khác với đề. Phép thử: câu nhắc lại đề ở mở bài nhắc lại thành một mệnh đề khác (đổi nghĩa chữ khoá) và thân bài lập luận theo mệnh đề khác đó, kể cả khi cùng chủ đề. Các trường hợp: đọc sai điều đề hỏi (vd đề hỏi người cha có nên ĐƯỢC NGHỈ PHÉP (entitled to time off) mà bài bàn người cha có nên ĐI LÀM hay không), hay đề hỏi so sánh hai thứ mà cả bài chỉ bàn một bên. Thân bài bàn chuyện khác nên sửa vài câu không cứu được. Khi wrong = true: final = student; KHÔNG viết lại câu nào vì ý hay lập trường (học sinh sẽ được báo là đã đọc sai đề và tự viết lại); chỉ nêu chỗ về cách nối và sắp ý (criterion "cc"), mọi câu khác keep = true; bỏ qua phần "Khi final khác student" dưới đây.
 - final: lập trường bài sẽ nêu sau khi sửa, tiếng Việt.
 Cách chọn final: lập trường của học sinh đã trả lời đúng mệnh đề của đề (kể cả chữ giới hạn như "regularly", "at home and at school") và được thân bài chứng minh thì final = student, không đổi gì. Nếu chưa, SỬA ÍT NHẤT CÓ THỂ: giữ nguyên ý, cấu trúc và mọi vế của lập trường học sinh, chỉ đổi đúng chỗ thân bài không chứng minh hay chỗ chưa trả lời đúng mệnh đề (thêm ranh giới, chữ giới hạn, nói rõ đồng ý tới đâu, nói rõ vì sao một phía nặng hơn). KHÔNG BAO GIỜ biến lập trường hai vế hay đồng ý một phần thành một phía; không bỏ một vế mà một thân bài đang bênh; không đưa vào lập trường điều không thân bài nào bênh. Phép thử: mỗi thân bài, như học sinh đã viết, phải là một lý do cho final; nếu có thân bài không còn ủng hộ final thì final đã đổi quá xa, chọn lại gần lập trường của học sinh hơn. Thân bài bênh "a proper amount" hay "in moderation" thì final đồng ý một phần (có chừng mực, có chọn lọc), không phải đồng ý với "regularly" kèm điều kiện.
 Khi final khác student:
@@ -169,7 +173,7 @@ Làm theo đúng thứ tự này:
   - label: vấn đề, 2–6 chữ, lời thường. text: tiếng Việt, khoảng 40 chữ, vì sao đó là vấn đề và giám khảo nghĩ gì khi đọc tới đó.
   - vi: nghĩa tiếng Việt tự nhiên của fix ("" khi bỏ câu).
   - how: CÁCH SỬA: MỘT câu chỉ dẫn tiếng Việt, viết thường ở đầu, bắt đầu bằng động từ ("bỏ câu này…", "gộp…", "viết lại…", "thêm…", "nói rõ…"), nói đúng điều fix làm. Không đặt câu hỏi, không chép sẵn câu tiếng Anh.
-Trả về JSON: {"position": {"student": string, "bodies": string, "final": string}, "paragraphs": [{"sectionId": string, "sentences": [{"sentence": string, "keep": boolean, "criterion": "tr"|"cc", "label": string, "text": string, "fix": string, "vi": string, "how": string, "join": number}]}]}.`;
+Trả về JSON: {"position": {"student": string, "bodies": string, "wrong": boolean, "final": string}, "paragraphs": [{"sectionId": string, "sentences": [{"sentence": string, "keep": boolean, "criterion": "tr"|"cc", "label": string, "text": string, "fix": string, "vi": string, "how": string, "join": number}]}]}.`;
 
 /** LR also lifts the student's own plainest words toward the target band, not only errors. */
 const LR_UPGRADE = `
@@ -235,7 +239,7 @@ export function essayWarm(prompt: Prompt, sections: SectionIn[], chains: Chain[]
 }
 
 /** Bumped whenever the grading prompts change, so essays graded under the old ones are graded again. */
-const GRADING_VERSION = 3;
+const GRADING_VERSION = 5;
 
 /**
  * What decides a grading, as one fingerprint (and the grading prompts' version): the prompt, the target band, each section's text with its spacing evened
