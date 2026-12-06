@@ -63,6 +63,12 @@ export function ScoreCard({ panel, scores, prevScores, tab, onTab, retry, retryi
           <span style={{ color: CL.ink6 }}>Vì vậy Task Response tối đa là 5. Các tiêu chí còn lại vẫn được chấm như bình thường: bạn viết lại bài cho đúng câu hỏi nhé.</span>
         </div>
       )}
+      {!panel.misread && panel.missed && (
+        <div style={{ margin: '0 18px 14px', borderRadius: 10, background: '#FDF0EB', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 6, fontFamily: CL.sans, fontSize: 13, lineHeight: 1.55, color: CL.ink7 }}>
+          <b style={{ fontWeight: 600, color: '#D2401B' }}>Bài của bạn chưa trả lời đúng chữ khoá của đề</b>
+          <span>{panel.missed}</span>
+        </div>
+      )}
       {panel.rescore && panel.rescore.notes.length > 0 && (
         <div style={{ margin: '0 18px 14px', borderRadius: 12, background: CL.panel, padding: '10px 14px', display: 'flex', flexDirection: 'column', gap: 6 }}>
           {panel.rescore.notes.map((n) => (

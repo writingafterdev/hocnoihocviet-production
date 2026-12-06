@@ -156,6 +156,7 @@ Khi final khác student:
 - Ở mở bài, viết lại MỌI câu đang mang lập trường cũ (cả câu "On the other hand…" hay câu nói vế thứ hai), hoặc gộp chúng thành một, để mở bài không còn sót nửa lập trường cũ. Đọc lại cả mở bài sau khi sửa: nó phải nói đúng final.
 - Ở thân bài, chỉ viết lại câu chủ đề hay câu cuối khi cần để nối đoạn với final (vd ở đoạn nói về phía kia, câu cuối đáp lại chính những điều vừa nêu theo final); giữ lý lẽ và ví dụ của học sinh.
 - Câu kết luận ở kết bài nói lại đúng final.
+- Nếu đề có chữ giới hạn mà thân bài chưa hề bàn tới (vd "all fathers": mọi người cha, kể cả người làm tự do hay ở công ty nhỏ; "only": các cách khác), sửa lập trường thôi là chưa đủ: thêm ĐÚNG MỘT câu bàn chữ đó vào cuối thân bài hợp nhất (vd vì sao cả người làm tự do cũng nên có quyền này, và ai chi trả). Cách làm: fix của câu cuối đoạn đó = câu đó (đã sửa nếu cần) rồi câu mới ngay sau. label nói rõ (vd "Chưa bàn tới chữ \"all\""). Đây là ngoại lệ duy nhất cho phép thêm ý học sinh chưa có.
 - Những câu viết lại vì lập trường là criterion "tr", label nói rõ (vd "Lập trường chưa trả lời đúng đề", "Kết bài chưa khớp lập trường"), how nói rõ lập trường mới và rằng nó giữ ý của học sinh.
 
 Làm theo đúng thứ tự này:
@@ -239,7 +240,7 @@ export function essayWarm(prompt: Prompt, sections: SectionIn[], chains: Chain[]
 }
 
 /** Bumped whenever the grading prompts change, so essays graded under the old ones are graded again. */
-const GRADING_VERSION = 6;
+const GRADING_VERSION = 7;
 
 /**
  * What decides a grading, as one fingerprint (and the grading prompts' version): the prompt, the target band, each section's text with its spacing evened

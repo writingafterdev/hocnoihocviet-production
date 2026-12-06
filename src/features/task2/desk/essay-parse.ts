@@ -49,7 +49,7 @@ export function toSkeleton(sk: SkeletonOut | undefined, sectionIds?: string[]): 
   return bodies.length ? { thesis: txt(sk.thesis), bodies, conclusion: txt(sk.conclusion) } : undefined;
 }
 
-export function toScores(out: { position?: { answers_claim?: boolean; body_supports?: boolean; fit?: string; asks?: string; reuse?: string }; criteria?: Criteria; summary?: string; praise?: string; skeleton?: SkeletonOut }, sectionIds?: string[]): Pick<EssayReview, 'scores' | 'summary' | 'criteria' | 'praise' | 'skeleton' | 'misread'> {
+export function toScores(out: { position?: { answers_claim?: boolean; body_supports?: boolean; fit?: string; asks?: string; reuse?: string }; criteria?: Criteria; summary?: string; praise?: string; skeleton?: SkeletonOut }, sectionIds?: string[]): Pick<EssayReview, 'scores' | 'summary' | 'criteria' | 'praise' | 'skeleton' | 'misread' | 'missed'> {
   const cr = out.criteria || ({} as Criteria);
   // The position check comes before the scores: an essay that answers a different question than the prompt's claim, or
   // whose bodies don't prove its position (both sides listed side by side, then one called heavier), has TR 6 at most.
@@ -63,6 +63,7 @@ export function toScores(out: { position?: { answers_claim?: boolean; body_suppo
   return {
     ...(skeleton ? { skeleton } : {}),
     ...(wrong && asks ? { misread: { asks, reuse: txt(out.position?.reuse) } } : {}),
+    ...(out.position?.fit === 'adjust' && asks ? { missed: asks } : {}),
     summary: txt(out.summary),
     praise: txt(out.praise),
     criteria: Object.fromEntries(CRITERIA.map(([id]) => {

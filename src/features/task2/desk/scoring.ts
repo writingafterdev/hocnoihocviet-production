@@ -54,6 +54,8 @@ export interface EssayReview {
    * (the student rewrites it), and the next Viết lại is graded as a new essay (no floor).
    */
   misread?: { asks: string; reuse: string };
+  /** The essay is on the right question but misses a word that limits it (all, only, regularly…): what the prompt asks. */
+  missed?: string;
   /** Criteria the fix-round floor raised above the AI's band (its descriptor quotes were for the lower band, so they are hidden). */
   raised?: string[];
   /** While grading (never saved): criteria whose comments haven't arrived yet. */
