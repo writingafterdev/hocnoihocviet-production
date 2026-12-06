@@ -1,0 +1,25 @@
+.pr { max-width: 960px; margin: 0 auto; padding: 36px 20px 72px; font-family: var(--font-sans); color: #171717; }
+.pr-head { text-align: center; margin-bottom: 32px; }
+.pr-head h1 { margin: 0; font-size: 34px; font-weight: 700; letter-spacing: -0.03em; }
+.pr-head p { margin: 10px auto 0; max-width: 520px; font-size: 15.5px; line-height: 1.6; color: #525252; }
+.pr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; }
+@media (max-width: 760px) { .pr-grid { grid-template-columns: 1fr; } }
+.pr-card { position: relative; display: flex; flex-direction: column; border-radius: 20px; padding: 26px 26px 24px; background: #fff; border: 1px solid #E7EAF0; }
+.pr-card.pro { background: #F7F9FD; border-color: #DCE7F7; }
+.pr-name { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 17px; font-weight: 600; }
+.pr-badge { border-radius: 6px; padding: 1px 7px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: #fff; background: linear-gradient(135deg, #2F62C4, #8B5CF6 55%, #FF5C33); }
+.pr-price { margin: 14px 0 4px; display: flex; align-items: baseline; gap: 6px; }
+.pr-price b { font-size: 40px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.pr-price span { font-size: 14.5px; color: #737373; }
+.pr-sub { margin: 0 0 20px; font-size: 14px; color: #737373; }
+.pr-list { list-style: none; margin: 0 0 24px; padding: 0; display: flex; flex-direction: column; gap: 11px; flex: 1; }
+.pr-list li { display: flex; gap: 10px; font-size: 14.5px; line-height: 1.45; }
+.pr-list svg { flex-shrink: 0; margin-top: 2px; }
+.pr-list b { font-weight: 600; }
+.pr-btn { width: 100%; height: 42px; border-radius: 10px; border: none; font: inherit; font-size: 14.5px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.pr-btn.plain { background: #fff; color: #525252; box-shadow: 0 0 0 1px #E5E5E5; cursor: default; }
+.pr-btn.on { background: #DCE7F7; color: #2F62C4; cursor: default; }
+.pr-card .pro-fill { display: flex; }
+.pr-card .pro-fill > * { flex: 1; }
+.pr-note { margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: #525252; text-align: center; }
+.pr-err { margin: 10px 0 0; font-size: 13px; color: #B33A1A; text-align: center; }

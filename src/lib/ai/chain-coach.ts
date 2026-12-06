@@ -27,7 +27,7 @@ export interface StepVocab { question: string; phrases: { en: string; vi: string
 export async function aiStepVocab(userId: string, prompt: Prompt, chain: ChainIn, index: number, question: string, last = false): Promise<StepVocab> {
   const { text, at, next } = describeChainAt(chain, index);
   const out = await ask<{ question: unknown; phrases: unknown; sample: unknown; sample_vi: unknown }>({
-    userId, kind: 'hint', task: STEP_VOCAB_TASK, effort: 'low', maxTokens: 1800, budget: true,
+    userId, kind: 'assist', task: STEP_VOCAB_TASK, effort: 'low', maxTokens: 1800, budget: true,
     schema: { type: 'object', additionalProperties: false, required: ['question', 'phrases', 'sample', 'sample_vi'], properties: { question: { type: 'string' }, phrases: PHRASES_SCHEMA, sample: { type: 'string' }, sample_vi: { type: 'string' } } },
     input: describePrompt(prompt) + '\n\n' + text + '\n\nBƯỚC ĐANG VIẾT: vị trí ' + at + ', nằm giữa vị trí ' + (at - 1) + ' và ' + next + (question ? ' · câu hỏi đang hiện: ' + question : '')
       + (last ? '\nĐÂY LÀ LƯỢT GỢI Ý CUỐI cho mạch này: sample phải dẫn THẲNG tới điểm cuối, để từ câu đó sang điểm cuối không còn thiếu bước nào.' : ''),
@@ -44,7 +44,7 @@ export interface StepScan { used: string[]; parts: { text: string; phrases: { en
 export async function aiStepScan(userId: string, prompt: Prompt, chain: ChainIn, index: number, step: string, suggested: string[]): Promise<StepScan> {
   const { text, at } = describeChainAt(chain, index, step);
   const out = await ask<{ used: unknown; parts: unknown }>({
-    userId, kind: 'hint', task: STEP_SCAN_TASK, effort: 'low', maxTokens: 3000, budget: true,
+    userId, kind: 'assist', task: STEP_SCAN_TASK, effort: 'low', maxTokens: 3000, budget: true,
     schema: {
       type: 'object', additionalProperties: false, required: ['used', 'parts'],
       properties: {
@@ -168,7 +168,7 @@ export interface BankPhrase { en: string; vi: string }
 export async function aiVocabBank(userId: string, prompt: Prompt, chain: ChainIn): Promise<{ phrases: BankPhrase[] }> {
   const { text } = describeChain({ ...chain, steps: [] });
   const out = await ask<{ phrases: BankPhrase[] }>({
-    userId, kind: 'hint', task: BANK_TASK, schema: BANK_SCHEMA, effort: 'low', maxTokens: 2000, budget: true,
+    userId, kind: 'assist', task: BANK_TASK, schema: BANK_SCHEMA, effort: 'low', maxTokens: 2000, budget: true,
     input: describePrompt(prompt) + '\n\n' + text,
   });
   const seen = new Set<string>();
@@ -191,15 +191,16 @@ export async function aiChainCheck(userId: string, prompt: Prompt, chain: ChainI
   const { text: plain, n } = describeChain(chain);
   const ok = new Set(trusted.filter((i) => i >= 1 && i <= n));
   const text = plain + (ok.size ? '\n\nCÂU MẪU CỦA APP (học sinh chép đúng câu app gợi ý; coi là ĐÚNG, không nhận xét chúng, không báo nhảy bước VÀO chúng): vị trí ' + [...ok].join(', ') + '. Chỉ còn có thể báo nhảy bước TỪ một câu mẫu sang bước học sinh tự viết hoặc sang điểm cuối.' : '');
+  // A mạch ý counts once, at its first Kiểm tra (kind chain); checking it again after edits is a fix.
   // A recheck after notes: short prompt, no METHOD, low effort. Otherwise the full read of the chain.
   const out = prev && prev.notes.length
     ? await ask<ChainCheckOut>({
-      userId, kind: 'chain', task: CHAIN_RECHECK_TASK, schema: CHECK_SCHEMA, effort: 'low', maxTokens: 1500, grounded: false, budget: RECHECK_BUDGET,
+      userId, kind: 'fix', task: CHAIN_RECHECK_TASK, schema: CHECK_SCHEMA, effort: 'low', maxTokens: 1500, grounded: false, budget: RECHECK_BUDGET,
       input: 'ĐỀ BÀI\n' + prompt.text + '\n\nCHUỖI CŨ\nvị trí 0 · điểm đầu: ' + chain.start + '\n' + prev.steps.map((s, i) => 'vị trí ' + (i + 1) + ': ' + s).join('\n') + '\nvị trí ' + (prev.steps.length + 1) + ' · điểm cuối: ' + chain.end
         + '\n\nNHẬN XÉT LẦN TRƯỚC\n' + JSON.stringify(prev.notes) + '\n\nCHUỖI MỚI\n' + text,
     })
     : await ask<ChainCheckOut>({
-      userId, kind: 'chain', task: CHECK_TASK, schema: CHECK_SCHEMA, effort: 'medium', maxTokens: 8000, modelCapMs: 30_000, budget: CHECK_BUDGET,
+      userId, kind: prev ? 'fix' : 'chain', task: CHECK_TASK, schema: CHECK_SCHEMA, effort: 'medium', maxTokens: 8000, modelCapMs: 30_000, budget: CHECK_BUDGET,
       input: describePrompt(prompt) + '\n\n' + text,
     });
   const notes = (out.notes || [])
@@ -224,7 +225,7 @@ export interface NoteCheckOut { fixed: boolean; why: string }
 export async function aiNoteCheck(userId: string, prompt: Prompt, chain: ChainIn, note: ChainNote): Promise<NoteCheckOut> {
   const { text } = describeChain(chain);
   const out = await ask<{ fixed: unknown; why: unknown }>({
-    userId, kind: 'chain', task: NOTE_CHECK_TASK, effort: 'low', noLite: 'last', maxTokens: 500, grounded: false, budget: NOTE_BUDGET,
+    userId, kind: 'fix', task: NOTE_CHECK_TASK, effort: 'low', noLite: 'last', maxTokens: 500, grounded: false, budget: NOTE_BUDGET,
     schema: { type: 'object', additionalProperties: false, required: ['fixed', 'why'], properties: { fixed: { type: 'boolean' }, why: { type: 'string' } } },
     input: 'ĐỀ BÀI\n' + prompt.text + '\n\nNHẬN XÉT CẦN XÉT\nloại: ' + note.type + ' · vị trí lúc nhận xét: ' + note.at + '\nvấn đề: ' + note.text + '\ncách sửa: ' + (note.fix || '(không có)') + '\n\n' + text,
   });

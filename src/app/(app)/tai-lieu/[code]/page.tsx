@@ -1,14 +1,15 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { findMacro, MACROS } from '@/content/macros';
+import { findMacro } from '@/content/macros';
 import { MACRO_DOC_CSS, MacroChart } from '@/features/docs/MacroPage';
 import { MacroNav } from '@/features/docs/MacroNav';
 import { FlowFocus } from '@/features/docs/FlowFocus';
 import { ViToggle } from '@/features/docs/ViToggle';
+import { ProLock } from '@/features/pro/ProLock';
+import { visitorIsPro } from '@/lib/pro-server';
 
-export function generateStaticParams() {
-  return MACROS.map((m) => ({ code: m.code }));
-}
+// Pro only, so each request checks who is reading.
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: Promise<{ code: string }> }): Promise<Metadata> {
   const m = findMacro((await params).code);
@@ -19,6 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ code: str
 export default async function Page({ params }: { params: Promise<{ code: string }> }) {
   const m = findMacro((await params).code);
   if (!m) notFound();
+  if (!(await visitorIsPro())) return <ProLock title="Tài liệu dành cho Pro" text="Toàn bộ macro của missbacxiu, có bản tiếng Việt, mở cho tài khoản Pro. Hiện mình đang cho dùng thử Pro miễn phí." />;
   return (
     <div className="md-page" style={{ maxWidth: 1320, margin: '0 auto', fontFamily: 'var(--font-sans)', color: '#171717' }}>
       <style>{MACRO_DOC_CSS}</style>

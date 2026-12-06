@@ -11,7 +11,7 @@ export class AiRequestError extends Error {
 /** What to tell the student when a call fails. */
 export const AI_ERROR_TEXT: Record<AiErrorCode, string> = {
   not_configured: 'Phần chấm bằng AI chưa được bật.',
-  limit: 'Bạn đã dùng hết lượt hôm nay. Mai quay lại nhé.',
+  limit: 'Bạn đã dùng hết lượt miễn phí cho phần này. Bật Pro ở trang Bảng giá (đang miễn phí) để dùng không giới hạn.',
   refused: 'AI không xử lý được nội dung này. Thử sửa lại rồi gửi lại.',
   bad_output: 'AI trả về kết quả lỗi. Thử lại sau ít phút.',
   upstream: 'Máy chủ AI đang bận. Thử lại sau ít phút.',

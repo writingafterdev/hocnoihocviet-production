@@ -69,7 +69,7 @@ export async function ask<T = string>({ userId, kind, task, input, schema, effor
       try {
         const started = Date.now();
         let r;
-        try { r = await callGemini(e, { system: systemText(task, schema, grounded), input, maxTokens, timeoutMs: paid || e.AI_HINT_API_KEY ? FREE_MS[kind] : TIMEOUT_MS[kind], effort, noLite, modelCapMs, only: paid && kind === 'essay' ? GRADE_MODELS : undefined }); }
+        try { r = await callGemini(e, { system: systemText(task, schema, grounded), input, maxTokens, timeoutMs: paid || e.AI_HINT_API_KEY ? FREE_MS[kind] : TIMEOUT_MS[kind], effort, noLite, modelCapMs, only: paid && (kind === 'essay' || kind === 'task1') ? GRADE_MODELS : undefined }); }
         catch (err) { throw err instanceof GeminiError ? new AiError(err.code, err.message) : err; }
         console.log('ai_call', kind, r.model, (Date.now() - started) + 'ms', 'in=' + r.input, 'out=' + r.output, r.stop);
         await (quota ? quota.record({ input: r.input, output: r.output }) : recordTokens(DB, userId, kind, { input: r.input, output: r.output })).catch(() => {});

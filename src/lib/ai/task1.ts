@@ -155,7 +155,7 @@ export async function aiTask1Review(userId: string, pr: T1Prompt, paragraphs: st
   const feats = keyFeatures(pr);
   const words = paragraphs.join(' ').trim().split(/\s+/).filter(Boolean).length;
   const input = [describeTask1(pr), '', 'ĐIỂM CHÍNH CỦA ĐỀ (máy tính tìm từ số liệu):', ...feats.map((f) => '  - ' + f), '', `BÀI CỦA HỌC SINH (${words} chữ, ${paragraphs.length} đoạn):`, ...paragraphs.map((t, i) => `[Đoạn ${i + 1}] ${t}`)].join('\n');
-  const out = await ask<Record<string, any>>({ userId, kind: 'essay', task: REVIEW_TASK, schema: REVIEW_SCHEMA, effort: 'high', maxTokens: 20000, noLite: true, grounded: false, input });
+  const out = await ask<Record<string, any>>({ userId, kind: 'task1', task: REVIEW_TASK, schema: REVIEW_SCHEMA, effort: 'high', maxTokens: 20000, noLite: true, grounded: false, input });
   // Each criterion is a whole band; the overall band is their mean rounded the IELTS way (.25 up to .5, .75 up to the next band).
   const band = (x: unknown) => { const n = Math.round(Number(x)); return Number.isFinite(n) ? Math.max(0, Math.min(9, n)) : 0; };
   const s = (x: unknown, max: number) => String(x ?? '').trim().slice(0, max);

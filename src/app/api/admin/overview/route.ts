@@ -2,12 +2,10 @@ import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { CATEGORIES_TASK2, PROMPTS } from '@/content/prompts';
 import { SAMPLE_IDS } from '@/content/samples';
 import { getAdmin, notFound } from '@/lib/admin';
-import { DAILY_LIMIT, MODEL, vnDay, type AiKind } from '@/lib/ai/config';
+import { FREE_LIMIT, KINDS, MODEL, vnDay } from '@/lib/ai/config';
 import { geminiKeys, geminiModels } from '@/lib/ai/providers/gemini';
 import { overviewRows } from '@/lib/db/admin';
 import { json } from '@/lib/http';
-
-const KINDS = Object.keys(DAILY_LIMIT) as AiKind[];
 
 /** Everything on the admin overview: numbers, daily AI use, features, health, errors, content. */
 export async function GET(request: Request) {
@@ -32,10 +30,10 @@ export async function GET(request: Request) {
   const features = KINDS.map((kind) => {
     const rows = todayRows.results.filter((r) => r.kind === kind);
     return {
-      kind, limit: DAILY_LIMIT[kind],
+      kind, limit: FREE_LIMIT[kind].n,
       uses: rows.reduce((s, r) => s + r.count, 0),
       students: rows.length,
-      atLimit: rows.filter((r) => r.count >= DAILY_LIMIT[kind]).length,
+      atLimit: rows.filter((r) => r.count >= FREE_LIMIT[kind].n).length,
       tokensIn: rows.reduce((s, r) => s + r.inputTokens, 0),
       tokensOut: rows.reduce((s, r) => s + r.outputTokens, 0),
     };

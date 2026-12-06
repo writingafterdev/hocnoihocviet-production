@@ -1,6 +1,7 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { APIError, betterAuth } from 'better-auth';
 import { launched } from './launch';
+import { proOf, pruneSessions } from './db/pro';
 
 function createAuth(env: CloudflareEnv, origin: string, urlOrigin: string) {
   const allowed = (env.ALLOWED_EMAILS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
@@ -15,6 +16,14 @@ function createAuth(env: CloudflareEnv, origin: string, urlOrigin: string) {
     emailAndPassword: { enabled: env.DEV_PASSWORD_LOGIN === '1' },
     session: { expiresIn: 60 * 60 * 24 * 30, updateAge: 60 * 60 * 24 },
     databaseHooks: {
+      session: {
+        create: {
+          // A Pro account stays signed in on one phone and one computer: a new sign-in signs out the older one of its kind.
+          after: async (session) => {
+            if (await proOf(env.DB, session.userId)) await pruneSessions(env.DB, session.userId, session.id).catch(() => 0);
+          },
+        },
+      },
       user: {
         create: {
           before: async (user) => {

@@ -1,5 +1,5 @@
 /** The admin page's queries (overview numbers, the students list). Admin routes only. */
-import { DAILY_LIMIT, type AiKind } from '@/lib/ai/config';
+import { FREE_LIMIT, type AiKind } from '@/lib/ai/config';
 
 /** Every number on the admin overview, in one round of parallel queries. */
 export function overviewRows(DB: D1Database, { now, from, week, today }: { now: number; from: string; week: string; today: string }) {
@@ -33,7 +33,7 @@ export async function studentsPage(DB: D1Database, { q, filter, limit, offset, n
       (select coalesce(sum(count), 0) from ai_usage x where x.userId = u.id and x.day >= ?2) as usedWeek
     from "user" u where (u.name like ?3 escape '\\' or u.email like ?3 escape '\\')
   ) where ${filter === 'active' ? '(usedWeek > 0 or coalesce(lastAttempt, 0) > ?4)' : filter === 'limit' ? 'usedToday >= ?4' : filter === 'idle' ? 'essays + chains = 0 and usedWeek = 0' : '?4 is not null'}`;
-  const arg4 = filter === 'active' ? now - 7 * 86_400_000 : filter === 'limit' ? DAILY_LIMIT.essay : 0;
+  const arg4 = filter === 'active' ? now - 7 * 86_400_000 : filter === 'limit' ? FREE_LIMIT.essay.n : 0;
   const like = '%' + q + '%';
   const total = await DB.prepare(`select count(*) as n from (${base})`).bind(today, week, like, arg4).first<{ n: number }>();
   const { results } = await DB.prepare(`${base} order by max(coalesce(lastAttempt, 0), coalesce(strftime('%s', lastSession) * 1000, 0)) desc, createdAt desc limit ?5 offset ?6`).bind(today, week, like, arg4, limit, offset).all<StudentRow>();

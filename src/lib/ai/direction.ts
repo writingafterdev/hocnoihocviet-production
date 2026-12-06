@@ -77,7 +77,7 @@ export async function directionWording(userId: string, p: Prompt): Promise<Direc
   const row = await DB.prepare('select data from direction_wording where promptId = ?').bind(KEY(p.id)).first<{ data: string }>();
   if (row) return JSON.parse(row.data) as DirectionWording;
   const out = await ask<{ two?: unknown; one?: Raw } & Record<string, Record<string, Raw>>>({
-    userId, kind: 'hint', task: task(p), schema: SCHEMA, effort: 'low', maxTokens: 4000, grounded: false, input: describePrompt(p),
+    userId, kind: 'assist', task: task(p), schema: SCHEMA, effort: 'low', maxTokens: 4000, grounded: false, input: describePrompt(p),
   });
   const two = out.two === true;
   const w: DirectionWording = {

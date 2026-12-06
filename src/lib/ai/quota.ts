@@ -1,13 +1,11 @@
-/** Daily allowances (ai_usage) and tickets for requests sent in parts (ai_ticket). */
+/** AI allowances (ai_usage, one row per day and kind, summed over each kind's period) and tickets for requests sent in parts (ai_ticket). */
 import { AiError } from './errors';
 import { cookies } from 'next/headers';
-import { limitsFor, NEW_ACCOUNT_DAYS, NEW_ACCOUNT_LIMIT, vnDay, type AiKind, type Usage } from './config';
+import { FREE_LIMIT, freeLimits, isUnlimitedUser, noLimits, periodStart, vnDay, type AiKind, type Period, type Usage } from './config';
 import { configured, env } from './env';
+import { proOf } from '../db/pro';
 
 export const today = () => vnDay(0);
-
-/** Pro accounts keep their own allowance on any device. There is no paid plan on the server yet, so nobody is Pro here. */
-async function isPro(_userId: string) { return false; }
 
 /** The browser's id (cookie hnhv_dev, set by DeviceTag), or null when it has none yet. */
 async function deviceId() {
@@ -15,47 +13,48 @@ async function deviceId() {
 }
 
 /**
- * The daily limits for this user and whether they are free (shared per device): none in local development (next dev)
- * or for accounts in ADMIN_EMAILS, so testing never runs into them. A free account younger than NEW_ACCOUNT_DAYS gets
- * NEW_ACCOUNT_LIMIT. Uses are still counted. A failed lookup falls back to the normal limits.
+ * This user's limits and whether they are free (allowance shared per browser). No limits in local development
+ * (next dev, unless HNHV_TEST_LIMITS), for ADMIN_EMAILS, unlimited accounts and Pro. A failed lookup counts as free.
  */
-async function plan(userId: string): Promise<{ limits: Record<AiKind, number>; free: boolean }> {
-  if (process.env.NODE_ENV === 'development' && !process.env.HNHV_TEST_LIMITS) return { limits: limitsFor(userId, true), free: false };
+async function plan(userId: string): Promise<{ limits: Record<AiKind, number>; free: boolean; pro: boolean }> {
+  if (process.env.NODE_ENV === 'development' && !process.env.HNHV_TEST_LIMITS) return { limits: noLimits(), free: false, pro: false };
   try {
     const e = await env();
-    const u = await e.DB.prepare('select email, createdAt from "user" where id = ?').bind(userId).first<{ email: string; createdAt: string | number }>();
+    if (await proOf(e.DB, userId)) return { limits: noLimits(), free: false, pro: true };
+    const u = await e.DB.prepare('select email from "user" where id = ?').bind(userId).first<{ email: string }>();
     const admins = (e.ADMIN_EMAILS || '').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
-    if (u && admins.includes(u.email.toLowerCase())) return { limits: limitsFor(userId, true), free: false };
-    const base = limitsFor(userId);
-    if (base.essay > 1000 || await isPro(userId)) return { limits: base, free: false };
-    const born = typeof u?.createdAt === 'number' ? u.createdAt : Date.parse(String(u?.createdAt ?? ''));
-    const young = Number.isFinite(born) && Date.now() - born < NEW_ACCOUNT_DAYS * 86_400_000;
-    return { limits: young ? { ...NEW_ACCOUNT_LIMIT } : base, free: true };
-  } catch { return { limits: limitsFor(userId), free: true }; }
+    if (isUnlimitedUser(userId) || (u && admins.includes(u.email.toLowerCase()))) return { limits: noLimits(), free: false, pro: false };
+    return { limits: freeLimits(), free: true, pro: false };
+  } catch { return { limits: freeLimits(), free: true, pro: false }; }
 }
 
 export async function limitsOf(userId: string) { return (await plan(userId)).limits; }
 
+/** Adds one to today's row only while the period's total is under the limit (one statement, so two calls can't both slip in). */
+const take = (DB: D1Database, table: 'ai_usage' | 'device_usage', who: string, day: string, kind: AiKind, from: string, limit: number) => {
+  const col = table === 'ai_usage' ? 'userId' : 'device';
+  return DB.prepare(`insert into ${table} (${col}, day, kind, count) select ?1, ?2, ?3, 1 where (select coalesce(sum(count), 0) from ${table} where ${col} = ?1 and kind = ?3 and day >= ?4) < ?5
+    on conflict (${col}, day, kind) do update set count = count + 1`).bind(who, day, kind, from, limit).run();
+};
+
 /**
- * Takes one use from today's allowance, or throws AiError('limit'). A free account also takes one from its browser's
- * share (the same size as one account's), so more accounts on one device don't add up to more uses. Returns a refund
- * for failed calls.
+ * Takes one use from this period's allowance, or throws AiError('limit'). A free account also takes one from its
+ * browser's share (the same size as one account's), so more accounts on one browser don't add up to more uses.
+ * Returns a refund for failed calls.
  */
 export async function reserve(userId: string, kind: AiKind) {
   const { DB } = await env();
-  const day = today();
+  const day = today(), from = periodStart(FREE_LIMIT[kind].per);
   const { limits, free } = await plan(userId);
   const device = free ? await deviceId() : null;
   if (device) {
-    const d = await DB.prepare('insert into device_usage (device, day, kind, count) values (?, ?, ?, 1) on conflict (device, day, kind) do update set count = count + 1 where device_usage.count < ?')
-      .bind(device, day, kind, limits[kind]).run();
+    const d = await take(DB, 'device_usage', device, day, kind, from, limits[kind]);
     const now = Date.now();
     await DB.prepare('insert into device_seen (device, userId, firstSeen, lastSeen) values (?, ?, ?, ?) on conflict (device, userId) do update set lastSeen = excluded.lastSeen').bind(device, userId, now, now).run().catch(() => {});
     if (!d.meta.changes) throw new AiError('limit');
   }
   const unDevice = () => (device ? DB.prepare('update device_usage set count = count - 1 where device = ? and day = ? and kind = ? and count > 0').bind(device, day, kind).run() : Promise.resolve());
-  const res = await DB.prepare('insert into ai_usage (userId, day, kind, count) values (?, ?, ?, 1) on conflict (userId, day, kind) do update set count = count + 1 where ai_usage.count < ?')
-    .bind(userId, day, kind, limits[kind]).run();
+  const res = await take(DB, 'ai_usage', userId, day, kind, from, limits[kind]);
   if (!res.meta.changes) { await unDevice(); throw new AiError('limit'); }
   return {
     refund: async () => { await DB.prepare('update ai_usage set count = count - 1 where userId = ? and day = ? and kind = ? and count > 0').bind(userId, day, kind).run(); await unDevice(); },
@@ -67,19 +66,29 @@ export function recordTokens(DB: D1Database, userId: string, kind: AiKind, u: Us
   return DB.prepare('update ai_usage set inputTokens = inputTokens + ?, outputTokens = outputTokens + ? where userId = ? and day = ? and kind = ?').bind(u.input, u.output, userId, day, kind).run();
 }
 
-/** How many uses are left today, per kind (for a free account, the smaller of its own and its browser's). */
-export async function remaining(userId: string): Promise<Record<AiKind, number>> {
+/** How many uses are left in each kind's period (for a free account, the smaller of its own and its browser's), and whether the user is Pro. */
+export async function remaining(userId: string): Promise<{ left: Record<AiKind, number>; per: Record<AiKind, Period>; pro: boolean }> {
   const { DB } = await env();
-  const { limits, free } = await plan(userId);
+  const { limits, free, pro } = await plan(userId);
+  const kinds = Object.keys(FREE_LIMIT) as AiKind[];
   const left = { ...limits };
-  const { results } = await DB.prepare('select kind, count from ai_usage where userId = ? and day = ?').bind(userId, today()).all<{ kind: AiKind; count: number }>();
-  results.forEach((r) => { if (r.kind in left) left[r.kind] = Math.max(0, limits[r.kind] - r.count); });
+  const per = Object.fromEntries(kinds.map((k) => [k, FREE_LIMIT[k].per])) as Record<AiKind, Period>;
+  const from = periodStart('month') < periodStart('week') ? periodStart('month') : periodStart('week');
+  const used = async (table: 'ai_usage' | 'device_usage', who: string) => {
+    const col = table === 'ai_usage' ? 'userId' : 'device';
+    const { results } = await DB.prepare(`select kind, day, count from ${table} where ${col} = ? and day >= ?`).bind(who, from).all<{ kind: AiKind; day: string; count: number }>();
+    const sum = {} as Record<string, number>;
+    for (const r of results) if (r.kind in limits && r.day >= periodStart(per[r.kind])) sum[r.kind] = (sum[r.kind] || 0) + r.count;
+    return sum;
+  };
+  const mine = await used('ai_usage', userId);
+  kinds.forEach((k) => { left[k] = Math.max(0, limits[k] - (mine[k] || 0)); });
   const device = free ? await deviceId() : null;
   if (device) {
-    const d = await DB.prepare('select kind, count from device_usage where device = ? and day = ?').bind(device, today()).all<{ kind: AiKind; count: number }>().catch(() => ({ results: [] as { kind: AiKind; count: number }[] }));
-    d.results.forEach((r) => { if (r.kind in left) left[r.kind] = Math.min(left[r.kind], Math.max(0, limits[r.kind] - r.count)); });
+    const theirs = await used('device_usage', device).catch(() => ({} as Record<string, number>));
+    kinds.forEach((k) => { left[k] = Math.min(left[k], Math.max(0, limits[k] - (theirs[k] || 0))); });
   }
-  return left;
+  return { left, per, pro };
 }
 
 const TICKET_MS = 15 * 60_000;

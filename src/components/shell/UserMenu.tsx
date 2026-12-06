@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { signOut, useSession } from '@/lib/auth-client';
-import { setPro, usePro } from '@/lib/pro';
+import { usePro } from '@/lib/pro';
 import { ProBeam } from '@/components/ui/pro-beam';
 
 const initials = (name: string) => name.trim().split(/\s+/).slice(-2).map((w) => w[0]).join('').toUpperCase();
@@ -74,7 +74,7 @@ export function UserMenu({ placement = 'down', variant = 'avatar' }: { placement
           <Link role="menuitem" href="/account" onClick={() => setOpen(false)} className="cl-rv" style={item}>Trang cá nhân</Link>
           <Link role="menuitem" href="/settings" onClick={() => setOpen(false)} className="cl-rv" style={item}>Cài đặt</Link>
           {admin && <Link role="menuitem" href="/admin" onClick={() => setOpen(false)} className="cl-rv" style={item}>Quản trị</Link>}
-          <button role="menuitem" type="button" className="cl-rv" style={item} onClick={() => setPro(!pro)}>{pro ? 'Tắt chế độ Pro (thử)' : 'Bật chế độ Pro (thử)'}</button>
+          {!pro && <Link role="menuitem" href="/pricing" onClick={() => setOpen(false)} className="cl-rv" style={item}>Nâng cấp Pro</Link>}
           <button role="menuitem" type="button" className="cl-rv" style={item} onClick={() => signOut({ fetchOptions: { onSuccess: () => { router.push('/'); router.refresh(); } } })}>Đăng xuất</button>
         </div>
       )}
