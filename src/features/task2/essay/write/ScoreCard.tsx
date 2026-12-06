@@ -24,33 +24,35 @@ export function ScoreCard({ panel, scores, prevScores, tab, onTab, retry, retryi
     ro.observe(list);
     return () => ro.disconnect();
   }, [tab, panel]);
+  // Reached the band chosen at onboarding: the comments below already aim one band higher.
+  const reached = panel.source === 'ai' && !!panel.target && scores.band >= panel.target;
 
   return (
     <section style={{ flexShrink: 0, borderRadius: 12, border: '1px solid ' + CL.border, background: '#fff', overflow: 'hidden' }}>
-      {/* The band; under it the summary, folded to two lines. */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '12px 18px' }}>
-        <span className="pro-text" style={{ flexShrink: 0, fontFamily: CL.serif, fontSize: 42, fontWeight: 600, lineHeight: 1.1 }}>{bandText(scores.band, true)}</span>
-        {panel.rescore && <span style={{ fontFamily: CL.sans, fontSize: 12.5, lineHeight: 1.5, color: CL.ink6 }}>Đã chấm lại sau vòng sửa.</span>}
+      {/* The band, and beside it the target line and the summary. The band wears the Pro look only once the
+          target chosen at onboarding is reached; below it, it is plain blue. */}
+      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14, padding: '14px 18px' }}>
+        <span className={reached ? 'pro-text' : undefined} style={{ flexShrink: 0, fontFamily: CL.serif, fontSize: 42, fontWeight: 600, lineHeight: 1, color: reached ? undefined : CL.yellowText }}>{bandText(scores.band, true)}</span>
+        <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4, fontFamily: CL.sans, fontSize: 12.5, lineHeight: 1.5, color: CL.ink6 }}>
+          {reached && (
+            <span style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 13, color: CL.greenText }}>
+              <span>
+                <b style={{ fontWeight: 600 }}>Bạn đã đạt mục tiêu band {panel.target}!</b>{' '}
+                {panel.target! < 9 ? 'Các nhận xét dưới đây là những điều cần biết để lên band ' + (panel.target! + 1) + '.' : 'Giữ vững phong độ này nhé.'}
+              </span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/illustrations/person-in-a-star-costume-running-happily-success-outstanding-employee-reward.svg" alt="" style={{ width: 36, height: 36, flexShrink: 0, objectFit: 'contain' }} />
+            </span>
+          )}
+          {panel.rescore && <span>Đã chấm lại sau vòng sửa.</span>}
+          {!panel.rescore && panel.summary && (
+            <Clamp lines={reached ? 2 : 3} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <span>{panel.summary.replace(/\*\*/g, '')}</span>
+              {panel.praise && <span style={{ color: CL.greenText }}>{panel.praise.replace(/\*\*/g, '')}</span>}
+            </Clamp>
+          )}
+        </div>
       </div>
-      {/* Reached the band chosen at onboarding: say so; the comments below already aim one band higher. */}
-      {panel.source === 'ai' && panel.target && scores.band >= panel.target && (
-        <div style={{ margin: '0 18px 12px', display: 'flex', alignItems: 'center', gap: 12, borderRadius: 10, background: CL.mintSoft, padding: '10px 12px' }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/illustrations/person-in-a-star-costume-running-happily-success-outstanding-employee-reward.svg" alt="" style={{ width: 44, height: 44, flexShrink: 0, objectFit: 'contain', mixBlendMode: 'multiply' }} />
-          <span style={{ fontFamily: CL.sans, fontSize: 13, lineHeight: 1.5, color: CL.greenText }}>
-            <b style={{ fontWeight: 600 }}>Bạn đã đạt mục tiêu band {panel.target}!</b>{' '}
-            {panel.target < 9 ? 'Các nhận xét dưới đây là những điều cần biết để lên band ' + (panel.target + 1) + '.' : 'Giữ vững phong độ này nhé.'}
-          </span>
-        </div>
-      )}
-      {!panel.rescore && panel.summary && (
-        <div style={{ padding: '0 18px 12px', fontFamily: CL.sans, fontSize: 12.5, lineHeight: 1.5, color: CL.ink6 }}>
-          <Clamp lines={2} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <span>{panel.summary.replace(/\*\*/g, '')}</span>
-            {panel.praise && <span style={{ color: CL.greenText }}>{panel.praise.replace(/\*\*/g, '')}</span>}
-          </Clamp>
-        </div>
-      )}
       {panel.rescore && panel.rescore.notes.length > 0 && (
         <div style={{ margin: '0 18px 14px', borderRadius: 12, background: CL.panel, padding: '10px 14px', display: 'flex', flexDirection: 'column', gap: 6 }}>
           {panel.rescore.notes.map((n) => (
