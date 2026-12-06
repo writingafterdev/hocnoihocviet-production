@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
+import { NavIcon, type NavIconName } from '@/components/brand/NavIcon';
 import { TryIt } from './TryIt';
 import './landing.css';
 
@@ -24,6 +25,14 @@ function Arrow() {
   return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
 }
 
+const APP_NAV: [string, string, NavIconName][] = [
+  ['Tài liệu', '/tai-lieu', 'cafe'],
+  ['Task 2', '/writing', 'write'],
+  ['Task 1', '/task1', 'essays'],
+  ['Từ vựng', '/vocab', 'vocab'],
+  ['Trò chiện', '/tro-chien', 'idea'],
+];
+
 function StartButton({ size }: { size: 'nav' | 'hero' | 'end' }) {
   const s: CSSProperties = size === 'nav' ? { height: 40, padding: '0 18px', fontSize: 15 } : size === 'hero' ? { height: 48, padding: '0 24px', fontSize: 16 } : { height: 52, padding: '0 28px', fontSize: 17 };
   return <span className="pro-fill"><Link href="/login" className="ld-cta" style={s}>{size === 'nav' ? 'Bắt đầu' : <>Bắt đầu viết<Arrow /></>}</Link></span>;
@@ -36,7 +45,8 @@ function Hero() {
       <header className="ld-nav" id="top">
         <Link href="/" aria-label="hocnoihocviet, trang chủ" style={{ display: 'flex', alignItems: 'center' }}><img src={WORDMARK} alt="Học Nói Học Viết" style={{ height: 36, width: 'auto', display: 'block' }} /></Link>
         <nav aria-label="Chính">
-          <a href="#features">Tính năng</a><a href="#try">Thử ngay</a><a href="#reviews">Học viên</a><a href="#soon">Sắp ra mắt</a>
+          {/* The same pages a signed-in student sees in the app bar; each one can be looked at without an account. */}
+          {APP_NAV.map(([label, href, icon]) => <Link key={href} href={href}><NavIcon name={icon} className="ld-nav-ic" />{label}</Link>)}
         </nav>
         <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
           <Link href="/login" style={{ color: '#171717', fontSize: 15, fontWeight: 500 }}>Đăng nhập</Link>

@@ -21,13 +21,15 @@
 
 /* ── Nav + hero ── */
 .ld-nav { position: sticky; top: 16px; z-index: 20; width: calc(100% - 64px); max-width: 1200px; margin: 16px auto 0; height: 64px; box-sizing: border-box; padding: 0 10px 0 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; background: rgba(255,255,255,.9); backdrop-filter: blur(8px); border: 1px solid rgba(0,0,0,.07); border-radius: 16px; box-shadow: 0 10px 30px -14px rgba(23,40,90,.25); }
-.ld-nav nav { display: flex; gap: 32px; font-size: 15px; font-weight: 500; }
+.ld-nav nav { display: flex; gap: 28px; font-size: 15px; font-weight: 500; }
 .ld-nav a { color: var(--ld-ink); }
+.ld-nav nav a { display: inline-flex; align-items: center; gap: 7px; }
+.ld-nav-ic { width: 18px; height: 18px; }
 /* Headline left, lead and buttons right, both resting on the same line. */
-.ld-head { max-width: 1320px; margin: 0 auto; box-sizing: border-box; padding: 64px 40px 120px; display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 40px; align-items: end; }
+.ld-head { width: calc(100% - 64px); max-width: 1200px; margin: 0 auto; box-sizing: border-box; padding: 64px 22px 120px; display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 40px; align-items: center; }
 .ld-h1 { margin: 0; font-size: 62px; line-height: 1.06; letter-spacing: -0.035em; font-weight: 800; }
 .ld-h1 > span { display: block; }
-.ld-h1-mark { display: block; height: 120px; width: auto; margin: 6px 0 0 -6px; }
+.ld-h1-mark { display: block; height: 120px; width: auto; margin-top: 6px; }
 .ld-strike { position: relative; display: inline-block; color: #A3AAB8; }
 .ld-strike svg { position: absolute; left: -4%; top: 34%; width: 108%; height: 44px; overflow: visible; }
 .ld-kao { color: var(--ld-blue); font-weight: 600; letter-spacing: 0; white-space: nowrap; }
@@ -112,7 +114,7 @@
 @media (max-width: 1000px) {
   .ld-nav nav { display: none !important; }
   .ld-nav { width: calc(100% - 32px); margin-top: 12px; top: 12px; }
-  .ld-head { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 48px 16px 28px; }
+  .ld-head { width: 100%; grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 48px 16px 28px; }
   .ld-h1 { font-size: 42px; }
   .ld-h1-mark { height: 84px; }
   .ld-lead { font-size: 17px; margin-bottom: 18px; }
