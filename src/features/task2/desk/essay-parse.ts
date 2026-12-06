@@ -95,6 +95,8 @@ export function toItems(criterion: string, out: { comments?: Comment[] }, sectio
       quote: hit.text,
       ...(label ? { label } : {}),
       ...(fix && fix !== hit.text ? { fix, ...(vi ? { vi } : {}) } : {}),
+      // Ideas and flow: an empty fix with "bỏ…" as the way to fix it means the sentence is cut.
+      ...(!fix && (criterion === 'tr' || criterion === 'cc') && /^bỏ(\s|$)/i.test(how) ? { cut: true } : {}),
       ...(ask.length ? { ask } : {}),
       ...(how ? { how } : {}),
       ...(example && example !== fix ? { example } : {}),
@@ -103,4 +105,36 @@ export function toItems(criterion: string, out: { comments?: Comment[] }, sectio
     });
   }
   return items;
+}
+
+interface FlowSentence { sentence?: string; keep?: boolean; criterion?: string; label?: string; text?: string; fix?: string; vi?: string; how?: string; join?: number }
+interface FlowOut { paragraphs?: { sectionId?: string; sentences?: FlowSentence[] }[] }
+
+/**
+ * The "flow" reply: every sentence of every paragraph, kept or not. Each sentence not kept becomes a TR or CC comment on
+ * exactly those words (with the sentences merged into it, when `join` says so); one with an empty fix is cut.
+ */
+export function toFlowItems(out: FlowOut, sections: SectionIn[], chains: Chain[]): Record<'tr' | 'cc', ReviewItem[]> {
+  const res: Record<'tr' | 'cc', Comment[]> = { tr: [], cc: [] };
+  for (const p of Array.isArray(out.paragraphs) ? out.paragraphs : []) {
+    const sec = sections.find((s) => s.id === p?.sectionId);
+    const list = Array.isArray(p?.sentences) ? p.sentences : [];
+    if (!sec) continue;
+    for (let i = 0; i < list.length; i++) {
+      const s = list[i];
+      if (!s || s.keep !== false || typeof s.sentence !== 'string') continue;
+      const join = Math.max(0, Math.min(4, Math.round(Number(s.join) || 0)));
+      // The quote runs from this sentence to the last one merged into it, as it stands in the essay.
+      const first = locate([sec], sec.id, s.sentence);
+      const lastS = join ? list[Math.min(list.length - 1, i + join)]?.sentence : '';
+      const last = lastS ? locate([sec], sec.id, lastS) : first;
+      i += join;
+      if (!first || !last) continue;
+      const a = sec.text.indexOf(first.text), b = sec.text.indexOf(last.text, a) + last.text.length;
+      const quote = a >= 0 && b > a ? sec.text.slice(a, b) : first.text;
+      const crit = s.criterion === 'cc' ? 'cc' : 'tr';
+      res[crit].push({ criterion: crit, sectionId: sec.id, quote, label: s.label, text: s.text || s.label || '', fix: s.fix || '', vi: s.vi, how: s.fix || /^bỏ(\s|$)/i.test(s.how || '') ? s.how || '' : 'bỏ câu này.', chainId: '', step: -1 });
+    }
+  }
+  return { tr: toItems('tr', { comments: res.tr }, sections, chains), cc: toItems('cc', { comments: res.cc }, sections, chains) };
 }

@@ -8,7 +8,7 @@ import type React from 'react';
  */
 import { parseReply } from '@/lib/ai/json';
 import { AiRequestError, postAi, postAiStream } from '../../shared/ai/request';
-import { toItems, toScores } from './essay-parse';
+import { toFlowItems, toItems, toScores, type SectionIn } from './essay-parse';
 import { hasVerdict } from '../chainlab/model';
 import type { Chain, PromptSpec, ReviewGroup, ReviewItem } from '../chainlab/types';
 
@@ -39,7 +39,10 @@ export interface EssayReview {
   rescore?: { notes: { criterion: string; text: string }[] };
   /** Criteria whose detailed comments failed to load (AI only); they can be retried once with `ticket`. */
   failed?: string[];
+  /** The grading's ticket: for retrying failed comments, and sent by the next Viết lại so its round is counted. */
   ticket?: string;
+  /** The band the comments were written toward (chosen on the score card). */
+  target?: number;
   /**
    * Tự viết (no chains): the skeleton the AI read from the essay, from the same "scores" call: the position, each body's
    * mạch ý as argued (claim first, where it lands last) with `weak` when it is thin or jumps, and the conclusion.
@@ -168,28 +171,45 @@ export function reviewEssay(spec: PromptSpec, sections: EssaySection[], drafts: 
   };
 }
 
+/** The band the student aims for (chosen on the score card); every comment and fix is written toward it. */
+export const TARGET_DEFAULT = 8;
+
+/** Where a grading stands: the target band and, on a Viết lại, the last grading's ticket and scores. */
+export interface GradeGoal { target: number; prevTicket?: string; prev?: BandScores | null }
+
+/** The parts of a grading after "scores": TR and CC come from one "flow" call, LR and GRA from one each. */
+const PARTS: [string, string[]][] = [['flow', ['tr', 'cc']], ['lr', ['lr']], ['gra', ['gra']]];
+/** The comments of one part, sorted into their criteria ("flow" lists every sentence; the others list comments). */
+const split = (crits: string[], out: Record<string, unknown>, sections: SectionIn[], chains: Chain[]): Record<string, ReviewItem[]> =>
+  'paragraphs' in out ? toFlowItems(out as never, sections, chains)
+    : Object.fromEntries(crits.map((c) => [c, toItems(c, { comments: ((out.comments as { criterion?: string }[]) || []).filter((x) => x?.criterion === c) as never }, sections, chains)]));
+/** The keys a part's reply must have before it counts as complete. */
+const needs = (part: string) => (part === 'scores' ? ['criteria', 'summary'] : part === 'flow' ? ['paragraphs'] : ['comments']);
+
 /**
  * Sends the essay for scoring. Falls back to the rule-based checks when the AI is not configured. `onPart` gets the
  * review so far each time a part lands after the scores (with `loading` = criteria still on their way).
  */
-export async function requestEssayReview(spec: PromptSpec, sections: EssaySection[], drafts: Record<string, string>, chains: Chain[], stance: string, onPart?: (partial: EssayReview) => void): Promise<EssayReview> {
+export async function requestEssayReview(spec: PromptSpec, sections: EssaySection[], drafts: Record<string, string>, chains: Chain[], stance: string, goal: GradeGoal, onPart?: (partial: EssayReview) => void): Promise<EssayReview> {
   const body = {
     promptId: spec.id,
     sections: sections.map((s) => ({ id: s.id, label: s.label, text: drafts[s.id] || '' })),
     chains: chains.map(({ check, ...c }) => c),
     stance,
+    target: goal.target,
+    ...(goal.prev ? { prev: { tr: goal.prev.tr, cc: goal.prev.cc, lr: goal.prev.lr, gra: goal.prev.gra } } : {}),
   };
   let ticket: string;
   try {
-    ({ ticket } = await postAi<{ ticket: string }>('essay-review', { ...body, part: 'start' }));
+    ({ ticket } = await postAi<{ ticket: string }>('essay-review', { ...body, part: 'start', ...(goal.prevTicket ? { prevTicket: goal.prevTicket } : {}) }));
   } catch (e) {
     if (e instanceof AiRequestError && e.code === 'not_configured') return reviewEssay(spec, sections, drafts, chains, stance);
     throw e;
   }
-  // Scores and each criterion's comments are separate requests, sent together under one ticket = one use of
-  // the daily allowance. Each reply streams through the server and is parsed here.
+  // Scores and the comments are separate requests, sent together under one ticket = one use of the daily
+  // allowance (none for an early Viết lại). Each reply streams through the server and is parsed here.
   const call = (part: string) => postAiStream('essay-review', { ...body, part, ticket }).then(({ text, stop }) => {
-    try { return parseReply<Record<string, unknown>>(text, stop, part === 'scores' ? ['criteria', 'summary'] : ['comments']); } catch { throw new AiRequestError('bad_output'); }
+    try { return parseReply<Record<string, unknown>>(text, stop, needs(part)); } catch { throw new AiRequestError('bad_output'); }
   });
   let head: ReturnType<typeof toScores> | null = null;
   const got: Record<string, ReviewItem[]> = {};
@@ -199,24 +219,33 @@ export async function requestEssayReview(spec: PromptSpec, sections: EssaySectio
   };
   const [scored, ...parts] = await Promise.allSettled([
     call('scores').then((out) => { head = toScores(out, body.sections.map((s) => s.id)); emit(); return head; }),
-    ...CRITERIA.map(([id]) => call(id).then((out) => ({ items: toItems(id, out, body.sections, body.chains) })).then(
-      (r) => { got[id] = r.items; emit(); return r; },
-      (e) => { got[id] = []; emit(); throw e; },
+    ...PARTS.map(([part, crits]) => call(part).then((out) => split(crits, out, body.sections, body.chains)).then(
+      (r) => { Object.assign(got, r); emit(); return r; },
+      (e) => { crits.forEach((c) => { got[c] = []; }); emit(); throw e; },
     )),
   ]);
   if (scored.status === 'rejected') throw scored.reason;
-  const kept = dropOverlaps(CRITERIA.flatMap((_, k) => { const r = parts[k]; return r.status === 'fulfilled' ? r.value.items || [] : []; }));
-  const groups = CRITERIA.map(([id, title], k) => ({ id, title, items: parts[k].status === 'fulfilled' ? (parts[k] as PromiseFulfilledResult<{ items: ReviewItem[] }>).value.items.filter((it) => kept.has(it)) : [] }));
-  const failed = CRITERIA.filter((_, k) => parts[k].status === 'rejected').map(([id]) => id);
-  return { ...scored.value, key: draftsKey(drafts), source: 'ai', groups, ...(failed.length ? { failed, ticket } : {}) };
+  const byCrit: Record<string, ReviewItem[]> = {};
+  PARTS.forEach(([, crits], k) => { const r = parts[k]; if (r.status === 'fulfilled') Object.assign(byCrit, r.value); });
+  // TR and CC come first, so a word fix inside a sentence they rewrite or cut gives way to them.
+  const kept = dropOverlaps(CRITERIA.flatMap(([id]) => byCrit[id] || []));
+  const groups = CRITERIA.map(([id, title]) => ({ id, title, items: (byCrit[id] || []).filter((it) => kept.has(it)) }));
+  const failed = PARTS.filter((_, k) => parts[k].status === 'rejected').flatMap(([, crits]) => crits);
+  // The ticket is always kept: the next Viết lại sends it, so its round is counted.
+  return { ...scored.value, key: draftsKey(drafts), source: 'ai', groups, target: goal.target, ticket, ...(failed.length ? { failed } : {}) };
 }
 
-/** Asks again for one criterion whose comments failed, under the review's ticket. Returns its comments. */
-export async function retryEssayCriterion(review: EssayReview, spec: PromptSpec, sections: EssaySection[], drafts: Record<string, string>, chains: Chain[], stance: string, id: string): Promise<ReviewItem[]> {
-  const body = { promptId: spec.id, sections: sections.map((s) => ({ id: s.id, label: s.label, text: drafts[s.id] || '' })), chains: chains.map(({ check, ...c }) => c), stance };
-  const { text, stop } = await postAiStream('essay-review', { ...body, part: id, ticket: review.ticket });
+/**
+ * Asks again for the comments that failed, under the review's ticket: "flow" for TR and CC together (or "tr" / "cc" on a
+ * review made before "flow"), "lr", "gra". Returns the comments per criterion.
+ */
+export async function retryEssayPart(review: EssayReview, spec: PromptSpec, sections: EssaySection[], drafts: Record<string, string>, chains: Chain[], stance: string, part: string): Promise<Record<string, ReviewItem[]>> {
+  const body = { promptId: spec.id, sections: sections.map((s) => ({ id: s.id, label: s.label, text: drafts[s.id] || '' })), chains: chains.map(({ check, ...c }) => c), stance, target: review.target || TARGET_DEFAULT };
+  const { text, stop } = await postAiStream('essay-review', { ...body, part, ticket: review.ticket });
   let out: Record<string, unknown>;
-  try { out = parseReply<Record<string, unknown>>(text, stop, ['comments']); } catch { throw new AiRequestError('bad_output'); }
-  const others = review.groups.flatMap((g) => g.items);
-  return toItems(id, out, body.sections, body.chains).filter((it) => !others.some((o) => overlaps(o, it)));
+  try { out = parseReply<Record<string, unknown>>(text, stop, needs(part)); } catch { throw new AiRequestError('bad_output'); }
+  const crits = part === 'flow' ? ['tr', 'cc'] : [part];
+  const others = review.groups.filter((g) => !crits.includes(g.id)).flatMap((g) => g.items);
+  const got = split(crits, out, body.sections, body.chains);
+  return Object.fromEntries(crits.map((c) => [c, got[c].filter((it) => !others.some((o) => overlaps(o, it)))]));
 }

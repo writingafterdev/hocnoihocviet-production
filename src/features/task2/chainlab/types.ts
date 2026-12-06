@@ -120,6 +120,8 @@ export interface ReviewItem {
   label?: string;
   /** Essay feedback: a drop-in replacement for `quote`, when the fix fits inside it. */
   fix?: string;
+  /** Essay feedback on ideas: the quoted sentence should go (it doesn't serve the paragraph, or repeats another); fixing it removes it. */
+  cut?: boolean;
   /** Essay feedback: the Vietnamese meaning of `fix` (shown with its first-letter hints). */
   vi?: string;
   /** Essay feedback on ideas or flow: guiding questions that lead to `fix`, from the same grading call. */

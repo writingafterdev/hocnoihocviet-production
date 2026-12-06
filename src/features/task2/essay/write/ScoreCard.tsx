@@ -8,9 +8,29 @@ export const CRIT_SHORT: Record<string, string> = { tr: 'Task Response', cc: 'Co
 
 type Scores = EssayReview['scores'];
 
-/** The top of the feedback panel: the band, the four criteria as tabs, and the open criterion's reasons. */
-export function ScoreCard({ panel, scores, prevScores, tab, onTab, retry, retrying }: {
-  panel: EssayReview; scores: Scores; prevScores?: Scores | null; tab: string; onTab: (id: string) => void; retry: () => void; retrying: boolean;
+/**
+ * The target band: 7, 8 or 9. The comments are written toward it; changing it applies from the next Viết lại.
+ */
+function TargetPicker({ target, onTarget, reached }: { target: number; onTarget: (t: number) => void; reached: boolean }) {
+  return (
+    <div style={{ flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
+      <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <span style={{ fontFamily: CL.sans, fontSize: 12, color: CL.ink5 }}>Mục tiêu</span>
+        <span role="radiogroup" aria-label="Band mục tiêu" style={{ display: 'flex', gap: 2, padding: 2, borderRadius: 8, background: '#F5F5F5' }}>
+          {[7, 8, 9].map((t) => (
+            <button key={t} type="button" role="radio" aria-checked={target === t} className="cl-btn" onClick={() => onTarget(t)}
+              style={{ width: 30, height: 26, borderRadius: 6, background: target === t ? '#fff' : 'transparent', boxShadow: target === t ? '0 1px 2px rgba(0,0,0,.08)' : 'none', fontFamily: CL.sans, fontSize: 13, fontWeight: target === t ? 700 : 500, color: target === t ? '#2F62C4' : CL.ink6, fontVariantNumeric: 'tabular-nums' }}>{t}</button>
+          ))}
+        </span>
+      </span>
+      {reached && <span style={{ fontFamily: CL.sans, fontSize: 12, fontWeight: 600, color: CL.greenText }}>Đã đạt mục tiêu</span>}
+    </div>
+  );
+}
+
+/** The top of the feedback panel: the band, the target, the four criteria as tabs, and the open criterion's reasons. */
+export function ScoreCard({ panel, scores, prevScores, tab, onTab, retry, retrying, target, onTarget }: {
+  panel: EssayReview; scores: Scores; prevScores?: Scores | null; tab: string; onTab: (id: string) => void; retry: () => void; retrying: boolean; target: number; onTarget: (t: number) => void;
 }) {
   // The white tab behind the active criterion slides to the new one (transitions.dev "Tabs sliding").
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -27,18 +47,20 @@ export function ScoreCard({ panel, scores, prevScores, tab, onTab, retry, retryi
 
   return (
     <section style={{ flexShrink: 0, borderRadius: 12, border: '1px solid ' + CL.border, background: '#fff', overflow: 'hidden' }}>
-      {/* The band stays centred; the text beside it is folded to about its height, so the box stays compact. */}
+      {/* The band and the target on one row; the summary under them, folded to two lines. */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '12px 18px' }}>
         <span className="pro-text" style={{ flexShrink: 0, fontFamily: CL.serif, fontSize: 42, fontWeight: 600, lineHeight: 1.1 }}>{bandText(scores.band, true)}</span>
-        {panel.rescore
-          ? <span style={{ fontFamily: CL.sans, fontSize: 12.5, lineHeight: 1.5, color: CL.ink6 }}>Đã chấm lại sau vòng sửa.</span>
-          : panel.summary && <span style={{ flex: 1, minWidth: 0, fontFamily: CL.sans, fontSize: 12.5, lineHeight: 1.5, color: CL.ink6 }}>
-            <Clamp lines={2} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <span>{panel.summary.replace(/\*\*/g, '')}</span>
-              {panel.praise && <span style={{ color: CL.greenText }}>{panel.praise.replace(/\*\*/g, '')}</span>}
-            </Clamp>
-          </span>}
+        {panel.rescore && <span style={{ fontFamily: CL.sans, fontSize: 12.5, lineHeight: 1.5, color: CL.ink6 }}>Đã chấm lại sau vòng sửa.</span>}
+        {panel.source === 'ai' && <span style={{ marginLeft: 'auto' }}><TargetPicker target={target} onTarget={onTarget} reached={scores.band >= target} /></span>}
       </div>
+      {!panel.rescore && panel.summary && (
+        <div style={{ padding: '0 18px 12px', fontFamily: CL.sans, fontSize: 12.5, lineHeight: 1.5, color: CL.ink6 }}>
+          <Clamp lines={2} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <span>{panel.summary.replace(/\*\*/g, '')}</span>
+            {panel.praise && <span style={{ color: CL.greenText }}>{panel.praise.replace(/\*\*/g, '')}</span>}
+          </Clamp>
+        </div>
+      )}
       {panel.rescore && panel.rescore.notes.length > 0 && (
         <div style={{ margin: '0 18px 14px', borderRadius: 12, background: CL.panel, padding: '10px 14px', display: 'flex', flexDirection: 'column', gap: 6 }}>
           {panel.rescore.notes.map((n) => (

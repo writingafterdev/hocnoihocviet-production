@@ -52,20 +52,34 @@ export async function remaining(userId: string): Promise<Record<AiKind, number>>
 const TICKET_MS = 15 * 60_000;
 const TICKET_KEEP_MS = 60 * 24 * 3600_000;
 
+/** Viết lại rounds on one essay after its Nộp bài that don't use a grading; later rounds use one each. */
+export const FREE_ROUNDS = 3;
+
 /**
  * Takes one use of the allowance for a request the browser sends in parts (each part is its own Worker
  * request, so each gets its own CPU budget). Returns a ticket; each part can be claimed with it once.
+ * `prev` is the ticket of the essay's last grading, for a Viết lại: the round count travels with the tickets
+ * (in `used`, as |root:…; and |round:n;), and the first FREE_ROUNDS rounds after the Nộp bài take no use.
  */
-export async function startTicket(userId: string, kind: AiKind) {
+export async function startTicket(userId: string, kind: AiKind, prev?: string) {
   const e = await env();
   const { DB } = e;
   if (!configured(e)) throw new AiError('not_configured');
-  await reserve(userId, kind);
+  let tags = '';
+  if (prev) {
+    const row = await DB.prepare('select id, used from ai_ticket where id = ? and userId = ? and kind = ?').bind(prev, userId, kind).first<{ id: string; used: string }>();
+    if (row) {
+      const root = /\|root:([^;]+);/.exec(row.used)?.[1] || row.id;
+      const round = Number(/\|round:(\d+);/.exec(row.used)?.[1] || 0) + 1;
+      tags = '|root:' + root + ';|round:' + round + ';' + (round <= FREE_ROUNDS ? '|free;' : '');
+    }
+  }
+  if (!tags.includes('|free;')) await reserve(userId, kind);
   const id = crypto.randomUUID();
   await DB.batch([
     // Kept 60 days, so a criterion that failed can still be fetched again when the student comes back later.
     DB.prepare('delete from ai_ticket where created < ?').bind(Date.now() - TICKET_KEEP_MS),
-    DB.prepare('insert into ai_ticket (id, userId, day, kind, created) values (?, ?, ?, ?, ?)').bind(id, userId, today(), kind, Date.now()),
+    DB.prepare('insert into ai_ticket (id, userId, day, kind, created, used) values (?, ?, ?, ?, ?, ?)').bind(id, userId, today(), kind, Date.now(), tags),
   ]);
   return id;
 }
@@ -87,7 +101,8 @@ export async function claimTicket(userId: string, ticket: string, part: string) 
 /** Gives the ticket's use back (once), e.g. when the essay could not be scored. */
 export async function refundTicket(userId: string, ticket: string) {
   const { DB } = await env();
-  const row = await DB.prepare("update ai_ticket set used = used || '|refunded' where id = ? and userId = ? and instr(used, '|refunded') = 0 returning day, kind")
+  // A free round took no use, so there is nothing to give back.
+  const row = await DB.prepare("update ai_ticket set used = used || '|refunded' where id = ? and userId = ? and instr(used, '|refunded') = 0 and instr(used, '|free;') = 0 returning day, kind")
     .bind(ticket, userId).first<{ day: string; kind: string }>();
   if (row) await DB.prepare('update ai_usage set count = count - 1 where userId = ? and day = ? and kind = ? and count > 0').bind(userId, row.day, row.kind).run();
 }

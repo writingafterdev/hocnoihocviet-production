@@ -11,8 +11,7 @@ import { ClLabel, PromptText, toolbarBtn } from '../chainlab/ui/primitives';
 import { CoachGrid, SidePanel } from '../coach/CoachGrid';
 import { TranslatorChat } from '../coach/TranslatorChat';
 import { primaryBtn } from '../coach/ui';
-import { CRITERION_STYLE, draftsKey, requestEssayReview, retryEssayCriterion, wordCount, type EssayReview, type EssaySection } from '../desk/scoring';
-import { rescore } from './fix-api';
+import { CRITERION_STYLE, draftsKey, requestEssayReview, retryEssayPart, TARGET_DEFAULT, wordCount, type EssayReview, type EssaySection } from '../desk/scoring';
 import { applyEdits } from './InlineFix';
 import { GuidedHeader, GuidedWriter, useGuidedPlan } from './GuidedWriter';
 import { MiniChain } from './MiniChain';
@@ -41,6 +40,16 @@ export interface WriteProps {
   /** Where the essay lands (from ① Chọn hướng bài), for the grading and the guided writer. */
   stance?: string;
 }
+
+/** The target band is remembered per student (this browser) and starts at 8. */
+const TARGET_KEY = 'hnhv:target';
+const savedTarget = () => { try { const t = Number(localStorage.getItem(TARGET_KEY)); return t >= 7 && t <= 9 ? t : TARGET_DEFAULT; } catch { return TARGET_DEFAULT; } };
+
+/** A past grading, kept small: the essay it graded (its drafts key), the scores, the summary and each comment. */
+const snapshot = (r: EssayReview) => ({
+  at: Date.now(), key: r.key, scores: r.scores, target: r.target, summary: r.summary || '',
+  comments: r.groups.flatMap((g) => g.items.map((it) => ({ crit: g.id, label: it.label || '', quote: it.quote || '', text: it.text, fix: it.fix || '', ...(it.cut ? { cut: true } : {}) }))),
+});
 
 const mmss = (s: number) => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
 
@@ -84,6 +93,8 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
     return () => clearInterval(t);
   }, [editing]);
 
+  const target = essay.target || savedTarget();
+  const setTarget = (t: number) => { try { localStorage.setItem(TARGET_KEY, String(t)); } catch { /* private mode */ } setEssay((e) => ({ ...e, target: t })); };
   const words = sections.reduce((n, s) => n + wordCount(essay.drafts[s.id]), 0);
   const notes: Note[] = useMemo(() => {
     if (!panel) return [];
@@ -101,8 +112,10 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
     if (sending || !words) return;
     setSending(true); setError(''); setActive(null); setLive(null); setChat(false); setTab('tr');
     try {
-      const r = await requestEssayReview(prompt, sections, drafts, chains, stance, setLive);
-      setEssay((e) => ({ ...e, review: r, fixing: false, fix: null, prevScores: e.review ? e.review.scores : null }));
+      // A Viết lại is graded again in full, toward the target, from the last scores; its early rounds are free.
+      const last = review?.source === 'ai' ? review : null;
+      const r = await requestEssayReview(prompt, sections, drafts, chains, stance, { target, prevTicket: last?.ticket, prev: last?.scores }, setLive);
+      setEssay((e) => ({ ...e, review: r, fixing: false, fix: null, prevScores: e.review ? e.review.scores : null, target, history: e.review?.source === 'ai' ? [...(e.history || []), snapshot(e.review)].slice(-8) : e.history }));
       collapseSidebar();
       setTab('tr');
       setChat(false);
@@ -117,11 +130,13 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
     if (!review || !review.failed || retrying) return;
     setRetrying(true);
     let groups = review.groups, failed = [...review.failed];
-    for (const id of review.failed) {
+    // TR and CC come back together from "flow"; a review made before it retries them one by one.
+    const parts = review.target ? [...new Set(review.failed.map((id) => (id === 'tr' || id === 'cc' ? 'flow' : id)))] : review.failed;
+    for (const part of parts) {
       try {
-        const items = await retryEssayCriterion(review, prompt, sections, essay.drafts, chains, stance, id);
-        groups = groups.map((g) => (g.id === id ? { ...g, items } : g));
-        failed = failed.filter((x) => x !== id);
+        const got = await retryEssayPart(review, prompt, sections, essay.drafts, chains, stance, part);
+        groups = groups.map((g) => (got[g.id] ? { ...g, items: got[g.id] } : g));
+        failed = failed.filter((x) => !got[x]);
       } catch { /* stays failed */ }
     }
     setEssay((e) => ({ ...e, review: e.review ? { ...e.review, groups, failed: failed.length ? failed : undefined } : e.review }));
@@ -142,33 +157,16 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
   const startFix = () => { setActive(null); setError(''); setEssay((e) => ({ ...e, fixing: true })); };
 
   /**
-   * "Nộp lại": every rewrite goes in place of its struck words. An AI review is re-scored against the last grading
-   * (the old comments stay where their words are still in the essay); otherwise the essay is graded again in full.
+   * "Viết lại" after the fix round: every rewrite goes in place of its struck words (cut sentences are taken out), and
+   * the essay is graded again in full toward the target, so there are fresh comments until it gets there.
    */
-  const resubmitFix = async () => {
+  const resubmitFix = () => {
     const fix = essay.fix;
     if (sending || !fix) return;
     const drafts = Object.fromEntries(Object.entries(essay.drafts).map(([id, t]) => [id, applyEdits(t, tasks.filter((x) => x.item.sectionId === id), fix.edits || {})]));
     setOpenFix(null);
-    if (!review || review.source !== 'ai') { setEssay((e) => ({ ...e, drafts, fix: null })); submit(drafts); return; }
-    setSending(true); setError('');
-    try {
-      const done = tasks.filter((t) => fix.solved.includes(t.item.key) || (fix.edits?.[t.item.key] || '').trim()).slice(0, 8)
-        .map((t) => ({ title: t.title, criterion: t.crit, aim: t.item.text.replace(/\*\*/g, '').slice(0, 600), solved: fix.solved.includes(t.item.key) }));
-      const r = await rescore(prompt, chains, sections, fix.before, drafts, review, done);
-      setEssay((e) => {
-        if (!e.review) return e;
-        const groups = e.review.groups.map((g) => ({ ...g, items: g.items.filter((it) => !it.quote || !it.sectionId || (drafts[it.sectionId] || '').includes(it.quote)) }));
-        const next: EssayReview = { ...e.review, scores: r.scores, groups, key: draftsKey(drafts), rescore: { notes: r.notes }, ...(r.skeleton ? { skeleton: r.skeleton } : {}) };
-        return { ...e, drafts, review: next, prevScores: e.review.scores, fix: null, fixing: false };
-      });
-      collapseSidebar();
-      setTab('tr');
-    } catch (e) {
-      if (e instanceof SignedOutError) { location.href = '/login?next=' + encodeURIComponent(location.pathname); return; }
-      setError(e instanceof AiRequestError ? AI_ERROR_TEXT[e.code] : AI_ERROR_TEXT.network);
-    }
-    setSending(false);
+    setEssay((e) => ({ ...e, drafts, fix: null }));
+    submit(drafts);
   };
 
   const hitFor = (c: Chain) => (gNow ? (gNow.section === c.id && gNow.step >= 0 ? { at: gNow.step, bg: '#EEF3FC' } : null)
@@ -289,7 +287,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
             <SidePanel on={(!!review || sending) && !chat} grow={3}>
               <div className="cl-scroll" style={{ height: '100%', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 14, padding: '2px 2px 4px' }}>
           {sending && !scores && <ReviewBone />}
-          {panel && scores && <ScoreCard panel={panel} scores={scores} prevScores={essay.prevScores} tab={tab} onTab={(id) => { setTab(id); setActive(null); }} retry={retry} retrying={retrying} />}
+          {panel && scores && <ScoreCard panel={panel} scores={scores} prevScores={essay.prevScores} tab={tab} onTab={(id) => { setTab(id); setActive(null); }} retry={retry} retrying={retrying} target={target} onTarget={setTarget} />}
           {panel && (panel.loading?.includes(tab)
             ? <><span style={{ alignSelf: 'flex-start' }}><ThinkingLoader size="sm" phases={['Đang đọc lại bài', 'Đang chọn chỗ cần sửa', 'Đang viết nhận xét']} timer /></span><CommentBone /><CommentBone /></>
             : <ClLabel>{tabNotes.length ? tabNotes.length + ' nhận xét' : 'Không có nhận xét'}</ClLabel>)}

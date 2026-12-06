@@ -41,6 +41,10 @@ export interface EssayState {
   notes?: string;
   /** Scores of the review before the latest one, to show how much a resubmission moved them. */
   prevScores?: EssayReview['scores'] | null;
+  /** The band the student aims for (7–9, chosen on the score card); every grading's comments and fixes are written toward it. */
+  target?: number;
+  /** Earlier gradings of this essay, oldest first (up to 8): the essay they graded (its drafts key), the scores and the comments. */
+  history?: { at: number; key: string; scores: EssayReview['scores']; target?: number; summary: string; comments: { crit: string; label: string; quote: string; text: string; fix: string; cut?: boolean }[] }[];
 }
 
 export interface Attempt {

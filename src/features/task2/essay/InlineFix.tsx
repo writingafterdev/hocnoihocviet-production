@@ -12,6 +12,11 @@ import type { FixTask } from './FixFlow';
 const label: React.CSSProperties = { fontFamily: CL.sans, fontSize: 12, fontWeight: 500, color: CL.ink5 };
 const smallBtn: React.CSSProperties = { height: 32, padding: '0 12px', borderRadius: 10, border: '1px solid rgba(0,0,0,.12)', background: '#fff', boxShadow: '0 1px 2px rgba(0,0,0,.05)', fontFamily: CL.sans, fontSize: 13, fontWeight: 500, color: CL.ink, whiteSpace: 'nowrap' };
 
+/** The edit stored for a comment whose sentence is cut ("Bỏ câu này"): the struck words go, nothing comes in their place. */
+export const CUT = '__cut__';
+/** What a stored edit puts in the essay: the typed words, or nothing for a cut sentence. */
+export const shownEdit = (edit: string) => (edit.trim() === CUT ? '' : edit.trim());
+
 /** The paragraph with each task's words struck through and, once typed, the student's rewrite after them in green. Clicking a struck part opens its task. */
 export function FixParagraph({ text, tasks, edits, open, onOpen }: { text: string; tasks: FixTask[]; edits: Record<string, string>; open: string | null; onOpen: (key: string) => void }) {
   const spans = tasks
@@ -22,7 +27,7 @@ export function FixParagraph({ text, tasks, edits, open, onOpen }: { text: strin
   const out: ReactNode[] = [];
   let last = 0;
   spans.forEach(({ t, at }) => {
-    const key = t.item.key, q = t.item.quote!, on = open === key, edit = (edits[key] || '').trim();
+    const key = t.item.key, q = t.item.quote!, on = open === key, edit = shownEdit(edits[key] || '');
     if (at > last) out.push(<span key={'t' + key}>{text.slice(last, at)}</span>);
     out.push(
       <span key={key} role="button" tabIndex={0} onClick={() => onOpen(key)} onKeyDown={(e) => { if (e.key === 'Enter') onOpen(key); }} title="Viết lại chỗ này" style={{ cursor: 'pointer' }}>
@@ -46,11 +51,13 @@ export function matchesFix(task: FixTask, typed: string) {
   return n > 0 && wordStates(model, typed).filter((x) => x.s === 'ok').length / n >= 0.75;
 }
 
-/** The text with every typed rewrite put in place of its quoted words. */
+/** The text with every typed rewrite put in place of its quoted words (a cut sentence is taken out, with its space). */
 export function applyEdits(text: string, tasks: FixTask[], edits: Record<string, string>) {
   return tasks.reduce((t, task) => {
-    const e = (edits[task.item.key] || '').trim(), q = task.item.quote;
-    return e && q && t.includes(q) ? t.replace(q, e) : t;
+    const raw = (edits[task.item.key] || '').trim(), q = task.item.quote;
+    if (!raw || !q || !t.includes(q)) return t;
+    if (raw !== CUT) return t.replace(q, raw);
+    return t.replace(q, '').replace(/[ \t]{2,}/g, ' ').replace(/ +([.,;:!?])/g, '$1').replace(/^ +| +$/gm, '');
   }, text);
 }
 
@@ -144,6 +151,18 @@ export function FixBody({ task, edit, setEdit, solved, verdict, checking, error,
   const tokens = model ? splitWords(model) : [];
   const states = model ? wordStates(model, edit) : [];
   const ok = states.filter((x) => x.s === 'ok').length;
+  // A sentence to cut: nothing to type, one press takes it out.
+  if (task.item.cut) {
+    return (
+      <>
+        <div style={{ borderRadius: 10, background: '#F7F9FD', border: '1px solid #DCE7F7', padding: '10px 12px' }}>
+          <span style={{ fontFamily: CL.sans, fontSize: 13.5, fontWeight: 600, lineHeight: 1.45, color: CL.ink }}><span style={{ fontWeight: 500, color: CL.ink5 }}>Cách sửa: </span>{task.how || 'bỏ câu này.'}</span>
+        </div>
+        {solved && <span className="co-unfold" style={{ borderRadius: 10, background: CL.mintSoft, padding: '9px 12px', fontFamily: CL.sans, fontSize: 13, lineHeight: 1.5, color: CL.greenText }}>{verdict?.reply || 'Đã bỏ câu này.'}</span>}
+        {!solved && <span style={{ display: 'flex' }}><button type="button" className="cl-btn cl-primary" onClick={onCheck} style={{ ...primaryBtn, height: 32, fontSize: 13, marginLeft: 'auto' }}>Bỏ câu này</button></span>}
+      </>
+    );
+  }
   return (
     <>
       <div style={{ borderRadius: 10, background: '#F7F9FD', border: '1px solid #DCE7F7', padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>

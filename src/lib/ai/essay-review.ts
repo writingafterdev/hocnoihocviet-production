@@ -9,12 +9,12 @@ export interface SectionIn { id: string; label: string; text: string }
 
 const TASK = ASSESS_TASK;
 
-const COMMENT = (criterion: string) => ({
+const COMMENT = (criteria: string[]) => ({
   type: 'object',
   additionalProperties: false,
   required: ['criterion', 'sectionId', 'quote', 'label', 'text', 'fix', 'vi', 'how', 'example', 'chainId', 'step'],
   properties: {
-    criterion: { type: 'string', enum: [criterion] },
+    criterion: { type: 'string', enum: criteria },
     sectionId: { type: 'string' },
     quote: { type: 'string' },
     label: { type: 'string' },
@@ -81,15 +81,77 @@ Học sinh tự viết, không dựng mạch ý trước. Sau khi chấm, học 
 - conclusion: kết bài nói gì, tiếng Việt, một cụm ngắn. Kết bài trống: "Chưa có kết bài".`;
 const ONLY_SCORES_FREE = SKELETON_TASK + '\nTrả về JSON: {"criteria": {...}, "summary": string, "praise": string, "skeleton": {...}}.';
 
-const COMMENTS_SCHEMA = (criterion: string) => ({
+/** "flow": every sentence of every paragraph, kept or not, so no leftover sentence slips through. */
+const FLOW_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['paragraphs'],
+  properties: {
+    paragraphs: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['sectionId', 'sentences'],
+        properties: {
+          sectionId: { type: 'string' },
+          sentences: {
+            type: 'array',
+            items: {
+              type: 'object',
+              additionalProperties: false,
+              required: ['sentence', 'keep', 'criterion', 'label', 'text', 'fix', 'vi', 'how', 'join'],
+              properties: { sentence: { type: 'string' }, keep: { type: 'boolean' }, criterion: { type: 'string', enum: ['tr', 'cc'] }, label: { type: 'string' }, text: { type: 'string' }, fix: { type: 'string' }, vi: { type: 'string' }, how: { type: 'string' }, join: { type: 'integer' } },
+            },
+          },
+        },
+      },
+    },
+  },
+};
+
+const COMMENTS_SCHEMA = (criteria: string[]) => ({
   type: 'object',
   additionalProperties: false,
   required: ['comments'],
-  properties: { comments: { type: 'array', items: COMMENT(criterion) } },
+  properties: { comments: { type: 'array', items: COMMENT(criteria) } },
 });
 
 const ONLY_SCORES = '\n\n# LẦN GỌI NÀY\nChỉ trả về criteria, summary và praise. KHÔNG viết comments; các nhận xét chi tiết do những lần gọi khác viết. Vẫn đọc kỹ cả bài và chấm đúng theo bảng mô tả band ở trên. Trả về JSON: {"criteria": {...}, "summary": string, "praise": string}.';
-const ONLY_COMMENTS = (id: string, name: string) => `\n\n# LẦN GỌI NÀY\nChỉ viết nhận xét chi tiết (comments) cho MỘT tiêu chí: ${name} (criterion = "${id}"). Không chấm điểm, không viết summary hay praise, không nhận xét tiêu chí khác (các lần gọi khác làm phần đó). Đọc hết cả bài và nêu mọi chỗ làm bài mất điểm ở tiêu chí này.` + (id === 'lr' || id === 'gra' ? LR_GRA_SPLIT : '') + FIX_FIELDS(id) + `\nTrả về JSON: {"comments": [...]}.`;
+const ONLY_COMMENTS = (id: string, name: string) => `\n\n# LẦN GỌI NÀY\nChỉ viết nhận xét chi tiết (comments) cho MỘT tiêu chí: ${name} (criterion = "${id}"). Không chấm điểm, không viết summary hay praise, không nhận xét tiêu chí khác (các lần gọi khác làm phần đó). Đọc hết cả bài và nêu mọi chỗ làm bài mất điểm ở tiêu chí này.` + (id === 'lr' || id === 'gra' ? LR_GRA_SPLIT : '') + (id === 'lr' ? LR_UPGRADE : '') + FIX_FIELDS(id) + `\nTrả về JSON: {"comments": [...]}.`;
+
+/**
+ * Ideas and flow (TR and CC) come from ONE call that rewrites each paragraph at the target band and then goes through every
+ * sentence of the student's paragraph: keep, cut, rewrite or merge. The ones not kept become comments; fixed one by one,
+ * they add up to that one paragraph, so no leftover sentence slips through and each rewrite reads on from its neighbours.
+ */
+const ONLY_FLOW = `
+
+# LẦN GỌI NÀY
+Chỉ viết nhận xét về Task Response VÀ Coherence and Cohesion (criterion "tr" hoặc "cc"), cho cả bài. Không chấm điểm, không viết summary hay praise, không nhận xét riêng về từ vựng hay ngữ pháp (lần gọi khác làm phần đó).
+
+Làm theo đúng thứ tự này:
+1. Với từng đoạn (mở bài, từng thân bài, kết bài), tự viết trong đầu MỘT bản của đoạn đó ở band MỤC TIÊU. Giữ lập trường, giữ ý, ví dụ và số liệu hợp lý của học sinh, giữ những câu đã tốt. Bỏ câu không giúp gì cho ý chính của đoạn (câu kể một sự thật chung, câu nói chuyện khác, câu còn sót lại không nối vào câu trước hay câu sau). Gộp những câu nói lặp một ý. Thêm bước còn thiếu giữa nguyên nhân và kết quả. Mỗi câu nối vào điều câu trước vừa nói. Không đưa ý mới mà học sinh không có, trừ một bước nối ngắn khi thật cần.
+2. Trả về từng đoạn có chữ (paragraphs, sectionId = id của đoạn), và trong mỗi đoạn LIỆT KÊ ĐỦ MỌI CÂU của học sinh, đúng thứ tự, không bỏ câu nào: sentence = chép NGUYÊN VĂN câu đó. Với mỗi câu, quyết định theo bản ở bước 1:
+  - keep = true: câu được giữ nguyên trong bản đó. Câu chỉ có lỗi từ vựng hay ngữ pháp nhỏ mà ý và cách nối đã ổn cũng là keep = true (lần gọi khác sửa lỗi đó). Các trường còn lại để rỗng, join = 0.
+  - keep = false, bỏ câu: fix = "", vi = "", label nói vì sao câu thừa (vd "Câu này không nối với ý đoạn", "Câu này nói lại ý trên", "Câu này lạc sang chuyện khác"), how bắt đầu bằng "bỏ câu này".
+  - keep = false, viết lại: fix = đúng câu tương ứng trong bản ở bước 1 (thiếu bước, không nối được vào câu trước, câu chủ đề chưa nói rõ ý chính, khái quát hay phóng đại quá mức, từ nối sai quan hệ, ý lặp).
+  - Gộp: khi câu này và một hay vài câu NGAY SAU nó nói lặp một ý hoặc nên thành một câu, đặt ở câu đầu: keep = false, fix = một câu gộp, join = số câu ngay sau được gộp vào. Những câu được gộp vẫn liệt kê ở đúng chỗ, với keep = false và mọi trường rỗng, join = 0.
+3. Tự kiểm tra trước khi trả lời: đọc lần lượt các câu keep và các fix (fix rỗng = câu bị bỏ) của một đoạn, đoạn văn phải đọc liền thành đúng bản ở bước 1. Học sinh sẽ sửa hết, nên mỗi fix phải nối được với câu đứng trước và sau nó TRONG BẢN ĐÃ SỬA.
+- Đoạn đã đạt MỤC TIÊU ở cả TR và CC: mọi câu keep = true. Không bịa lỗi.
+- criterion = "tr" khi chỗ đó là về ý: câu thừa hay lạc ý, ý lặp không thêm gì, thiếu bước, khái quát hay phóng đại quá mức, lập trường chưa rõ. criterion = "cc" khi về cách nối và sắp ý: câu không nối vào câu trước, từ nối sai quan hệ hay máy móc, chữ trỏ không rõ, thứ tự ý.
+- fix là câu đúng hoàn chỉnh ở band MỤC TIÊU: nếu câu gốc có lỗi từ vựng hay ngữ pháp thì fix sửa luôn.
+- Với mỗi câu keep = false (trừ câu được gộp vào câu trước):
+  - label: vấn đề, 2–6 chữ, lời thường. text: tiếng Việt, khoảng 40 chữ, vì sao đó là vấn đề và giám khảo nghĩ gì khi đọc tới đó.
+  - vi: nghĩa tiếng Việt tự nhiên của fix ("" khi bỏ câu).
+  - how: CÁCH SỬA: MỘT câu chỉ dẫn tiếng Việt, viết thường ở đầu, bắt đầu bằng động từ ("bỏ câu này…", "gộp…", "viết lại…", "thêm…", "nói rõ…"), nói đúng điều fix làm. Không đặt câu hỏi, không chép sẵn câu tiếng Anh.
+Trả về JSON: {"paragraphs": [{"sectionId": string, "sentences": [{"sentence": string, "keep": boolean, "criterion": "tr"|"cc", "label": string, "text": string, "fix": string, "vi": string, "how": string, "join": number}]}]}.`;
+
+/** LR also lifts the student's own plainest words toward the target band, not only errors. */
+const LR_UPGRADE = `
+
+# NÂNG CẤP TỪ (theo MỤC TIÊU)
+Ngoài lỗi, khi MỤC TIÊU cao hơn điểm LR của bài: thêm nhận xét NÂNG CẤP cho những từ hay cụm thông dụng nhất mà học sinh lặp lại hoặc dùng chung chung (vd "watching TV" lặp nhiều lần, "dangerous activities", "a lot of problems"). Tối đa 2 nhận xét nâng cấp khi MỤC TIÊU là 7, tối đa 4 khi là 8 hoặc 9. Mỗi nhận xét: quote = đúng cụm đó (một lần xuất hiện, chỗ dễ thấy nhất), fix = cụm chính xác hơn, ít phổ biến hơn, đúng collocation và đúng nghĩa câu của học sinh, thay thẳng được vào câu (vd "harmful content", "screen time"); label nói hậu quả (vd "Từ này lặp lại nhiều lần", "Từ này chung chung"); text nói vì sao cụm mới chính xác hơn và nó giúp tới band MỤC TIÊU thế nào. Chọn cụm hợp với câu đó, không dùng từ đao to khó hiểu.`;
 
 /** LR and GRA are written by separate calls that can't see each other: each error has one owner, so one phrase never gets two fixes. */
 const LR_GRA_SPLIT = `
@@ -114,29 +176,35 @@ Học sinh sửa ngay trong nhận xét: chữ trong quote bị gạch đi, họ
 - how: ${id === 'tr' || id === 'cc' ? 'CÁCH SỬA: MỘT câu chỉ dẫn tiếng Việt, viết thường ở đầu, bắt đầu bằng động từ ("viết lại…", "thêm…", "nói rõ…", "bỏ…"), nói đúng ý mà fix ở trên thêm vào (cùng người, cùng việc với fix). Không đặt câu hỏi, không chép sẵn câu tiếng Anh.' : 'chuỗi rỗng "" (lỗi từ vựng, ngữ pháp: chữ cái đầu của fix là đủ).'}
 - example: chuỗi rỗng "".`;
 
-const essayInput = (prompt: Prompt, sections: SectionIn[], chains: Chain[], stance: string) => {
+/** The band the student is aiming for (chosen on the score card) and, on a Viết lại, the scores it starts from. */
+export interface Goal { target: number; prev?: { tr: number; cc: number; lr: number; gra: number } | null }
+
+const essayInput = (prompt: Prompt, sections: SectionIn[], chains: Chain[], stance: string, goal: Goal) => {
   const words = sections.reduce((n, s) => n + (s.text.trim() ? s.text.trim().split(/\s+/).length : 0), 0);
   const essay = sections.map((s) => `<section id="${s.id}" label="${s.label}">\n${s.text.trim() || '(trống)'}\n</section>`).join('\n');
-  return describePrompt(prompt) + '\n\n' + describeChains(prompt, chains, stance) + `\n\nBÀI VIẾT (${words} từ)\n` + essay;
+  const prev = goal.prev ? `\n\nĐIỂM LẦN TRƯỚC: TR ${goal.prev.tr}, CC ${goal.prev.cc}, LR ${goal.prev.lr}, GRA ${goal.prev.gra}` : '';
+  return describePrompt(prompt) + `\n\nMỤC TIÊU: band ${goal.target}` + prev + '\n\n' + describeChains(prompt, chains, stance) + `\n\nBÀI VIẾT (${words} từ)\n` + essay;
 };
 
 /**
- * An essay review is five AI calls: "scores" (bands, descriptor quotes, why/gap/next, summary, praise) and one per criterion (its
- * detailed comments). Each is its own request, streamed straight to the browser, which parses the reply
- * (features/task2/desk/essay-parse.ts).
+ * An essay review is four AI calls: "scores" (bands, descriptor quotes, why/gap/next, summary, praise), "flow" (the TR and
+ * CC comments, from one rewrite of each paragraph), and "lr" and "gra" (their comments). Each is its own request, streamed
+ * straight to the browser, which parses the reply (features/task2/desk/essay-parse.ts). "tr" and "cc" alone are kept for
+ * retrying reviews made before "flow".
  */
-export function essayCall(part: string, prompt: Prompt, sections: SectionIn[], chains: Chain[], stance: string) {
-  const input = essayInput(prompt, sections, chains, stance);
-  // The five calls share TASK and the essay (cached, written once by essayWarm); only the tail differs.
+export function essayCall(part: string, prompt: Prompt, sections: SectionIn[], chains: Chain[], stance: string, goal: Goal) {
+  const input = essayInput(prompt, sections, chains, stance, goal);
+  // The calls share TASK and the essay (cached, written once by essayWarm); only the tail differs.
   if (part === 'scores') {
     const free = !chains.length;
     return { kind: 'essay' as const, effort: 'high' as const, task: TASK, tail: ONLY_SCORES + (free ? ONLY_SCORES_FREE : ''), schema: free ? FREE_SCORE_SCHEMA : SCORE_SCHEMA, input, grounded: false };
   }
+  if (part === 'flow') return { kind: 'essay' as const, effort: 'high' as const, task: TASK, tail: ONLY_FLOW, schema: FLOW_SCHEMA, input, grounded: false };
   const name = CRITERIA.find(([id]) => id === part)[1];
-  return { kind: 'essay' as const, effort: 'high' as const, task: TASK, tail: ONLY_COMMENTS(part, name), schema: COMMENTS_SCHEMA(part), input, grounded: false };
+  return { kind: 'essay' as const, effort: 'high' as const, task: TASK, tail: ONLY_COMMENTS(part, name), schema: COMMENTS_SCHEMA([part]), input, grounded: false };
 }
 
-/** What the five calls have in common, for warmCache before they are sent in parallel. */
-export function essayWarm(prompt: Prompt, sections: SectionIn[], chains: Chain[], stance: string) {
-  return { kind: 'essay' as const, effort: 'high' as const, task: TASK, input: essayInput(prompt, sections, chains, stance), grounded: false };
+/** What the calls have in common, for warmCache before they are sent in parallel. */
+export function essayWarm(prompt: Prompt, sections: SectionIn[], chains: Chain[], stance: string, goal: Goal) {
+  return { kind: 'essay' as const, effort: 'high' as const, task: TASK, input: essayInput(prompt, sections, chains, stance, goal), grounded: false };
 }

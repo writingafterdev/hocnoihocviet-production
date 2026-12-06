@@ -2,6 +2,7 @@ import { useMemo, type ReactNode } from 'react';
 import type { ReviewItem } from '../../chainlab/types';
 import { CL } from '../../chainlab/constants';
 import { markStyle } from '../../desk/scoring';
+import { shownEdit } from '../InlineFix';
 
 /** A comment from the review, with its criterion and its number in the list. */
 export interface Note { item: ReviewItem; crit: string; n: number }
@@ -29,7 +30,7 @@ export function Marked({ text, notes, active, onPick, fixing = {}, keyOf, onFix 
     const on = active === s.note;
     const fx = keyOf ? fixing[keyOf(s.note)] : undefined;
     if (fx) {
-      const edit = fx.edit.trim();
+      const edit = shownEdit(fx.edit);
       out.push(
         <span key={'f' + k} role="button" tabIndex={0} title="Viết lại chỗ này" onClick={() => onFix?.(s.note)} onKeyDown={(e) => { if (e.key === 'Enter') onFix?.(s.note); }} style={{ cursor: 'pointer' }}>
           <s ref={fx.open ? (el) => el?.scrollIntoView({ block: 'center', behavior: 'smooth' }) : undefined} style={{ borderRadius: 3, padding: '1px 2px', background: CL.redSoft, color: CL.redText, textDecorationColor: CL.red, boxShadow: fx.open ? '0 0 0 2px #2F62C4' : 'none', boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone', transition: 'box-shadow .15s' }}>{text.slice(s.at, s.end)}</s>

@@ -1,23 +1,15 @@
-import { aiFixCheck, aiRescore, type PlanTask, type RescoreTask, type Scores } from '@/lib/ai/essay-fix';
-import type { SectionIn } from '@/lib/ai/essay-review';
+import { aiFixCheck, type PlanTask } from '@/lib/ai/essay-fix';
 import { readAiRequest } from '@/lib/ai/http';
 import { aiReply, fail } from '@/lib/http';
 import type { Chain } from '@/features/task2/chainlab/types';
 
 const text = (x: unknown, max: number) => typeof x === 'string' && x.length <= max;
-const validSections = (s: unknown): s is SectionIn[] =>
-  Array.isArray(s) && s.length >= 1 && s.length <= 12 && s.every((x) => x && text(x.id, 100) && text(x.label, 100) && text(x.text, 8000));
-const validScores = (s: unknown): s is Scores =>
-  !!s && typeof s === 'object' && ['tr', 'cc', 'lr', 'gra'].every((k) => Number.isFinite((s as Record<string, unknown>)[k]));
 const validTask = (t: unknown): t is PlanTask => {
   const x = t as PlanTask;
   return !!x && text(x.sectionId, 100) && (x.criterion === 'tr' || x.criterion === 'cc') && text(x.quote, 600) && text(x.title, 100) && Array.isArray(x.ask) && x.ask.length <= 3 && x.ask.every((q) => text(q, 400)) && text(x.starter, 200) && text(x.aim, 800) && (x.model === undefined || text(x.model, 800)) && (x.vi === undefined || text(x.vi, 800));
 };
 
-/**
- * The fix round. action "check": is one fix solved in the edited paragraph; "rescore": the scores after the round,
- * anchored to the last grading. Each takes one "fix" use.
- */
+/** The fix round. action "check": is one fix solved in the edited paragraph. Takes one "fix" use. */
 export async function POST(request: Request) {
   const r = await readAiRequest<{ promptId: string; chains: Chain[]; stance: string; action: string } & Record<string, unknown>>(request);
   if (r instanceof Response) return r;
@@ -27,12 +19,6 @@ export async function POST(request: Request) {
       if (!validTask(b.task) || !text(b.before, 8000) || !text(b.after, 8000)) return fail('invalid', 400);
       const chain = b.chains.find((c) => c.id === (b.task as PlanTask).sectionId) || null;
       return aiFixCheck(r.userId, r.prompt, chain, b.task, b.before as string, b.after as string);
-    }
-    if (b.action === 'rescore') {
-      const tasks = b.tasks as RescoreTask[];
-      const why = Object.fromEntries(['tr', 'cc', 'lr', 'gra'].map((k) => [k, String((b.why as Record<string, unknown> | undefined)?.[k] ?? '').slice(0, 1200)]));
-      if (!validScores(b.prev) || !validSections(b.before) || !validSections(b.after) || !Array.isArray(tasks) || tasks.length > 8) return fail('invalid', 400);
-      return aiRescore(r.userId, r.prompt, b.prev, why, tasks, b.before, b.after, Array.isArray(b.chains) && b.chains.length === 0);
     }
     return fail('invalid', 400);
   });

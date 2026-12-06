@@ -6,7 +6,7 @@ import type { Chain } from '../../chainlab/types';
 import type { EssayReview } from '../../desk/scoring';
 import { passes, type FixTask } from '../FixFlow';
 import { checkFix } from '../fix-api';
-import { applyEdits, matchesFix } from '../InlineFix';
+import { applyEdits, CUT, matchesFix } from '../InlineFix';
 import type { Note } from './Marked';
 
 /** Every comment that quotes the essay is fixed in place ("Sửa" on its card); guiding questions come with the idea/flow ones. */
@@ -51,6 +51,11 @@ export function useFixRound({ notes, sending, essay, setEssay, review, prompt, c
     const after = applyEdits(before, [t], edits);
     const key = t.item.key;
     const verdict = (v: { solved: boolean; reply: string; ask: string }) => setEssay((e) => (e.fix ? { ...e, fix: { ...e.fix, checks: { ...e.fix.checks, [key]: v }, solved: v.solved ? [...e.fix.solved.filter((x) => x !== key), key] : e.fix.solved.filter((x) => x !== key) } } : e));
+    // A sentence to cut: "Bỏ câu này" takes it out; nothing to check.
+    if (t.item.cut) {
+      setEssay((e) => (e.fix ? { ...e, fix: { ...e.fix, edits: { ...e.fix.edits, [key]: CUT }, checks: { ...e.fix.checks, [key]: { solved: true, reply: 'Đã bỏ câu này.', ask: '' } }, solved: [...e.fix.solved.filter((x) => x !== key), key] } } : e));
+      return;
+    }
     // Written along the hidden fix (the first-letter hints): solved at once, nothing to ask the AI.
     if (matchesFix(t, edits[key] || '')) { verdict({ solved: true, reply: 'Đã sửa đúng chỗ này.', ask: '' }); return; }
     // Vocabulary and grammar have one right fix: not matching it is not solved yet.
