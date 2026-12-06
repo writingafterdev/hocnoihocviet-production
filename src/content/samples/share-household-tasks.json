@@ -9,14 +9,30 @@
         "mark": "household chores should be divided equally",
         "en": "In many families today, both partners work full-time, which has led some people to argue that household chores should be divided equally between them.",
         "vi": "Ngày nay, trong nhiều gia đình cả vợ lẫn chồng đều đi làm toàn thời gian, nên có người cho rằng việc nhà phải được chia đều cho cả hai.",
-        "ctx": "Hai vợ chồng đều đi làm, chia việc nhà đều"
+        "ctx": "Hai vợ chồng đều đi làm, chia việc nhà đều",
+        "phrases": [
+          {
+            "en": "household chores",
+            "vi": "việc nhà"
+          }
+        ]
       },
       {
         "tool": "Lập trường",
         "mark": "an equal contribution of effort",
         "en": "I agree that working couples should share domestic responsibilities, but I believe \"equally\" should mean an equal contribution of effort rather than a strict half-and-half division of every task.",
         "vi": "Mình đồng ý rằng các cặp vợ chồng cùng đi làm nên chia sẻ việc nhà, nhưng mình nghĩ \"chia đều\" nên được hiểu là công sức bỏ ra ngang nhau, chứ không phải chia đôi chính xác từng việc.",
-        "ctx": "Đồng ý chia, nhưng không phải chia đều tuyệt đối"
+        "ctx": "Đồng ý chia, nhưng không phải chia đều tuyệt đối",
+        "phrases": [
+          {
+            "en": "domestic responsibilities",
+            "vi": "trách nhiệm việc nhà"
+          },
+          {
+            "en": "a strict half-and-half division",
+            "vi": "chia đôi máy móc"
+          }
+        ]
       }
     ],
     [
@@ -34,7 +50,13 @@
         "en": "When a working couple has no clear arrangement, the housework tends to fall on the wife, even if she spends as many hours at work as her husband.",
         "vi": "Khi một cặp vợ chồng cùng đi làm không thoả thuận rõ, việc nhà thường dồn lên người vợ, dù cô làm việc nhiều giờ như chồng.",
         "role": "Vì sao cần chia",
-        "ctx": "Không thoả thuận thì việc nhà dồn lên người vợ"
+        "ctx": "Không thoả thuận thì việc nhà dồn lên người vợ",
+        "phrases": [
+          {
+            "en": "tends to fall on",
+            "vi": "thường đổ lên vai"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -50,7 +72,13 @@
         "en": "She finishes a full working day only to begin a \"double shift\" at home.",
         "vi": "Cô kết thúc một ngày làm việc trọn vẹn chỉ để bắt đầu \"ca thứ hai\" ở nhà.",
         "role": "Họ mất gì",
-        "ctx": "Hết ca ở công ty lại vào ca hai ở nhà"
+        "ctx": "Hết ca ở công ty lại vào ca hai ở nhà",
+        "phrases": [
+          {
+            "en": "a \"double shift\"",
+            "vi": "ca làm thứ hai"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -66,7 +94,17 @@
         "en": "Over time, this imbalance can breed resentment in the marriage and hold her back at work, as she has less energy for her career.",
         "vi": "Lâu dần, sự mất cân bằng này có thể sinh ra oán giận trong hôn nhân và kìm chân cô trong công việc, vì cô còn ít sức cho sự nghiệp.",
         "role": "Về lâu dài",
-        "ctx": "Oán giận trong hôn nhân, chậm lại trong sự nghiệp"
+        "ctx": "Oán giận trong hôn nhân, chậm lại trong sự nghiệp",
+        "phrases": [
+          {
+            "en": "breed resentment",
+            "vi": "nảy sinh oán giận"
+          },
+          {
+            "en": "hold her back at work",
+            "vi": "cản bước cô ấy trong công việc"
+          }
+        ]
       },
       {
         "tool": "Nối về",
@@ -82,7 +120,13 @@
         "en": "Sharing the load prevents either partner from carrying this double burden.",
         "vi": "Chia sẻ việc nhà giúp không ai phải gánh gánh nặng gấp đôi này.",
         "role": "Kết lại",
-        "ctx": "Chia việc để không ai gánh hai ca"
+        "ctx": "Chia việc để không ai gánh hai ca",
+        "phrases": [
+          {
+            "en": "Sharing the load",
+            "vi": "Chia sẻ gánh nặng"
+          }
+        ]
       }
     ],
     [
@@ -100,7 +144,13 @@
         "en": "However, full-time jobs differ enormously: a doctor on night shifts or a lawyer working sixty-hour weeks has far less energy left than someone with regular office hours.",
         "vi": "Tuy nhiên, các công việc toàn thời gian rất khác nhau: một bác sĩ trực đêm hay luật sư làm sáu mươi giờ mỗi tuần còn ít sức hơn nhiều so với người làm giờ hành chính.",
         "role": "Nhưng không phải ai cũng giống nhau",
-        "ctx": "Bác sĩ trực đêm, luật sư làm 60 giờ ít sức hơn"
+        "ctx": "Bác sĩ trực đêm, luật sư làm 60 giờ ít sức hơn",
+        "phrases": [
+          {
+            "en": "differ enormously",
+            "vi": "khác nhau rất nhiều"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -116,7 +166,13 @@
         "en": "Forcing such a partner to do exactly half of the chores would simply move the double shift from one person to the other.",
         "vi": "Bắt người đó làm đúng một nửa việc nhà chỉ chuyển ca thứ hai từ người này sang người kia.",
         "role": "Chia đôi cứng nhắc thì sao",
-        "ctx": "Ca hai chuyển sang người làm nặng"
+        "ctx": "Ca hai chuyển sang người làm nặng",
+        "phrases": [
+          {
+            "en": "move the double shift from one person to the other",
+            "vi": "chuyển gánh nặng từ người này sang người kia"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -132,7 +188,13 @@
         "en": "Dividing every chore in half also forces couples to keep count, which often leads to more arguments rather than fewer.",
         "vi": "Chia đôi từng việc còn buộc các cặp đôi phải đếm xem ai làm gì, thường dẫn đến cãi nhau nhiều hơn chứ không ít đi.",
         "role": "Thêm một cái hại",
-        "ctx": "Phải đếm ai làm gì, cãi nhau nhiều hơn"
+        "ctx": "Phải đếm ai làm gì, cãi nhau nhiều hơn",
+        "phrases": [
+          {
+            "en": "keep count",
+            "vi": "đếm từng việc, so đo"
+          }
+        ]
       },
       {
         "tool": "Nối về",
@@ -148,7 +210,13 @@
         "en": "Since partners differ in their skills, it often makes more sense for one to cook while the other cleans and repairs, provided the overall effort is balanced.",
         "vi": "Vì mỗi người có kỹ năng khác nhau, thường hợp lý hơn khi một người nấu ăn còn người kia lo dọn dẹp và sửa chữa, miễn là tổng công sức cân bằng.",
         "role": "Cách làm tốt hơn",
-        "ctx": "Mỗi người làm việc mình giỏi, tổng công sức cân bằng"
+        "ctx": "Mỗi người làm việc mình giỏi, tổng công sức cân bằng",
+        "phrases": [
+          {
+            "en": "provided the overall effort is balanced",
+            "vi": "miễn là tổng công sức cân bằng"
+          }
+        ]
       }
     ],
     [
@@ -157,14 +225,30 @@
         "mark": "should certainly share household tasks",
         "en": "In conclusion, couples who both work full-time should certainly share household tasks.",
         "vi": "Tóm lại, các cặp vợ chồng cùng đi làm toàn thời gian chắc chắn nên chia sẻ việc nhà.",
-        "ctx": "Hai người đi làm chắc chắn nên chia việc nhà"
+        "ctx": "Hai người đi làm chắc chắn nên chia việc nhà",
+        "phrases": [
+          {
+            "en": "should certainly",
+            "vi": "chắc chắn nên"
+          }
+        ]
       },
       {
         "tool": "Lập trường",
         "mark": "a comparable amount of effort",
         "en": "Nevertheless, a fair arrangement is one in which each partner contributes a comparable amount of effort, taking into account the demands of their jobs and their individual strengths, rather than one that divides every chore down the middle.",
         "vi": "Dù vậy, một cách chia công bằng là cách mà mỗi người bỏ ra công sức tương đương nhau, có tính tới mức vất vả của công việc và sở trường của từng người, chứ không phải chia đôi từng việc một.",
-        "ctx": "Công bằng là mỗi người góp công sức tương đương"
+        "ctx": "Công bằng là mỗi người góp công sức tương đương",
+        "phrases": [
+          {
+            "en": "a comparable amount of effort",
+            "vi": "lượng công sức tương đương"
+          },
+          {
+            "en": "down the middle",
+            "vi": "chia đôi chính giữa"
+          }
+        ]
       }
     ]
   ]

@@ -9,14 +9,30 @@
         "mark": "parents should face penalties",
         "en": "Some people argue that parents should face penalties when their children misbehave.",
         "vi": "Có người cho rằng phụ huynh nên bị phạt khi con họ cư xử không đúng mực.",
-        "ctx": "Phạt cha mẹ khi con cư xử sai"
+        "ctx": "Phạt cha mẹ khi con cư xử sai",
+        "phrases": [
+          {
+            "en": "face penalties",
+            "vi": "bị phạt"
+          }
+        ]
       },
       {
         "tool": "Lập trường",
         "mark": "I agree with this only in part",
         "en": "Personally, I agree with this only in part: holding parents responsible is justified when a child's behaviour clearly results from their neglect, but punishing parents who have made reasonable efforts is both unfair and counterproductive.",
         "vi": "Cá nhân tôi chỉ đồng ý một phần: bắt phụ huynh chịu trách nhiệm là hợp lý khi hành vi của đứa trẻ rõ ràng là do bố mẹ lơ là, nhưng phạt những phụ huynh đã cố gắng hợp lý thì vừa không công bằng vừa phản tác dụng.",
-        "ctx": "Chỉ đồng ý một phần"
+        "ctx": "Chỉ đồng ý một phần",
+        "phrases": [
+          {
+            "en": "agree with this only in part",
+            "vi": "chỉ đồng ý một phần"
+          },
+          {
+            "en": "counterproductive",
+            "vi": "phản tác dụng"
+          }
+        ]
       }
     ],
     [
@@ -34,7 +50,13 @@
         "en": "There are situations in which punishing parents is reasonable, because some children misbehave largely as a result of parents who take little interest in supervising them.",
         "vi": "Có những trường hợp phạt cha mẹ là hợp lý, vì một số trẻ hư phần lớn do cha mẹ ít quan tâm trông nom, dù họ có điều kiện.",
         "role": "Khi nào hợp lý",
-        "ctx": "Cha mẹ có điều kiện nhưng bỏ mặc con"
+        "ctx": "Cha mẹ có điều kiện nhưng bỏ mặc con",
+        "phrases": [
+          {
+            "en": "take little interest in",
+            "vi": "chẳng mấy quan tâm tới"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -50,7 +72,13 @@
         "en": "Faced with a penalty, these parents have a clear reason to pay closer attention and set firmer boundaries.",
         "vi": "Khi bị phạt, những cha mẹ này có lý do rõ ràng để để ý con hơn và đặt ra giới hạn chặt hơn.",
         "role": "Phạt thì sao",
-        "ctx": "Cha mẹ để ý con hơn, đặt giới hạn rõ"
+        "ctx": "Cha mẹ để ý con hơn, đặt giới hạn rõ",
+        "phrases": [
+          {
+            "en": "set firmer boundaries",
+            "vi": "đặt giới hạn chặt hơn"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -66,7 +94,13 @@
         "en": "Their children, in turn, are less likely to misbehave again.",
         "vi": "Đến lượt con họ cũng ít có khả năng tái phạm.",
         "role": "Kết quả",
-        "ctx": "Đứa trẻ ít tái phạm hơn"
+        "ctx": "Đứa trẻ ít tái phạm hơn",
+        "phrases": [
+          {
+            "en": "in turn",
+            "vi": "đến lượt mình"
+          }
+        ]
       },
       {
         "tool": "Nối về",
@@ -82,7 +116,13 @@
         "en": "Without such consequences, it would be victims and the wider community who kept paying for these children's actions.",
         "vi": "Nếu không có hậu quả như vậy, chính nạn nhân và cộng đồng sẽ tiếp tục trả giá cho hành vi của những đứa trẻ này.",
         "role": "Nếu không phạt",
-        "ctx": "Nạn nhân và cộng đồng gánh hậu quả"
+        "ctx": "Nạn nhân và cộng đồng gánh hậu quả",
+        "phrases": [
+          {
+            "en": "the wider community",
+            "vi": "cộng đồng nói chung"
+          }
+        ]
       }
     ],
     [
@@ -100,7 +140,13 @@
         "en": "However, many parents do everything they reasonably can and still struggle, particularly once their children are teenagers who spend much of their time away from home.",
         "vi": "Tuy nhiên, nhiều cha mẹ đã làm hết sức mà vẫn chật vật, nhất là khi con đã là thiếu niên dành nhiều thời gian ở ngoài.",
         "role": "Khi nào không hợp lý",
-        "ctx": "Cha mẹ đã cố hết sức mà con vẫn khó dạy"
+        "ctx": "Cha mẹ đã cố hết sức mà con vẫn khó dạy",
+        "phrases": [
+          {
+            "en": "do everything they reasonably can",
+            "vi": "làm mọi điều có thể trong khả năng"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -116,7 +162,13 @@
         "en": "Punishing such parents cannot make them try harder, because they are already trying; it only adds financial pressure and stress.",
         "vi": "Phạt những cha mẹ này không khiến họ cố gắng hơn, vì họ vốn đã cố; nó chỉ thêm áp lực tiền bạc và căng thẳng.",
         "role": "Phạt thì sao",
-        "ctx": "Không cố thêm được, chỉ thêm áp lực"
+        "ctx": "Không cố thêm được, chỉ thêm áp lực",
+        "phrases": [
+          {
+            "en": "adds financial pressure and stress",
+            "vi": "thêm áp lực tài chính và căng thẳng"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -132,7 +184,13 @@
         "en": "That stress can damage the relationship between parents and child, pushing the young person further away.",
         "vi": "Sự căng thẳng đó có thể làm rạn nứt quan hệ giữa cha mẹ và con, đẩy đứa trẻ ra xa hơn.",
         "role": "Ai thiệt thêm",
-        "ctx": "Quan hệ cha mẹ con cái xấu đi"
+        "ctx": "Quan hệ cha mẹ con cái xấu đi",
+        "phrases": [
+          {
+            "en": "pushing the young person further away",
+            "vi": "đẩy đứa trẻ ra xa hơn"
+          }
+        ]
       },
       {
         "tool": "Nối về",
@@ -148,7 +206,13 @@
         "en": "What these families need is support, such as parenting programmes or closer cooperation with schools, rather than penalties.",
         "vi": "Điều các gia đình này cần là sự hỗ trợ, như các chương trình dạy kỹ năng làm cha mẹ hay phối hợp chặt hơn với nhà trường, chứ không phải hình phạt.",
         "role": "Cách làm tốt hơn",
-        "ctx": "Các gia đình này cần hỗ trợ chứ không cần phạt"
+        "ctx": "Các gia đình này cần hỗ trợ chứ không cần phạt",
+        "phrases": [
+          {
+            "en": "closer cooperation with schools",
+            "vi": "phối hợp chặt hơn với nhà trường"
+          }
+        ]
       }
     ],
     [
@@ -157,14 +221,30 @@
         "mark": "only when their neglect has clearly contributed",
         "en": "In conclusion, I believe parents should be held accountable only when their neglect has clearly contributed to their child's behaviour.",
         "vi": "Tóm lại, tôi cho rằng phụ huynh chỉ nên bị quy trách nhiệm khi sự lơ là của họ rõ ràng đã góp phần gây ra hành vi của con.",
-        "ctx": "Chỉ phạt khi bỏ bê rõ ràng góp phần"
+        "ctx": "Chỉ phạt khi bỏ bê rõ ràng góp phần",
+        "phrases": [
+          {
+            "en": "held accountable",
+            "vi": "phải chịu trách nhiệm"
+          }
+        ]
       },
       {
         "tool": "Khả thi",
         "mark": "each situation should be judged individually",
         "en": "Because this is not always the case, each situation should be judged individually, and families who are already doing their best should be helped rather than punished.",
         "vi": "Vì không phải lúc nào cũng như vậy, nên từng trường hợp cần được xem xét riêng, và những gia đình vốn đã cố hết sức thì nên được giúp đỡ thay vì bị phạt.",
-        "ctx": "Xét từng trường hợp, gia đình cố gắng được hỗ trợ"
+        "ctx": "Xét từng trường hợp, gia đình cố gắng được hỗ trợ",
+        "phrases": [
+          {
+            "en": "judged individually",
+            "vi": "xét riêng từng trường hợp"
+          },
+          {
+            "en": "doing their best",
+            "vi": "cố hết sức"
+          }
+        ]
       }
     ]
   ]

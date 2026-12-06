@@ -9,14 +9,26 @@
         "mark": "give equal attention to every school subject",
         "en": "There is disagreement over whether teenagers should give equal attention to every school subject or concentrate on the ones they enjoy and excel at.",
         "vi": "Người ta không thống nhất được là thanh thiếu niên nên học đều mọi môn ở trường, hay chỉ tập trung vào những môn mình thích và học giỏi.",
-        "ctx": "Học đều mọi môn hay theo thế mạnh"
+        "ctx": "Học đều mọi môn hay theo thế mạnh",
+        "phrases": [
+          {
+            "en": "excel at",
+            "vi": "giỏi, xuất sắc ở"
+          }
+        ]
       },
       {
         "tool": "Lập trường",
         "mark": "depends on whether a student has yet discovered",
         "en": "While both views have merit, I believe the better approach depends on whether a student has yet discovered the direction they want to take.",
         "vi": "Dù cả hai quan điểm đều có lý, tôi cho rằng cách nào tốt hơn còn tuỳ vào việc học sinh đã tìm ra hướng đi mình muốn hay chưa.",
-        "ctx": "Tuỳ học sinh đã rõ định hướng chưa"
+        "ctx": "Tuỳ học sinh đã rõ định hướng chưa",
+        "phrases": [
+          {
+            "en": "both views have merit",
+            "vi": "cả hai quan điểm đều có lý"
+          }
+        ]
       }
     ],
     [
@@ -33,7 +45,13 @@
         "en": "Those who support a balanced curriculum argue that teenagers who study every subject build a broad foundation.",
         "vi": "Những người ủng hộ chương trình cân bằng cho rằng thiếu niên học đều mọi môn sẽ xây được nền tảng rộng.",
         "role": "Phía này nói gì",
-        "ctx": "Học đều các môn cho nền tảng rộng"
+        "ctx": "Học đều các môn cho nền tảng rộng",
+        "phrases": [
+          {
+            "en": "build a broad foundation",
+            "vi": "xây nền tảng rộng"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -49,7 +67,13 @@
         "en": "Since few thirteen-year-olds know what they will want at eighteen, trying many subjects is how they discover where their real strengths lie.",
         "vi": "Vì ít em mười ba tuổi biết mười tám tuổi mình muốn gì, học nhiều môn chính là cách các em tìm ra thế mạnh thật của mình.",
         "role": "Vì sao cần",
-        "ctx": "Mười ba tuổi chưa biết mình giỏi gì"
+        "ctx": "Mười ba tuổi chưa biết mình giỏi gì",
+        "phrases": [
+          {
+            "en": "where their real strengths lie",
+            "vi": "thế mạnh thật sự của mình nằm ở đâu"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -65,7 +89,13 @@
         "en": "When they finally choose a university course, almost every option is still open to them.",
         "vi": "Khi cuối cùng chọn ngành đại học, gần như mọi lựa chọn vẫn còn mở với các em.",
         "role": "Họ được gì",
-        "ctx": "Lúc chọn đại học vẫn vào được gần như mọi ngành"
+        "ctx": "Lúc chọn đại học vẫn vào được gần như mọi ngành",
+        "phrases": [
+          {
+            "en": "is still open to them",
+            "vi": "vẫn còn mở với họ"
+          }
+        ]
       },
       {
         "tool": "Nối về",
@@ -81,7 +111,13 @@
         "en": "In this view, a balanced education keeps young people's options open.",
         "vi": "Theo quan điểm này, học đều giúp người trẻ giữ được nhiều lựa chọn.",
         "role": "Kết lại",
-        "ctx": "Học đều giữ được nhiều lựa chọn"
+        "ctx": "Học đều giữ được nhiều lựa chọn",
+        "phrases": [
+          {
+            "en": "keeps young people's options open",
+            "vi": "giữ cho người trẻ nhiều lựa chọn"
+          }
+        ]
       }
     ],
     [
@@ -99,7 +135,13 @@
         "en": "Advocates of specialisation, on the other hand, contend that students who focus on their favourite subjects study them in far greater depth.",
         "vi": "Ngược lại, những người ủng hộ học chuyên cho rằng học sinh tập trung vào môn mình thích sẽ học sâu hơn nhiều.",
         "role": "Phía kia nói gì",
-        "ctx": "Học môn mình thích thì học sâu hơn"
+        "ctx": "Học môn mình thích thì học sâu hơn",
+        "phrases": [
+          {
+            "en": "in far greater depth",
+            "vi": "sâu hơn rất nhiều"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -115,7 +157,13 @@
         "en": "The expertise they develop can then give them an advantage in university admissions and, later, in the job market.",
         "vi": "Chuyên môn các em có được khi đó có thể giúp các em có lợi thế khi xét tuyển đại học và sau này khi xin việc.",
         "role": "Họ được gì",
-        "ctx": "Có chuyên môn, lợi khi xét tuyển và xin việc"
+        "ctx": "Có chuyên môn, lợi khi xét tuyển và xin việc",
+        "phrases": [
+          {
+            "en": "give them an advantage in",
+            "vi": "giúp họ có lợi thế trong"
+          }
+        ]
       },
       {
         "tool": "Phản biện",
@@ -131,7 +179,13 @@
         "en": "By contrast, a student forced to give equal time to subjects they dislike may lose their motivation for learning as a whole.",
         "vi": "Ngược lại, học sinh bị ép dành thời gian như nhau cho những môn mình ghét có thể mất động lực học nói chung.",
         "role": "Nếu không thì sao",
-        "ctx": "Bị ép học đều thì mất hứng học"
+        "ctx": "Bị ép học đều thì mất hứng học",
+        "phrases": [
+          {
+            "en": "lose their motivation for",
+            "vi": "mất động lực với"
+          }
+        ]
       },
       {
         "tool": "Nối về",
@@ -147,7 +201,13 @@
         "en": "From this perspective, students learn best when they are genuinely interested.",
         "vi": "Theo quan điểm này, học sinh học tốt nhất khi các em thật sự hứng thú.",
         "role": "Kết lại",
-        "ctx": "Học tốt nhất khi được học điều mình thích"
+        "ctx": "Học tốt nhất khi được học điều mình thích",
+        "phrases": [
+          {
+            "en": "genuinely interested",
+            "vi": "thật sự hứng thú"
+          }
+        ]
       }
     ],
     [
@@ -165,7 +225,13 @@
         "en": "In my view, each approach suits a different stage, because a younger teenager's preferences often change from one year to the next.",
         "vi": "Theo tôi, mỗi cách phù hợp với một giai đoạn khác nhau, vì sở thích của một thiếu niên nhỏ tuổi thường thay đổi từ năm này sang năm khác.",
         "role": "Tuỳ giai đoạn",
-        "ctx": "Thiếu niên nhỏ tuổi sở thích còn thay đổi"
+        "ctx": "Thiếu niên nhỏ tuổi sở thích còn thay đổi",
+        "phrases": [
+          {
+            "en": "from one year to the next",
+            "vi": "từ năm này sang năm khác"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -181,7 +247,13 @@
         "en": "A student who drops other subjects too soon may later find they lack the background for the path they eventually choose.",
         "vi": "Một em bỏ các môn khác quá sớm có thể sau này thấy mình thiếu nền tảng cho con đường cuối cùng mình chọn.",
         "role": "Bỏ sớm thì sao",
-        "ctx": "Sau này thiếu nền tảng cho ngành đã chọn"
+        "ctx": "Sau này thiếu nền tảng cho ngành đã chọn",
+        "phrases": [
+          {
+            "en": "lack the background for",
+            "vi": "thiếu nền tảng cho"
+          }
+        ]
       },
       {
         "tool": "Phản biện",
@@ -197,7 +269,13 @@
         "en": "Once a student has a clear goal, however, such as studying medicine, dividing effort equally makes little sense when they need to master biology and chemistry.",
         "vi": "Tuy nhiên, khi học sinh đã có mục tiêu rõ, như học ngành y, việc chia đều công sức không còn hợp lý khi em cần nắm vững sinh học và hoá học.",
         "role": "Nhưng khi đã có mục tiêu",
-        "ctx": "Muốn học y thì phải dồn vào sinh và hoá"
+        "ctx": "Muốn học y thì phải dồn vào sinh và hoá",
+        "phrases": [
+          {
+            "en": "makes little sense",
+            "vi": "chẳng hợp lý mấy"
+          }
+        ]
       },
       {
         "tool": "Nối về",
@@ -213,7 +291,13 @@
         "en": "For this reason, schools should provide a common foundation first and then gradually allow students to focus, with electives and careers guidance.",
         "vi": "Vì vậy, nhà trường nên dạy nền tảng chung trước rồi dần cho học sinh tập trung, kèm môn tự chọn và hướng nghiệp.",
         "role": "Cách làm tốt hơn",
-        "ctx": "Nền tảng chung trước, rồi cho chọn dần"
+        "ctx": "Nền tảng chung trước, rồi cho chọn dần",
+        "phrases": [
+          {
+            "en": "a common foundation",
+            "vi": "một nền tảng chung"
+          }
+        ]
       }
     ],
     [
@@ -222,7 +306,13 @@
         "mark": "once their goals become clear",
         "en": "In conclusion, I believe teenagers should study all subjects evenly while they are still discovering their strengths, but should be given increasing freedom to concentrate on their chosen subjects once their goals become clear.",
         "vi": "Tóm lại, tôi cho rằng thanh thiếu niên nên học đều mọi môn khi còn đang tìm xem mình giỏi gì, nhưng nên được cho ngày càng nhiều quyền tập trung vào những môn mình chọn một khi mục tiêu đã rõ ràng.",
-        "ctx": "Học đều khi còn chưa chọn hướng"
+        "ctx": "Học đều khi còn chưa chọn hướng",
+        "phrases": [
+          {
+            "en": "increasing freedom",
+            "vi": "ngày càng nhiều tự do"
+          }
+        ]
       }
     ]
   ]

@@ -9,14 +9,26 @@
         "mark": "older workers increasingly find themselves competing",
         "en": "As people live and work longer, older workers increasingly find themselves competing with young people for the same positions.",
         "vi": "Khi con người sống lâu hơn và đi làm lâu hơn, người lao động lớn tuổi ngày càng phải cạnh tranh với người trẻ cho cùng một vị trí.",
-        "ctx": "Người lớn tuổi cạnh tranh việc với người trẻ"
+        "ctx": "Người lớn tuổi cạnh tranh việc với người trẻ",
+        "phrases": [
+          {
+            "en": "find themselves competing with",
+            "vi": "thấy mình phải cạnh tranh với"
+          }
+        ]
       },
       {
         "tool": "Đề hỏi gì",
         "mark": "creates difficulties for both groups",
         "en": "This situation creates difficulties for both groups, but there are practical ways to reduce them.",
         "vi": "Tình trạng này gây khó khăn cho cả hai nhóm, nhưng vẫn có những cách thiết thực để giảm bớt chúng.",
-        "ctx": "Cả hai nhóm khó khăn nhưng có cách giảm"
+        "ctx": "Cả hai nhóm khó khăn nhưng có cách giảm",
+        "phrases": [
+          {
+            "en": "practical ways to reduce them",
+            "vi": "cách thiết thực để giảm bớt chúng"
+          }
+        ]
       }
     ],
     [
@@ -33,7 +45,13 @@
         "en": "The most serious problem affects young graduates, who are often rejected simply because they compete with candidates who have decades of experience.",
         "vi": "Vấn đề nghiêm trọng nhất rơi vào sinh viên mới tốt nghiệp, những người thường bị loại chỉ vì phải cạnh tranh với ứng viên có hàng chục năm kinh nghiệm.",
         "role": "Ai thiệt nhất",
-        "ctx": "Sinh viên mới ra trường bị loại vì thiếu kinh nghiệm"
+        "ctx": "Sinh viên mới ra trường bị loại vì thiếu kinh nghiệm",
+        "phrases": [
+          {
+            "en": "decades of experience",
+            "vi": "hàng chục năm kinh nghiệm"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -49,7 +67,13 @@
         "en": "Without a first job, they miss the early years in which skills and professional networks are built.",
         "vi": "Không có công việc đầu tiên, họ lỡ mất những năm đầu là lúc xây dựng kỹ năng và mạng lưới nghề nghiệp.",
         "role": "Họ mất gì",
-        "ctx": "Lỡ những năm đầu xây kỹ năng, quan hệ"
+        "ctx": "Lỡ những năm đầu xây kỹ năng, quan hệ",
+        "phrases": [
+          {
+            "en": "professional networks",
+            "vi": "mạng lưới quan hệ nghề nghiệp"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -65,7 +89,13 @@
         "en": "As a result, many remain financially dependent on their parents for longer.",
         "vi": "Kết quả là nhiều người phải phụ thuộc tài chính vào cha mẹ lâu hơn.",
         "role": "Thiệt lan ra",
-        "ctx": "Cha mẹ phải nuôi con lâu hơn"
+        "ctx": "Cha mẹ phải nuôi con lâu hơn",
+        "phrases": [
+          {
+            "en": "financially dependent on",
+            "vi": "phụ thuộc tài chính vào"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -81,7 +111,13 @@
         "en": "Older workers face their own pressure when competing with younger, more technologically confident applicants.",
         "vi": "Người lao động lớn tuổi cũng chịu áp lực riêng khi cạnh tranh với ứng viên trẻ hơn, rành công nghệ hơn.",
         "role": "Phía kia cũng khổ",
-        "ctx": "Người lớn tuổi đấu với người trẻ rành công nghệ"
+        "ctx": "Người lớn tuổi đấu với người trẻ rành công nghệ",
+        "phrases": [
+          {
+            "en": "technologically confident",
+            "vi": "tự tin về công nghệ"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -97,7 +133,13 @@
         "en": "Some accept lower pay, while others are pushed out of their jobs earlier than they would wish.",
         "vi": "Một số chấp nhận lương thấp hơn, số khác bị đẩy ra khỏi công việc sớm hơn họ muốn.",
         "role": "Họ mất gì",
-        "ctx": "Chịu lương thấp hoặc bị đẩy nghỉ sớm"
+        "ctx": "Chịu lương thấp hoặc bị đẩy nghỉ sớm",
+        "phrases": [
+          {
+            "en": "pushed out of their jobs",
+            "vi": "bị đẩy khỏi công việc"
+          }
+        ]
       }
     ],
     [
@@ -115,7 +157,13 @@
         "en": "The real causes are institutional: many older employees keep working because pensions are too small, while many graduates lack experience because their courses offered little contact with the workplace.",
         "vi": "Nguyên nhân thật nằm ở thể chế: nhiều người lớn tuổi vẫn đi làm vì lương hưu quá thấp, còn nhiều sinh viên thiếu kinh nghiệm vì khoá học ít gắn với nơi làm việc.",
         "role": "Gốc của vấn đề",
-        "ctx": "Lương hưu thấp, đại học ít gắn với thực tế"
+        "ctx": "Lương hưu thấp, đại học ít gắn với thực tế",
+        "phrases": [
+          {
+            "en": "The real causes are institutional",
+            "vi": "Nguyên nhân thật sự nằm ở thể chế"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -131,7 +179,13 @@
         "en": "If universities and businesses offered internships during their studies, students would enter the job market with real experience.",
         "vi": "Nếu trường đại học và doanh nghiệp tổ chức thực tập ngay trong lúc học, sinh viên sẽ vào thị trường lao động với kinh nghiệm thật.",
         "role": "Giải pháp cho người trẻ",
-        "ctx": "Thực tập khi còn học để có kinh nghiệm"
+        "ctx": "Thực tập khi còn học để có kinh nghiệm",
+        "phrases": [
+          {
+            "en": "enter the job market",
+            "vi": "bước vào thị trường việc làm"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -147,7 +201,13 @@
         "en": "At the same time, employers could create part-time or advisory roles for older staff, supported by retraining.",
         "vi": "Đồng thời, chủ doanh nghiệp có thể tạo vị trí bán thời gian hoặc cố vấn cho nhân viên lớn tuổi, kèm đào tạo lại.",
         "role": "Giải pháp cho người lớn tuổi",
-        "ctx": "Việc bán thời gian, cố vấn, đào tạo lại"
+        "ctx": "Việc bán thời gian, cố vấn, đào tạo lại",
+        "phrases": [
+          {
+            "en": "supported by retraining",
+            "vi": "kèm đào tạo lại"
+          }
+        ]
       },
       {
         "tool": "Nối về",
@@ -163,7 +223,13 @@
         "en": "The two groups would then stop competing for the same positions, and experienced staff could mentor new recruits instead.",
         "vi": "Khi đó hai nhóm sẽ không còn tranh nhau cùng một vị trí, và người có kinh nghiệm có thể kèm cặp người mới.",
         "role": "Kết lại",
-        "ctx": "Hết tranh nhau, người cũ kèm người mới"
+        "ctx": "Hết tranh nhau, người cũ kèm người mới",
+        "phrases": [
+          {
+            "en": "mentor new recruits",
+            "vi": "kèm cặp nhân viên mới"
+          }
+        ]
       }
     ],
     [
@@ -172,14 +238,26 @@
         "mark": "makes it harder for graduates to start their careers",
         "en": "In conclusion, competition between older and younger workers makes it harder for graduates to start their careers and places older employees under pressure.",
         "vi": "Tóm lại, sự cạnh tranh giữa người lao động lớn tuổi và người trẻ khiến sinh viên mới ra trường khó bắt đầu sự nghiệp hơn, và đặt người lớn tuổi vào áp lực.",
-        "ctx": "Cạnh tranh làm khó người trẻ bước vào nghề"
+        "ctx": "Cạnh tranh làm khó người trẻ bước vào nghề",
+        "phrases": [
+          {
+            "en": "places older employees under pressure",
+            "vi": "đặt người lao động lớn tuổi dưới áp lực"
+          }
+        ]
       },
       {
         "tool": "Nối về",
         "mark": "turn this competition into cooperation",
         "en": "By linking education more closely to the workplace and creating more flexible roles for older staff, societies could turn this competition into cooperation.",
         "vi": "Bằng cách gắn việc học chặt hơn với nơi làm việc và tạo ra những vị trí linh hoạt hơn cho nhân viên lớn tuổi, xã hội có thể biến sự cạnh tranh này thành sự hợp tác.",
-        "ctx": "Gắn giáo dục với nơi làm, tạo vai trò linh hoạt cho người lớn tuổi"
+        "ctx": "Gắn giáo dục với nơi làm, tạo vai trò linh hoạt cho người lớn tuổi",
+        "phrases": [
+          {
+            "en": "turn this competition into cooperation",
+            "vi": "biến cạnh tranh thành hợp tác"
+          }
+        ]
       }
     ]
   ]

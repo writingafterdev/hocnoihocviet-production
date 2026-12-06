@@ -9,14 +9,26 @@
         "mark": "a growing number of consumers prefer it",
         "en": "In many countries, supermarket shelves are increasingly filled with food from abroad, and a growing number of consumers prefer it to local produce.",
         "vi": "Ở nhiều nước, kệ siêu thị ngày càng đầy đồ ăn nhập từ nước ngoài, và ngày càng nhiều người mua chuộng chúng hơn đồ trong nước.",
-        "ctx": "Siêu thị ngày càng nhiều thực phẩm nhập khẩu"
+        "ctx": "Siêu thị ngày càng nhiều thực phẩm nhập khẩu",
+        "phrases": [
+          {
+            "en": "local produce",
+            "vi": "nông sản địa phương"
+          }
+        ]
       },
       {
         "tool": "Đề hỏi gì",
         "mark": "examine the main reasons for this trend",
         "en": "This essay will examine the main reasons for this trend and suggest how local food could regain its appeal.",
         "vi": "Bài viết này sẽ xem xét những nguyên nhân chính của xu hướng này và đề xuất cách để đồ ăn trong nước hấp dẫn người mua trở lại.",
-        "ctx": "Bài viết nêu lý do và cách giúp thực phẩm nội địa"
+        "ctx": "Bài viết nêu lý do và cách giúp thực phẩm nội địa",
+        "phrases": [
+          {
+            "en": "regain its appeal",
+            "vi": "lấy lại sức hút"
+          }
+        ]
       }
     ],
     [
@@ -34,7 +46,13 @@
         "en": "The most important reason is trust, as many shoppers worry that local vegetables and meat may contain pesticides or unsafe preservatives.",
         "vi": "Lý do quan trọng nhất là niềm tin, vì nhiều người mua lo rau và thịt địa phương có thể chứa thuốc trừ sâu hay chất bảo quản không an toàn.",
         "role": "Nguyên nhân thứ nhất",
-        "ctx": "Người mua sợ rau thịt địa phương có thuốc trừ sâu"
+        "ctx": "Người mua sợ rau thịt địa phương có thuốc trừ sâu",
+        "phrases": [
+          {
+            "en": "unsafe preservatives",
+            "vi": "chất bảo quản không an toàn"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -50,7 +68,13 @@
         "en": "This distrust arises largely because small farms sell their produce without labels or certification, so buyers have no way of checking it.",
         "vi": "Sự nghi ngờ này phần lớn xuất phát từ việc các nông hộ nhỏ bán nông sản không nhãn mác hay chứng nhận, nên người mua không cách nào kiểm tra.",
         "role": "Vì sao vậy",
-        "ctx": "Nông hộ nhỏ bán không nhãn, không chứng nhận"
+        "ctx": "Nông hộ nhỏ bán không nhãn, không chứng nhận",
+        "phrases": [
+          {
+            "en": "have no way of checking it",
+            "vi": "không có cách nào kiểm tra"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -66,7 +90,17 @@
         "en": "Price and convenience also play a part, since imported food is produced on a large scale and is cheap and available all year round.",
         "vi": "Giá cả và sự tiện lợi cũng đóng vai trò, vì thực phẩm nhập khẩu được sản xuất quy mô lớn nên rẻ và có quanh năm.",
         "role": "Nguyên nhân thứ hai",
-        "ctx": "Hàng nhập rẻ hơn, có quanh năm"
+        "ctx": "Hàng nhập rẻ hơn, có quanh năm",
+        "phrases": [
+          {
+            "en": "play a part",
+            "vi": "góp một phần"
+          },
+          {
+            "en": "available all year round",
+            "vi": "có quanh năm"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -82,7 +116,13 @@
         "en": "Supermarkets, which find bulk buying from one supplier easier and more profitable, then give imports the most prominent shelf space.",
         "vi": "Các siêu thị, vốn thấy mua sỉ từ một nhà cung cấp dễ và có lãi hơn, khi đó dành chỗ trưng bày đẹp nhất cho hàng nhập.",
         "role": "Kết quả",
-        "ctx": "Siêu thị ưu tiên bày hàng nhập"
+        "ctx": "Siêu thị ưu tiên bày hàng nhập",
+        "phrases": [
+          {
+            "en": "the most prominent shelf space",
+            "vi": "vị trí kệ dễ thấy nhất"
+          }
+        ]
       }
     ],
     [
@@ -100,7 +140,17 @@
         "en": "To rebuild trust, governments could introduce safety certification and traceability labels for local products.",
         "vi": "Để lấy lại niềm tin, chính phủ có thể đưa ra chứng nhận an toàn và nhãn truy xuất nguồn gốc cho sản phẩm địa phương.",
         "role": "Giải pháp",
-        "ctx": "Chứng nhận an toàn, nhãn truy xuất cho hàng địa phương"
+        "ctx": "Chứng nhận an toàn, nhãn truy xuất cho hàng địa phương",
+        "phrases": [
+          {
+            "en": "rebuild trust",
+            "vi": "lấy lại lòng tin"
+          },
+          {
+            "en": "traceability labels",
+            "vi": "nhãn truy xuất nguồn gốc"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -116,7 +166,13 @@
         "en": "Shoppers could then see exactly where their food comes from and how it has been tested.",
         "vi": "Khi đó người mua có thể biết chính xác thực phẩm đến từ đâu và đã được kiểm tra thế nào.",
         "role": "Kết quả",
-        "ctx": "Người mua biết rõ nguồn gốc nên tin hơn"
+        "ctx": "Người mua biết rõ nguồn gốc nên tin hơn",
+        "phrases": [
+          {
+            "en": "where their food comes from",
+            "vi": "thực phẩm của họ đến từ đâu"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -132,7 +188,13 @@
         "en": "Because small farmers may struggle to afford these procedures, the state should cover part of the cost at first.",
         "vi": "Vì nông dân nhỏ có thể khó trả nổi các thủ tục này, nhà nước nên chi trả một phần chi phí lúc đầu.",
         "role": "Ai cần giúp",
-        "ctx": "Nông dân nhỏ cần nhà nước hỗ trợ phí lúc đầu"
+        "ctx": "Nông dân nhỏ cần nhà nước hỗ trợ phí lúc đầu",
+        "phrases": [
+          {
+            "en": "struggle to afford",
+            "vi": "khó lòng chi trả"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -148,7 +210,13 @@
         "en": "Grouped into cooperatives, these farmers could also package and brand their goods and supply the volumes supermarkets require.",
         "vi": "Khi lập hợp tác xã, những nông dân này còn có thể đóng gói, gắn thương hiệu và cung cấp đủ số lượng siêu thị cần.",
         "role": "Thêm một giải pháp",
-        "ctx": "Lập hợp tác xã để cung đủ hàng cho siêu thị"
+        "ctx": "Lập hợp tác xã để cung đủ hàng cho siêu thị",
+        "phrases": [
+          {
+            "en": "Grouped into cooperatives",
+            "vi": "Gom lại thành hợp tác xã"
+          }
+        ]
       },
       {
         "tool": "Phản biện",
@@ -164,7 +232,17 @@
         "en": "Simply urging people to buy local, by contrast, would achieve little, as it leaves their uncertainty untouched.",
         "vi": "Ngược lại, chỉ kêu gọi mọi người mua hàng nội sẽ chẳng đạt được gì nhiều, vì nó không giải quyết sự nghi ngờ của họ.",
         "role": "Cách không hiệu quả",
-        "ctx": "Chỉ kêu gọi mua hàng nội thì không hết nghi ngờ"
+        "ctx": "Chỉ kêu gọi mua hàng nội thì không hết nghi ngờ",
+        "phrases": [
+          {
+            "en": "would achieve little",
+            "vi": "sẽ chẳng được bao nhiêu"
+          },
+          {
+            "en": "leaves their uncertainty untouched",
+            "vi": "chẳng giải toả được sự lo ngại của họ"
+          }
+        ]
       }
     ],
     [
@@ -173,14 +251,26 @@
         "mark": "they trust it more",
         "en": "In conclusion, people buy imported food mainly because they trust it more and find it cheaper and easier to obtain.",
         "vi": "Tóm lại, người ta mua đồ ăn nhập khẩu chủ yếu vì họ tin nó hơn, và thấy nó rẻ hơn, dễ mua hơn.",
-        "ctx": "Người mua hàng nhập vì tin hơn và tiện hơn"
+        "ctx": "Người mua hàng nhập vì tin hơn và tiện hơn",
+        "phrases": [
+          {
+            "en": "easier to obtain",
+            "vi": "dễ mua hơn"
+          }
+        ]
       },
       {
         "tool": "Nối về",
         "mark": "certified, traceable and properly marketed",
         "en": "If local food were certified, traceable and properly marketed, many consumers would be happy to choose it instead.",
         "vi": "Nếu đồ ăn trong nước được chứng nhận, truy xuất được nguồn gốc và được quảng bá đúng cách, nhiều người mua sẽ sẵn lòng chọn nó thay thế.",
-        "ctx": "Có chứng nhận, truy xuất, tiếp thị thì người mua quay về hàng nội"
+        "ctx": "Có chứng nhận, truy xuất, tiếp thị thì người mua quay về hàng nội",
+        "phrases": [
+          {
+            "en": "properly marketed",
+            "vi": "được quảng bá bài bản"
+          }
+        ]
       }
     ]
   ]

@@ -9,14 +9,30 @@
         "mark": "within reach of far more people",
         "en": "International travel is now within reach of far more people than in the past.",
         "vi": "Du lịch nước ngoài giờ đã nằm trong tầm với của nhiều người hơn hẳn so với trước đây.",
-        "ctx": "Du lịch nước ngoài ngày càng dễ với nhiều người"
+        "ctx": "Du lịch nước ngoài ngày càng dễ với nhiều người",
+        "phrases": [
+          {
+            "en": "within reach of",
+            "vi": "trong tầm với của"
+          }
+        ]
       },
       {
         "tool": "Lập trường",
         "mark": "it is a positive development overall",
         "en": "Although this trend carries a significant environmental cost, I believe it is a positive development overall, because it opens up opportunities that were once limited to the wealthy and supports economies that depend on visitors.",
         "vi": "Dù xu hướng này có cái giá đáng kể về môi trường, tôi cho rằng nhìn chung đây là một thay đổi tích cực, vì nó mở ra những cơ hội trước đây chỉ dành cho người giàu và nuôi sống những nền kinh tế dựa vào khách du lịch.",
-        "ctx": "Chi phí môi trường lớn nhưng vẫn là tích cực"
+        "ctx": "Chi phí môi trường lớn nhưng vẫn là tích cực",
+        "phrases": [
+          {
+            "en": "carries a significant environmental cost",
+            "vi": "kéo theo cái giá lớn về môi trường"
+          },
+          {
+            "en": "opens up opportunities",
+            "vi": "mở ra cơ hội"
+          }
+        ]
       }
     ],
     [
@@ -33,7 +49,13 @@
         "en": "The most important benefit is that cheap flights now allow people on modest incomes to travel abroad, something once limited to the wealthy.",
         "vi": "Lợi ích quan trọng nhất là vé máy bay rẻ giờ cho phép người có thu nhập khiêm tốn đi nước ngoài, điều trước đây chỉ người giàu làm được.",
         "role": "Ai được lợi",
-        "ctx": "Người thu nhập khiêm tốn cũng đi nước ngoài được"
+        "ctx": "Người thu nhập khiêm tốn cũng đi nước ngoài được",
+        "phrases": [
+          {
+            "en": "people on modest incomes",
+            "vi": "người thu nhập khiêm tốn"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -48,7 +70,13 @@
         "en": "A young office worker who has never left her own country can, for the price of a few weeks' savings, experience another culture first-hand.",
         "vi": "Một nhân viên văn phòng trẻ chưa từng rời đất nước mình, chỉ với vài tuần tiền tiết kiệm, có thể tận mắt trải nghiệm một nền văn hoá khác.",
         "role": "Ví dụ",
-        "ctx": "Nhân viên văn phòng trẻ lần đầu trải nghiệm văn hoá khác"
+        "ctx": "Nhân viên văn phòng trẻ lần đầu trải nghiệm văn hoá khác",
+        "phrases": [
+          {
+            "en": "experience another culture first-hand",
+            "vi": "tự mình trải nghiệm một nền văn hoá khác"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -64,7 +92,13 @@
         "en": "While she is there, she spends money on accommodation, food and transport, which brings income to local guesthouses and restaurants.",
         "vi": "Trong thời gian ở đó, cô tiêu tiền vào chỗ ở, ăn uống và đi lại, mang lại thu nhập cho các nhà nghỉ và quán ăn địa phương.",
         "role": "Lợi lan ra",
-        "ctx": "Nhà nghỉ, quán ăn nơi đến có thêm khách"
+        "ctx": "Nhà nghỉ, quán ăn nơi đến có thêm khách",
+        "phrases": [
+          {
+            "en": "brings income to",
+            "vi": "mang lại thu nhập cho"
+          }
+        ]
       },
       {
         "tool": "Nối về",
@@ -80,7 +114,13 @@
         "en": "In areas that depend on tourism, this spending creates jobs, so cheaper travel benefits both visitors and their hosts.",
         "vi": "Ở những vùng sống nhờ du lịch, khoản chi tiêu này tạo ra việc làm, nên du lịch rẻ có lợi cho cả du khách lẫn nơi đón họ.",
         "role": "Kết lại",
-        "ctx": "Vùng sống nhờ du lịch có thêm việc làm"
+        "ctx": "Vùng sống nhờ du lịch có thêm việc làm",
+        "phrases": [
+          {
+            "en": "depend on tourism",
+            "vi": "sống nhờ du lịch"
+          }
+        ]
       }
     ],
     [
@@ -97,7 +137,13 @@
         "en": "The strongest argument against this trend is that more international journeys mean more long-distance flights.",
         "vi": "Lý lẽ mạnh nhất chống lại xu hướng này là càng nhiều chuyến đi quốc tế thì càng nhiều chuyến bay đường dài.",
         "role": "Cái hại lớn nhất",
-        "ctx": "Đi nhiều thì bay đường dài nhiều hơn"
+        "ctx": "Đi nhiều thì bay đường dài nhiều hơn",
+        "phrases": [
+          {
+            "en": "The strongest argument against",
+            "vi": "Lập luận phản đối mạnh nhất"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -113,7 +159,17 @@
         "en": "The emissions from these flights accumulate year after year, and unlike crowding, which affects only certain destinations, the harm is global and long-lasting.",
         "vi": "Khí thải từ các chuyến bay này tích tụ năm này qua năm khác, và khác với cảnh đông đúc vốn chỉ ảnh hưởng một số điểm đến, tác hại này mang tính toàn cầu và lâu dài.",
         "role": "Vì sao nghiêm trọng",
-        "ctx": "Khí thải tích tụ, hại toàn cầu và lâu dài"
+        "ctx": "Khí thải tích tụ, hại toàn cầu và lâu dài",
+        "phrases": [
+          {
+            "en": "accumulate year after year",
+            "vi": "tích tụ năm này qua năm khác"
+          },
+          {
+            "en": "long-lasting",
+            "vi": "kéo dài lâu"
+          }
+        ]
       },
       {
         "tool": "Phản biện",
@@ -129,7 +185,13 @@
         "en": "However, this damage stems from the volume of flights and the fuel they burn rather than from travel becoming affordable.",
         "vi": "Tuy nhiên, tác hại này đến từ số chuyến bay và nhiên liệu chúng đốt, chứ không phải từ việc đi lại trở nên rẻ.",
         "role": "Gốc của vấn đề",
-        "ctx": "Hại do lượng chuyến bay, không phải do vé rẻ"
+        "ctx": "Hại do lượng chuyến bay, không phải do vé rẻ",
+        "phrases": [
+          {
+            "en": "stems from",
+            "vi": "bắt nguồn từ"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -145,7 +207,13 @@
         "en": "Governments and airlines can therefore cut it through more fuel-efficient aircraft, taxes on emissions and rail travel for shorter journeys.",
         "vi": "Vì vậy, chính phủ và các hãng bay có thể giảm tác hại đó bằng máy bay tiết kiệm nhiên liệu, thuế khí thải và đi tàu cho các chặng ngắn.",
         "role": "Cách giải quyết",
-        "ctx": "Máy bay tiết kiệm xăng, thuế khí thải, đi tàu chặng ngắn"
+        "ctx": "Máy bay tiết kiệm xăng, thuế khí thải, đi tàu chặng ngắn",
+        "phrases": [
+          {
+            "en": "fuel-efficient aircraft",
+            "vi": "máy bay tiết kiệm nhiên liệu"
+          }
+        ]
       },
       {
         "tool": "Nối về",
@@ -161,7 +229,13 @@
         "en": "This would protect the environment without taking travel away from those who have only recently gained it.",
         "vi": "Như vậy sẽ bảo vệ môi trường mà không lấy đi cơ hội du lịch của những người mới có được nó.",
         "role": "Kết lại",
-        "ctx": "Bảo vệ môi trường mà không lấy mất cơ hội đi lại"
+        "ctx": "Bảo vệ môi trường mà không lấy mất cơ hội đi lại",
+        "phrases": [
+          {
+            "en": "taking travel away from",
+            "vi": "tước đi việc đi lại của"
+          }
+        ]
       }
     ],
     [
@@ -170,7 +244,13 @@
         "mark": "make this a positive development overall",
         "en": "In conclusion, while the environmental cost of increased international travel is serious and must be tackled, I believe the wider access to travel and the economic benefits it brings make this a positive development overall.",
         "vi": "Tóm lại, dù cái giá môi trường của việc du lịch quốc tế tăng lên là nghiêm trọng và phải được xử lý, tôi cho rằng việc nhiều người được đi hơn cùng lợi ích kinh tế mà nó mang lại khiến đây nhìn chung là một thay đổi tích cực.",
-        "ctx": "Lợi ích tiếp cận vượt chi phí môi trường"
+        "ctx": "Lợi ích tiếp cận vượt chi phí môi trường",
+        "phrases": [
+          {
+            "en": "must be tackled",
+            "vi": "phải được giải quyết"
+          }
+        ]
       }
     ]
   ]

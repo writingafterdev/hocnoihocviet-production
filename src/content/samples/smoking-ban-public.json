@@ -9,14 +9,26 @@
         "mark": "sets public health against personal freedom",
         "en": "Whether smoking should be prohibited in public places is a question that sets public health against personal freedom.",
         "vi": "Có nên cấm hút thuốc ở nơi công cộng hay không là một câu hỏi đặt sức khoẻ cộng đồng lên bàn cân với tự do cá nhân.",
-        "ctx": "Cấm hút thuốc nơi công cộng: sức khoẻ cộng đồng và tự do cá nhân"
+        "ctx": "Cấm hút thuốc nơi công cộng: sức khoẻ cộng đồng và tự do cá nhân",
+        "phrases": [
+          {
+            "en": "sets public health against personal freedom",
+            "vi": "đặt sức khoẻ cộng đồng đối lập với tự do cá nhân"
+          }
+        ]
       },
       {
         "tool": "Lập trường",
         "mark": "I fully agree with such a ban",
         "en": "I fully agree with such a ban, because it protects people who have not chosen to smoke, while asking relatively little of those who do.",
         "vi": "Tôi hoàn toàn đồng ý với lệnh cấm này, vì nó bảo vệ những người không chọn hút thuốc, trong khi lại không đòi hỏi quá nhiều ở những người hút.",
-        "ctx": "Đồng ý hoàn toàn: bảo vệ người không hút"
+        "ctx": "Đồng ý hoàn toàn: bảo vệ người không hút",
+        "phrases": [
+          {
+            "en": "asking relatively little of",
+            "vi": "đòi hỏi khá ít ở"
+          }
+        ]
       }
     ],
     [
@@ -33,7 +45,13 @@
         "en": "The strongest reason for a ban is that when someone smokes in a public place, the people around them breathe in second-hand smoke.",
         "vi": "Lý do mạnh nhất để cấm là khi ai đó hút thuốc ở nơi công cộng, những người xung quanh phải hít khói thuốc thụ động.",
         "role": "Ai bị hại",
-        "ctx": "Người xung quanh phải hít khói thuốc"
+        "ctx": "Người xung quanh phải hít khói thuốc",
+        "phrases": [
+          {
+            "en": "second-hand smoke",
+            "vi": "khói thuốc thụ động"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -49,7 +67,13 @@
         "en": "In enclosed spaces such as restaurants and hospital waiting rooms, the smoke lingers, raising the risk of heart and lung disease for anyone who cannot move away.",
         "vi": "Ở những nơi kín như nhà hàng hay phòng chờ bệnh viện, khói đọng lại, làm tăng nguy cơ bệnh tim và phổi cho bất kỳ ai không thể tránh đi.",
         "role": "Vì sao nghiêm trọng",
-        "ctx": "Nơi kín khói đọng lại, tăng nguy cơ bệnh tim, phổi"
+        "ctx": "Nơi kín khói đọng lại, tăng nguy cơ bệnh tim, phổi",
+        "phrases": [
+          {
+            "en": "the smoke lingers",
+            "vi": "khói đọng lại lâu"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -64,7 +88,13 @@
         "en": "Children with their parents, patients waiting for treatment and staff who work whole shifts there have no real way of avoiding it.",
         "vi": "Trẻ em đi cùng cha mẹ, bệnh nhân chờ khám và nhân viên làm cả ca ở đó không có cách nào thật sự để tránh.",
         "role": "Ai thiệt nhất",
-        "ctx": "Trẻ em, bệnh nhân, nhân viên làm cả ca không tránh được"
+        "ctx": "Trẻ em, bệnh nhân, nhân viên làm cả ca không tránh được",
+        "phrases": [
+          {
+            "en": "have no real way of avoiding it",
+            "vi": "gần như không có cách nào tránh"
+          }
+        ]
       },
       {
         "tool": "Nối về",
@@ -80,7 +110,13 @@
         "en": "A ban removes this risk for them, and because illnesses from passive smoking develop over many years, the benefits will last long into the future.",
         "vi": "Lệnh cấm xoá bỏ nguy cơ này cho họ, và vì bệnh do hút thuốc thụ động phát triển qua nhiều năm, lợi ích sẽ kéo dài về sau.",
         "role": "Về lâu dài",
-        "ctx": "Lệnh cấm bảo vệ sức khoẻ lâu dài"
+        "ctx": "Lệnh cấm bảo vệ sức khoẻ lâu dài",
+        "phrases": [
+          {
+            "en": "last long into the future",
+            "vi": "kéo dài tới tận sau này"
+          }
+        ]
       }
     ],
     [
@@ -97,7 +133,13 @@
         "en": "Admittedly, a ban restricts smokers, who may feel they are being stopped from doing something perfectly legal.",
         "vi": "Phải thừa nhận rằng lệnh cấm hạn chế người hút thuốc, những người có thể thấy mình bị ngăn làm một việc hoàn toàn hợp pháp.",
         "role": "Phía kia nói gì",
-        "ctx": "Người hút thuốc bị cấm một việc hợp pháp"
+        "ctx": "Người hút thuốc bị cấm một việc hợp pháp",
+        "phrases": [
+          {
+            "en": "perfectly legal",
+            "vi": "hoàn toàn hợp pháp"
+          }
+        ]
       },
       {
         "tool": "Phản biện",
@@ -113,7 +155,13 @@
         "en": "However, they remain free to smoke at home and in designated areas; they lose only the shared spaces where others would be affected.",
         "vi": "Tuy nhiên, họ vẫn được hút ở nhà và ở khu vực quy định; họ chỉ mất những không gian chung nơi người khác bị ảnh hưởng.",
         "role": "Nhưng thật ra",
-        "ctx": "Vẫn hút ở nhà và khu riêng, chỉ mất chỗ chung"
+        "ctx": "Vẫn hút ở nhà và khu riêng, chỉ mất chỗ chung",
+        "phrases": [
+          {
+            "en": "designated areas",
+            "vi": "khu vực quy định riêng"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -129,7 +177,13 @@
         "en": "Some smokers may even benefit, as fewer chances to smoke make it easier for those who want to quit.",
         "vi": "Một số người hút thuốc thậm chí được lợi, vì ít dịp hút hơn giúp người muốn bỏ thuốc dễ bỏ hơn.",
         "role": "Còn được lợi",
-        "ctx": "Người muốn bỏ thuốc dễ bỏ hơn"
+        "ctx": "Người muốn bỏ thuốc dễ bỏ hơn",
+        "phrases": [
+          {
+            "en": "make it easier for",
+            "vi": "giúp ... dễ hơn"
+          }
+        ]
       },
       {
         "tool": "Nối về",
@@ -145,7 +199,13 @@
         "en": "The freedom they give up, in other words, was one exercised at the expense of other people's health.",
         "vi": "Nói cách khác, quyền họ từ bỏ vốn được thực hiện bằng cái giá là sức khoẻ của người khác.",
         "role": "Kết lại",
-        "ctx": "Quyền đó vốn trả bằng sức khoẻ người khác"
+        "ctx": "Quyền đó vốn trả bằng sức khoẻ người khác",
+        "phrases": [
+          {
+            "en": "at the expense of other people's health",
+            "vi": "bằng cái giá là sức khoẻ của người khác"
+          }
+        ]
       }
     ],
     [
@@ -154,14 +214,26 @@
         "mark": "smoking should be banned in public places, especially indoors",
         "en": "In conclusion, I believe that smoking should be banned in public places, especially indoors.",
         "vi": "Tóm lại, tôi cho rằng nên cấm hút thuốc ở nơi công cộng, nhất là ở trong nhà.",
-        "ctx": "Nên cấm hút thuốc nơi công cộng, nhất là trong nhà"
+        "ctx": "Nên cấm hút thuốc nơi công cộng, nhất là trong nhà",
+        "phrases": [
+          {
+            "en": "especially indoors",
+            "vi": "nhất là trong nhà"
+          }
+        ]
       },
       {
         "tool": "Lập trường",
         "mark": "clearly outweighs the modest inconvenience",
         "en": "The protection this gives to non-smokers clearly outweighs the modest inconvenience it causes smokers.",
         "vi": "Sự bảo vệ mà điều này mang lại cho người không hút rõ ràng lớn hơn chút bất tiện nó gây ra cho người hút.",
-        "ctx": "Lợi ích cho người không hút lớn hơn phiền toái nhỏ của người hút"
+        "ctx": "Lợi ích cho người không hút lớn hơn phiền toái nhỏ của người hút",
+        "phrases": [
+          {
+            "en": "the modest inconvenience",
+            "vi": "sự bất tiện nhỏ"
+          }
+        ]
       }
     ]
   ]

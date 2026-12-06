@@ -47,6 +47,22 @@ export function cleanDetail(x: any): VocabDetail | null {
   return d.deep || d.ex.length ? d : null;
 }
 
+/** A phrase picked out of a sentence (Chép mẫu) has no meaning yet: the model also writes its Vietnamese meaning, from the sentence it came from. */
+const MEANING = `
+Extra field, because this phrase has no Vietnamese meaning yet:
+- "vi": the phrase's meaning in natural Vietnamese, as it is used in the sentence given as context (a short phrase, not a translation of the whole sentence). Under 12 words.`;
+const meaningSchema = { ...schema, required: [...schema.required, 'vi'], properties: { ...schema.properties, vi: { type: 'string' } } };
+
+/** The detail plus the Vietnamese meaning, for a phrase saved with only its sentence (`ctx`). */
+export async function aiVocabMeaning(userId: string, skill: VocabSkillId, en: string, ctx: string): Promise<{ vi: string; detail: VocabDetail }> {
+  const code = crypto.randomUUID().slice(0, 8);
+  const input = `----- PHRASE ${code} -----\nEnglish: ${en}\nSentence it comes from: ${ctx}\n----- END ${code} -----`;
+  const out = await ask({ userId, kind: 'translate', task: task(skill) + '\n' + MEANING.trim(), input, schema: meaningSchema, effort: 'low', maxTokens: 3000, grounded: false, budget: true });
+  const o = out as unknown as { vi?: unknown }, vi = str(o?.vi, 200), detail = cleanDetail(out);
+  if (!vi || !detail) throw new Error('empty');
+  return { vi, detail };
+}
+
 export async function aiVocabDetail(userId: string, skill: VocabSkillId, en: string, vi: string): Promise<VocabDetail> {
   const code = crypto.randomUUID().slice(0, 8);
   const input = `----- PHRASE ${code} -----\nEnglish: ${en}\nVietnamese: ${vi}\n----- END ${code} -----`;

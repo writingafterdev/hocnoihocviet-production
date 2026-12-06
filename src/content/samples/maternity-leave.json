@@ -9,14 +9,30 @@
         "mark": "spend a period away from work",
         "en": "Maternity leave allows women to spend a period away from work after giving birth.",
         "vi": "Nghỉ thai sản cho phép phụ nữ tạm nghỉ làm một thời gian sau khi sinh con.",
-        "ctx": "Nghỉ thai sản cho phụ nữ sau sinh"
+        "ctx": "Nghỉ thai sản cho phụ nữ sau sinh",
+        "phrases": [
+          {
+            "en": "Maternity leave",
+            "vi": "nghỉ thai sản"
+          }
+        ]
       },
       {
         "tool": "Lập trường",
         "mark": "the advantages outweigh the disadvantages",
         "en": "While this can create additional staffing and organisational difficulties for employers, I believe the advantages outweigh the disadvantages because the main workplace disruption varies greatly depending on how easily an employee can be replaced and is largely temporary, whereas the additional time for recovery and newborn care provides a clear benefit to mothers and children.",
         "vi": "Dù điều này có thể gây thêm khó khăn về nhân sự và tổ chức cho người sử dụng lao động, tôi cho rằng ưu điểm lớn hơn nhược điểm, vì xáo trộn chính ở nơi làm việc khác nhau rất nhiều tuỳ vào việc có dễ tìm người thay hay không và phần lớn chỉ là tạm thời, còn thời gian thêm để hồi phục và chăm con mới sinh thì mang lại lợi ích rõ ràng cho cả mẹ và con.",
-        "ctx": "Khó cho chủ doanh nghiệp nhưng lợi ích lớn hơn"
+        "ctx": "Khó cho chủ doanh nghiệp nhưng lợi ích lớn hơn",
+        "phrases": [
+          {
+            "en": "the advantages outweigh the disadvantages",
+            "vi": "ưu điểm lớn hơn nhược điểm"
+          },
+          {
+            "en": "varies greatly depending on",
+            "vi": "khác nhau rất nhiều tuỳ vào"
+          }
+        ]
       }
     ],
     [
@@ -33,7 +49,13 @@
         "en": "One disadvantage of maternity leave is that when an employee is absent, her work still has to be done.",
         "vi": "Một bất lợi của nghỉ thai sản là khi nhân viên vắng mặt, công việc của cô vẫn phải được hoàn thành.",
         "role": "Cái hại",
-        "ctx": "Nhân viên vắng mà việc vẫn phải làm"
+        "ctx": "Nhân viên vắng mà việc vẫn phải làm",
+        "phrases": [
+          {
+            "en": "still has to be done",
+            "vi": "vẫn phải có người làm"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -49,7 +71,13 @@
         "en": "Her employer must then share her tasks among colleagues or hire temporary cover, which raises staffing and coordination costs.",
         "vi": "Khi đó chủ doanh nghiệp phải chia việc của cô cho đồng nghiệp hoặc thuê người làm tạm, làm tăng chi phí nhân sự và điều phối.",
         "role": "Ai chịu",
-        "ctx": "Chủ doanh nghiệp tốn tiền chia việc, thuê người thay"
+        "ctx": "Chủ doanh nghiệp tốn tiền chia việc, thuê người thay",
+        "phrases": [
+          {
+            "en": "temporary cover",
+            "vi": "người làm thay tạm thời"
+          }
+        ]
       },
       {
         "tool": "Phản biện",
@@ -65,7 +93,13 @@
         "en": "However, if her work can easily be shared among colleagues, the disruption may be small.",
         "vi": "Tuy nhiên, nếu công việc của cô dễ chia cho đồng nghiệp, sự gián đoạn có thể nhỏ.",
         "role": "Nhưng không phải lúc nào cũng vậy",
-        "ctx": "Việc dễ chia thì gián đoạn nhỏ"
+        "ctx": "Việc dễ chia thì gián đoạn nhỏ",
+        "phrases": [
+          {
+            "en": "the disruption may be small",
+            "vi": "sự xáo trộn có thể nhỏ"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -81,7 +115,13 @@
         "en": "The difficulty grows only when the role requires specialised knowledge and no obvious replacement exists.",
         "vi": "Khó khăn chỉ lớn hơn khi vị trí đó cần kiến thức chuyên môn và không có người thay rõ ràng.",
         "role": "Khi nào khó hơn",
-        "ctx": "Vị trí cần chuyên môn khó tìm người thay"
+        "ctx": "Vị trí cần chuyên môn khó tìm người thay",
+        "phrases": [
+          {
+            "en": "specialised knowledge",
+            "vi": "kiến thức chuyên môn"
+          }
+        ]
       },
       {
         "tool": "Nối về",
@@ -97,7 +137,13 @@
         "en": "Even then, the burden is temporary and eases once she returns to work.",
         "vi": "Kể cả khi đó, gánh nặng cũng chỉ tạm thời và giảm khi cô quay lại làm việc.",
         "role": "Kết lại",
-        "ctx": "Gánh nặng chỉ tạm thời, hết khi nhân viên quay lại"
+        "ctx": "Gánh nặng chỉ tạm thời, hết khi nhân viên quay lại",
+        "phrases": [
+          {
+            "en": "eases once",
+            "vi": "giảm bớt khi"
+          }
+        ]
       }
     ],
     [
@@ -115,7 +161,13 @@
         "en": "The advantages are more direct, because a mother on leave has the time and energy to recover after childbirth.",
         "vi": "Lợi ích thì trực tiếp hơn, vì người mẹ được nghỉ có thời gian và sức lực để hồi phục sau sinh.",
         "role": "Cái lợi",
-        "ctx": "Người mẹ có thời gian hồi phục sau sinh"
+        "ctx": "Người mẹ có thời gian hồi phục sau sinh",
+        "phrases": [
+          {
+            "en": "recover after childbirth",
+            "vi": "hồi phục sau sinh"
+          }
+        ]
       },
       {
         "tool": "Phản biện",
@@ -131,7 +183,13 @@
         "en": "Without such leave, many women would return to work while still recovering physically, just when their child most needs close care.",
         "vi": "Nếu không có kỳ nghỉ này, nhiều phụ nữ sẽ phải đi làm lại khi cơ thể còn đang hồi phục, đúng lúc con cần được chăm sóc sát sao nhất.",
         "role": "Nếu không thì sao",
-        "ctx": "Phải đi làm khi cơ thể chưa hồi phục"
+        "ctx": "Phải đi làm khi cơ thể chưa hồi phục",
+        "phrases": [
+          {
+            "en": "close care",
+            "vi": "sự chăm sóc sát sao"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -147,7 +205,13 @@
         "en": "With it, her newborn receives more direct care and attention during these early months.",
         "vi": "Có kỳ nghỉ, em bé được mẹ chăm sóc và quan tâm trực tiếp nhiều hơn trong những tháng đầu đời.",
         "role": "Thêm một người được lợi",
-        "ctx": "Em bé được mẹ chăm trực tiếp nhiều hơn"
+        "ctx": "Em bé được mẹ chăm trực tiếp nhiều hơn",
+        "phrases": [
+          {
+            "en": "during these early months",
+            "vi": "trong những tháng đầu đời"
+          }
+        ]
       },
       {
         "tool": "Nối về",
@@ -163,7 +227,13 @@
         "en": "Unlike the workplace disadvantage, this benefit does not depend on whether the mother's job is easy to fill.",
         "vi": "Khác với bất lợi ở nơi làm việc, lợi ích này không phụ thuộc vào việc công việc của người mẹ có dễ tìm người thay hay không.",
         "role": "Kết lại",
-        "ctx": "Lợi ích không phụ thuộc công việc dễ hay khó thay"
+        "ctx": "Lợi ích không phụ thuộc công việc dễ hay khó thay",
+        "phrases": [
+          {
+            "en": "easy to fill",
+            "vi": "dễ tìm người thay"
+          }
+        ]
       }
     ],
     [
@@ -172,21 +242,39 @@
         "mark": "particularly when an employee is difficult to replace",
         "en": "In conclusion, maternity leave can cause genuine difficulties for employers, particularly when an employee is difficult to replace.",
         "vi": "Tóm lại, nghỉ thai sản có thể gây ra khó khăn thật cho người sử dụng lao động, nhất là khi nhân viên đó khó tìm người thay.",
-        "ctx": "Khó khăn của chủ doanh nghiệp có thật"
+        "ctx": "Khó khăn của chủ doanh nghiệp có thật",
+        "phrases": [
+          {
+            "en": "genuine difficulties",
+            "vi": "khó khăn thật sự"
+          }
+        ]
       },
       {
         "tool": "Scope + Dài hạn",
         "mark": "generally limited to the period of absence",
         "en": "However, these difficulties vary considerably between workplaces and are generally limited to the period of absence.",
         "vi": "Tuy nhiên, những khó khăn này khác nhau khá nhiều giữa các nơi làm việc và thường chỉ có trong thời gian người đó vắng mặt.",
-        "ctx": "Nhưng khác nhau theo nơi làm việc và chỉ tạm thời"
+        "ctx": "Nhưng khác nhau theo nơi làm việc và chỉ tạm thời",
+        "phrases": [
+          {
+            "en": "vary considerably",
+            "vi": "khác nhau đáng kể"
+          }
+        ]
       },
       {
         "tool": "Lập trường",
         "mark": "outweigh the disadvantages overall",
         "en": "For this reason, the benefits to mothers and newborn children outweigh the disadvantages overall.",
         "vi": "Vì vậy, nhìn chung lợi ích cho người mẹ và em bé mới sinh lớn hơn các nhược điểm.",
-        "ctx": "Lợi ích cho mẹ và trẻ sơ sinh lớn hơn"
+        "ctx": "Lợi ích cho mẹ và trẻ sơ sinh lớn hơn",
+        "phrases": [
+          {
+            "en": "outweigh the disadvantages overall",
+            "vi": "nhìn chung lớn hơn nhược điểm"
+          }
+        ]
       }
     ]
   ]

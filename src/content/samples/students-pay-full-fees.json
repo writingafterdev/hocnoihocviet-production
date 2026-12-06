@@ -9,14 +9,26 @@
         "mark": "students should cover the entire cost",
         "en": "Some people argue that, since graduates are the main beneficiaries of higher education, students should cover the entire cost of their degrees.",
         "vi": "Có người cho rằng vì người tốt nghiệp là người được lợi chính từ giáo dục đại học nên sinh viên phải tự trả toàn bộ chi phí học tập của mình.",
-        "ctx": "Sinh viên là người hưởng lợi chính nên tự trả toàn bộ"
+        "ctx": "Sinh viên là người hưởng lợi chính nên tự trả toàn bộ",
+        "phrases": [
+          {
+            "en": "the main beneficiaries",
+            "vi": "người được lợi chính"
+          }
+        ]
       },
       {
         "tool": "Lập trường",
         "mark": "extend well beyond the individual",
         "en": "I disagree with this view, as the benefits of university education extend well beyond the individual.",
         "vi": "Tôi phản đối quan điểm này, vì lợi ích của giáo dục đại học vượt xa phạm vi một cá nhân.",
-        "ctx": "Không đồng ý: lợi ích vượt ngoài cá nhân"
+        "ctx": "Không đồng ý: lợi ích vượt ngoài cá nhân",
+        "phrases": [
+          {
+            "en": "extend well beyond",
+            "vi": "vượt xa khỏi"
+          }
+        ]
       }
     ],
     [
@@ -34,7 +46,13 @@
         "en": "It is true that graduates gain personally, as a degree usually leads to better jobs and higher lifetime earnings.",
         "vi": "Đúng là sinh viên tốt nghiệp được lợi cá nhân, vì bằng đại học thường đem lại việc làm tốt hơn và thu nhập cả đời cao hơn.",
         "role": "Phần đúng",
-        "ctx": "Sinh viên tốt nghiệp có việc tốt, thu nhập cao"
+        "ctx": "Sinh viên tốt nghiệp có việc tốt, thu nhập cao",
+        "phrases": [
+          {
+            "en": "higher lifetime earnings",
+            "vi": "thu nhập cả đời cao hơn"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -50,7 +68,13 @@
         "en": "A nurse who earns a steady salary for forty years, for example, recovers the cost of her training many times over.",
         "vi": "Chẳng hạn, một y tá có lương ổn định suốt bốn mươi năm sẽ bù lại chi phí đào tạo của mình nhiều lần.",
         "role": "Ví dụ",
-        "ctx": "Y tá đi làm bốn mươi năm bù lại học phí nhiều lần"
+        "ctx": "Y tá đi làm bốn mươi năm bù lại học phí nhiều lần",
+        "phrases": [
+          {
+            "en": "many times over",
+            "vi": "gấp nhiều lần"
+          }
+        ]
       },
       {
         "tool": "Nối về",
@@ -66,7 +90,13 @@
         "en": "It is therefore reasonable to expect students to pay part of the cost.",
         "vi": "Vì vậy, việc yêu cầu sinh viên trả một phần chi phí là hợp lý.",
         "role": "Kết lại",
-        "ctx": "Sinh viên nên đóng một phần học phí"
+        "ctx": "Sinh viên nên đóng một phần học phí",
+        "phrases": [
+          {
+            "en": "It is therefore reasonable to",
+            "vi": "Vì vậy, hợp lý khi"
+          }
+        ]
       }
     ],
     [
@@ -84,7 +114,13 @@
         "en": "However, society clearly benefits, since universities train the doctors, teachers and engineers that everyone relies on.",
         "vi": "Tuy nhiên, xã hội rõ ràng được lợi, vì đại học đào tạo ra những bác sĩ, giáo viên và kỹ sư mà ai cũng cần đến.",
         "role": "Nhưng xã hội cũng được lợi",
-        "ctx": "Đại học đào tạo bác sĩ, giáo viên, kỹ sư"
+        "ctx": "Đại học đào tạo bác sĩ, giáo viên, kỹ sư",
+        "phrases": [
+          {
+            "en": "that everyone relies on",
+            "vi": "mà ai cũng cần tới"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -100,7 +136,13 @@
         "en": "Patients are treated, children are taught and roads and bridges are built because of their training.",
         "vi": "Bệnh nhân được chữa, trẻ em được dạy, đường sá và cầu cống được xây nhờ những gì họ được đào tạo.",
         "role": "Ai được lợi",
-        "ctx": "Người bệnh được chữa, học sinh được dạy, có hạ tầng"
+        "ctx": "Người bệnh được chữa, học sinh được dạy, có hạ tầng",
+        "phrases": [
+          {
+            "en": "because of their training",
+            "vi": "nhờ được đào tạo"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -116,7 +158,13 @@
         "en": "Even graduates in business or finance, who gain most personally, pay higher taxes and help to create jobs for others.",
         "vi": "Ngay cả người học kinh doanh hay tài chính, những người được lợi cá nhân nhiều nhất, cũng đóng thuế cao hơn và giúp tạo việc làm cho người khác.",
         "role": "Ngay cả ngành kinh doanh",
-        "ctx": "Đóng thuế cao hơn, tạo việc làm"
+        "ctx": "Đóng thuế cao hơn, tạo việc làm",
+        "phrases": [
+          {
+            "en": "help to create jobs for others",
+            "vi": "góp phần tạo việc làm cho người khác"
+          }
+        ]
       },
       {
         "tool": "Nối về",
@@ -132,7 +180,13 @@
         "en": "These contributions last a whole working life, making higher education one of society's most valuable investments.",
         "vi": "Những đóng góp này kéo dài suốt đời làm việc, khiến giáo dục đại học trở thành một trong những khoản đầu tư giá trị nhất của xã hội.",
         "role": "Kết lại",
-        "ctx": "Đại học là khoản đầu tư giá trị nhất của xã hội"
+        "ctx": "Đại học là khoản đầu tư giá trị nhất của xã hội",
+        "phrases": [
+          {
+            "en": "one of society's most valuable investments",
+            "vi": "một trong những khoản đầu tư giá trị nhất của xã hội"
+          }
+        ]
       }
     ],
     [
@@ -150,7 +204,13 @@
         "en": "Requiring full fees would also be unfair, because many talented young people from low-income families simply could not afford them.",
         "vi": "Bắt trả toàn bộ học phí còn bất công, vì nhiều người trẻ tài năng từ gia đình thu nhập thấp đơn giản là không đủ tiền.",
         "role": "Thêm một lý do",
-        "ctx": "Người trẻ giỏi nhà nghèo không đủ tiền trả"
+        "ctx": "Người trẻ giỏi nhà nghèo không đủ tiền trả",
+        "phrases": [
+          {
+            "en": "from low-income families",
+            "vi": "từ gia đình thu nhập thấp"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -166,7 +226,13 @@
         "en": "Society would then lose their potential, and the gap between rich and poor would widen.",
         "vi": "Khi đó xã hội sẽ mất đi tiềm năng của họ, và khoảng cách giàu nghèo sẽ rộng ra.",
         "role": "Hậu quả",
-        "ctx": "Xã hội mất tiềm năng, khoảng cách giàu nghèo rộng ra"
+        "ctx": "Xã hội mất tiềm năng, khoảng cách giàu nghèo rộng ra",
+        "phrases": [
+          {
+            "en": "the gap between rich and poor would widen",
+            "vi": "khoảng cách giàu nghèo sẽ nới rộng"
+          }
+        ]
       },
       {
         "tool": "Nối về",
@@ -182,7 +248,13 @@
         "en": "Sharing the cost between students and the state, with scholarships and loans for those in need, avoids this while still giving students a stake in their studies.",
         "vi": "Chia chi phí giữa sinh viên và nhà nước, kèm học bổng và khoản vay cho người cần, tránh được điều này mà vẫn khiến sinh viên có trách nhiệm với việc học.",
         "role": "Cách làm tốt hơn",
-        "ctx": "Chia chi phí, kèm học bổng và khoản vay"
+        "ctx": "Chia chi phí, kèm học bổng và khoản vay",
+        "phrases": [
+          {
+            "en": "a stake in their studies",
+            "vi": "phần trách nhiệm, quyền lợi gắn với việc học"
+          }
+        ]
       }
     ],
     [
@@ -191,7 +263,13 @@
         "mark": "its cost should be shared",
         "en": "In conclusion, because university education benefits both individuals and society, I believe its cost should be shared, rather than placed entirely on students.",
         "vi": "Tóm lại, vì giáo dục đại học có lợi cho cả cá nhân lẫn xã hội, tôi cho rằng chi phí của nó nên được chia sẻ, thay vì đặt hết lên vai sinh viên.",
-        "ctx": "Đại học lợi cả cá nhân và xã hội nên chi phí nên chia"
+        "ctx": "Đại học lợi cả cá nhân và xã hội nên chi phí nên chia",
+        "phrases": [
+          {
+            "en": "placed entirely on",
+            "vi": "đặt hoàn toàn lên vai"
+          }
+        ]
       }
     ]
   ]

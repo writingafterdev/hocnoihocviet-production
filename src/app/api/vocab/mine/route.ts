@@ -1,6 +1,6 @@
 import { getUser } from '@/lib/auth';
 import { aiErrorResponse } from '@/lib/ai/errors';
-import { aiVocabDetail } from '@/lib/ai/vocab-detail';
+import { aiVocabDetail, aiVocabMeaning, type VocabDetail } from '@/lib/ai/vocab-detail';
 import { addCustom, CUSTOM_MAX, deleteCustom, getCustom, listCustom, setCustomDetail, setCustomTopic } from '@/lib/db/vocab';
 import { cleanTopic, isSkill, topicsFor } from '@/lib/vocab-topics';
 import { json } from '@/lib/http';
@@ -14,18 +14,26 @@ export async function GET(request: Request) {
   return json({ items: await listCustom(user.id), max: CUSTOM_MAX });
 }
 
-/** { en, vi, skill?, topic? } → saved phrase. 409 "full" when the book has CUSTOM_MAX phrases. */
+/**
+ * { en, vi, skill?, topic? } → saved phrase. 409 "full" when the book has CUSTOM_MAX phrases.
+ * { en, ctx } without vi (a phrase tapped out of a Chép mẫu sentence): the AI writes the meaning from the sentence first.
+ */
 export async function POST(request: Request) {
   const user = await getUser(request);
   if (!user) return json({ error: 'unauthorized' }, 401);
-  let body: { en?: unknown; vi?: unknown; skill?: unknown; topic?: unknown };
+  let body: { en?: unknown; vi?: unknown; ctx?: unknown; skill?: unknown; topic?: unknown };
   try { body = await request.json(); } catch { return json({ error: 'invalid' }, 400); }
-  const en = clean(body.en, 300), vi = clean(body.vi, 600);
+  const en = clean(body.en, 300), ctx = clean(body.ctx, 600);
+  let vi = clean(body.vi, 600), detail: VocabDetail | null = null;
   const skill = body.skill === undefined ? 'task2' : body.skill;
-  if (!en || !vi || !isSkill(skill)) return json({ error: 'invalid' }, 400);
+  if (!en || (!vi && !ctx) || !isSkill(skill)) return json({ error: 'invalid' }, 400);
+  if (!vi) {
+    try { ({ vi, detail } = await aiVocabMeaning(user.id, skill, en, ctx)); } catch (err) { return aiErrorResponse(err, { route: 'vocab/mine', userId: user.id }); }
+  }
   const item = await addCustom(user.id, skill, cleanTopic(skill, body.topic), en, vi);
   if (!item) return json({ error: 'full' }, 409);
   // Fill in the dictionary columns; the phrase stays saved if this fails (the list offers to try again).
+  if (!item.detail && detail) { item.detail = detail; await setCustomDetail(user.id, item.id, detail); }
   if (!item.detail) {
     try { item.detail = await aiVocabDetail(user.id, skill, item.en, item.vi); await setCustomDetail(user.id, item.id, item.detail); } catch { /* saved without detail */ }
   }

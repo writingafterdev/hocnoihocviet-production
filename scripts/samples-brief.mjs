@@ -37,7 +37,7 @@ Trả về **một mảng JSON duy nhất** (trong một khối \`\`\`json), m�
   "note": "<một câu tiếng Việt: dạng đề và hướng viết, ví dụ 'Viết theo phương pháp của sách: Dạng 1, ...'>",
   "paragraphs": [            // 3 đến 5 đoạn: mở bài, 1-3 đoạn thân bài, kết bài
     [                         // mỗi đoạn là một mảng câu
-      { "tool": "Đề hỏi gì", "mark": "<cụm tiếng Anh trong câu>", "en": "<câu tiếng Anh>", "vi": "<câu dịch tiếng Việt>" }
+      { "tool": "Đề hỏi gì", "mark": "<cụm tiếng Anh trong câu>", "en": "<câu tiếng Anh>", "vi": "<câu dịch tiếng Việt>", "phrases": [{ "en": "<cụm hay trong câu>", "vi": "<nghĩa tiếng Việt của cụm>" }] }
     ]
   ]
 }
@@ -49,8 +49,9 @@ Trả về **một mảng JSON duy nhất** (trong một khối \`\`\`json), m�
 2. 3 đến 5 đoạn. Câu đầu tiên của bài có \`"tool": "Đề hỏi gì"\`.
 3. \`tool\` chỉ được là một trong: **Đề hỏi gì, Lập trường, Mạch, Scope, With/Without, Dài hạn, Quy mô, Khả thi, Phản biện, Nối về**. Một câu làm hai việc thì nối bằng " + " (ví dụ \`"Mạch + Scope"\`). Dùng đúng nghĩa các nhãn theo phần PHƯƠNG PHÁP.
 4. \`mark\` là một cụm **nguyên văn có trong câu "en"** (đúng từng ký tự, kể cả hoa/thường), là chỗ thể hiện công cụ của câu đó (ví dụ cụm nói lập trường, cụm nêu Scope). Khoảng 3 đến 12 từ.
-5. Không có hai dấu cách liền nhau, không có dấu cách ở đầu/cuối câu. Dùng dấu nháy kép thẳng " chỉ cho cú pháp JSON; trong câu dùng ‘ ’ hoặc “ ”.
-6. "vi" là bản dịch tự nhiên, sát nghĩa, của đúng câu "en" đó (không tóm tắt, không thêm ý).
+5. `phrases`: 1 hoặc 2 cụm từ hay đáng học trong câu (collocation, cụm động từ, cách diễn đạt học thuật), mỗi cụm **nguyên văn có trong câu "en"**, 2 đến 8 từ, kèm nghĩa tiếng Việt ngắn của riêng cụm đó. Không chọn cụm quá thường (in my opinion, there are).
+6. Không có hai dấu cách liền nhau, không có dấu cách ở đầu/cuối câu. Dùng dấu nháy kép thẳng " chỉ cho cú pháp JSON; trong câu dùng ‘ ’ hoặc “ ”.
+7. "vi" là bản dịch tự nhiên, sát nghĩa, của đúng câu "en" đó (không tóm tắt, không thêm ý).
 
 ## Yêu cầu về nội dung
 

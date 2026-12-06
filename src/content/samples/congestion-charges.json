@@ -9,14 +9,30 @@
         "mark": "charge drivers for entering busy areas at peak times",
         "en": "Some cities now charge drivers for entering busy areas at peak times in an effort to reduce traffic.",
         "vi": "Một số thành phố hiện thu phí người lái xe khi đi vào khu vực đông đúc vào giờ cao điểm, nhằm giảm lượng xe trên đường.",
-        "ctx": "Thành phố thu phí vào khu đông giờ cao điểm"
+        "ctx": "Thành phố thu phí vào khu đông giờ cao điểm",
+        "phrases": [
+          {
+            "en": "at peak times",
+            "vi": "vào giờ cao điểm"
+          },
+          {
+            "en": "in an effort to",
+            "vi": "nhằm cố gắng"
+          }
+        ]
       },
       {
         "tool": "Lập trường",
         "mark": "it is a positive development overall",
         "en": "Although this policy creates an additional cost for some motorists, I believe it is a positive development overall.",
         "vi": "Dù chính sách này tạo thêm một khoản chi cho một số người lái xe, tôi cho rằng nhìn chung đây là một xu hướng tích cực.",
-        "ctx": "Tạo thêm chi phí nhưng là chính sách tốt"
+        "ctx": "Tạo thêm chi phí nhưng là chính sách tốt",
+        "phrases": [
+          {
+            "en": "a positive development overall",
+            "vi": "nhìn chung là một xu hướng tích cực"
+          }
+        ]
       }
     ],
     [
@@ -33,7 +49,13 @@
         "en": "The main drawback of congestion charges is the extra cost they place on drivers.",
         "vi": "Nhược điểm chính của phí tắc đường là khoản chi phí thêm đặt lên người lái xe.",
         "role": "Cái hại",
-        "ctx": "Người lái xe mất thêm một khoản phí"
+        "ctx": "Người lái xe mất thêm một khoản phí",
+        "phrases": [
+          {
+            "en": "place on",
+            "vi": "đặt lên, gây ra cho"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -49,7 +71,13 @@
         "en": "Commuters whose workplaces are poorly served by public transport, or whose hours are inflexible, cannot change how they travel, so they simply pay more.",
         "vi": "Những người đi làm có chỗ làm ít tuyến công cộng, hoặc giờ làm không linh hoạt, không thể đổi cách đi lại, nên họ chỉ đơn giản là trả nhiều tiền hơn.",
         "role": "Ai thiệt nhất",
-        "ctx": "Người không có cách đi khác chỉ trả thêm tiền"
+        "ctx": "Người không có cách đi khác chỉ trả thêm tiền",
+        "phrases": [
+          {
+            "en": "poorly served by public transport",
+            "vi": "ít được giao thông công cộng phục vụ"
+          }
+        ]
       },
       {
         "tool": "Phản biện",
@@ -65,7 +93,13 @@
         "en": "However, without the charge, these drivers already lose considerable time and fuel sitting in slow traffic.",
         "vi": "Tuy nhiên, nếu không có phí, chính những người lái xe này vốn đã mất nhiều thời gian và xăng khi ngồi trong dòng xe chậm.",
         "role": "Nhưng thật ra",
-        "ctx": "Không có phí họ vẫn mất giờ, mất xăng vì kẹt"
+        "ctx": "Không có phí họ vẫn mất giờ, mất xăng vì kẹt",
+        "phrases": [
+          {
+            "en": "lose considerable time and fuel",
+            "vi": "mất khá nhiều thời gian và xăng"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -81,7 +115,13 @@
         "en": "If the charge persuades even some commuters to switch, those who still need to drive enjoy faster and more predictable journeys.",
         "vi": "Nếu khoản phí khiến dù chỉ một số người đổi phương tiện, những người vẫn phải lái xe sẽ đi nhanh hơn và dễ đoán giờ hơn.",
         "role": "Họ được gì",
-        "ctx": "Một số người đổi phương tiện nên đường thoáng hơn"
+        "ctx": "Một số người đổi phương tiện nên đường thoáng hơn",
+        "phrases": [
+          {
+            "en": "more predictable journeys",
+            "vi": "những chuyến đi dễ đoán thời gian hơn"
+          }
+        ]
       }
     ],
     [
@@ -99,7 +139,13 @@
         "en": "The advantages, by contrast, reach the whole city, because a proportion of commuters leave their cars at home.",
         "vi": "Ngược lại, lợi ích lan ra cả thành phố, vì một phần người đi làm để xe ở nhà.",
         "role": "Cái lợi",
-        "ctx": "Một phần người đi làm để xe ở nhà"
+        "ctx": "Một phần người đi làm để xe ở nhà",
+        "phrases": [
+          {
+            "en": "a proportion of",
+            "vi": "một phần"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -115,7 +161,13 @@
         "en": "With fewer vehicles on the road, bus passengers and delivery drivers also move more quickly through the centre.",
         "vi": "Khi đường bớt xe, hành khách xe buýt và tài xế giao hàng cũng di chuyển nhanh hơn qua trung tâm.",
         "role": "Ai được lợi",
-        "ctx": "Xe buýt, xe giao hàng đi nhanh hơn"
+        "ctx": "Xe buýt, xe giao hàng đi nhanh hơn",
+        "phrases": [
+          {
+            "en": "move more quickly through",
+            "vi": "di chuyển nhanh hơn qua"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -131,7 +183,13 @@
         "en": "Less fuel burned in the centre also means cleaner air for residents who may never drive at all.",
         "vi": "Ít nhiên liệu bị đốt ở trung tâm hơn cũng có nghĩa là không khí sạch hơn cho những cư dân có thể chẳng bao giờ lái xe.",
         "role": "Thêm một cái lợi",
-        "ctx": "Người không lái xe được thở không khí sạch hơn"
+        "ctx": "Người không lái xe được thở không khí sạch hơn",
+        "phrases": [
+          {
+            "en": "cleaner air",
+            "vi": "không khí sạch hơn"
+          }
+        ]
       },
       {
         "tool": "Phản biện",
@@ -147,7 +205,13 @@
         "en": "These benefits, however, depend on alternatives: if public transport is limited or overcrowded, fewer people can change their behaviour.",
         "vi": "Tuy nhiên, những lợi ích này phụ thuộc vào phương tiện thay thế: nếu giao thông công cộng ít hoặc quá tải, sẽ ít người thay đổi được thói quen.",
         "role": "Với điều kiện",
-        "ctx": "Phải có giao thông công cộng tốt để đổi"
+        "ctx": "Phải có giao thông công cộng tốt để đổi",
+        "phrases": [
+          {
+            "en": "depend on alternatives",
+            "vi": "phụ thuộc vào các lựa chọn thay thế"
+          }
+        ]
       },
       {
         "tool": "Nối về",
@@ -163,7 +227,13 @@
         "en": "Where good alternatives exist, then, the city as a whole gains far more than individual drivers lose.",
         "vi": "Vậy là ở nơi có phương tiện thay thế tốt, cả thành phố được lợi nhiều hơn hẳn những gì từng người lái xe mất.",
         "role": "Kết lại",
-        "ctx": "Có phương tiện thay thế thì lợi lớn hơn thiệt"
+        "ctx": "Có phương tiện thay thế thì lợi lớn hơn thiệt",
+        "phrases": [
+          {
+            "en": "gains far more than",
+            "vi": "được lợi nhiều hơn hẳn"
+          }
+        ]
       }
     ],
     [
@@ -172,14 +242,26 @@
         "mark": "a real cost on drivers who have no other option",
         "en": "In conclusion, congestion charges can impose a real cost on drivers who have no other option.",
         "vi": "Tóm lại, phí chống ùn tắc có thể gây ra một khoản chi thật cho những người lái xe không có lựa chọn nào khác.",
-        "ctx": "Phí gây gánh nặng cho người không có lựa chọn"
+        "ctx": "Phí gây gánh nặng cho người không có lựa chọn",
+        "phrases": [
+          {
+            "en": "impose a real cost on",
+            "vi": "gây tốn kém thật sự cho"
+          }
+        ]
       },
       {
         "tool": "Lập trường",
         "mark": "I believe this is a positive development",
         "en": "Nevertheless, because the benefits of reduced traffic and cleaner air reach far more people, and because the cost can be eased by improving public transport, I believe this is a positive development.",
         "vi": "Dù vậy, vì lợi ích của việc bớt kẹt xe và không khí sạch hơn tới được nhiều người hơn hẳn, và vì khoản chi kia có thể được giảm bớt bằng cách cải thiện giao thông công cộng, tôi cho rằng đây là một xu hướng tích cực.",
-        "ctx": "Lợi ích đến nhiều người hơn nên vẫn đáng làm"
+        "ctx": "Lợi ích đến nhiều người hơn nên vẫn đáng làm",
+        "phrases": [
+          {
+            "en": "can be eased by",
+            "vi": "có thể được giảm bớt nhờ"
+          }
+        ]
       }
     ]
   ]

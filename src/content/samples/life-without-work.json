@@ -9,14 +9,26 @@
         "mark": "everyone would choose a life without work",
         "en": "It is sometimes claimed that, given the choice between never working and working most of the time, everyone would choose a life without work.",
         "vi": "Có người cho rằng nếu được chọn giữa không bao giờ phải đi làm và đi làm gần như cả ngày, thì ai cũng sẽ chọn một cuộc sống không có công việc.",
-        "ctx": "Đề: sống không cần làm việc"
+        "ctx": "Đề: sống không cần làm việc",
+        "phrases": [
+          {
+            "en": "given the choice between",
+            "vi": "nếu được chọn giữa"
+          }
+        ]
       },
       {
         "tool": "Lập trường",
         "mark": "I disagree with the statement",
         "en": "While this may be true of some people, I disagree with the statement, as for a great many people work provides something that free time alone cannot replace.",
         "vi": "Dù điều này có thể đúng với một số người, mình không đồng ý với nhận định trên, vì với rất nhiều người, công việc mang lại một thứ mà chỉ có thời gian rảnh thì không thay thế được.",
-        "ctx": "Không đồng ý: việc làm cho nhiều người ý nghĩa"
+        "ctx": "Không đồng ý: việc làm cho nhiều người ý nghĩa",
+        "phrases": [
+          {
+            "en": "cannot replace",
+            "vi": "không thể thay thế"
+          }
+        ]
       }
     ],
     [
@@ -33,7 +45,13 @@
         "en": "Admittedly, a life without work would appeal to people who see their job purely as a way of earning money.",
         "vi": "Phải thừa nhận rằng cuộc sống không làm việc sẽ hấp dẫn những người coi công việc chỉ là cách kiếm tiền.",
         "role": "Ai thấy hấp dẫn",
-        "ctx": "Người coi việc chỉ là cách kiếm tiền"
+        "ctx": "Người coi việc chỉ là cách kiếm tiền",
+        "phrases": [
+          {
+            "en": "purely as a way of earning money",
+            "vi": "chỉ đơn thuần là cách kiếm tiền"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -49,7 +67,13 @@
         "en": "Freed from deadlines, demanding managers and long commutes, they would have more time for hobbies, travel and family.",
         "vi": "Thoát khỏi hạn chót, những người quản lý khó tính và quãng đường đi làm xa, họ sẽ có thêm thời gian cho sở thích, du lịch và gia đình.",
         "role": "Họ được gì",
-        "ctx": "Thoát áp lực, có giờ cho sở thích, gia đình"
+        "ctx": "Thoát áp lực, có giờ cho sở thích, gia đình",
+        "phrases": [
+          {
+            "en": "Freed from",
+            "vi": "Được giải thoát khỏi"
+          }
+        ]
       },
       {
         "tool": "Phản biện",
@@ -65,7 +89,17 @@
         "en": "However, once the novelty wears off, many begin to feel bored and directionless, particularly when their friends are still working.",
         "vi": "Tuy nhiên, khi cảm giác mới lạ qua đi, nhiều người bắt đầu thấy chán và mất phương hướng, nhất là khi bạn bè họ vẫn đi làm.",
         "role": "Nhưng sau đó",
-        "ctx": "Vài tháng là chán, mất phương hướng"
+        "ctx": "Vài tháng là chán, mất phương hướng",
+        "phrases": [
+          {
+            "en": "the novelty wears off",
+            "vi": "cảm giác mới lạ qua đi"
+          },
+          {
+            "en": "bored and directionless",
+            "vi": "chán và mất phương hướng"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -81,7 +115,13 @@
         "en": "This is evident among retirees, a considerable number of whom return to some form of work within a few years.",
         "vi": "Điều này thấy rõ ở người về hưu, một số đáng kể trong họ quay lại làm việc dưới hình thức nào đó chỉ sau vài năm.",
         "role": "Bằng chứng",
-        "ctx": "Nhiều người về hưu lại đi làm sau vài năm"
+        "ctx": "Nhiều người về hưu lại đi làm sau vài năm",
+        "phrases": [
+          {
+            "en": "This is evident among",
+            "vi": "Điều này thấy rõ ở"
+          }
+        ]
       }
     ],
     [
@@ -99,7 +139,17 @@
         "en": "More importantly, for doctors, teachers and those who have turned a passion into a career, work is a source of meaning rather than an obligation.",
         "vi": "Quan trọng hơn, với bác sĩ, giáo viên và những người biến đam mê thành nghề, công việc là nguồn ý nghĩa chứ không phải nghĩa vụ.",
         "role": "Ai không muốn",
-        "ctx": "Bác sĩ, giáo viên, người làm nghề mình đam mê"
+        "ctx": "Bác sĩ, giáo viên, người làm nghề mình đam mê",
+        "phrases": [
+          {
+            "en": "turned a passion into a career",
+            "vi": "biến đam mê thành sự nghiệp"
+          },
+          {
+            "en": "a source of meaning",
+            "vi": "nguồn ý nghĩa"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -115,7 +165,13 @@
         "en": "Because their work defines who they are, giving it up would cost them a central part of their identity.",
         "vi": "Vì công việc định nghĩa con người họ, bỏ việc đồng nghĩa với mất đi một phần cốt lõi trong bản sắc của mình.",
         "role": "Họ mất gì",
-        "ctx": "Bỏ việc là mất một phần con người mình"
+        "ctx": "Bỏ việc là mất một phần con người mình",
+        "phrases": [
+          {
+            "en": "defines who they are",
+            "vi": "định nghĩa con người họ"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -131,7 +187,13 @@
         "en": "Work also gives structure and company to people who rely on their daily routine and colleagues for a sense of belonging.",
         "vi": "Công việc còn cho nếp sinh hoạt và bạn đồng hành tới những người dựa vào thói quen hằng ngày và đồng nghiệp để thấy mình thuộc về đâu đó.",
         "role": "Thêm một nhóm",
-        "ctx": "Người dựa vào nếp sinh hoạt và đồng nghiệp"
+        "ctx": "Người dựa vào nếp sinh hoạt và đồng nghiệp",
+        "phrases": [
+          {
+            "en": "a sense of belonging",
+            "vi": "cảm giác được thuộc về"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -147,7 +209,13 @@
         "en": "For them, a life without work would bring not freedom but isolation.",
         "vi": "Với họ, cuộc sống không làm việc không mang lại tự do mà là sự cô độc.",
         "role": "Họ mất gì",
-        "ctx": "Không làm việc thì cô độc chứ không tự do"
+        "ctx": "Không làm việc thì cô độc chứ không tự do",
+        "phrases": [
+          {
+            "en": "not freedom but isolation",
+            "vi": "không phải tự do mà là cô lập"
+          }
+        ]
       },
       {
         "tool": "Nối về",
@@ -163,7 +231,13 @@
         "en": "It is telling that many such people would keep working even under demanding conditions.",
         "vi": "Điều đáng chú ý là nhiều người như vậy vẫn sẽ tiếp tục làm việc kể cả trong điều kiện vất vả.",
         "role": "Bằng chứng",
-        "ctx": "Họ vẫn chọn làm việc dù vất vả"
+        "ctx": "Họ vẫn chọn làm việc dù vất vả",
+        "phrases": [
+          {
+            "en": "It is telling that",
+            "vi": "Điều đáng nói là"
+          }
+        ]
       }
     ],
     [
@@ -172,14 +246,26 @@
         "mark": "it is not true that everyone would",
         "en": "In conclusion, although some people would happily give up work, especially in the short term, it is not true that everyone would.",
         "vi": "Tóm lại, dù có những người sẵn lòng bỏ việc, nhất là trong thời gian ngắn, thì không phải ai cũng sẽ làm vậy.",
-        "ctx": "Số ít bỏ việc, đa số muốn làm"
+        "ctx": "Số ít bỏ việc, đa số muốn làm",
+        "phrases": [
+          {
+            "en": "in the short term",
+            "vi": "trong ngắn hạn"
+          }
+        ]
       },
       {
         "tool": "Lập trường",
         "mark": "a large proportion would choose to keep working",
         "en": "Because work gives many people purpose, identity and companionship, I believe a large proportion would choose to keep working, even if it meant working most of the time.",
         "vi": "Vì công việc cho nhiều người mục đích sống, bản sắc và sự gắn bó với người khác, mình tin rằng một phần lớn sẽ chọn tiếp tục đi làm, kể cả khi điều đó nghĩa là làm việc gần như cả ngày.",
-        "ctx": "Việc cho mục đích, bản sắc, bạn đồng hành"
+        "ctx": "Việc cho mục đích, bản sắc, bạn đồng hành",
+        "phrases": [
+          {
+            "en": "purpose, identity and companionship",
+            "vi": "mục đích, bản sắc và sự gắn bó"
+          }
+        ]
       }
     ]
   ]

@@ -7,6 +7,7 @@ import { backLinkStyle, ClIcon, ClLabel, PromptText, toolbarBtn } from '../chain
 import { primaryBtn } from '../coach/ui';
 import { GW_MARK_STYLE, GW_SAMPLES, GW_VOCAB_STYLE, moveChip, stepChip, type GuidedSample, type Segment } from './data';
 import { hint, hintLetters, mask, norm, partial, wordStates, words as splitWords } from './matching';
+import { phraseColor, PhrasePicker, phraseRanges } from './PhrasePicker';
 
 const vStyle = (seg: Segment, k: number) => (seg.vocabStyle && seg.vocabStyle[k]) || GW_VOCAB_STYLE;
 
@@ -60,9 +61,23 @@ function barColor(seg: Segment) {
   return seg.step ? stepChip(seg.step).bar : moveChip(seg.tool || '').bar;
 }
 
-/** A finished sentence in the left column. Essays: plain text under its label. Vocab paragraphs: the practised phrases highlighted. */
+/** A sample sentence with its cool phrases in colour, one colour each (as in the vocab practice paragraphs). */
+function WithPhrases({ seg }: { seg: Segment }) {
+  const out: React.ReactNode[] = [];
+  let at = 0;
+  phraseRanges(seg).sort((x, y) => x.a - y.a).forEach((r, i) => {
+    if (r.a < at) return;
+    if (r.a > at) out.push(<Fragment key={'t' + i}>{seg.en.slice(at, r.a)}</Fragment>);
+    out.push(<span key={'p' + i} style={{ background: phraseColor(r.k).hl, borderRadius: 3, padding: '0 2px', boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' }}>{seg.en.slice(r.a, r.b)}</span>);
+    at = r.b;
+  });
+  out.push(<Fragment key="end">{seg.en.slice(at)}</Fragment>);
+  return <>{out}</>;
+}
+
+/** A finished sentence in the left column. Essays: the text under its label, cool phrases in colour. Vocab paragraphs: the practised phrases highlighted. */
 function Revealed({ seg, bare }: { seg: Segment; bare?: boolean }) {
-  if (!seg.vocab) return bare ? <span>{seg.en}</span> : <span style={{ display: 'block' }}><span style={{ display: 'block', marginBottom: 4, lineHeight: 1.4 }}><SegChips seg={seg} small /></span>{seg.en}</span>;
+  if (!seg.vocab) return bare ? <span><WithPhrases seg={seg} /></span> : <span style={{ display: 'block' }}><span style={{ display: 'block', marginBottom: 4, lineHeight: 1.4 }}><SegChips seg={seg} small /></span><WithPhrases seg={seg} /></span>;
   const kinds = seg.marks ? (Object.entries(seg.marks) as ['w' | 't' | 'l', string][]).filter(([, v]) => v) : [];
   const marks = kinds.length ? kinds.map(([, v]) => v) : seg.hl || seg.vocab || (seg.mark ? [seg.mark] : []);
   const hlFor = (m: string) => (seg.vocab ? vStyle(seg, Math.max(0, marks.indexOf(m))).hl : barColor(seg));
@@ -221,7 +236,7 @@ export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel =
             <section style={{ ...card, padding: '22px 24px', display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div><SegChips seg={viewed} /></div>
               <p style={{ margin: 0, fontFamily: CL.sans, fontSize: 19, fontWeight: 600, lineHeight: 1.5, color: CL.ink, textWrap: 'pretty' }}>{viewed.vi}</p>
-              <p style={{ margin: 0, fontFamily: CL.serif, fontSize: 15.5, lineHeight: 1.75, color: CL.ink8 }}><Revealed seg={viewed} bare /></p>
+              {viewed.vocab ? <p style={{ margin: 0, fontFamily: CL.serif, fontSize: 15.5, lineHeight: 1.75, color: CL.ink8 }}><Revealed seg={viewed} bare /></p> : <PhrasePicker seg={viewed} topic={sample.topic} />}
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginTop: 4 }}>
                 <button type="button" className="cl-btn" disabled={look === 0} onClick={() => setLook((l) => Math.max(0, (l ?? 1) - 1))} style={{ ...ghostBtn, opacity: look === 0 ? 0.4 : 1 }}><ClIcon name="left" size={14} />Câu trước</button>
                 <button type="button" className="cl-btn" onClick={() => setLook((l) => (l === null || l + 1 >= cur ? null : l + 1))} style={ghostBtn}>Câu sau</button>

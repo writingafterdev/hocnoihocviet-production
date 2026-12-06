@@ -9,14 +9,26 @@
         "mark": "at the expense of environmental research",
         "en": "It has been suggested that governments should increase funding for medical research at the expense of environmental research.",
         "vi": "Có ý kiến cho rằng chính phủ nên tăng ngân sách cho nghiên cứu y học bằng cách cắt bớt tiền cho nghiên cứu môi trường.",
-        "ctx": "Tăng quỹ nghiên cứu y học, giảm nghiên cứu môi trường"
+        "ctx": "Tăng quỹ nghiên cứu y học, giảm nghiên cứu môi trường",
+        "phrases": [
+          {
+            "en": "at the expense of",
+            "vi": "đánh đổi bằng, lấy phần của"
+          }
+        ]
       },
       {
         "tool": "Lập trường",
         "mark": "depends largely on how wealthy a country is",
         "en": "In my view, whether this is justified depends largely on how wealthy a country is: poorer nations should prioritise medical research, while richer ones should continue to fund both.",
         "vi": "Theo mình, điều này có hợp lý hay không phụ thuộc phần lớn vào mức giàu nghèo của mỗi nước: nước nghèo nên ưu tiên nghiên cứu y học, còn nước giàu thì nên tiếp tục đầu tư cho cả hai.",
-        "ctx": "Tuỳ nước giàu hay nghèo"
+        "ctx": "Tuỳ nước giàu hay nghèo",
+        "phrases": [
+          {
+            "en": "prioritise medical research",
+            "vi": "ưu tiên nghiên cứu y học"
+          }
+        ]
       }
     ],
     [
@@ -34,7 +46,13 @@
         "en": "For countries with limited budgets, putting medical research first is reasonable, since diseases such as malaria and tuberculosis still kill large numbers of people every year.",
         "vi": "Với những nước ngân sách hạn hẹp, ưu tiên nghiên cứu y học là hợp lý, vì những bệnh như sốt rét và lao vẫn giết rất nhiều người mỗi năm.",
         "role": "Khi nào nên ưu tiên y học",
-        "ctx": "Nước nghèo: sốt rét, lao vẫn giết nhiều người"
+        "ctx": "Nước nghèo: sốt rét, lao vẫn giết nhiều người",
+        "phrases": [
+          {
+            "en": "limited budgets",
+            "vi": "ngân sách hạn hẹp"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -49,7 +67,13 @@
         "en": "Research into treatments for these illnesses can save patients' lives within a few years.",
         "vi": "Nghiên cứu cách chữa những bệnh này có thể cứu sống người bệnh chỉ trong vài năm.",
         "role": "Ai được lợi",
-        "ctx": "Người bệnh có thuốc chữa trong vài năm"
+        "ctx": "Người bệnh có thuốc chữa trong vài năm",
+        "phrases": [
+          {
+            "en": "save patients' lives",
+            "vi": "cứu sống bệnh nhân"
+          }
+        ]
       },
       {
         "tool": "Phản biện",
@@ -65,7 +89,13 @@
         "en": "Environmental research also protects lives, but its benefits may take decades to appear.",
         "vi": "Nghiên cứu môi trường cũng bảo vệ tính mạng, nhưng lợi ích của nó có thể mất hàng chục năm mới thấy.",
         "role": "Còn môi trường thì sao",
-        "ctx": "Cũng cứu người nhưng hàng chục năm mới thấy"
+        "ctx": "Cũng cứu người nhưng hàng chục năm mới thấy",
+        "phrases": [
+          {
+            "en": "take decades to appear",
+            "vi": "mất hàng chục năm mới thấy"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -81,7 +111,13 @@
         "en": "Poorer countries lose little by spending less here, because wealthier nations carry out most environmental research and share their findings.",
         "vi": "Các nước nghèo mất ít khi chi ít hơn cho lĩnh vực này, vì phần lớn nghiên cứu môi trường do các nước giàu thực hiện và chia sẻ kết quả.",
         "role": "Vì sao không mất nhiều",
-        "ctx": "Nước giàu đã nghiên cứu và chia sẻ"
+        "ctx": "Nước giàu đã nghiên cứu và chia sẻ",
+        "phrases": [
+          {
+            "en": "share their findings",
+            "vi": "chia sẻ kết quả nghiên cứu"
+          }
+        ]
       },
       {
         "tool": "Nối về",
@@ -97,7 +133,13 @@
         "en": "Their medical funding works best when it targets local diseases that richer countries have little reason to study.",
         "vi": "Kinh phí y học của họ hiệu quả nhất khi nhắm vào các bệnh ở địa phương mà nước giàu ít có lý do để nghiên cứu.",
         "role": "Cách làm tốt nhất",
-        "ctx": "Nước nghèo dồn tiền cho bệnh ở địa phương"
+        "ctx": "Nước nghèo dồn tiền cho bệnh ở địa phương",
+        "phrases": [
+          {
+            "en": "have little reason to study",
+            "vi": "chẳng có mấy lý do để nghiên cứu"
+          }
+        ]
       }
     ],
     [
@@ -115,7 +157,13 @@
         "en": "Wealthy countries, however, already fund medical research well, so extra money would bring only modest gains.",
         "vi": "Tuy nhiên, các nước giàu đã chi nhiều cho nghiên cứu y học, nên thêm tiền chỉ đem lại lợi ích khiêm tốn.",
         "role": "Khi nào không nên",
-        "ctx": "Nước giàu đã đủ tiền cho y học"
+        "ctx": "Nước giàu đã đủ tiền cho y học",
+        "phrases": [
+          {
+            "en": "modest gains",
+            "vi": "lợi ích khiêm tốn"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -131,7 +179,13 @@
         "en": "Cutting environmental research, by contrast, would be costly, since a destroyed forest or a polluted coastline may take generations to recover.",
         "vi": "Ngược lại, cắt nghiên cứu môi trường sẽ rất đắt giá, vì một khu rừng bị phá hay bờ biển bị ô nhiễm có thể mất nhiều thế hệ mới hồi phục.",
         "role": "Cắt môi trường thì sao",
-        "ctx": "Rừng, bờ biển bị phá nhiều thế hệ mới hồi phục"
+        "ctx": "Rừng, bờ biển bị phá nhiều thế hệ mới hồi phục",
+        "phrases": [
+          {
+            "en": "take generations to recover",
+            "vi": "mất nhiều thế hệ mới phục hồi"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -147,7 +201,13 @@
         "en": "Because the rest of the world relies on these nations' research, poorer countries that cannot afford this work would lose too.",
         "vi": "Vì cả thế giới dựa vào nghiên cứu của các nước này, những nước nghèo không đủ tiền tự làm cũng sẽ chịu thiệt.",
         "role": "Ai thiệt thêm",
-        "ctx": "Nước nghèo mất nguồn nghiên cứu họ dựa vào"
+        "ctx": "Nước nghèo mất nguồn nghiên cứu họ dựa vào",
+        "phrases": [
+          {
+            "en": "relies on",
+            "vi": "dựa vào"
+          }
+        ]
       },
       {
         "tool": "Nối về",
@@ -163,7 +223,13 @@
         "en": "For richer governments, the sensible approach is to fund both fields and share their environmental findings globally.",
         "vi": "Với chính phủ nước giàu, cách hợp lý là chi cho cả hai lĩnh vực và chia sẻ kết quả nghiên cứu môi trường cho toàn cầu.",
         "role": "Cách làm tốt nhất",
-        "ctx": "Nước giàu chi cho cả hai, chia sẻ kết quả"
+        "ctx": "Nước giàu chi cho cả hai, chia sẻ kết quả",
+        "phrases": [
+          {
+            "en": "the sensible approach",
+            "vi": "cách làm hợp lý"
+          }
+        ]
       }
     ],
     [
@@ -172,14 +238,26 @@
         "mark": "poorer countries are right to prioritise medical research",
         "en": "In conclusion, I believe poorer countries are right to prioritise medical research, as it addresses urgent threats to life.",
         "vi": "Tóm lại, mình cho rằng các nước nghèo ưu tiên nghiên cứu y học là đúng, vì nó giải quyết những mối đe doạ cấp bách tới tính mạng con người.",
-        "ctx": "Nước nghèo đúng khi ưu tiên y học"
+        "ctx": "Nước nghèo đúng khi ưu tiên y học",
+        "phrases": [
+          {
+            "en": "urgent threats to life",
+            "vi": "mối đe doạ cấp bách tới tính mạng"
+          }
+        ]
       },
       {
         "tool": "Lập trường",
         "mark": "should not reduce their spending on environmental research",
         "en": "Wealthier countries, however, should not reduce their spending on environmental research, since they can afford both and the long-term consequences of neglecting the environment would be severe.",
         "vi": "Tuy nhiên, các nước giàu không nên cắt giảm chi tiêu cho nghiên cứu môi trường, vì họ đủ khả năng chi cho cả hai, và hậu quả lâu dài của việc bỏ bê môi trường sẽ rất nghiêm trọng.",
-        "ctx": "Nước giàu không nên giảm nghiên cứu môi trường"
+        "ctx": "Nước giàu không nên giảm nghiên cứu môi trường",
+        "phrases": [
+          {
+            "en": "the long-term consequences of neglecting",
+            "vi": "hậu quả lâu dài của việc bỏ bê"
+          }
+        ]
       }
     ]
   ]

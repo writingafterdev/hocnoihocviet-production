@@ -9,5 +9,5 @@ export async function loadSample(promptId: string): Promise<(GuidedSample & { so
   const p = findPrompt(promptId);
   if (!p || !SAMPLE_IDS.has(promptId)) return null;
   const file = (await import(`./${promptId}.json`)).default as SampleFile;
-  return { id: promptId, prompt: p.text, paragraphs: file.paragraphs, source: file.source };
+  return { id: promptId, prompt: p.text, topic: p.topic, paragraphs: file.paragraphs, source: file.source };
 }

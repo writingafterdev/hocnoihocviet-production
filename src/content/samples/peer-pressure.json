@@ -9,14 +9,30 @@
         "mark": "strongly influenced by the people around them",
         "en": "Teenagers are strongly influenced by the people around them, a phenomenon known as peer pressure.",
         "vi": "Thanh thiếu niên chịu ảnh hưởng mạnh từ những người xung quanh, một hiện tượng được gọi là áp lực từ bạn bè.",
-        "ctx": "Thiếu niên chịu ảnh hưởng bạn bè"
+        "ctx": "Thiếu niên chịu ảnh hưởng bạn bè",
+        "phrases": [
+          {
+            "en": "strongly influenced by",
+            "vi": "chịu ảnh hưởng mạnh từ"
+          },
+          {
+            "en": "peer pressure",
+            "vi": "áp lực đồng trang lứa"
+          }
+        ]
       },
       {
         "tool": "Lập trường",
         "mark": "its disadvantages clearly outweigh its advantages",
         "en": "While this influence can sometimes be positive, I believe its disadvantages clearly outweigh its advantages.",
         "vi": "Dù ảnh hưởng này đôi khi có thể tích cực, tôi cho rằng tác hại của nó rõ ràng lớn hơn lợi ích.",
-        "ctx": "Đôi khi tích cực nhưng hại nhiều hơn lợi"
+        "ctx": "Đôi khi tích cực nhưng hại nhiều hơn lợi",
+        "phrases": [
+          {
+            "en": "clearly outweigh",
+            "vi": "rõ ràng lớn hơn"
+          }
+        ]
       }
     ],
     [
@@ -33,7 +49,13 @@
         "en": "Admittedly, a teenager whose friends study hard or play sport may be motivated to do the same.",
         "vi": "Phải thừa nhận rằng một thiếu niên có bạn bè chăm học hay chơi thể thao có thể được thúc đẩy làm theo.",
         "role": "Cái lợi",
-        "ctx": "Bạn chăm học, chơi thể thao thì mình làm theo"
+        "ctx": "Bạn chăm học, chơi thể thao thì mình làm theo",
+        "phrases": [
+          {
+            "en": "motivated to do the same",
+            "vi": "có động lực làm theo"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -49,7 +71,13 @@
         "en": "Fitting in with such a group can also give the young person a sense of belonging and confidence.",
         "vi": "Hoà nhập vào nhóm như vậy còn cho em cảm giác thuộc về và tự tin hơn.",
         "role": "Thêm một cái lợi",
-        "ctx": "Có cảm giác thuộc về, tự tin hơn"
+        "ctx": "Có cảm giác thuộc về, tự tin hơn",
+        "phrases": [
+          {
+            "en": "Fitting in with",
+            "vi": "Hoà nhập với"
+          }
+        ]
       },
       {
         "tool": "Phản biện",
@@ -65,7 +93,13 @@
         "en": "However, these benefits depend entirely on which group a young person happens to join.",
         "vi": "Tuy nhiên, những lợi ích này hoàn toàn phụ thuộc vào nhóm mà người trẻ tình cờ gia nhập.",
         "role": "Nhưng phụ thuộc vào",
-        "ctx": "Lợi hay không tuỳ nhóm tình cờ gia nhập"
+        "ctx": "Lợi hay không tuỳ nhóm tình cờ gia nhập",
+        "phrases": [
+          {
+            "en": "depend entirely on",
+            "vi": "phụ thuộc hoàn toàn vào"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -81,7 +115,17 @@
         "en": "The same pressure that pushes one teenager to train harder can just as easily push another to skip classes.",
         "vi": "Cùng sức ép khiến một em tập luyện chăm hơn cũng có thể dễ dàng khiến một em khác trốn học.",
         "role": "Mặt trái",
-        "ctx": "Cùng sức ép đó kéo em khác đi sai hướng"
+        "ctx": "Cùng sức ép đó kéo em khác đi sai hướng",
+        "phrases": [
+          {
+            "en": "just as easily",
+            "vi": "cũng dễ dàng y như vậy"
+          },
+          {
+            "en": "skip classes",
+            "vi": "trốn học"
+          }
+        ]
       },
       {
         "tool": "Nối về",
@@ -97,7 +141,13 @@
         "en": "Good habits can be encouraged by parents, teachers and personal ambition as well, so peer pressure is far from the only route to them.",
         "vi": "Thói quen tốt cũng có thể được khích lệ bởi cha mẹ, thầy cô và hoài bão cá nhân, nên áp lực bạn bè không phải là con đường duy nhất.",
         "role": "Không cần áp lực bạn bè",
-        "ctx": "Cha mẹ, thầy cô cũng tạo được thói quen tốt"
+        "ctx": "Cha mẹ, thầy cô cũng tạo được thói quen tốt",
+        "phrases": [
+          {
+            "en": "far from the only route",
+            "vi": "còn lâu mới là con đường duy nhất"
+          }
+        ]
       }
     ],
     [
@@ -115,7 +165,13 @@
         "en": "The disadvantages are more serious, because a group may engage in smoking, drinking or reckless driving.",
         "vi": "Bất lợi thì nghiêm trọng hơn, vì một nhóm có thể hút thuốc, uống rượu hay lái xe liều lĩnh.",
         "role": "Cái hại",
-        "ctx": "Nhóm hút thuốc, uống rượu, lái xe liều"
+        "ctx": "Nhóm hút thuốc, uống rượu, lái xe liều",
+        "phrases": [
+          {
+            "en": "reckless driving",
+            "vi": "lái xe ẩu"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -131,7 +187,13 @@
         "en": "Afraid of being excluded, a teenager in that group may join in.",
         "vi": "Vì sợ bị gạt ra ngoài, một thiếu niên trong nhóm đó có thể làm theo.",
         "role": "Vì sao làm theo",
-        "ctx": "Sợ bị gạt ra khỏi nhóm"
+        "ctx": "Sợ bị gạt ra khỏi nhóm",
+        "phrases": [
+          {
+            "en": "Afraid of being excluded",
+            "vi": "Sợ bị cho ra rìa"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -147,7 +209,13 @@
         "en": "That teenager may then face consequences that last a lifetime, from addiction to serious injury or a criminal record.",
         "vi": "Khi đó em có thể chịu hậu quả kéo dài cả đời, từ nghiện ngập đến chấn thương nặng hay tiền án.",
         "role": "Họ mất gì",
-        "ctx": "Hậu quả cả đời: nghiện, chấn thương, tiền án"
+        "ctx": "Hậu quả cả đời: nghiện, chấn thương, tiền án",
+        "phrases": [
+          {
+            "en": "last a lifetime",
+            "vi": "kéo dài cả đời"
+          }
+        ]
       },
       {
         "tool": "Phản biện",
@@ -163,7 +231,13 @@
         "en": "More fundamentally, even a harmless group teaches teenagers to follow others and suppress their own opinions.",
         "vi": "Sâu xa hơn, ngay cả một nhóm vô hại cũng dạy thiếu niên chạy theo người khác và giấu đi ý kiến của mình.",
         "role": "Ngay cả khi vô hại",
-        "ctx": "Vẫn quen chạy theo người khác, giấu ý mình"
+        "ctx": "Vẫn quen chạy theo người khác, giấu ý mình",
+        "phrases": [
+          {
+            "en": "suppress their own opinions",
+            "vi": "kìm nén ý kiến của bản thân"
+          }
+        ]
       },
       {
         "tool": "Nối về",
@@ -179,7 +253,13 @@
         "en": "This happens at the very age when they should be learning to make independent decisions.",
         "vi": "Điều này xảy ra đúng ở độ tuổi các em cần học cách tự đưa ra quyết định.",
         "role": "Vì sao nghiêm trọng",
-        "ctx": "Đúng lúc cần học tự quyết định"
+        "ctx": "Đúng lúc cần học tự quyết định",
+        "phrases": [
+          {
+            "en": "make independent decisions",
+            "vi": "tự đưa ra quyết định"
+          }
+        ]
       }
     ],
     [
@@ -188,14 +268,26 @@
         "mark": "can be gained in other ways",
         "en": "In conclusion, although peer pressure can occasionally encourage positive habits, these benefits are limited and can be gained in other ways.",
         "vi": "Tóm lại, dù áp lực từ bạn bè đôi khi có thể khuyến khích thói quen tốt, những lợi ích này có hạn và có thể có được bằng cách khác.",
-        "ctx": "Lợi ích thỉnh thoảng, ít hơn tác hại"
+        "ctx": "Lợi ích thỉnh thoảng, ít hơn tác hại",
+        "phrases": [
+          {
+            "en": "can be gained in other ways",
+            "vi": "có thể đạt được bằng cách khác"
+          }
+        ]
       },
       {
         "tool": "Lập trường",
         "mark": "more harmful than beneficial overall",
         "en": "Its potential to lead young people into dangerous behaviour, and its tendency to undermine their independence regardless of the group, make it more harmful than beneficial overall.",
         "vi": "Việc nó có thể kéo người trẻ vào những hành vi nguy hiểm, và việc nó làm yếu đi sự độc lập của các em dù nhóm bạn là ai, khiến nó nhìn chung có hại nhiều hơn có lợi.",
-        "ctx": "Dẫn tới hành vi nguy hiểm và mất cá tính"
+        "ctx": "Dẫn tới hành vi nguy hiểm và mất cá tính",
+        "phrases": [
+          {
+            "en": "undermine their independence",
+            "vi": "làm suy yếu sự tự lập của họ"
+          }
+        ]
       }
     ]
   ]

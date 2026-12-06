@@ -9,14 +9,30 @@
         "mark": "required to do unpaid work in their community",
         "en": "Some people argue that all high school students should be required to do unpaid work in their community.",
         "vi": "Có người cho rằng mọi học sinh cấp ba đều nên bị bắt buộc làm công việc không lương cho cộng đồng.",
-        "ctx": "Học sinh cấp ba làm việc cộng đồng không lương"
+        "ctx": "Học sinh cấp ba làm việc cộng đồng không lương",
+        "phrases": [
+          {
+            "en": "unpaid work",
+            "vi": "công việc không lương"
+          }
+        ]
       },
       {
         "tool": "Lập trường",
         "mark": "but only if programmes are flexible enough",
         "en": "I agree that community service should be a compulsory part of the curriculum, but only if programmes are flexible enough to take account of students who already carry significant responsibilities at home.",
         "vi": "Mình đồng ý rằng công tác cộng đồng nên là một phần bắt buộc trong chương trình học, nhưng chỉ khi chương trình đủ linh hoạt để tính tới những học sinh vốn đã phải gánh nhiều trách nhiệm ở nhà.",
-        "ctx": "Đồng ý bắt buộc, nhưng linh hoạt"
+        "ctx": "Đồng ý bắt buộc, nhưng linh hoạt",
+        "phrases": [
+          {
+            "en": "take account of",
+            "vi": "tính đến"
+          },
+          {
+            "en": "carry significant responsibilities",
+            "vi": "gánh trách nhiệm lớn"
+          }
+        ]
       }
     ],
     [
@@ -33,7 +49,17 @@
         "en": "The main argument for compulsory community service is that most teenagers lead lives centred on exams and rarely meet people outside their own circle.",
         "vi": "Lý do chính để bắt buộc lao động công ích là hầu hết thiếu niên sống xoay quanh thi cử và hiếm khi gặp người ngoài nhóm của mình.",
         "role": "Vì sao cần",
-        "ctx": "Thiếu niên chỉ xoay quanh thi cử, ít gặp người khác"
+        "ctx": "Thiếu niên chỉ xoay quanh thi cử, ít gặp người khác",
+        "phrases": [
+          {
+            "en": "centred on exams",
+            "vi": "xoay quanh thi cử"
+          },
+          {
+            "en": "outside their own circle",
+            "vi": "ngoài vòng quen biết của mình"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -48,7 +74,13 @@
         "en": "Working at a charity or helping younger children brings these students into contact with people whose circumstances differ from their own.",
         "vi": "Làm việc ở tổ chức từ thiện hay giúp các em nhỏ đưa những học sinh này tiếp xúc với những người có hoàn cảnh khác mình.",
         "role": "Khi đi làm công ích",
-        "ctx": "Gặp người có hoàn cảnh khác mình"
+        "ctx": "Gặp người có hoàn cảnh khác mình",
+        "phrases": [
+          {
+            "en": "brings these students into contact with",
+            "vi": "cho các bạn này tiếp xúc với"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -64,7 +96,13 @@
         "en": "Through this contact, they develop a sense of responsibility towards others and learn to work with people unlike themselves.",
         "vi": "Qua sự tiếp xúc đó, các em hình thành tinh thần trách nhiệm với người khác và học cách làm việc với những người không giống mình.",
         "role": "Họ được gì",
-        "ctx": "Có trách nhiệm hơn, biết làm việc với người khác"
+        "ctx": "Có trách nhiệm hơn, biết làm việc với người khác",
+        "phrases": [
+          {
+            "en": "a sense of responsibility towards others",
+            "vi": "tinh thần trách nhiệm với người khác"
+          }
+        ]
       },
       {
         "tool": "Phản biện",
@@ -80,7 +118,13 @@
         "en": "Crucially, this depends on the requirement: if participation were voluntary, busy students would probably never take part, and only those already socially active would benefit.",
         "vi": "Quan trọng là điều này phụ thuộc vào việc bắt buộc: nếu tự nguyện, học sinh bận rộn có lẽ sẽ không bao giờ tham gia, và chỉ những em vốn đã năng nổ mới được lợi.",
         "role": "Vì sao phải bắt buộc",
-        "ctx": "Tự nguyện thì học sinh bận rộn không tham gia"
+        "ctx": "Tự nguyện thì học sinh bận rộn không tham gia",
+        "phrases": [
+          {
+            "en": "take part",
+            "vi": "tham gia"
+          }
+        ]
       }
     ],
     [
@@ -98,7 +142,13 @@
         "en": "However, many teenagers already work part-time to support their families or look after younger siblings while their parents are at work.",
         "vi": "Tuy nhiên, nhiều thiếu niên đã đi làm thêm để phụ giúp gia đình hoặc trông em khi bố mẹ đi làm.",
         "role": "Ai không cần",
-        "ctx": "Thiếu niên đã làm thêm, trông em"
+        "ctx": "Thiếu niên đã làm thêm, trông em",
+        "phrases": [
+          {
+            "en": "look after younger siblings",
+            "vi": "trông em nhỏ"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -114,7 +164,13 @@
         "en": "For these students, extra hours of service would come directly out of time they use to earn money or care for relatives.",
         "vi": "Với những học sinh này, giờ lao động công ích thêm sẽ lấy thẳng vào thời gian các em dùng để kiếm tiền hay chăm sóc người thân.",
         "role": "Họ mất gì",
-        "ctx": "Mất giờ kiếm tiền, chăm người thân"
+        "ctx": "Mất giờ kiếm tiền, chăm người thân",
+        "phrases": [
+          {
+            "en": "come directly out of",
+            "vi": "lấy thẳng từ"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -130,7 +186,13 @@
         "en": "This would put further strain on both their families and their studies, even though they hardly need a lesson in responsibility.",
         "vi": "Điều này sẽ gây thêm áp lực cho cả gia đình lẫn việc học của các em, dù các em hầu như không cần bài học nào về trách nhiệm.",
         "role": "Thiệt thêm",
-        "ctx": "Gia đình và việc học đều thêm áp lực"
+        "ctx": "Gia đình và việc học đều thêm áp lực",
+        "phrases": [
+          {
+            "en": "put further strain on",
+            "vi": "tạo thêm áp lực cho"
+          }
+        ]
       },
       {
         "tool": "Nối về",
@@ -146,7 +208,13 @@
         "en": "Schools should therefore count the work these students do at home as service, or reduce the hours required of them.",
         "vi": "Vì vậy, nhà trường nên tính công việc các em làm ở nhà là lao động công ích, hoặc giảm số giờ bắt buộc với các em.",
         "role": "Cách làm tốt hơn",
-        "ctx": "Tính việc nhà là công ích, hoặc giảm giờ"
+        "ctx": "Tính việc nhà là công ích, hoặc giảm giờ",
+        "phrases": [
+          {
+            "en": "reduce the hours required of them",
+            "vi": "giảm số giờ bắt buộc với họ"
+          }
+        ]
       }
     ],
     [
@@ -155,14 +223,26 @@
         "mark": "should be a compulsory part of high school education",
         "en": "In conclusion, I believe community service should be a compulsory part of high school education, as it is often the only way many students will experience it.",
         "vi": "Tóm lại, mình cho rằng công tác cộng đồng nên là một phần bắt buộc ở cấp ba, vì đó thường là cách duy nhất để nhiều học sinh được trải nghiệm nó.",
-        "ctx": "Bắt buộc là đúng với học sinh cấp ba"
+        "ctx": "Bắt buộc là đúng với học sinh cấp ba",
+        "phrases": [
+          {
+            "en": "the only way",
+            "vi": "cách duy nhất"
+          }
+        ]
       },
       {
         "tool": "Lập trường",
         "mark": "programmes should be designed flexibly",
         "en": "Nevertheless, programmes should be designed flexibly so that students who already carry heavy family responsibilities are not unfairly burdened.",
         "vi": "Dù vậy, chương trình nên được thiết kế linh hoạt để những học sinh vốn đã gánh nặng trách nhiệm gia đình không bị đè thêm một cách bất công.",
-        "ctx": "Chương trình linh hoạt cho em đã gánh trách nhiệm"
+        "ctx": "Chương trình linh hoạt cho em đã gánh trách nhiệm",
+        "phrases": [
+          {
+            "en": "unfairly burdened",
+            "vi": "bị đè nặng một cách bất công"
+          }
+        ]
       }
     ]
   ]

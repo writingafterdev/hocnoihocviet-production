@@ -9,14 +9,26 @@
         "mark": "shaped mainly by their age",
         "en": "It is often assumed that the way people shop is shaped mainly by their age.",
         "vi": "Người ta thường cho rằng cách một người mua sắm chủ yếu là do tuổi tác quyết định.",
-        "ctx": "Người ta tin tuổi quyết định cách mua sắm"
+        "ctx": "Người ta tin tuổi quyết định cách mua sắm",
+        "phrases": [
+          {
+            "en": "It is often assumed that",
+            "vi": "Người ta thường cho rằng"
+          }
+        ]
       },
       {
         "tool": "Lập trường",
         "mark": "I disagree with this view",
         "en": "While age does influence certain buying patterns, I disagree with this view, as factors such as income, culture and personal values have a far greater impact on shopping habits.",
         "vi": "Dù tuổi tác đúng là có ảnh hưởng tới một số thói quen mua hàng, tôi không đồng ý với quan điểm này, vì những yếu tố như thu nhập, văn hoá và giá trị cá nhân tác động tới thói quen mua sắm lớn hơn nhiều.",
-        "ctx": "Tuổi có ảnh hưởng, nhưng thu nhập và giá trị quan trọng hơn"
+        "ctx": "Tuổi có ảnh hưởng, nhưng thu nhập và giá trị quan trọng hơn",
+        "phrases": [
+          {
+            "en": "have a far greater impact on",
+            "vi": "có tác động lớn hơn nhiều tới"
+          }
+        ]
       }
     ],
     [
@@ -33,7 +45,17 @@
         "en": "Admittedly, some broad trends follow age: teenagers tend to chase fashion and gadgets, whereas older people prioritise comfort and health products.",
         "vi": "Phải thừa nhận rằng có vài xu hướng chung theo tuổi: thiếu niên hay chạy theo thời trang và đồ công nghệ, còn người lớn tuổi ưu tiên sự thoải mái và sản phẩm cho sức khoẻ.",
         "role": "Phần đúng",
-        "ctx": "Tuổi tạo ra vài xu hướng chung"
+        "ctx": "Tuổi tạo ra vài xu hướng chung",
+        "phrases": [
+          {
+            "en": "broad trends",
+            "vi": "xu hướng chung"
+          },
+          {
+            "en": "chase fashion and gadgets",
+            "vi": "chạy theo thời trang và đồ công nghệ"
+          }
+        ]
       },
       {
         "tool": "Phản biện",
@@ -49,7 +71,13 @@
         "en": "However, these patterns are weakening: online shopping, once associated with the young, is now common among buyers of all ages.",
         "vi": "Tuy nhiên, những khuôn mẫu này đang yếu đi: mua hàng online, từng gắn với người trẻ, nay phổ biến với người mua ở mọi lứa tuổi.",
         "role": "Nhưng đang thay đổi",
-        "ctx": "Mua online giờ phổ biến ở mọi tuổi"
+        "ctx": "Mua online giờ phổ biến ở mọi tuổi",
+        "phrases": [
+          {
+            "en": "these patterns are weakening",
+            "vi": "những khuôn mẫu này đang mờ dần"
+          }
+        ]
       },
       {
         "tool": "Nối về",
@@ -65,7 +93,13 @@
         "en": "Age, in other words, describes shoppers only in generalisations, not rules.",
         "vi": "Nói cách khác, tuổi chỉ mô tả người mua sắm bằng những khái quát, không phải quy luật.",
         "role": "Kết lại",
-        "ctx": "Tuổi chỉ là khái quát, không phải quy luật"
+        "ctx": "Tuổi chỉ là khái quát, không phải quy luật",
+        "phrases": [
+          {
+            "en": "in generalisations, not rules",
+            "vi": "theo kiểu khái quát chứ không phải quy luật"
+          }
+        ]
       }
     ],
     [
@@ -83,7 +117,13 @@
         "en": "A much stronger influence is income, since two people of the same age can shop in completely different ways depending on what they earn.",
         "vi": "Yếu tố mạnh hơn nhiều là thu nhập, vì hai người cùng tuổi có thể mua sắm hoàn toàn khác nhau tuỳ vào mức kiếm được.",
         "role": "Yếu tố mạnh hơn",
-        "ctx": "Cùng tuổi mà thu nhập khác thì mua khác hẳn"
+        "ctx": "Cùng tuổi mà thu nhập khác thì mua khác hẳn",
+        "phrases": [
+          {
+            "en": "A much stronger influence",
+            "vi": "Một yếu tố ảnh hưởng mạnh hơn nhiều"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -99,7 +139,13 @@
         "en": "A young professional with a high salary may buy designer clothes, while a student of the same age hunts for discounts and buys only essentials.",
         "vi": "Một người trẻ lương cao có thể mua quần áo hàng hiệu, trong khi một sinh viên cùng tuổi săn đồ giảm giá và chỉ mua thứ cần thiết.",
         "role": "Ví dụ",
-        "ctx": "Người trẻ lương cao mua đồ hiệu, sinh viên săn giảm giá"
+        "ctx": "Người trẻ lương cao mua đồ hiệu, sinh viên săn giảm giá",
+        "phrases": [
+          {
+            "en": "hunts for discounts",
+            "vi": "săn hàng giảm giá"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -115,7 +161,17 @@
         "en": "The same gap appears among retirees: wealthy ones spend freely on travel, whereas those on small pensions limit themselves to necessities.",
         "vi": "Khoảng cách tương tự thấy ở người về hưu: người giàu chi thoải mái cho du lịch, còn người lương hưu thấp chỉ mua đồ thiết yếu.",
         "role": "Thêm một ví dụ",
-        "ctx": "Người về hưu giàu đi du lịch, lương hưu thấp mua đồ thiết yếu"
+        "ctx": "Người về hưu giàu đi du lịch, lương hưu thấp mua đồ thiết yếu",
+        "phrases": [
+          {
+            "en": "spend freely on",
+            "vi": "chi tiêu thoải mái cho"
+          },
+          {
+            "en": "limit themselves to necessities",
+            "vi": "chỉ mua những thứ thiết yếu"
+          }
+        ]
       }
     ],
     [
@@ -133,7 +189,13 @@
         "en": "Culture and values also matter more than age: middle-aged people in societies that value thrift tend to research products carefully before buying.",
         "vi": "Văn hoá và giá trị sống cũng quan trọng hơn tuổi: người trung niên ở những xã hội đề cao tiết kiệm thường tìm hiểu kỹ sản phẩm trước khi mua.",
         "role": "Yếu tố thứ hai",
-        "ctx": "Văn hoá đề cao tiết kiệm thì tìm hiểu kỹ trước khi mua"
+        "ctx": "Văn hoá đề cao tiết kiệm thì tìm hiểu kỹ trước khi mua",
+        "phrases": [
+          {
+            "en": "value thrift",
+            "vi": "coi trọng sự tiết kiệm"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -149,7 +211,17 @@
         "en": "Their peers in more consumer-driven cultures, by contrast, are more prone to impulse purchases.",
         "vi": "Ngược lại, những người cùng tuổi ở nền văn hoá tiêu dùng hơn dễ mua sắm theo cảm hứng hơn.",
         "role": "So sánh",
-        "ctx": "Cùng tuổi ở văn hoá tiêu dùng thì mua theo cảm hứng"
+        "ctx": "Cùng tuổi ở văn hoá tiêu dùng thì mua theo cảm hứng",
+        "phrases": [
+          {
+            "en": "consumer-driven cultures",
+            "vi": "văn hoá tiêu dùng"
+          },
+          {
+            "en": "impulse purchases",
+            "vi": "mua sắm bốc đồng"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -165,7 +237,13 @@
         "en": "Similarly, an environmentally conscious person, whether twenty or sixty, is likely to choose durable or second-hand products.",
         "vi": "Tương tự, một người quan tâm tới môi trường, dù hai mươi hay sáu mươi tuổi, đều có xu hướng chọn đồ bền hoặc đồ cũ.",
         "role": "Thêm một ví dụ",
-        "ctx": "Người quan tâm môi trường chọn đồ bền, đồ cũ dù bao nhiêu tuổi"
+        "ctx": "Người quan tâm môi trường chọn đồ bền, đồ cũ dù bao nhiêu tuổi",
+        "phrases": [
+          {
+            "en": "environmentally conscious",
+            "vi": "có ý thức bảo vệ môi trường"
+          }
+        ]
       }
     ],
     [
@@ -174,14 +252,26 @@
         "mark": "far less decisive than income, culture and personal values",
         "en": "In conclusion, although age may shape a few general shopping trends, it is far less decisive than income, culture and personal values.",
         "vi": "Tóm lại, dù tuổi tác có thể tạo ra vài xu hướng mua sắm chung, nó kém quyết định hơn nhiều so với thu nhập, văn hoá và giá trị cá nhân.",
-        "ctx": "Tuổi chỉ định hình vài xu hướng chung"
+        "ctx": "Tuổi chỉ định hình vài xu hướng chung",
+        "phrases": [
+          {
+            "en": "far less decisive than",
+            "vi": "kém quyết định hơn nhiều so với"
+          }
+        ]
       },
       {
         "tool": "Lập trường",
         "mark": "Even within the same age group",
         "en": "Even within the same age group, these factors lead people to shop in very different ways.",
         "vi": "Ngay trong cùng một nhóm tuổi, những yếu tố này vẫn khiến người ta mua sắm theo những cách rất khác nhau.",
-        "ctx": "Cùng nhóm tuổi vẫn mua sắm rất khác nhau"
+        "ctx": "Cùng nhóm tuổi vẫn mua sắm rất khác nhau",
+        "phrases": [
+          {
+            "en": "Even within the same age group",
+            "vi": "Ngay cả trong cùng một độ tuổi"
+          }
+        ]
       }
     ]
   ]

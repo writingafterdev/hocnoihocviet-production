@@ -9,14 +9,26 @@
         "mark": "whether they should keep working",
         "en": "Many people now remain healthy well beyond the traditional retirement age, which raises the question of whether they should keep working.",
         "vi": "Ngày nay nhiều người vẫn khoẻ mạnh từ lâu sau tuổi nghỉ hưu thông thường, nên đặt ra câu hỏi là họ có nên tiếp tục đi làm hay không.",
-        "ctx": "Nhiều người còn khoẻ sau tuổi hưu"
+        "ctx": "Nhiều người còn khoẻ sau tuổi hưu",
+        "phrases": [
+          {
+            "en": "well beyond the traditional retirement age",
+            "vi": "vượt xa tuổi nghỉ hưu thông thường"
+          }
+        ]
       },
       {
         "tool": "Lập trường",
         "mark": "for those who are able to do so",
         "en": "I agree that continuing to work in later life is a good idea for those who are able to do so.",
         "vi": "Tôi đồng ý rằng tiếp tục đi làm khi về già là một ý hay với những ai còn làm được.",
-        "ctx": "Đồng ý làm việc khi về già nếu còn có thể"
+        "ctx": "Đồng ý làm việc khi về già nếu còn có thể",
+        "phrases": [
+          {
+            "en": "in later life",
+            "vi": "lúc về già"
+          }
+        ]
       }
     ],
     [
@@ -34,7 +46,13 @@
         "en": "The greatest benefit is to older people themselves, as work gives them a daily routine, colleagues and a sense of being useful.",
         "vi": "Lợi ích lớn nhất thuộc về chính người lớn tuổi, vì công việc cho họ nếp sinh hoạt hằng ngày, đồng nghiệp và cảm giác mình có ích.",
         "role": "Ai được lợi",
-        "ctx": "Người lớn tuổi có nếp sinh hoạt, cảm giác có ích"
+        "ctx": "Người lớn tuổi có nếp sinh hoạt, cảm giác có ích",
+        "phrases": [
+          {
+            "en": "a sense of being useful",
+            "vi": "cảm giác mình có ích"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -50,7 +68,13 @@
         "en": "This keeps them mentally sharp and emotionally healthy.",
         "vi": "Điều này giúp họ minh mẫn và khoẻ về tinh thần.",
         "role": "Họ được gì",
-        "ctx": "Đầu óc minh mẫn, tinh thần khoẻ"
+        "ctx": "Đầu óc minh mẫn, tinh thần khoẻ",
+        "phrases": [
+          {
+            "en": "mentally sharp",
+            "vi": "đầu óc minh mẫn"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -66,7 +90,13 @@
         "en": "Their income also lets them stay financially independent rather than relying on their children.",
         "vi": "Thu nhập còn giúp họ tự lập tài chính thay vì phải dựa vào con cái.",
         "role": "Thêm một người được lợi",
-        "ctx": "Con cái không phải chu cấp"
+        "ctx": "Con cái không phải chu cấp",
+        "phrases": [
+          {
+            "en": "stay financially independent",
+            "vi": "tự chủ tài chính"
+          }
+        ]
       },
       {
         "tool": "Phản biện",
@@ -82,7 +112,13 @@
         "en": "Full retirement, by contrast, often disappoints, as many retirees feel bored and isolated after the first few months.",
         "vi": "Ngược lại, nghỉ hưu hẳn thường gây thất vọng, vì nhiều người về hưu thấy chán và cô đơn sau vài tháng đầu.",
         "role": "Nếu không thì sao",
-        "ctx": "Nghỉ hưu hẳn thì vài tháng là chán, cô đơn"
+        "ctx": "Nghỉ hưu hẳn thì vài tháng là chán, cô đơn",
+        "phrases": [
+          {
+            "en": "bored and isolated",
+            "vi": "buồn chán và cô lập"
+          }
+        ]
       }
     ],
     [
@@ -100,7 +136,13 @@
         "en": "Society also gains, because people who have spent decades in a profession hold knowledge that is hard to replace.",
         "vi": "Xã hội cũng được lợi, vì những người làm một nghề hàng chục năm có kiến thức khó thay thế.",
         "role": "Xã hội được gì",
-        "ctx": "Người làm lâu năm có kiến thức khó thay"
+        "ctx": "Người làm lâu năm có kiến thức khó thay",
+        "phrases": [
+          {
+            "en": "hard to replace",
+            "vi": "khó thay thế"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -116,7 +158,13 @@
         "en": "By staying on, they can pass it on to younger colleagues.",
         "vi": "Khi ở lại làm việc, họ có thể truyền lại cho đồng nghiệp trẻ.",
         "role": "Ai được lợi",
-        "ctx": "Đồng nghiệp trẻ được truyền kinh nghiệm"
+        "ctx": "Đồng nghiệp trẻ được truyền kinh nghiệm",
+        "phrases": [
+          {
+            "en": "pass it on to",
+            "vi": "truyền lại cho"
+          }
+        ]
       },
       {
         "tool": "Nối về",
@@ -132,7 +180,13 @@
         "en": "In ageing countries, where many industries already lack workers, they help to fill gaps that might otherwise stay empty.",
         "vi": "Ở những nước dân số già, nơi nhiều ngành đã thiếu lao động, họ giúp lấp những chỗ trống lẽ ra bỏ không.",
         "role": "Kết lại",
-        "ctx": "Lấp chỗ trống ở các ngành thiếu người"
+        "ctx": "Lấp chỗ trống ở các ngành thiếu người",
+        "phrases": [
+          {
+            "en": "fill gaps",
+            "vi": "lấp chỗ trống"
+          }
+        ]
       }
     ],
     [
@@ -149,7 +203,17 @@
         "en": "Admittedly, not every job suits an older person, and some may be worn out by physically demanding work.",
         "vi": "Phải thừa nhận rằng không phải công việc nào cũng hợp với người lớn tuổi, và một số người có thể kiệt sức vì việc nặng.",
         "role": "Phía kia nói gì",
-        "ctx": "Người làm việc nặng có thể kiệt sức"
+        "ctx": "Người làm việc nặng có thể kiệt sức",
+        "phrases": [
+          {
+            "en": "worn out by",
+            "vi": "kiệt sức vì"
+          },
+          {
+            "en": "physically demanding work",
+            "vi": "công việc nặng nhọc"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -165,7 +229,13 @@
         "en": "For them, the answer is usually to move into lighter or part-time roles rather than stop working altogether.",
         "vi": "Với họ, giải pháp thường là chuyển sang việc nhẹ hơn hoặc bán thời gian thay vì nghỉ hẳn.",
         "role": "Cách làm tốt hơn",
-        "ctx": "Chuyển sang việc nhẹ, bán thời gian chứ không nghỉ hẳn"
+        "ctx": "Chuyển sang việc nhẹ, bán thời gian chứ không nghỉ hẳn",
+        "phrases": [
+          {
+            "en": "stop working altogether",
+            "vi": "nghỉ làm hẳn"
+          }
+        ]
       },
       {
         "tool": "Phản biện",
@@ -181,7 +251,17 @@
         "en": "The worry that older workers take jobs from the young is also exaggerated, since a new graduate cannot step into a role that requires decades of experience.",
         "vi": "Nỗi lo người lớn tuổi lấy việc của người trẻ cũng bị thổi phồng, vì một sinh viên mới ra trường không thể thay vào vị trí cần hàng chục năm kinh nghiệm.",
         "role": "Nỗi lo bị thổi phồng",
-        "ctx": "Sinh viên mới ra trường không thay được vị trí cần nhiều năm"
+        "ctx": "Sinh viên mới ra trường không thay được vị trí cần nhiều năm",
+        "phrases": [
+          {
+            "en": "is also exaggerated",
+            "vi": "cũng bị thổi phồng"
+          },
+          {
+            "en": "step into a role",
+            "vi": "đảm nhận một vị trí"
+          }
+        ]
       }
     ],
     [
@@ -190,7 +270,13 @@
         "mark": "should be encouraged to do so",
         "en": "In conclusion, I believe that people who are able to keep working in old age should be encouraged to do so, as it benefits both their own wellbeing and the wider society.",
         "vi": "Tóm lại, tôi cho rằng những người còn có thể tiếp tục làm việc khi về già nên được khuyến khích làm vậy, vì điều đó có lợi cho cả sức khoẻ, tinh thần của chính họ lẫn cho xã hội.",
-        "ctx": "Người còn làm được nên được khuyến khích làm"
+        "ctx": "Người còn làm được nên được khuyến khích làm",
+        "phrases": [
+          {
+            "en": "benefits both",
+            "vi": "có lợi cho cả"
+          }
+        ]
       }
     ]
   ]

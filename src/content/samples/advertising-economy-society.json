@@ -9,14 +9,30 @@
         "mark": "whether its influence is mainly positive or negative",
         "en": "Advertising is everywhere in modern life, and opinions differ on whether its influence is mainly positive or negative.",
         "vi": "Quảng cáo có mặt ở khắp nơi trong cuộc sống hiện đại, và người ta không cùng ý kiến về việc ảnh hưởng của nó chủ yếu là tốt hay xấu.",
-        "ctx": "Quảng cáo ở khắp nơi, ý kiến chia đôi"
+        "ctx": "Quảng cáo ở khắp nơi, ý kiến chia đôi",
+        "phrases": [
+          {
+            "en": "opinions differ on whether",
+            "vi": "mỗi người nghĩ một kiểu về việc liệu"
+          }
+        ]
       },
       {
         "tool": "Lập trường",
         "mark": "its economic benefits are more significant",
         "en": "While I accept that it can harm people's wellbeing, I believe its economic benefits are more significant, and that its social harms are best addressed through targeted regulation.",
         "vi": "Dù tôi thừa nhận quảng cáo có thể ảnh hưởng xấu tới đời sống tinh thần của con người, tôi cho rằng lợi ích kinh tế của nó quan trọng hơn, và tác hại xã hội thì nên được xử lý bằng những quy định nhắm đúng chỗ.",
-        "ctx": "Lợi kinh tế lớn hơn hại tinh thần"
+        "ctx": "Lợi kinh tế lớn hơn hại tinh thần",
+        "phrases": [
+          {
+            "en": "best addressed through",
+            "vi": "nên được giải quyết bằng"
+          },
+          {
+            "en": "targeted regulation",
+            "vi": "quy định nhắm đúng đối tượng"
+          }
+        ]
       }
     ],
     [
@@ -33,7 +49,13 @@
         "en": "Supporters of advertising argue that it allows businesses, especially small ones, to reach customers they could never meet in person.",
         "vi": "Những người ủng hộ quảng cáo cho rằng nó giúp các doanh nghiệp, nhất là doanh nghiệp nhỏ, tiếp cận những khách hàng mà họ không bao giờ gặp trực tiếp được.",
         "role": "Ai được lợi",
-        "ctx": "Doanh nghiệp nhỏ tìm được khách ở xa"
+        "ctx": "Doanh nghiệp nhỏ tìm được khách ở xa",
+        "phrases": [
+          {
+            "en": "reach customers",
+            "vi": "tiếp cận khách hàng"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -49,7 +71,13 @@
         "en": "As sales rise, the owner of a growing bakery or clothing shop can afford to hire more staff, creating jobs in the local area.",
         "vi": "Khi doanh số tăng, chủ một tiệm bánh hay cửa hàng quần áo đang phát triển có đủ tiền thuê thêm nhân viên, tạo việc làm cho địa phương.",
         "role": "Lợi lan ra",
-        "ctx": "Bán nhiều hơn nên thuê thêm người"
+        "ctx": "Bán nhiều hơn nên thuê thêm người",
+        "phrases": [
+          {
+            "en": "can afford to hire more staff",
+            "vi": "đủ tiền thuê thêm nhân viên"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -65,7 +93,17 @@
         "en": "Because every advertisement invites comparison, rival companies are pushed to offer better products and lower prices to keep their buyers.",
         "vi": "Vì quảng cáo nào cũng khiến người mua so sánh, các công ty đối thủ buộc phải đưa ra sản phẩm tốt hơn và giá thấp hơn để giữ khách.",
         "role": "Thêm một cái lợi",
-        "ctx": "Đối thủ phải làm tốt hơn, rẻ hơn"
+        "ctx": "Đối thủ phải làm tốt hơn, rẻ hơn",
+        "phrases": [
+          {
+            "en": "invites comparison",
+            "vi": "khiến người ta so sánh"
+          },
+          {
+            "en": "are pushed to",
+            "vi": "bị buộc phải"
+          }
+        ]
       },
       {
         "tool": "Nối về",
@@ -81,7 +119,13 @@
         "en": "In this way, advertising supports both employment and consumers across the economy.",
         "vi": "Bằng cách này, quảng cáo hỗ trợ cả việc làm lẫn người tiêu dùng trong toàn nền kinh tế.",
         "role": "Kết lại",
-        "ctx": "Có thêm việc làm, người mua được lợi"
+        "ctx": "Có thêm việc làm, người mua được lợi",
+        "phrases": [
+          {
+            "en": "across the economy",
+            "vi": "trong toàn nền kinh tế"
+          }
+        ]
       }
     ],
     [
@@ -99,7 +143,13 @@
         "en": "Critics, on the other hand, contend that advertisements constantly show viewers beautiful people and luxurious lifestyles.",
         "vi": "Ngược lại, những người phản đối cho rằng quảng cáo liên tục cho người xem thấy những người đẹp và lối sống xa hoa.",
         "role": "Phía bên kia nói gì",
-        "ctx": "Quảng cáo toàn người đẹp, sống xa hoa"
+        "ctx": "Quảng cáo toàn người đẹp, sống xa hoa",
+        "phrases": [
+          {
+            "en": "luxurious lifestyles",
+            "vi": "lối sống xa hoa"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -115,7 +165,13 @@
         "en": "Comparing themselves with these images, many viewers begin to feel dissatisfied with their own appearance and possessions.",
         "vi": "Khi so mình với những hình ảnh đó, nhiều người xem bắt đầu thấy không hài lòng với ngoại hình và những gì mình có.",
         "role": "Người xem bị sao",
-        "ctx": "So mình với hình ảnh đó nên bất mãn"
+        "ctx": "So mình với hình ảnh đó nên bất mãn",
+        "phrases": [
+          {
+            "en": "feel dissatisfied with",
+            "vi": "thấy không hài lòng với"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -131,7 +187,17 @@
         "en": "Those on ordinary incomes may then spend beyond their means, buying on credit simply to keep up with what they see.",
         "vi": "Những người có thu nhập bình thường khi đó có thể chi tiêu quá khả năng, mua trả góp chỉ để theo kịp những gì họ thấy.",
         "role": "Ai thiệt nhất",
-        "ctx": "Người thu nhập thường mua quá sức để theo kịp"
+        "ctx": "Người thu nhập thường mua quá sức để theo kịp",
+        "phrases": [
+          {
+            "en": "spend beyond their means",
+            "vi": "tiêu quá khả năng tài chính"
+          },
+          {
+            "en": "keep up with",
+            "vi": "theo kịp, chạy theo"
+          }
+        ]
       },
       {
         "tool": "Nối về",
@@ -147,7 +213,13 @@
         "en": "From this perspective, advertising leaves society less content and more indebted.",
         "vi": "Theo quan điểm này, quảng cáo khiến xã hội kém hài lòng hơn và nợ nần nhiều hơn.",
         "role": "Kết lại",
-        "ctx": "Xã hội kém hài lòng, nợ nần hơn"
+        "ctx": "Xã hội kém hài lòng, nợ nần hơn",
+        "phrases": [
+          {
+            "en": "less content and more indebted",
+            "vi": "kém hài lòng hơn và nợ nần nhiều hơn"
+          }
+        ]
       }
     ],
     [
@@ -165,7 +237,13 @@
         "en": "In my view, the social harm comes mainly from one type of advertising: campaigns that link a product to beauty or status.",
         "vi": "Theo tôi, tác hại xã hội chủ yếu đến từ một loại quảng cáo: những chiến dịch gắn sản phẩm với vẻ đẹp hay địa vị.",
         "role": "Gốc của vấn đề",
-        "ctx": "Chỉ quảng cáo gắn sản phẩm với vẻ đẹp, địa vị"
+        "ctx": "Chỉ quảng cáo gắn sản phẩm với vẻ đẹp, địa vị",
+        "phrases": [
+          {
+            "en": "link a product to beauty or status",
+            "vi": "gắn sản phẩm với vẻ đẹp hay địa vị"
+          }
+        ]
       },
       {
         "tool": "Phản biện",
@@ -181,7 +259,13 @@
         "en": "Purely informative advertisements about prices or features, by contrast, rarely make anyone feel inadequate.",
         "vi": "Ngược lại, những quảng cáo chỉ đưa thông tin về giá hay tính năng hiếm khi khiến ai thấy tự ti.",
         "role": "Không phải loại nào cũng hại",
-        "ctx": "Quảng cáo chỉ nói giá, tính năng thì vô hại"
+        "ctx": "Quảng cáo chỉ nói giá, tính năng thì vô hại",
+        "phrases": [
+          {
+            "en": "feel inadequate",
+            "vi": "thấy mình kém cỏi"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -197,7 +281,17 @@
         "en": "The image-based kind hits children and teenagers hardest, since they find it difficult to recognise advertising and are especially sensitive about how they compare with their peers.",
         "vi": "Loại quảng cáo dựa vào hình ảnh tác động mạnh nhất tới trẻ em và thiếu niên, vì các em khó nhận ra quảng cáo và đặc biệt nhạy cảm khi so mình với bạn bè.",
         "role": "Ai thiệt nhất",
-        "ctx": "Trẻ em, thiếu niên dễ bị ảnh hưởng nhất"
+        "ctx": "Trẻ em, thiếu niên dễ bị ảnh hưởng nhất",
+        "phrases": [
+          {
+            "en": "hits children and teenagers hardest",
+            "vi": "ảnh hưởng nặng nhất tới trẻ em và thiếu niên"
+          },
+          {
+            "en": "compare with their peers",
+            "vi": "so với bạn bè đồng trang lứa"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -213,7 +307,13 @@
         "en": "Restricting advertising in general, however, would mostly hurt small firms, which have no other way to attract customers, while famous brands would barely notice.",
         "vi": "Tuy nhiên, hạn chế quảng cáo nói chung chủ yếu làm hại các doanh nghiệp nhỏ, vốn không có cách nào khác để thu hút khách, trong khi các thương hiệu nổi tiếng hầu như không bị ảnh hưởng.",
         "role": "Cấm hết thì sao",
-        "ctx": "Doanh nghiệp nhỏ mất cách tìm khách"
+        "ctx": "Doanh nghiệp nhỏ mất cách tìm khách",
+        "phrases": [
+          {
+            "en": "would barely notice",
+            "vi": "gần như không thấy ảnh hưởng gì"
+          }
+        ]
       },
       {
         "tool": "Nối về",
@@ -229,7 +329,13 @@
         "en": "For this reason, the answer lies in regulating image-based advertising aimed at young people rather than limiting advertising as a whole.",
         "vi": "Vì vậy, giải pháp là quản lý quảng cáo dựa vào hình ảnh nhắm vào giới trẻ, thay vì hạn chế quảng cáo nói chung.",
         "role": "Cách làm tốt hơn",
-        "ctx": "Chỉ quản lý quảng cáo hình ảnh nhắm vào giới trẻ"
+        "ctx": "Chỉ quản lý quảng cáo hình ảnh nhắm vào giới trẻ",
+        "phrases": [
+          {
+            "en": "the answer lies in",
+            "vi": "lời giải nằm ở"
+          }
+        ]
       }
     ],
     [
@@ -238,14 +344,26 @@
         "mark": "real but concentrated",
         "en": "In conclusion, advertising brings important economic benefits, while its negative social effects are real but concentrated in particular types of advertisement and particular groups.",
         "vi": "Tóm lại, quảng cáo mang lại những lợi ích kinh tế quan trọng, còn tác hại xã hội của nó là có thật nhưng chỉ tập trung ở một số loại quảng cáo và một số nhóm người nhất định.",
-        "ctx": "Lợi kinh tế quan trọng, hại hẹp"
+        "ctx": "Lợi kinh tế quan trọng, hại hẹp",
+        "phrases": [
+          {
+            "en": "concentrated in",
+            "vi": "tập trung ở"
+          }
+        ]
       },
       {
         "tool": "Lập trường",
         "mark": "target those areas rather than restrict advertising",
         "en": "Governments should therefore target those areas rather than restrict advertising as a whole.",
         "vi": "Vì thế, các chính phủ nên nhắm vào đúng những chỗ đó thay vì hạn chế quảng cáo nói chung.",
-        "ctx": "Chính phủ nhắm đúng mảng, không cấm chung"
+        "ctx": "Chính phủ nhắm đúng mảng, không cấm chung",
+        "phrases": [
+          {
+            "en": "target those areas",
+            "vi": "nhắm vào đúng những chỗ đó"
+          }
+        ]
       }
     ]
   ]

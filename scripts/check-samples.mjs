@@ -32,6 +32,9 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort()
       if (seg.step && (!seg.who || !seg.change)) bad(`${at}: a sentence with a step needs who and change`);
       if (seg.step && (!seg.role || !seg.ctx)) bad(`${at}: a sentence with a step needs role (what it does) and ctx (its gist), like the intro's labels`);
       Object.values(seg.marks || {}).forEach((m) => { if (!seg.en.includes(m)) bad(`${at}: highlight "${m}" is not in the sentence`); });
+      // Cool phrases, highlighted in colour once the sentence is written and savable to Từ đã lưu.
+      if (!Array.isArray(seg.phrases) || !seg.phrases.length || seg.phrases.length > 3) bad(`${at}: needs 1–3 phrases ({ en, vi })`);
+      (seg.phrases || []).forEach((p) => { if (!p || !p.en || !p.vi) bad(`${at}: a phrase needs en and vi`); else if (!seg.en.includes(p.en)) bad(`${at}: phrase "${p.en}" is not in the sentence`); });
       if (/\s{2,}/.test(seg.en) || seg.en !== seg.en.trim()) bad(`${at}: extra spaces in the sentence`);
       n += seg.en.split(/\s+/).length;
     });

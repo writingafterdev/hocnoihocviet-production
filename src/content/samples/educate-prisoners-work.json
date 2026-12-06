@@ -9,14 +9,30 @@
         "mark": "the most effective way to cut crime",
         "en": "It is sometimes argued that educating prisoners so that they can find employment after release is the most effective way to cut crime.",
         "vi": "Có người cho rằng dạy nghề cho tù nhân để họ tìm được việc làm sau khi ra tù là cách hiệu quả nhất để giảm tội phạm.",
-        "ctx": "Dạy nghề cho phạm nhân để có việc khi ra tù"
+        "ctx": "Dạy nghề cho phạm nhân để có việc khi ra tù",
+        "phrases": [
+          {
+            "en": "after release",
+            "vi": "sau khi ra tù"
+          },
+          {
+            "en": "cut crime",
+            "vi": "giảm tội phạm"
+          }
+        ]
       },
       {
         "tool": "Lập trường",
         "mark": "the best approach for preventing reoffending",
         "en": "I agree that this is the best approach for preventing reoffending, but I do not believe it is the best way to reduce crime as a whole.",
         "vi": "Mình đồng ý rằng đây là cách tốt nhất để ngăn tái phạm, nhưng mình không cho rằng đó là cách tốt nhất để giảm tội phạm nói chung.",
-        "ctx": "Tốt nhất để ngừa tái phạm nhưng không phải để giảm tội phạm chung"
+        "ctx": "Tốt nhất để ngừa tái phạm nhưng không phải để giảm tội phạm chung",
+        "phrases": [
+          {
+            "en": "preventing reoffending",
+            "vi": "ngăn tái phạm"
+          }
+        ]
       }
     ],
     [
@@ -33,7 +49,17 @@
         "en": "Many former prisoners return to crime because their lack of skills and their criminal records make legitimate work hard to find.",
         "vi": "Nhiều người mãn hạn tù quay lại phạm tội vì thiếu kỹ năng và có tiền án khiến họ khó tìm được việc làm chính đáng.",
         "role": "Vì sao tái phạm",
-        "ctx": "Ra tù thiếu kỹ năng, có tiền án, khó xin việc"
+        "ctx": "Ra tù thiếu kỹ năng, có tiền án, khó xin việc",
+        "phrases": [
+          {
+            "en": "return to crime",
+            "vi": "quay lại con đường phạm tội"
+          },
+          {
+            "en": "criminal records",
+            "vi": "tiền án"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -49,7 +75,13 @@
         "en": "A prisoner who trains as a mechanic or an electrician, by contrast, leaves with a way to earn a living and no longer needs to steal to survive.",
         "vi": "Ngược lại, một phạm nhân học nghề thợ máy hay thợ điện ra tù với một cách kiếm sống và không cần trộm cắp để tồn tại nữa.",
         "role": "Học nghề thì sao",
-        "ctx": "Có nghề kiếm sống, không cần trộm cắp"
+        "ctx": "Có nghề kiếm sống, không cần trộm cắp",
+        "phrases": [
+          {
+            "en": "a way to earn a living",
+            "vi": "một cách để kiếm sống"
+          }
+        ]
       },
       {
         "tool": "Phản biện",
@@ -65,7 +97,13 @@
         "en": "Longer sentences only delay the problem, since prisoners released after many years are older, still unskilled and often more connected to criminal networks.",
         "vi": "Án dài hơn chỉ trì hoãn vấn đề, vì người ra tù sau nhiều năm đã lớn tuổi hơn, vẫn không có nghề và thường quen biết giới tội phạm nhiều hơn.",
         "role": "Phạt nặng hơn thì sao",
-        "ctx": "Ra tù già hơn, vẫn không nghề, quen giới tội phạm"
+        "ctx": "Ra tù già hơn, vẫn không nghề, quen giới tội phạm",
+        "phrases": [
+          {
+            "en": "only delay the problem",
+            "vi": "chỉ trì hoãn vấn đề"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -81,7 +119,13 @@
         "en": "Training works best, however, when employers are also encouraged to hire former offenders, since many businesses are reluctant to do so.",
         "vi": "Tuy nhiên, học nghề hiệu quả nhất khi chủ doanh nghiệp cũng được khuyến khích thuê người từng phạm tội, vì nhiều nơi còn e ngại.",
         "role": "Với điều kiện",
-        "ctx": "Chủ doanh nghiệp cần được khuyến khích thuê họ"
+        "ctx": "Chủ doanh nghiệp cần được khuyến khích thuê họ",
+        "phrases": [
+          {
+            "en": "are reluctant to",
+            "vi": "ngần ngại, không muốn"
+          }
+        ]
       },
       {
         "tool": "Nối về",
@@ -97,7 +141,13 @@
         "en": "For this group, education is the most effective way to prevent reoffending.",
         "vi": "Với nhóm này, giáo dục là cách hiệu quả nhất để ngăn tái phạm.",
         "role": "Kết lại",
-        "ctx": "Học nghề là cách tốt nhất chống tái phạm"
+        "ctx": "Học nghề là cách tốt nhất chống tái phạm",
+        "phrases": [
+          {
+            "en": "the most effective way to",
+            "vi": "cách hiệu quả nhất để"
+          }
+        ]
       }
     ],
     [
@@ -115,7 +165,13 @@
         "en": "However, education in prison does nothing to stop a first-time offender, and a considerable share of crime is committed by people with no previous convictions.",
         "vi": "Tuy nhiên, giáo dục trong tù không ngăn được người phạm tội lần đầu, mà một phần đáng kể tội phạm do những người chưa có tiền án gây ra.",
         "role": "Nhưng có giới hạn",
-        "ctx": "Giáo dục trong tù không với tới người phạm tội lần đầu"
+        "ctx": "Giáo dục trong tù không với tới người phạm tội lần đầu",
+        "phrases": [
+          {
+            "en": "a considerable share of",
+            "vi": "một phần đáng kể"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -131,7 +187,13 @@
         "en": "For someone considering a crime, a visible police presence raises the risk of being caught before the offence takes place.",
         "vi": "Với người đang tính phạm tội, cảnh sát hiện diện rõ ràng làm tăng nguy cơ bị bắt trước khi kịp ra tay.",
         "role": "Vì sao cần cảnh sát",
-        "ctx": "Thấy cảnh sát thì sợ bị bắt"
+        "ctx": "Thấy cảnh sát thì sợ bị bắt",
+        "phrases": [
+          {
+            "en": "a visible police presence",
+            "vi": "sự hiện diện rõ ràng của cảnh sát"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -147,7 +209,13 @@
         "en": "If funding were moved from policing to prison education, first-time offenders would face fewer obstacles.",
         "vi": "Nếu chuyển kinh phí từ cảnh sát sang giáo dục trong tù, người phạm tội lần đầu sẽ gặp ít trở ngại hơn.",
         "role": "Bớt tiền cảnh sát thì sao",
-        "ctx": "Người phạm tội lần đầu ít trở ngại hơn"
+        "ctx": "Người phạm tội lần đầu ít trở ngại hơn",
+        "phrases": [
+          {
+            "en": "face fewer obstacles",
+            "vi": "gặp ít cản trở hơn"
+          }
+        ]
       },
       {
         "tool": "Nối về",
@@ -163,7 +231,13 @@
         "en": "As a result, the overall crime rate might not fall at all.",
         "vi": "Kết quả là tỷ lệ tội phạm chung có thể không giảm chút nào.",
         "role": "Kết lại",
-        "ctx": "Tỷ lệ tội phạm chung có thể không giảm"
+        "ctx": "Tỷ lệ tội phạm chung có thể không giảm",
+        "phrases": [
+          {
+            "en": "might not fall at all",
+            "vi": "có thể chẳng giảm chút nào"
+          }
+        ]
       }
     ],
     [
@@ -172,14 +246,26 @@
         "mark": "the most effective way to prevent reoffending",
         "en": "In conclusion, educating prisoners is the most effective way to prevent reoffending and is clearly superior to longer prison sentences.",
         "vi": "Tóm lại, dạy nghề cho tù nhân là cách hiệu quả nhất để ngăn tái phạm và rõ ràng tốt hơn việc tăng án tù.",
-        "ctx": "Dạy nghề là cách tốt nhất ngừa tái phạm"
+        "ctx": "Dạy nghề là cách tốt nhất ngừa tái phạm",
+        "phrases": [
+          {
+            "en": "clearly superior to",
+            "vi": "rõ ràng tốt hơn"
+          }
+        ]
       },
       {
         "tool": "Lập trường",
         "mark": "cannot be considered the best way to reduce crime overall",
         "en": "However, it cannot be considered the best way to reduce crime overall, since preventing first-time offences requires other measures, most notably effective policing.",
         "vi": "Tuy nhiên, đó không thể được coi là cách tốt nhất để giảm tội phạm nói chung, vì muốn ngăn những vụ phạm tội lần đầu thì cần những biện pháp khác, mà nổi bật nhất là lực lượng cảnh sát hoạt động hiệu quả.",
-        "ctx": "Không phải cách tốt nhất giảm tội phạm nói chung"
+        "ctx": "Không phải cách tốt nhất giảm tội phạm nói chung",
+        "phrases": [
+          {
+            "en": "most notably",
+            "vi": "đáng chú ý nhất là"
+          }
+        ]
       }
     ]
   ]

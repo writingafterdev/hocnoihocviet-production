@@ -9,14 +9,30 @@
         "mark": "exactly the same legal consequences as adults",
         "en": "Some people believe that young offenders should face exactly the same legal consequences as adults.",
         "vi": "Một số người cho rằng người trẻ phạm tội nên chịu hậu quả pháp lý y hệt như người lớn.",
-        "ctx": "Tội phạm trẻ chịu hình phạt như người lớn"
+        "ctx": "Tội phạm trẻ chịu hình phạt như người lớn",
+        "phrases": [
+          {
+            "en": "young offenders",
+            "vi": "người phạm tội vị thành niên"
+          },
+          {
+            "en": "legal consequences",
+            "vi": "hậu quả pháp lý"
+          }
+        ]
       },
       {
         "tool": "Lập trường",
         "mark": "would do more harm than good",
         "en": "Although there are rare cases in which serious punishment is justified, I disagree with this view, as treating most young offenders like adults would do more harm than good.",
         "vi": "Dù có những trường hợp hiếm hoi mà hình phạt nặng là xứng đáng, tôi không đồng ý với quan điểm này, vì xử phần lớn người trẻ phạm tội như người lớn sẽ gây hại nhiều hơn là có lợi.",
-        "ctx": "Có ngoại lệ nhưng không đồng ý"
+        "ctx": "Có ngoại lệ nhưng không đồng ý",
+        "phrases": [
+          {
+            "en": "do more harm than good",
+            "vi": "hại nhiều hơn lợi"
+          }
+        ]
       }
     ],
     [
@@ -33,7 +49,13 @@
         "en": "Admittedly, a seventeen-year-old who carefully plans and carries out a violent attack poses a genuine danger to the public.",
         "vi": "Phải thừa nhận rằng một thiếu niên mười bảy tuổi lên kế hoạch kỹ và thực hiện một vụ tấn công bạo lực là mối nguy thật sự cho cộng đồng.",
         "role": "Khi nào đúng",
-        "ctx": "Thiếu niên lên kế hoạch tấn công là mối nguy thật"
+        "ctx": "Thiếu niên lên kế hoạch tấn công là mối nguy thật",
+        "phrases": [
+          {
+            "en": "poses a genuine danger to",
+            "vi": "là mối nguy thật sự với"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -49,7 +71,13 @@
         "en": "If such an offender returned home after a short juvenile sentence, the victim's neighbours would rightly feel unsafe.",
         "vi": "Nếu kẻ đó trở về nhà chỉ sau một án vị thành niên ngắn, hàng xóm của nạn nhân có lý do chính đáng để thấy bất an.",
         "role": "Ai lo sợ",
-        "ctx": "Hàng xóm nạn nhân sợ kẻ đó sớm quay về"
+        "ctx": "Hàng xóm nạn nhân sợ kẻ đó sớm quay về",
+        "phrases": [
+          {
+            "en": "would rightly feel unsafe",
+            "vi": "cảm thấy bất an là đúng"
+          }
+        ]
       },
       {
         "tool": "Nối về",
@@ -65,7 +93,13 @@
         "en": "In such cases, keeping the offender away from the community may be necessary, regardless of age.",
         "vi": "Trong những trường hợp như vậy, cách ly kẻ phạm tội khỏi cộng đồng có thể là cần thiết, bất kể tuổi tác.",
         "role": "Kết lại",
-        "ctx": "Cần cách ly kẻ đó, bất kể tuổi"
+        "ctx": "Cần cách ly kẻ đó, bất kể tuổi",
+        "phrases": [
+          {
+            "en": "regardless of age",
+            "vi": "bất kể tuổi tác"
+          }
+        ]
       }
     ],
     [
@@ -83,7 +117,13 @@
         "en": "However, most young offenders are first-time offenders who act on impulse or under pressure from friends.",
         "vi": "Tuy nhiên, hầu hết người trẻ phạm tội là phạm lần đầu, hành động bốc đồng hoặc do bạn bè xúi giục.",
         "role": "Nhưng phần lớn thì khác",
-        "ctx": "Phạm tội lần đầu, bốc đồng, do bạn bè xúi"
+        "ctx": "Phạm tội lần đầu, bốc đồng, do bạn bè xúi",
+        "phrases": [
+          {
+            "en": "act on impulse",
+            "vi": "hành động bốc đồng"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -99,7 +139,17 @@
         "en": "Because they rarely weigh up the consequences before acting, the threat of a harsh sentence does little to deter them.",
         "vi": "Vì các em hiếm khi cân nhắc hậu quả trước khi hành động, mối đe doạ án nặng ít có tác dụng răn đe.",
         "role": "Vì sao án nặng vô ích",
-        "ctx": "Không cân nhắc hậu quả nên không răn đe được"
+        "ctx": "Không cân nhắc hậu quả nên không răn đe được",
+        "phrases": [
+          {
+            "en": "weigh up the consequences",
+            "vi": "cân nhắc hậu quả"
+          },
+          {
+            "en": "does little to deter them",
+            "vi": "chẳng mấy răn đe được họ"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -115,7 +165,13 @@
         "en": "Once sent to an adult prison, a teenager is surrounded by experienced criminals.",
         "vi": "Khi bị đưa vào nhà tù người lớn, một thiếu niên bị vây quanh bởi những tội phạm lão luyện.",
         "role": "Vào tù người lớn thì sao",
-        "ctx": "Bị vây quanh bởi tội phạm lão luyện"
+        "ctx": "Bị vây quanh bởi tội phạm lão luyện",
+        "phrases": [
+          {
+            "en": "experienced criminals",
+            "vi": "tội phạm sừng sỏ"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -131,7 +187,13 @@
         "en": "On release, the same young person carries a criminal record that makes further education and work extremely difficult for life.",
         "vi": "Khi ra tù, chính em đó mang một tiền án khiến việc học tiếp và xin việc vô cùng khó khăn suốt đời.",
         "role": "Họ mất gì",
-        "ctx": "Ra tù có tiền án, khó học tiếp, khó xin việc"
+        "ctx": "Ra tù có tiền án, khó học tiếp, khó xin việc",
+        "phrases": [
+          {
+            "en": "a criminal record",
+            "vi": "tiền án"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -147,7 +209,13 @@
         "en": "The result is often more reoffending, which makes society less safe, not more.",
         "vi": "Kết quả thường là tái phạm nhiều hơn, khiến xã hội kém an toàn hơn chứ không phải an toàn hơn.",
         "role": "Thiệt lan ra",
-        "ctx": "Tái phạm nhiều hơn, xã hội kém an toàn"
+        "ctx": "Tái phạm nhiều hơn, xã hội kém an toàn",
+        "phrases": [
+          {
+            "en": "less safe, not more",
+            "vi": "kém an toàn hơn chứ không an toàn hơn"
+          }
+        ]
       },
       {
         "tool": "Nối về",
@@ -163,7 +231,13 @@
         "en": "Rejecting adult punishment does not mean leniency, since juvenile courts can still impose penalties while combining them with education and rehabilitation.",
         "vi": "Không áp dụng hình phạt như người lớn không có nghĩa là dễ dãi, vì toà án vị thành niên vẫn có thể phạt, kèm theo giáo dục và cải tạo.",
         "role": "Cách làm tốt hơn",
-        "ctx": "Toà vị thành niên vẫn phạt, kèm giáo dục, cải tạo"
+        "ctx": "Toà vị thành niên vẫn phạt, kèm giáo dục, cải tạo",
+        "phrases": [
+          {
+            "en": "does not mean leniency",
+            "vi": "không có nghĩa là khoan dung"
+          }
+        ]
       }
     ],
     [
@@ -172,7 +246,17 @@
         "mark": "the vast majority of young offenders",
         "en": "In conclusion, while the most serious violent crimes committed by older teenagers may warrant stricter treatment, I believe the vast majority of young offenders should be dealt with through a separate system that punishes them while giving them a realistic chance to change.",
         "vi": "Tóm lại, dù những tội bạo lực nghiêm trọng nhất do các bạn lớn tuổi hơn gây ra có thể cần xử nghiêm hơn, tôi cho rằng tuyệt đại đa số người trẻ phạm tội nên được xử qua một hệ thống riêng, vừa phạt vừa cho họ một cơ hội thật sự để thay đổi.",
-        "ctx": "Chỉ tội bạo lực nghiêm trọng của thiếu niên lớn mới có ngoại lệ, còn lại cần hệ thống riêng"
+        "ctx": "Chỉ tội bạo lực nghiêm trọng của thiếu niên lớn mới có ngoại lệ, còn lại cần hệ thống riêng",
+        "phrases": [
+          {
+            "en": "warrant stricter treatment",
+            "vi": "đáng bị xử lý nghiêm hơn"
+          },
+          {
+            "en": "a realistic chance to change",
+            "vi": "cơ hội thực sự để thay đổi"
+          }
+        ]
       }
     ]
   ]

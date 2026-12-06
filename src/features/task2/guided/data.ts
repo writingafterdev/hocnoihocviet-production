@@ -27,12 +27,16 @@ export interface Segment {
   change?: string;
   /** Phrases in `en` to highlight once revealed: w = the stakeholder, t = their trait or situation, l = the word that hooks onto the previous sentence. */
   marks?: { w?: string; t?: string; l?: string };
+  /** Phrases worth learning in `en` (exact text) with their Vietnamese meaning: highlighted in colour once the sentence is written, and savable to Từ đã lưu. */
+  phrases?: { en: string; vi: string }[];
 }
 
 export interface GuidedSample {
   id: string;
   title?: string;
   prompt: string;
+  /** The prompt's topic: phrases saved from this essay are filed under it in Từ đã lưu. */
+  topic?: string;
   paragraphs: Segment[][];
 }
 

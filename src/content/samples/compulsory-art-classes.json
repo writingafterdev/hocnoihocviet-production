@@ -9,14 +9,26 @@
         "mark": "because art plays an important role",
         "en": "It is sometimes argued that because art plays an important role in children's development, it should be a compulsory subject in high school.",
         "vi": "Có ý kiến cho rằng vì nghệ thuật đóng vai trò quan trọng trong sự phát triển của trẻ em nên nó phải là môn bắt buộc ở cấp ba.",
-        "ctx": "Mỹ thuật quan trọng cho trẻ, nên bắt buộc?"
+        "ctx": "Mỹ thuật quan trọng cho trẻ, nên bắt buộc?",
+        "phrases": [
+          {
+            "en": "plays an important role in",
+            "vi": "đóng vai trò quan trọng trong"
+          }
+        ]
       },
       {
         "tool": "Lập trường",
         "mark": "I do not believe this means",
         "en": "While I agree that art has real value, I do not believe this means it should be required of every high school student.",
         "vi": "Dù tôi đồng ý rằng nghệ thuật có giá trị thật, tôi không cho rằng điều đó có nghĩa là mọi học sinh cấp ba đều phải học nó.",
-        "ctx": "Đồng ý có giá trị, không đồng ý phải bắt buộc"
+        "ctx": "Đồng ý có giá trị, không đồng ý phải bắt buộc",
+        "phrases": [
+          {
+            "en": "has real value",
+            "vi": "có giá trị thật sự"
+          }
+        ]
       }
     ],
     [
@@ -33,7 +45,13 @@
         "en": "There is little doubt that painting and drawing help young people develop observation, creativity and the ability to express their feelings.",
         "vi": "Không thể phủ nhận rằng vẽ tranh giúp người trẻ phát triển óc quan sát, sự sáng tạo và khả năng thể hiện cảm xúc.",
         "role": "Cái lợi",
-        "ctx": "Học vẽ giúp quan sát, sáng tạo, thể hiện cảm xúc"
+        "ctx": "Học vẽ giúp quan sát, sáng tạo, thể hiện cảm xúc",
+        "phrases": [
+          {
+            "en": "There is little doubt that",
+            "vi": "Hầu như không có gì phải nghi ngờ rằng"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -49,7 +67,17 @@
         "en": "For students under academic pressure, an art lesson can also offer a welcome break between exams and homework.",
         "vi": "Với học sinh chịu áp lực học hành, giờ mỹ thuật còn là lúc nghỉ ngơi dễ chịu giữa thi cử và bài tập.",
         "role": "Thêm một cái lợi",
-        "ctx": "Giờ vẽ là lúc nghỉ giữa áp lực học"
+        "ctx": "Giờ vẽ là lúc nghỉ giữa áp lực học",
+        "phrases": [
+          {
+            "en": "under academic pressure",
+            "vi": "chịu áp lực học hành"
+          },
+          {
+            "en": "a welcome break",
+            "vi": "một khoảng nghỉ dễ chịu"
+          }
+        ]
       },
       {
         "tool": "Phản biện",
@@ -65,7 +93,13 @@
         "en": "These benefits, however, matter most for primary school children, because that is when such basic skills are first formed.",
         "vi": "Tuy nhiên, những lợi ích này quan trọng nhất với trẻ tiểu học, vì đó là lúc các kỹ năng cơ bản này mới hình thành.",
         "role": "Ai được lợi nhất",
-        "ctx": "Trẻ tiểu học, lúc kỹ năng mới hình thành"
+        "ctx": "Trẻ tiểu học, lúc kỹ năng mới hình thành",
+        "phrases": [
+          {
+            "en": "are first formed",
+            "vi": "mới bắt đầu hình thành"
+          }
+        ]
       },
       {
         "tool": "Nối về",
@@ -81,7 +115,13 @@
         "en": "Art therefore does the most good as a compulsory subject for young children.",
         "vi": "Vì vậy, mỹ thuật có ích nhất khi là môn bắt buộc với trẻ nhỏ.",
         "role": "Kết lại",
-        "ctx": "Mỹ thuật nên bắt buộc ở những năm đầu"
+        "ctx": "Mỹ thuật nên bắt buộc ở những năm đầu",
+        "phrases": [
+          {
+            "en": "does the most good",
+            "vi": "có ích nhất"
+          }
+        ]
       }
     ],
     [
@@ -99,7 +139,13 @@
         "en": "By high school, most teenagers have clear interests, and many already know which course or career they intend to pursue.",
         "vi": "Đến cấp ba, hầu hết thiếu niên đã có sở thích rõ ràng, và nhiều em đã biết mình muốn theo ngành học hay nghề nghiệp nào.",
         "role": "Lớn lên thì khác",
-        "ctx": "Học sinh cấp ba đã có sở thích, định hướng"
+        "ctx": "Học sinh cấp ba đã có sở thích, định hướng",
+        "phrases": [
+          {
+            "en": "intend to pursue",
+            "vi": "định theo đuổi"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -115,7 +161,13 @@
         "en": "Students who enjoy art or are still exploring would choose it as an elective, so they would lose nothing if it were optional.",
         "vi": "Học sinh thích vẽ hoặc còn đang khám phá sẽ chọn nó làm môn tự chọn, nên không mất gì nếu nó không bắt buộc.",
         "role": "Người thích thì sao",
-        "ctx": "Vẫn chọn môn này nếu là tự chọn"
+        "ctx": "Vẫn chọn môn này nếu là tự chọn",
+        "phrases": [
+          {
+            "en": "would lose nothing",
+            "vi": "chẳng mất gì"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -131,7 +183,17 @@
         "en": "Students with no interest, by contrast, would simply sit through lessons to meet a requirement, and creativity cannot grow in someone who is only waiting for the bell.",
         "vi": "Ngược lại, học sinh không có hứng thú chỉ ngồi cho đủ giờ theo quy định, mà sự sáng tạo không thể lớn lên ở người chỉ chờ chuông hết giờ.",
         "role": "Người không thích thì sao",
-        "ctx": "Chỉ ngồi cho đủ giờ, không sáng tạo thêm"
+        "ctx": "Chỉ ngồi cho đủ giờ, không sáng tạo thêm",
+        "phrases": [
+          {
+            "en": "sit through lessons",
+            "vi": "ngồi cho hết buổi học"
+          },
+          {
+            "en": "waiting for the bell",
+            "vi": "ngồi chờ chuông hết giờ"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -147,7 +209,13 @@
         "en": "For them, compulsory art would only take time from the subjects they need for their future plans, adding to an already heavy workload.",
         "vi": "Với các em, mỹ thuật bắt buộc chỉ lấy bớt thời gian của những môn cần cho kế hoạch tương lai, làm nặng thêm khối lượng học vốn đã lớn.",
         "role": "Họ mất gì",
-        "ctx": "Mất giờ của môn cần cho tương lai, thêm áp lực"
+        "ctx": "Mất giờ của môn cần cho tương lai, thêm áp lực",
+        "phrases": [
+          {
+            "en": "an already heavy workload",
+            "vi": "khối lượng học vốn đã nặng"
+          }
+        ]
       },
       {
         "tool": "Nối về",
@@ -163,7 +231,13 @@
         "en": "At this stage, students are better served by the freedom to choose.",
         "vi": "Ở giai đoạn này, học sinh được lợi hơn khi có quyền tự chọn.",
         "role": "Kết lại",
-        "ctx": "Cấp ba nên được tự chọn môn"
+        "ctx": "Cấp ba nên được tự chọn môn",
+        "phrases": [
+          {
+            "en": "better served by",
+            "vi": "được lợi hơn nhờ"
+          }
+        ]
       }
     ],
     [
@@ -172,7 +246,13 @@
         "mark": "compulsory in primary school and optional in high school",
         "en": "In conclusion, although art is undoubtedly important for children's development, I believe it should be compulsory in primary school and optional in high school, where students are better served by the freedom to choose subjects that match their interests and goals.",
         "vi": "Tóm lại, dù học vẽ chắc chắn quan trọng cho sự phát triển của trẻ em, tôi cho rằng nó nên là môn bắt buộc ở tiểu học và tự chọn ở cấp ba, nơi học sinh được lợi hơn khi tự do chọn những môn hợp với sở thích và mục tiêu của mình.",
-        "ctx": "Mỹ thuật bắt buộc ở tiểu học, tự chọn ở cấp ba"
+        "ctx": "Mỹ thuật bắt buộc ở tiểu học, tự chọn ở cấp ba",
+        "phrases": [
+          {
+            "en": "match their interests and goals",
+            "vi": "hợp với sở thích và mục tiêu của họ"
+          }
+        ]
       }
     ]
   ]

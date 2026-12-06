@@ -9,14 +9,26 @@
         "mark": "taking the place of traditional cuisine",
         "en": "In many parts of the world, fast food chains are gradually taking the place of traditional cuisine.",
         "vi": "Ở nhiều nơi trên thế giới, các chuỗi đồ ăn nhanh đang dần thay thế món ăn truyền thống.",
-        "ctx": "Chuỗi thức ăn nhanh thay món truyền thống"
+        "ctx": "Chuỗi thức ăn nhanh thay món truyền thống",
+        "phrases": [
+          {
+            "en": "taking the place of",
+            "vi": "thay thế chỗ của"
+          }
+        ]
       },
       {
         "tool": "Lập trường",
         "mark": "I agree that this trend is harmful",
         "en": "I agree that this trend is harmful, both to individual families and to society as a whole.",
         "vi": "Tôi đồng ý rằng xu hướng này có hại, cả cho từng gia đình lẫn cho toàn xã hội.",
-        "ctx": "Đồng ý xu hướng có hại cho gia đình và xã hội"
+        "ctx": "Đồng ý xu hướng có hại cho gia đình và xã hội",
+        "phrases": [
+          {
+            "en": "society as a whole",
+            "vi": "xã hội nói chung"
+          }
+        ]
       }
     ],
     [
@@ -33,7 +45,13 @@
         "en": "Admittedly, for families in which both parents work long hours, a quick and inexpensive meal can save valuable time at the end of a tiring day.",
         "vi": "Phải thừa nhận rằng với những gia đình có bố mẹ đều làm việc nhiều giờ, một bữa ăn nhanh và rẻ có thể tiết kiệm thời gian quý giá sau một ngày mệt mỏi.",
         "role": "Phần đúng",
-        "ctx": "Bố mẹ làm muộn thì đồ ăn nhanh tiết kiệm thời gian"
+        "ctx": "Bố mẹ làm muộn thì đồ ăn nhanh tiết kiệm thời gian",
+        "phrases": [
+          {
+            "en": "at the end of a tiring day",
+            "vi": "sau một ngày mệt mỏi"
+          }
+        ]
       },
       {
         "tool": "Phản biện",
@@ -49,7 +67,17 @@
         "en": "However, once fast food replaces their home cooking rather than serving as an occasional treat, its costs quickly outweigh this benefit.",
         "vi": "Tuy nhiên, khi đồ ăn nhanh thay hẳn bữa ăn nhà nấu thay vì chỉ thỉnh thoảng mới ăn, cái giá của nó nhanh chóng vượt quá lợi ích này.",
         "role": "Nhưng",
-        "ctx": "Thay hẳn bữa nhà nấu thì hại nhiều hơn lợi"
+        "ctx": "Thay hẳn bữa nhà nấu thì hại nhiều hơn lợi",
+        "phrases": [
+          {
+            "en": "an occasional treat",
+            "vi": "món thỉnh thoảng mới ăn"
+          },
+          {
+            "en": "outweigh this benefit",
+            "vi": "lớn hơn lợi ích này"
+          }
+        ]
       }
     ],
     [
@@ -67,7 +95,13 @@
         "en": "At the level of the family, the main problem is health, because fast food is high in fat, sugar and salt.",
         "vi": "Ở cấp độ gia đình, vấn đề chính là sức khoẻ, vì đồ ăn nhanh chứa nhiều mỡ, đường và muối.",
         "role": "Cái hại cho gia đình",
-        "ctx": "Đồ ăn nhanh nhiều mỡ, đường, muối"
+        "ctx": "Đồ ăn nhanh nhiều mỡ, đường, muối",
+        "phrases": [
+          {
+            "en": "high in fat, sugar and salt",
+            "vi": "nhiều mỡ, đường và muối"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -83,7 +117,13 @@
         "en": "Children who eat it several times a week face a higher risk of obesity and, later, diabetes and heart disease.",
         "vi": "Trẻ em ăn đồ ăn nhanh vài lần mỗi tuần có nguy cơ béo phì cao hơn, và sau này là tiểu đường và bệnh tim.",
         "role": "Ai thiệt nhất",
-        "ctx": "Trẻ em ăn thường xuyên dễ béo phì, tiểu đường"
+        "ctx": "Trẻ em ăn thường xuyên dễ béo phì, tiểu đường",
+        "phrases": [
+          {
+            "en": "face a higher risk of",
+            "vi": "có nguy cơ cao hơn bị"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -99,7 +139,13 @@
         "en": "When takeaways replace home-cooked meals, family members also lose the routine of cooking and eating together, often their main time with one another.",
         "vi": "Khi đồ mua sẵn thay bữa nhà nấu, các thành viên gia đình còn mất thói quen cùng nấu và cùng ăn, thường là khoảng thời gian chính họ ở bên nhau.",
         "role": "Thêm một cái hại",
-        "ctx": "Mất bữa cơm chung, ít thời gian bên nhau"
+        "ctx": "Mất bữa cơm chung, ít thời gian bên nhau",
+        "phrases": [
+          {
+            "en": "home-cooked meals",
+            "vi": "bữa cơm nhà nấu"
+          }
+        ]
       }
     ],
     [
@@ -117,7 +163,13 @@
         "en": "The effects on society are equally serious, as diet-related illnesses push up the costs of public healthcare.",
         "vi": "Tác động lên xã hội cũng nghiêm trọng không kém, vì bệnh liên quan đến ăn uống đẩy chi phí y tế công lên cao.",
         "role": "Cái hại cho xã hội",
-        "ctx": "Bệnh do ăn uống tăng, chi phí y tế tăng"
+        "ctx": "Bệnh do ăn uống tăng, chi phí y tế tăng",
+        "phrases": [
+          {
+            "en": "push up the costs of",
+            "vi": "đẩy chi phí ... lên cao"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -133,7 +185,13 @@
         "en": "These costs are ultimately borne by all taxpayers, including those who rarely eat fast food.",
         "vi": "Những chi phí này rốt cuộc do mọi người đóng thuế gánh, kể cả người hiếm khi ăn đồ ăn nhanh.",
         "role": "Ai chịu",
-        "ctx": "Người đóng thuế gánh cả, kể cả người ít ăn"
+        "ctx": "Người đóng thuế gánh cả, kể cả người ít ăn",
+        "phrases": [
+          {
+            "en": "borne by all taxpayers",
+            "vi": "do mọi người đóng thuế gánh chịu"
+          }
+        ]
       },
       {
         "tool": "Mạch",
@@ -149,7 +207,13 @@
         "en": "Meanwhile, a generation raised mainly on international fast food may never learn to prepare local dishes.",
         "vi": "Trong khi đó, một thế hệ lớn lên chủ yếu với đồ ăn nhanh quốc tế có thể không bao giờ học nấu các món địa phương.",
         "role": "Thêm một cái hại",
-        "ctx": "Thế hệ lớn lên với đồ ăn nhanh không biết nấu món truyền thống"
+        "ctx": "Thế hệ lớn lên với đồ ăn nhanh không biết nấu món truyền thống",
+        "phrases": [
+          {
+            "en": "raised mainly on",
+            "vi": "lớn lên chủ yếu nhờ ăn"
+          }
+        ]
       },
       {
         "tool": "Nối về",
@@ -165,7 +229,13 @@
         "en": "With that knowledge gone, the country loses dishes that carry its history and identity.",
         "vi": "Khi kiến thức đó mất đi, đất nước mất những món ăn mang lịch sử và bản sắc của mình.",
         "role": "Về lâu dài",
-        "ctx": "Đất nước mất một phần di sản văn hoá"
+        "ctx": "Đất nước mất một phần di sản văn hoá",
+        "phrases": [
+          {
+            "en": "carry its history and identity",
+            "vi": "mang lịch sử và bản sắc của nó"
+          }
+        ]
       }
     ],
     [
@@ -174,7 +244,13 @@
         "mark": "its growing replacement of traditional food is harmful",
         "en": "In conclusion, although fast food can make life easier for busy families, I believe its growing replacement of traditional food is harmful, damaging both the health and togetherness of families and the wellbeing and cultural identity of society.",
         "vi": "Tóm lại, dù đồ ăn nhanh có thể giúp cuộc sống của những gia đình bận rộn dễ dàng hơn, tôi cho rằng việc nó ngày càng thay thế món truyền thống là có hại, vì nó làm tổn hại cả sức khoẻ lẫn sự gắn bó của gia đình, cũng như sức khoẻ và bản sắc văn hoá của xã hội.",
-        "ctx": "Tiện cho nhà bận nhưng có hại hơn có lợi"
+        "ctx": "Tiện cho nhà bận nhưng có hại hơn có lợi",
+        "phrases": [
+          {
+            "en": "make life easier for",
+            "vi": "giúp cuộc sống dễ dàng hơn cho"
+          }
+        ]
       }
     ]
   ]
