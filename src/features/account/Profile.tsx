@@ -9,7 +9,6 @@ import { task1Store } from '@/features/task1/store';
 import { fromTask1, fromTask2, type Item } from '@/features/attempts/AttemptHistory';
 import { listAttempts } from '@/features/drill/drill-attempts';
 import { bandOf } from '@/features/task2/desk/scoring';
-import { AccountData } from './Account';
 import './profile.css';
 
 const DAY = 86400000;
@@ -60,7 +59,7 @@ function longestStreak(days: Map<number, number>) {
 }
 
 /** Reads a picked image and shrinks it in the browser to a JPEG data URL that covers w×h (centred). */
-function shrink(file: File, w: number, h: number): Promise<string> {
+export function shrink(file: File, w: number, h: number): Promise<string> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
@@ -77,7 +76,7 @@ function shrink(file: File, w: number, h: number): Promise<string> {
 }
 
 /** The picture and cover the student set (null = default), and a way to change either. */
-function useLook() {
+export function useLook() {
   const [look, setLook] = useState<{ avatar: string | null; cover: string | null }>({ avatar: null, cover: null });
   const [failed, setFailed] = useState(false);
   useEffect(() => { fetch('/api/me/look', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((d) => d && setLook(d), () => {}); }, []);
@@ -264,7 +263,6 @@ export function Profile() {
         </div>
         <div className="pf-col">
           <Recent d={d} />
-          <div className="pf-card pf-box"><AccountData /></div>
         </div>
       </div>
     </div>
