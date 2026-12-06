@@ -33,8 +33,8 @@ export function GoalOnboarding() {
           <img src="/illustrations/climbing-a-ladder-to-achieve-dreams-and-goals.svg" alt="" style={{ width: 100, height: 100, objectFit: 'contain', mixBlendMode: 'multiply' }} />
         </span>
         <div style={{ textAlign: 'center' }}>
-          <p id="goal-title" style={{ margin: 0, fontFamily: 'var(--font-sans)', fontSize: 18, fontWeight: 600, color: '#171717' }}>Bạn muốn đạt band Writing mấy?</p>
-          <p style={{ margin: '6px 0 0', fontFamily: 'var(--font-sans)', fontSize: 13.5, lineHeight: 1.55, color: '#737373' }}>Mình sẽ chấm và nhận xét mọi bài theo mục tiêu này. Bạn đổi được trong Tài khoản.</p>
+          <p id="goal-title" style={{ margin: 0, fontFamily: 'var(--font-sans)', fontSize: 18, fontWeight: 600, color: '#171717' }}>M-m-m-mục tiêu WRITING của bạn là gì nhở.....</p>
+          <p style={{ margin: '6px 0 0', fontFamily: 'var(--font-sans)', fontSize: 13.5, lineHeight: 1.55, color: '#737373' }}>Để chúng mình dựa vào đó nhận xét và giải thích cho bạn rõ hơnnnn.<br />Bạn cũng có thể đổi trong mục Tài khoản nhế.</p>
         </div>
         <GoalChoices value={pick} onChange={setPick} />
         <button type="button" className="cl-primary" disabled={pick == null || busy} onClick={async () => { if (pick == null) return; setBusy(true); await saveGoal(pick); }}
