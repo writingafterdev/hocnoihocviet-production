@@ -6,7 +6,7 @@ export interface LegalSection { h: string; p: string[] }
 export interface LegalDoc { title: string; updated: string; vi: LegalSection[]; en: LegalSection[] }
 
 /** Where people reach us about their data. */
-export const CONTACT_EMAIL = '';
+export const CONTACT_EMAIL = 'hello@hocnoihocviet.me';
 const CONTACT_VI = CONTACT_EMAIL ? 'Email: ' + CONTACT_EMAIL : 'Liên hệ qua email hỗ trợ của hocnoihocviet.';
 const CONTACT_EN = CONTACT_EMAIL ? 'Email: ' + CONTACT_EMAIL : 'Contact the hocnoihocviet support email.';
 
