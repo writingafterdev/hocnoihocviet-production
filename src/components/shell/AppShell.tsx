@@ -38,7 +38,8 @@ const AFTER: Item[] = [
 
 const tab = (active: boolean) => cn(
   'flex h-9 items-center gap-2 whitespace-nowrap rounded-lg px-3 font-sans text-sm transition-colors',
-  active ? 'bg-[#F5F5F5] font-semibold text-ink' : 'font-medium text-[#525252] hover:bg-[#FAFAFA] hover:text-ink',
+  // Inactive needs an explicit transparent background: the Writing tab is a <button>, which the browser fills grey.
+  active ? 'bg-[#F5F5F5] font-semibold text-ink' : 'bg-transparent font-medium text-[#525252] hover:bg-[#FAFAFA] hover:text-ink',
 );
 
 function TopLink({ it, path }: { it: Item; path: string }) {
