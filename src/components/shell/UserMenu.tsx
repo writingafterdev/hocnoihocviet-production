@@ -71,6 +71,7 @@ export function UserMenu({ placement = 'down', variant = 'avatar' }: { placement
             <div style={{ fontFamily: 'var(--font-sans)', fontSize: 12, color: '#737373', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user.email}</div>
           </div>
           <Link role="menuitem" href="/attempts" onClick={() => setOpen(false)} className="cl-rv" style={item}>Bài đã viết</Link>
+          <Link role="menuitem" href="/account" onClick={() => setOpen(false)} className="cl-rv" style={item}>Tài khoản và dữ liệu</Link>
           {admin && <Link role="menuitem" href="/admin" onClick={() => setOpen(false)} className="cl-rv" style={item}>Quản trị</Link>}
           <button role="menuitem" type="button" className="cl-rv" style={item} onClick={() => setPro(!pro)}>{pro ? 'Tắt chế độ Pro (thử)' : 'Bật chế độ Pro (thử)'}</button>
           <button role="menuitem" type="button" className="cl-rv" style={item} onClick={() => signOut({ fetchOptions: { onSuccess: () => { router.push('/'); router.refresh(); } } })}>Đăng xuất</button>

@@ -10,44 +10,37 @@ export const CONTACT_EMAIL = '';
 const CONTACT_VI = CONTACT_EMAIL ? 'Email: ' + CONTACT_EMAIL : 'Liên hệ qua email hỗ trợ của hocnoihocviet.';
 const CONTACT_EN = CONTACT_EMAIL ? 'Email: ' + CONTACT_EMAIL : 'Contact the hocnoihocviet support email.';
 
+/** The date of the policy text students agree to; stored with their consent. Change it whenever the Privacy Policy or Terms change. */
+export const POLICY_VERSION = '2026-12-06';
+
 export const PRIVACY: LegalDoc = {
   title: 'Chính sách quyền riêng tư · Privacy Policy',
-  updated: '2026-10-07',
+  updated: POLICY_VERSION,
   vi: [
     { h: 'hocnoihocviet là gì', p: ['hocnoihocviet là ứng dụng web giúp học sinh luyện IELTS Writing Task 2: xây mạch lập luận, chép mẫu, học từ vựng và nhận nhận xét cho bài viết. Chính sách này nói rõ ứng dụng lưu gì về bạn và dùng nó ra sao.'] },
-    { h: 'Dữ liệu chúng tôi thu thập', p: [
-      'Khi bạn đăng nhập bằng Google: tên, địa chỉ email và ảnh đại diện trong tài khoản Google của bạn (quyền openid, email, profile). Chúng tôi không đọc Gmail, Drive, danh bạ hay bất kỳ dữ liệu Google nào khác.',
-      'Những gì bạn viết trong ứng dụng: các mạch lập luận, lập trường, bài viết, nhận xét nhận được, từ vựng bạn lưu và tiến độ học.',
-      'Thông tin dùng thử: số lượt nhờ AI mỗi ngày, số token đã dùng, và nhật ký lỗi của các lượt gọi AI, để áp giới hạn dùng mỗi ngày và sửa lỗi.',
-      'Cookie phiên đăng nhập, để bạn không phải đăng nhập lại ở mỗi trang.',
-    ] },
+    { h: 'Dữ liệu chúng tôi thu thập', p: ['Khi bạn đăng nhập bằng Google: tên, địa chỉ email và ảnh đại diện trong tài khoản Google của bạn (quyền openid, email, profile). Chúng tôi không đọc Gmail, Drive, danh bạ hay bất kỳ dữ liệu Google nào khác.','Những gì bạn viết trong ứng dụng: các mạch lập luận, lập trường, bài viết, nhận xét nhận được, từ vựng bạn lưu và tiến độ học.','Thông tin dùng thử: số lượt nhờ AI mỗi ngày, số token đã dùng, và nhật ký lỗi của các lượt gọi AI, để áp giới hạn dùng mỗi ngày và sửa lỗi.','Thông tin phiên đăng nhập: cookie phiên, địa chỉ IP và loại trình duyệt, để bạn không phải đăng nhập lại và để bảo vệ tài khoản.','Thời điểm bạn đồng ý với Điều khoản và Chính sách này.'] },
     { h: 'Chúng tôi dùng dữ liệu để làm gì', p: ['Để đăng nhập cho bạn, lưu và đồng bộ bài làm giữa các thiết bị, tạo nhận xét bằng AI, áp giới hạn dùng và sửa lỗi. Chúng tôi không bán dữ liệu của bạn, không chạy quảng cáo và không dùng bài viết của bạn để quảng bá.'] },
-    { h: 'AI xử lý nội dung của bạn', p: ['Khi bạn bấm xin nhận xét, dịch hoặc làm phong phú một từ vựng, văn bản bạn gửi (bài viết, mạch, từ hoặc cụm từ) được chuyển tới nhà cung cấp mô hình AI bên thứ ba để tạo câu trả lời. Chúng tôi chỉ gửi văn bản cần thiết cho yêu cầu đó, không gửi tên hay email của bạn. Nhà cung cấp AI có thể thay đổi theo thời gian và xử lý văn bản theo điều khoản riêng của họ.'] },
-    { h: 'Nơi lưu trữ và bên xử lý', p: ['Dữ liệu được lưu trên nền tảng Cloudflare (máy chủ và cơ sở dữ liệu). Google xử lý việc đăng nhập. Nhà cung cấp mô hình AI xử lý văn bản như nêu ở trên.'] },
-    { h: 'Thời gian lưu và xoá dữ liệu', p: ['Chúng tôi giữ dữ liệu trong thời gian tài khoản còn tồn tại. Bạn có thể yêu cầu xoá tài khoản và toàn bộ bài làm bằng cách gửi email cho chúng tôi; chúng tôi sẽ xoá trong vòng 30 ngày. ' + CONTACT_VI] },
-    { h: 'Trẻ em', p: ['Ứng dụng không dành cho trẻ dưới 13 tuổi và chúng tôi không cố ý thu thập dữ liệu của các em.'] },
+    { h: 'AI xử lý nội dung của bạn', p: ['Khi bạn bấm xin nhận xét, dịch hoặc làm phong phú một từ vựng, văn bản bạn gửi (bài viết, mạch, từ hoặc cụm từ) được chuyển ra nước ngoài tới nhà cung cấp mô hình AI để tạo câu trả lời. Hiện nay các bên này gồm Google (Gemini) và OpenRouter, đơn vị định tuyến yêu cầu tới các mô hình như Claude của Anthropic và GLM của Zhipu AI. Danh sách có thể thay đổi, và chúng tôi cập nhật chính sách khi đổi. Chúng tôi chỉ gửi văn bản cần thiết cho yêu cầu đó, không gửi tên hay email của bạn. Vì vậy, đừng nhập thông tin cá nhân của bạn hoặc của người khác (số điện thoại, địa chỉ, giấy tờ tùy thân) vào bài viết. Các bên này xử lý văn bản theo điều khoản riêng của họ.'] },
+    { h: 'Nơi lưu trữ và bên xử lý', p: ['Dữ liệu được lưu trên nền tảng Cloudflare (máy chủ và cơ sở dữ liệu), đặt ngoài lãnh thổ Việt Nam. Google xử lý việc đăng nhập. Google, OpenRouter và các nhà cung cấp mô hình AI xử lý văn bản như nêu ở trên. Việc đưa dữ liệu ra nước ngoài này được báo cáo tới cơ quan chuyên trách bảo vệ dữ liệu cá nhân theo quy định hiện hành.'] },
+    { h: 'Thời gian lưu và xoá dữ liệu', p: ['Chúng tôi giữ dữ liệu trong thời gian tài khoản còn tồn tại. Bạn có thể tự tải dữ liệu của mình và tự xoá tài khoản cùng toàn bộ bài làm trong mục "Tài khoản và dữ liệu" của ứng dụng; việc xoá có hiệu lực ngay. Bạn cũng có thể yêu cầu qua email, chúng tôi sẽ xử lý trong vòng 30 ngày. ' + CONTACT_VI] },
+    { h: 'Trẻ em', p: ['Ứng dụng dành cho người từ 16 tuổi trở lên. Nếu bạn dưới 16 tuổi, hãy dùng ứng dụng khi có sự đồng ý của cha mẹ hoặc người giám hộ. Chúng tôi không cố ý thu thập dữ liệu của trẻ em khi chưa có sự đồng ý đó, và sẽ xoá dữ liệu nếu biết điều này xảy ra.'] },
     { h: 'Thay đổi và liên hệ', p: ['Khi chính sách thay đổi, chúng tôi cập nhật ngày ở đầu trang. Câu hỏi về dữ liệu của bạn: ' + CONTACT_VI] },
   ],
   en: [
     { h: 'What hocnoihocviet is', p: ['hocnoihocviet is a web app that helps students practise IELTS Writing Task 2: building argument chains, copying model answers, learning vocabulary and getting feedback on their writing. This policy explains what the app stores about you and how it is used.'] },
-    { h: 'Data we collect', p: [
-      'When you sign in with Google: the name, email address and profile picture of your Google account (scopes openid, email, profile). We do not read your Gmail, Drive, contacts or any other Google data.',
-      'What you write in the app: argument chains, your stance, essays, the feedback you receive, vocabulary you save and your progress.',
-      'Usage information: the number of AI requests per day, tokens used, and error logs of AI requests, to apply daily limits and fix problems.',
-      'A session cookie, so you stay signed in between pages.',
-    ] },
+    { h: 'Data we collect', p: ['When you sign in with Google: the name, email address and profile picture of your Google account (scopes openid, email, profile). We do not read your Gmail, Drive, contacts or any other Google data.','What you write in the app: argument chains, your stance, essays, the feedback you receive, vocabulary you save and your progress.','Usage information: the number of AI requests per day, tokens used, and error logs of AI requests, to apply daily limits and fix problems.','Session information: a session cookie, your IP address and browser type, so you stay signed in and to protect your account.','The time you agreed to the Terms and this Policy.'] },
     { h: 'How we use it', p: ['To sign you in, save and sync your work across devices, generate AI feedback, apply usage limits and fix errors. We do not sell your data, show ads, or use your writing to promote anything.'] },
-    { h: 'AI processes your content', p: ['When you ask for feedback, a translation or help enriching a vocabulary item, the text you submit (an essay, a chain, a word or phrase) is sent to a third-party AI model provider to produce the reply. We send only the text needed for that request, not your name or email. The AI provider may change over time and handles the text under its own terms.'] },
-    { h: 'Where data is kept and who processes it', p: ['Data is stored on Cloudflare (servers and database). Google handles sign-in. The AI model provider processes text as described above.'] },
-    { h: 'Retention and deletion', p: ['We keep your data while your account exists. You can ask us to delete your account and all your work by emailing us; we will delete it within 30 days. ' + CONTACT_EN] },
-    { h: 'Children', p: ['The app is not meant for children under 13 and we do not knowingly collect their data.'] },
+    { h: 'AI processes your content', p: ['When you ask for feedback, a translation or help enriching a vocabulary item, the text you submit (an essay, a chain, a word or phrase) is sent abroad to an AI model provider to produce the reply. Today these are Google (Gemini) and OpenRouter, which routes requests to models such as Anthropic Claude and Zhipu AI GLM. The list may change, and we update this policy when it does. We send only the text needed for that request, not your name or email. Please do not type personal information of yours or of others (phone numbers, addresses, ID numbers) into your writing. These providers handle the text under their own terms.'] },
+    { h: 'Where data is kept and who processes it', p: ['Data is stored on Cloudflare (servers and database), located outside Vietnam. Google handles sign-in. Google, OpenRouter and the AI model providers process text as described above. This transfer of data abroad is reported to the personal data protection authority as the regulations require.'] },
+    { h: 'Retention and deletion', p: ['We keep your data while your account exists. You can download your data and delete your account and all your work yourself in the "Account and data" page of the app; deletion takes effect immediately. You can also ask us by email and we will act within 30 days. ' + CONTACT_EN] },
+    { h: 'Children', p: ['The app is meant for people aged 16 and over. If you are under 16, use it with the consent of a parent or guardian. We do not knowingly collect data of children without that consent, and we delete it if we learn that this happened.'] },
     { h: 'Changes and contact', p: ['When this policy changes we update the date at the top. Questions about your data: ' + CONTACT_EN] },
   ],
 };
 
 export const TERMS: LegalDoc = {
   title: 'Điều khoản sử dụng · Terms of Service',
-  updated: '2026-10-07',
+  updated: POLICY_VERSION,
   vi: [
     { h: 'Dùng ứng dụng', p: ['hocnoihocviet là công cụ luyện viết IELTS Writing Task 2. Bằng việc đăng nhập, bạn đồng ý với các điều khoản này và với Chính sách quyền riêng tư. Ứng dụng đang ở giai đoạn beta và miễn phí; tính năng và giới hạn dùng mỗi ngày có thể thay đổi.'] },
     { h: 'Tài khoản', p: ['Bạn đăng nhập bằng tài khoản Google và chịu trách nhiệm về những gì xảy ra trong tài khoản của mình. Hãy dùng ứng dụng đúng mục đích học tập, không lạm dụng hay làm quá tải hệ thống.'] },

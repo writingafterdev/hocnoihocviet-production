@@ -24,10 +24,14 @@ export function Login({ dev = false }: { dev?: boolean }) {
   /** Google's page is opening: the button shows a spinner until the browser leaves (or an error comes back). */
   const [googling, setGoogling] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
+  /** The student must tick the box (Terms + Privacy Policy) before Google opens; the tick is kept to be sent once they are signed in. */
+  const [agreed, setAgreed] = useState(false);
 
   useEffect(() => { if (session) router.replace(next); }, [session, next, router]);
 
   const google = async () => {
+    if (!agreed) { setFailure('agree'); return; }
+    try { localStorage.setItem('hnhv-consent', new Date().toISOString()); } catch { /* storage blocked: the server still has the sign-in */ }
     setBusy(true); setGoogling(true); setFailure(null);
     try {
       const { error: e } = await signIn.social({ provider: 'google', callbackURL: next, errorCallbackURL: '/login?next=' + encodeURIComponent(next) });
@@ -57,9 +61,10 @@ export function Login({ dev = false }: { dev?: boolean }) {
         onProvider={() => { if (!busy) google(); }}
         title="Đăng nhập"
         description=""
-        footnote={<>Khi tiếp tục, bạn đồng ý với <Link href="/terms" className="underline">Điều khoản</Link> và <Link href="/privacy" className="underline">Chính sách quyền riêng tư</Link>.</>}
+        footnote={<span className="mt-1 inline-flex max-w-[400px] cursor-pointer items-start gap-2 text-left"><input id="agree" type="checkbox" checked={agreed} onChange={(e) => { setAgreed(e.target.checked); if (e.target.checked && failure === 'agree') setFailure(null); }} className="mt-[3px] size-4 shrink-0 cursor-pointer accent-[#2F62C4]" /><label htmlFor="agree" className="cursor-pointer">Mình đồng ý với <Link href="/terms" className="underline">Điều khoản</Link> và <Link href="/privacy" className="underline">Chính sách quyền riêng tư</Link>, trong đó có việc bài viết được gửi ra nước ngoài cho các dịch vụ AI xử lý, và mình từ 16 tuổi trở lên hoặc đã có cha mẹ đồng ý.</label></span>}
       >
-        {failure && <p role="alert" className={alert}>Chưa mở được trang đăng nhập Google. Chi tiết: <code>{failure}</code></p>}
+        {failure === 'agree' && <p role="alert" className={alert}>Bạn tick ô đồng ý ở dưới trước nhé.</p>}
+        {failure && failure !== 'agree' && <p role="alert" className={alert}>Chưa mở được trang đăng nhập Google. Chi tiết: <code>{failure}</code></p>}
         {error && <p role="alert" className={alert}>{/not_open|not_allowed|unable_to_create_user/i.test(error) ? (launched() ? 'Tài khoản này chưa được mở quyền dùng thử. Hãy dùng email bạn đã đăng ký.' : 'Học Nói Học Viết mở cho mọi người lúc 20:00 ngày 20/12. Trước đó chỉ tài khoản đã có mới đăng nhập được nha.') : 'Chưa đăng nhập được. Thử lại nhé.'}</p>}
         {dev && <button type="button" disabled={busy} onClick={devLogin} className="mt-3 h-10 w-full cursor-pointer rounded-[10px] border-0 bg-blue-soft text-sm font-semibold text-blue-deep">Đăng nhập thử (chỉ trên máy dev)</button>}
       </AuthCard>
