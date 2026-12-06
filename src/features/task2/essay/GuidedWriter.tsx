@@ -129,7 +129,9 @@ export function GuidedWriter({ sections, essay, setEssay, plan, error, loading, 
   const canNext = detail ? ok === tokens.length || (!!typed.trim() && tokens.every((_, i) => states[i]?.s === 'ok' || peek.has(i))) : !!typed.trim();
   const next = () => {
     if (!canNext) return;
-    const text = typed.trim();
+    // A sentence typed without its full stop gets one, so the paragraph doesn't run sentences together.
+    const raw = typed.trim().replace(/[,;:\s]+$/, '');
+    const text = /[.!?…]["”’)]?$/.test(raw) ? raw : raw + '.';
     // Cleared here, not in an effect after the render, so a key pressed right after Enter starts the new sentence.
     setTyped(''); setPeek(new Set());
     setEssay((e) => {
