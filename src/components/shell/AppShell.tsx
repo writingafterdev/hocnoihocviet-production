@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Logo } from '@/components/brand/Logo';
 import { NavIcon, type NavIconName } from '@/components/brand/NavIcon';
 import { cn } from '@/lib/utils';
-import { UserMenu } from './UserMenu';
+import { UpgradeButton, UserMenu } from './UserMenu';
 
 /** One page in the menu. `match`: the paths that count as being on it. */
 interface Item { label: string; href: string; match: string[]; icon: NavIconName; soon?: boolean }
@@ -147,7 +147,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {LAST.map((it) => <TopLink key={it.href} it={it} path={path} />)}
         </nav>
 
-        <div className="col-start-3 flex items-center gap-2 justify-self-end">
+        <div className="col-start-3 flex items-center gap-3 justify-self-end">
           {/* Narrow screens: everything in one menu. */}
           <div ref={small.ref} className="relative lg:hidden">
             <button type="button" onClick={() => small.setOpen(!small.open)} aria-haspopup="true" aria-expanded={small.open}
@@ -176,6 +176,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
             )}
           </div>
+          <UpgradeButton />
           <UserMenu />
         </div>
       </header>

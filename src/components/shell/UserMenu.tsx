@@ -74,10 +74,21 @@ export function UserMenu({ placement = 'down', variant = 'avatar' }: { placement
           <Link role="menuitem" href="/account" onClick={() => setOpen(false)} className="cl-rv" style={item}>Trang cá nhân</Link>
           <Link role="menuitem" href="/settings" onClick={() => setOpen(false)} className="cl-rv" style={item}>Cài đặt</Link>
           {admin && <Link role="menuitem" href="/admin" onClick={() => setOpen(false)} className="cl-rv" style={item}>Quản trị</Link>}
-          {!pro && <Link role="menuitem" href="/pricing" onClick={() => setOpen(false)} className="cl-rv" style={item}>Nâng cấp Pro</Link>}
           <button role="menuitem" type="button" className="cl-rv" style={item} onClick={() => signOut({ fetchOptions: { onSuccess: () => { router.push('/'); router.refresh(); } } })}>Đăng xuất</button>
         </div>
       )}
     </div>
+  );
+}
+
+/** "Nâng cấp Pro" in the Pro look, left of the avatar, for signed-in accounts that aren't Pro. */
+export function UpgradeButton() {
+  const { data } = useSession();
+  const pro = usePro();
+  if (!data || pro) return null;
+  return (
+    <span className="pro-fill hnhv-upgrade">
+      <Link href="/pricing" style={{ display: 'inline-flex', alignItems: 'center', height: 32, padding: '0 12px', borderRadius: 8, fontFamily: 'var(--font-sans)', fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap' }}>Nâng cấp Pro</Link>
+    </span>
   );
 }
