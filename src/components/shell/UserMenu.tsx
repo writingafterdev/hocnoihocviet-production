@@ -34,7 +34,8 @@ export function UserMenu({ placement = 'down', variant = 'avatar' }: { placement
     return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', esc); };
   }, [open]);
 
-  if (isPending) return <span style={{ width: 40, height: 40 }} />;
+  // The avatar: a 28px picture in its ring, 36px in all, the height of the header's other controls.
+  if (isPending) return <span style={{ width: 36, height: 36 }} />;
   if (!data) return <Link href="/login" style={{ fontFamily: 'var(--font-sans)', fontSize: 13.5, fontWeight: 600, color: '#171717' }}>Đăng nhập</Link>;
 
   // Cast: better-auth's inferred type collapses with strictNullChecks off.
@@ -55,8 +56,8 @@ export function UserMenu({ placement = 'down', variant = 'avatar' }: { placement
           </span>
         </button>
       ) : (
-      <ProBeam radius={18} kind="avatar">
-      <button type="button" onClick={() => setOpen(!open)} aria-haspopup="menu" aria-expanded={open} aria-label="Tài khoản" style={{ width: 40, height: 40, padding: 0, border: 'none', borderRadius: 9999, background: 'var(--brand-blue-soft)', overflow: 'hidden', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-sans)', fontSize: 12, fontWeight: 600, color: 'var(--brand-blue-deep)' }}>
+      <ProBeam radius={14} kind="avatar">
+      <button type="button" onClick={() => setOpen(!open)} aria-haspopup="menu" aria-expanded={open} aria-label="Tài khoản" style={{ width: 28, height: 28, padding: 0, border: 'none', borderRadius: 9999, background: 'var(--brand-blue-soft)', overflow: 'hidden', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-sans)', fontSize: 12, fontWeight: 600, color: 'var(--brand-blue-deep)' }}>
         {user.image ? <img src={user.image} alt="" referrerPolicy="no-referrer" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : initials(user.name || user.email)}
       </button>
       </ProBeam>
