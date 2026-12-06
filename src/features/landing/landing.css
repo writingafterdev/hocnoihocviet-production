@@ -24,8 +24,10 @@
 .ld-nav nav { display: flex; gap: 32px; font-size: 15px; font-weight: 500; }
 .ld-nav a { color: var(--ld-ink); }
 /* Headline left, lead and buttons right, both resting on the same line. */
-.ld-head { max-width: 1320px; margin: 0 auto; box-sizing: border-box; padding: 64px 40px 40px; display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 40px; align-items: end; }
+.ld-head { max-width: 1320px; margin: 0 auto; box-sizing: border-box; padding: 64px 40px 120px; display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 40px; align-items: end; }
 .ld-h1 { margin: 0; font-size: 62px; line-height: 1.06; letter-spacing: -0.035em; font-weight: 800; }
+.ld-h1 > span { display: block; }
+.ld-h1-mark { display: block; height: 120px; width: auto; margin: 6px 0 0 -6px; }
 .ld-strike { position: relative; display: inline-block; color: #A3AAB8; }
 .ld-strike svg { position: absolute; left: -4%; top: 34%; width: 108%; height: 44px; overflow: visible; }
 .ld-kao { color: var(--ld-blue); font-weight: 600; letter-spacing: 0; white-space: nowrap; }
@@ -112,6 +114,7 @@
   .ld-nav { width: calc(100% - 32px); margin-top: 12px; top: 12px; }
   .ld-head { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 48px 16px 28px; }
   .ld-h1 { font-size: 42px; }
+  .ld-h1-mark { height: 84px; }
   .ld-lead { font-size: 17px; margin-bottom: 18px; }
   .ld-hero-btns { flex-direction: column; align-items: stretch; }
   .ld-hero-btns .pro-fill > a { flex: 1; justify-content: center; }

@@ -47,10 +47,8 @@ function Hero() {
       {/* The headline on the left, the lead and the buttons on the right; the demo tray follows straight after (TryIt). */}
       <div className="ld-head">
         <h1 className="ld-h1">
-          <span>Band cao đâu cần</span>{' '}
-          <span className="ld-strike">văn mẫu<svg viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M5 24C58 13 112 30 176 19s144-13 219-4" fill="none" stroke="#2F62C4" strokeWidth="7" strokeLinecap="round" /><path d="M34 33c80-9 190-2 338-7" fill="none" stroke="#2F62C4" strokeWidth="5" strokeLinecap="round" /></svg></span>
-          <span>.</span><br />
-          <span>Be original <span className="ld-kao">(｡•̀ᴗ-)✧</span></span>
+          <span>Học tìm học hỏi,</span>
+          <img className="ld-h1-mark" src={WORDMARK} alt="học nói học viết" />
         </h1>
         <div className="ld-head-side">
           <p className="ld-lead">Tự lập luận, tự viết, tự tự tự làm mọi thứ.....với sự hỗ trợ của chúng mình hi</p>
