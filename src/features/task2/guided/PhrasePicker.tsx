@@ -96,9 +96,9 @@ export function PhrasePicker({ seg, topic }: { seg: Segment; topic?: string }) {
           const words = r.ids.flatMap((i, n) => (n ? [' ', word(i)] : [word(i)]));
           const gap = ri < runs.length - 1 ? ' ' : '';
           if (r.kind === 'none') return <Fragment key={ri}>{words}{gap}</Fragment>;
-          // Same band as the vocab practice paragraphs: soft colour, small round corners. A pick is the soft brand blue with a blue underline.
+          // Same band as the vocab practice paragraphs: soft colour, small round corners. A pick is the same band in soft sun yellow.
           const band: React.CSSProperties = r.kind === 'pick'
-            ? { background: '#DCE7F7', color: '#2F62C4', boxShadow: 'inset 0 -2px 0 #2F62C4' }
+            ? { background: '#FFE7A3' }
             : { background: phraseColor(r.kind).hl };
           return <Fragment key={ri}><span style={{ ...band, borderRadius: 3, padding: '0 2px', boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' }}>{words}</span>{gap}</Fragment>;
         })}
