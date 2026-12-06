@@ -455,3 +455,12 @@ a:hover { color: #404040; }
 .t1-link { cursor: pointer; text-decoration: underline dotted #A3A3A3; text-underline-offset: 3px; }
 .t1-seg:hover, .t1-row:hover { background: #ECECEC !important; }
 .t1-val:hover { background: #DDF0D7 !important; }
+
+/* WaitLoader: the hourglass rests, then turns over, again and again. */
+@keyframes hnhv-hourglass-turn {
+  0%, 35% { transform: rotate(0deg); }
+  50%, 85% { transform: rotate(180deg); }
+  100% { transform: rotate(360deg); }
+}
+.hnhv-hourglass { animation: hnhv-hourglass-turn 2.4s cubic-bezier(.65, 0, .35, 1) infinite; }
+@media (prefers-reduced-motion: reduce) { .hnhv-hourglass { animation: none; } }

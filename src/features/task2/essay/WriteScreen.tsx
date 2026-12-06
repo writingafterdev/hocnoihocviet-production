@@ -1,7 +1,6 @@
 'use client';
 
 import { useGoal } from '@/features/goal/useGoal';
-import { collapseSidebar } from '@/components/shell/AppSidebar';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Prompt } from '@/content/prompts';
 import { SignedOutError, type EssayState } from '../../attempts/store';
@@ -114,7 +113,6 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
       const last = review?.source === 'ai' ? review : null;
       const r = await requestEssayReview(prompt, sections, drafts, chains, stance, { target, prevTicket: last?.ticket, prev: last?.scores }, setLive);
       setEssay((e) => ({ ...e, review: r, fixing: false, fix: null, prevScores: e.review ? e.review.scores : null, target, history: e.review?.source === 'ai' ? [...(e.history || []), snapshot(e.review)].slice(-8) : e.history }));
-      collapseSidebar();
       setTab('tr');
       setChat(false);
     } catch (e) {

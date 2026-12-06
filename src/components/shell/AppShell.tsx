@@ -1,0 +1,157 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import { Logo } from '@/components/brand/Logo';
+import { NavIcon, type NavIconName } from '@/components/brand/NavIcon';
+import { cn } from '@/lib/utils';
+import { UserMenu } from './UserMenu';
+
+/** One page in the menu. `match`: the paths that count as being on it. */
+interface Item { label: string; href: string; match: string[]; icon: NavIconName; soon?: boolean }
+
+const inside = (path: string, base: string) => path === base || path.startsWith(base + '/');
+const on = (path: string, it: Item) => !it.soon && it.match.some((m) => inside(path, m));
+
+/** Writing opens a menu: Task 2 and Task 1 side by side. */
+const writing = (task1: boolean): { label: string; items: Item[] }[] => [
+  { label: 'Task 2', items: [
+    { label: 'Phát triển ý', href: '/prove', match: ['/prove'], icon: 'drill' },
+    { label: 'Luyện viết', href: '/writing', match: ['/writing', '/write'], icon: 'write' },
+    { label: 'Chép mẫu', href: '/copy', match: ['/copy'], icon: 'copy' },
+  ] },
+  { label: 'Task 1', items: [
+    { label: 'Luyện viết', href: '/task1', match: ['/task1'], icon: 'write', soon: !task1 },
+    { label: 'Chép mẫu', href: '/copy', match: [], icon: 'copy', soon: true },
+  ] },
+];
+const BEFORE: Item[] = [
+  { label: 'Trang chủ', href: '/home', match: ['/home'], icon: 'home' },
+  { label: 'Tài liệu', href: '/tai-lieu', match: ['/tai-lieu'], icon: 'cafe' },
+];
+const AFTER: Item[] = [
+  { label: 'Từ vựng', href: '/vocab', match: ['/vocab'], icon: 'vocab' },
+  { label: 'Bài đã viết', href: '/attempts', match: ['/attempts'], icon: 'essays' },
+  { label: 'Mạch ý đã chứng minh', href: '/drills', match: ['/drills'], icon: 'chains' },
+];
+
+const tab = (active: boolean) => cn(
+  'flex h-9 items-center gap-2 whitespace-nowrap rounded-lg px-3 font-sans text-sm transition-colors',
+  active ? 'bg-[#F5F5F5] font-semibold text-ink' : 'font-medium text-[#525252] hover:bg-[#FAFAFA] hover:text-ink',
+);
+
+function TopLink({ it, path }: { it: Item; path: string }) {
+  const active = on(path, it);
+  return (
+    <Link href={it.href} aria-current={active ? 'page' : undefined} className={tab(active)}>
+      <NavIcon name={it.icon} className="hidden size-[18px] xl:inline" />{it.label}
+    </Link>
+  );
+}
+
+/** A page inside the Writing menu (or the small-screen menu); one that is not open yet shows "Sắp có". */
+function MenuLink({ it, path, onPick }: { it: Item; path: string; onPick: () => void }) {
+  const active = on(path, it);
+  if (it.soon) return (
+    <span className="flex h-9 items-center gap-2.5 rounded-[10px] px-2 font-sans text-sm font-medium text-[#A3A3A3]">
+      <NavIcon name={it.icon} className="opacity-45" />{it.label}<span className="ml-auto text-xs">Sắp có</span>
+    </span>
+  );
+  return (
+    <Link href={it.href} onClick={onPick} aria-current={active ? 'page' : undefined}
+      className={cn('flex h-9 items-center gap-2.5 rounded-[10px] px-2 font-sans text-sm transition-colors', active ? 'bg-[#F7F9FD] font-semibold text-[#2F62C4]' : 'font-medium text-ink hover:bg-[#FAFAFA]')}>
+      <NavIcon name={it.icon} />{it.label}
+    </Link>
+  );
+}
+
+/** Closes a popup on a click outside it, on Escape, and when the page changes. */
+function usePopup(path: string) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => { setOpen(false); }, [path]);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', away); document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', esc); };
+  }, [open]);
+  return { open, setOpen, ref };
+}
+
+const Chevron = ({ up }: { up?: boolean }) => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#737373" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
+    style={{ transform: up ? 'rotate(180deg)' : 'none', transition: 'transform var(--duration-fast) var(--ease-smooth-out)' }}><path d="m6 9 6 6 6-6" /></svg>
+);
+
+/**
+ * The app frame: one header across the top with the logo on the left, the menu in the centre and the account on the
+ * right, and the page under it with the whole width. Writing opens a menu with Task 2 and Task 1 side by side. On a
+ * narrow screen the menu folds into one "Menu" button.
+ */
+export function AppShell({ children }: { children: React.ReactNode }) {
+  const path = usePathname();
+  const [task1, setTask1] = useState(false);
+  useEffect(() => { fetch('/api/task1/access', { credentials: 'same-origin' }).then((r) => setTask1(r.ok), () => {}); }, []);
+  const groups = writing(task1);
+  const writingOn = groups.some((g) => g.items.some((it) => on(path, it)));
+  const write = usePopup(path);
+  const small = usePopup(path);
+
+  return (
+    <div className="flex h-screen flex-col bg-white">
+      <header className="relative z-30 grid h-[60px] shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 border-b border-line bg-white px-6">
+        <Link href="/home" aria-label="hocnoihocviet · Trang chủ" className="flex items-center justify-self-start"><Logo /></Link>
+
+        <nav aria-label="Chính" className="hidden items-center gap-1 lg:flex">
+          {BEFORE.map((it) => <TopLink key={it.href} it={it} path={path} />)}
+          <div ref={write.ref} className="relative">
+            <button type="button" onClick={() => write.setOpen(!write.open)} aria-haspopup="true" aria-expanded={write.open}
+              className={cn(tab(writingOn || write.open), 'cursor-pointer border-none pr-2.5')}>
+              <NavIcon name="write" className="hidden size-[18px] xl:inline" />Writing<Chevron up={write.open} />
+            </button>
+            {write.open && (
+              <div className="t-modal absolute left-1/2 top-11 grid w-[480px] -translate-x-1/2 grid-cols-2 gap-2 rounded-xl border border-line bg-white p-2 shadow-[0_1px_2px_rgba(0,0,0,.05),0_12px_32px_rgba(20,20,19,.10)]">
+                {groups.map((g, k) => (
+                  <div key={g.label} className={cn('flex flex-col gap-0.5 p-1', k > 0 && 'border-l border-[#F0F0F0] pl-3')}>
+                    <span className="px-2 pb-1.5 pt-1 font-sans text-xs font-semibold text-[#737373]">{g.label}</span>
+                    {g.items.map((it) => <MenuLink key={g.label + it.label} it={it} path={path} onPick={() => write.setOpen(false)} />)}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+          {AFTER.map((it) => <TopLink key={it.href} it={it} path={path} />)}
+        </nav>
+
+        <div className="col-start-3 flex items-center gap-2 justify-self-end">
+          {/* Narrow screens: everything in one menu. */}
+          <div ref={small.ref} className="relative lg:hidden">
+            <button type="button" onClick={() => small.setOpen(!small.open)} aria-haspopup="true" aria-expanded={small.open}
+              className="flex h-9 cursor-pointer items-center gap-1.5 rounded-[10px] border border-line bg-white px-3 font-sans text-sm font-medium text-ink">
+              Menu<Chevron up={small.open} />
+            </button>
+            {small.open && (
+              <div className="t-modal absolute right-0 top-11 flex w-[280px] flex-col gap-0.5 rounded-xl border border-line bg-white p-2 shadow-[0_1px_2px_rgba(0,0,0,.05),0_12px_32px_rgba(20,20,19,.10)]">
+                {BEFORE.map((it) => <MenuLink key={it.href} it={it} path={path} onPick={() => small.setOpen(false)} />)}
+                {groups.map((g) => (
+                  <div key={g.label} className="flex flex-col gap-0.5 border-t border-[#F0F0F0] pt-1.5 mt-1">
+                    <span className="px-2 pb-1 font-sans text-xs font-semibold text-[#737373]">Writing · {g.label}</span>
+                    {g.items.map((it) => <MenuLink key={g.label + it.label} it={it} path={path} onPick={() => small.setOpen(false)} />)}
+                  </div>
+                ))}
+                <div className="mt-1 flex flex-col gap-0.5 border-t border-[#F0F0F0] pt-1.5">
+                  {AFTER.map((it) => <MenuLink key={it.href} it={it} path={path} onPick={() => small.setOpen(false)} />)}
+                </div>
+              </div>
+            )}
+          </div>
+          <UserMenu />
+        </div>
+      </header>
+      <main className="relative min-h-0 min-w-0 flex-1 overflow-y-auto">{children}</main>
+    </div>
+  );
+}

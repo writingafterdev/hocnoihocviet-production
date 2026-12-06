@@ -1,6 +1,5 @@
 'use client';
 
-import { collapseSidebar } from '@/components/shell/AppSidebar';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -130,7 +129,7 @@ export function Task1Workspace({ attemptId }: { attemptId: string }) {
     const paras = paragraphsOf(mode, a.essay, sections);
     if (!paras.length) { setGradeError('Bài còn trống.'); return; }
     setGrading(true); setGradeError(''); setReading(paras);
-    try { const r = await postAi<{ review: Task1Review }>('task1-review', { promptId: prompt.id, paragraphs: paras }); setActive(null); setTab('ta'); upd({ review: r.review }); collapseSidebar(); }
+    try { const r = await postAi<{ review: Task1Review }>('task1-review', { promptId: prompt.id, paragraphs: paras }); setActive(null); setTab('ta'); upd({ review: r.review }); }
     catch (e) { if (e instanceof SignedOutError) { toLogin(); return; } setGradeError(e instanceof AiRequestError ? AI_ERROR_TEXT[e.code] : AI_ERROR_TEXT.network); }
     setGrading(false); setReading(null);
   };
@@ -184,7 +183,7 @@ export function Task1Workspace({ attemptId }: { attemptId: string }) {
       const r = await postAi<{ scores: Task1Review['scores']; notes: { criterion: Task1Crit; text: string }[] }>('task1-fix', { promptId: prompt.id, action: 'rescore', prev, why, tasks: done, before: fix.before, after: paras });
       // Comments whose words are gone from the report are done with; the rest stay where their words still are.
       const comments = graded.comments.filter((c) => !c.quote || (paras[c.section - 1] || '').includes(c.quote));
-      setActive(null); setTab('ta'); collapseSidebar();
+      setActive(null); setTab('ta');
       setA((x) => x && ({ ...x, updatedAt: Date.now(), essay: writeBack(mode, x.essay, sections.map((t) => t.id), paras), review: { ...graded, scores: r.scores, comments, paragraphs: paras, rescore: { notes: r.notes } }, prevScores: graded.scores, fix: null }));
     } catch (e) { if (e instanceof SignedOutError) { toLogin(); return; } setGradeError(e instanceof AiRequestError ? AI_ERROR_TEXT[e.code] : AI_ERROR_TEXT.network); }
     setGrading(false); setReading(null);

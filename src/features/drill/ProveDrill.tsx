@@ -1,6 +1,5 @@
 'use client';
 
-import { collapseSidebar } from '@/components/shell/AppSidebar';
 import { Volume2, VolumeX } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -82,8 +81,6 @@ export function ProveDrill() {
   useEffect(() => {
     if (!coach.result || !coach.fresh) return;
     if (coach.result.placed.length === 0) sfx.success(); else sfx.note();
-    // The assessment needs the room: the app sidebar folds away until the student opens it again.
-    collapseSidebar();
     // Notes take the side panel (the translator stays one click away).
     if (coach.result.notes.length) setChat(false);
   }, [coach.result?.snap]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -131,7 +128,7 @@ export function ProveDrill() {
   /** "Câu tiếp" / "Mạch tiếp theo": the next statement; in a run, after its last chain, the congratulations. */
   const lastOfRun = !!run && !!deck && i + 1 >= deck.length;
   const next = () => {
-    if (lastOfRun) { setFinished(true); setPara(null); sfx.success(); collapseSidebar(); return; }
+    if (lastOfRun) { setFinished(true); setPara(null); sfx.success(); return; }
     go();
   };
   const go = () => {

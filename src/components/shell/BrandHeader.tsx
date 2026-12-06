@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 /**
- * The app frame (AppSidebar) carries the brand, the navigation, the page title and the account. Scrolling pages need
+ * The app frame (AppShell) carries the brand, the navigation and the account. Scrolling pages need
  * nothing more at the top; the full-height workspaces keep a slim strip that shows a status such as "Đã lưu".
  */
 export function PageHeader() {
