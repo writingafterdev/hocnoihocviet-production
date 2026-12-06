@@ -5,5 +5,5 @@ import { LegalPage } from '@/features/legal/LegalPage';
 export const metadata: Metadata = { title: 'Chính sách quyền riêng tư · hocnoihocviet' };
 
 export default function Page() {
-  return <LegalPage doc={PRIVACY} />;
+  return <LegalPage doc={PRIVACY} page="/privacy" />;
 }

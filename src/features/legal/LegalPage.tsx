@@ -1,35 +1,67 @@
+'use client';
+
 import Link from 'next/link';
-import type { LegalDoc } from '@/content/legal';
+import { useState } from 'react';
+import { CONTACT_EMAIL, type LegalDoc } from '@/content/legal';
+import './legal.css';
 
-const ink = '#171717', mute = '#525252', soft = '#737373', line = '#E6E4DC';
+type Lang = 'vi' | 'en';
+const PAGES = [
+  { href: '/privacy', vi: 'Quyền riêng tư', en: 'Privacy', ill: '/illustrations/guard-with-shield-and-key-protecting-private-information.svg' },
+  { href: '/terms', vi: 'Điều khoản', en: 'Terms', ill: '/illustrations/hands-signing-documents.svg' },
+] as const;
 
-/** A public page (no sign-in) showing a policy in Vietnamese, then in English. */
-export function LegalPage({ doc }: { doc: LegalDoc }) {
-  const block = (lang: 'vi' | 'en', heading: string) => (
-    <section lang={lang} aria-label={heading} style={{ marginTop: 40 }}>
-      <h2 style={{ margin: '0 0 8px', fontFamily: 'var(--font-serif)', fontWeight: 500, fontSize: 28, letterSpacing: '-0.02em' }}>{heading}</h2>
-      {doc[lang].map((s) => (
-        <div key={s.h} style={{ marginTop: 24 }}>
-          <h3 style={{ margin: '0 0 8px', fontSize: 16, fontWeight: 700 }}>{s.h}</h3>
-          {s.p.map((t) => <p key={t} style={{ margin: '0 0 10px', fontSize: 15, lineHeight: 1.7, color: mute }}>{t}</p>)}
-        </div>
-      ))}
-    </section>
-  );
+/** A public page (no sign-in) showing one policy, in Vietnamese or English: a header panel, a contents list that stays
+ *  beside the text, numbered sections and a contact card. */
+export function LegalPage({ doc, page }: { doc: LegalDoc; page: '/privacy' | '/terms' }) {
+  const [lang, setLang] = useState<Lang>('vi');
+  const [vi, en] = doc.title.split(' · ');
+  const here = PAGES.find((p) => p.href === page)!;
+  const [y, m, d] = doc.updated.split('-');
+  const sections = doc[lang];
+
   return (
-    <main style={{ minHeight: '100vh', background: '#fff', color: ink, fontFamily: 'var(--font-sans)' }}>
-      <div style={{ maxWidth: 720, margin: '0 auto', padding: '28px 24px 72px' }}>
-        <nav style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 20, borderBottom: '1px solid ' + line }}>
-          <Link href="/" style={{ fontWeight: 600, fontSize: 18, letterSpacing: '-0.02em', color: ink }}>hocnoihocviet</Link>
-          <span style={{ display: 'inline-flex', gap: 18, fontSize: 13.5 }}>
-            <Link href="/privacy" style={{ color: mute }}>Quyền riêng tư</Link>
-            <Link href="/terms" style={{ color: mute }}>Điều khoản</Link>
-          </span>
+    <main className="lg" lang={lang}>
+      <header className="lg-nav">
+        <Link href="/" aria-label="hocnoihocviet, trang chủ"><img src="/assets/brand/wordmark.svg" alt="Học Nói Học Viết" style={{ height: 36, width: 'auto', display: 'block' }} /></Link>
+        <nav aria-label="Chính sách">
+          {PAGES.map((p) => <Link key={p.href} href={p.href} aria-current={p.href === page ? 'page' : undefined}>{p[lang]}</Link>)}
         </nav>
-        <h1 style={{ margin: '36px 0 6px', fontFamily: 'var(--font-serif)', fontWeight: 500, fontSize: 40, lineHeight: 1.1, letterSpacing: '-0.025em' }}>{doc.title}</h1>
-        <p style={{ margin: 0, fontSize: 13, color: soft }}>Cập nhật / Last updated: {doc.updated}</p>
-        {block('vi', 'Tiếng Việt')}
-        {block('en', 'English')}
+        <div role="group" aria-label="Ngôn ngữ" className="lg-lang">
+          {(['vi', 'en'] as const).map((l) => <button key={l} type="button" aria-pressed={lang === l} onClick={() => setLang(l)}>{l === 'vi' ? 'Tiếng Việt' : 'English'}</button>)}
+        </div>
+      </header>
+
+      <section className="lg-hero">
+        <div>
+          <h1>{lang === 'vi' ? vi : en}</h1>
+          <p>{lang === 'vi' ? `Cập nhật ngày ${d}/${m}/${y}` : `Last updated ${d}/${m}/${y}`}</p>
+        </div>
+        <img src={here.ill} alt="" aria-hidden="true" />
+      </section>
+
+      <div className="lg-body">
+        <aside className="lg-toc" aria-label={lang === 'vi' ? 'Mục lục' : 'Contents'}>
+          <ol>
+            {sections.map((s, i) => <li key={s.h}><a href={`#s${i + 1}`}><span>{String(i + 1).padStart(2, '0')}</span>{s.h}</a></li>)}
+          </ol>
+        </aside>
+        <article>
+          {sections.map((s, i) => (
+            <section key={s.h} id={`s${i + 1}`} className="lg-sec">
+              <h2><span>{String(i + 1).padStart(2, '0')}</span>{s.h}</h2>
+              {s.p.map((t) => <p key={t}>{t}</p>)}
+            </section>
+          ))}
+          <div className="lg-contact">
+            <img src="/illustrations/customer-service-with-female-support-operator.svg" alt="" aria-hidden="true" />
+            <div>
+              <h3>{lang === 'vi' ? 'Còn thắc mắc gì không nè?' : 'Still have questions?'}</h3>
+              <p>{lang === 'vi' ? 'Gửi thư cho chúng mình, mình trả lời sớm nhất có thể.' : 'Write to us and we will get back to you as soon as we can.'}</p>
+            </div>
+            <a className="lg-mail" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+          </div>
+        </article>
       </div>
     </main>
   );

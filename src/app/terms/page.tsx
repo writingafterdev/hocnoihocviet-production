@@ -5,5 +5,5 @@ import { LegalPage } from '@/features/legal/LegalPage';
 export const metadata: Metadata = { title: 'Điều khoản sử dụng · hocnoihocviet' };
 
 export default function Page() {
-  return <LegalPage doc={TERMS} />;
+  return <LegalPage doc={TERMS} page="/terms" />;
 }
