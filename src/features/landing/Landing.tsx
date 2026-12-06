@@ -137,7 +137,7 @@ function Bento() {
                 <div style={{ fontSize: 13, color: '#5B6170', marginTop: 4 }}>band ước tính</div>
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <h3>Sai rồi sửa, sửa và chuẩnnnn</h3>
+                <h3>Sai rồi sửa, sửa là chuẩnnnn</h3>
                 <p>Biết điểm, biết lỗi sai, nhưng rồi saooo :(. Rồi sửa, chúng mình sẽ giúp mọi người sửa ngay lập tức, dần dần dần dần sẽ khỏi mắc lỗi đó nữa...</p>
               </div>
             </article>
