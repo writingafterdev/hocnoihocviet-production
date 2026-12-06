@@ -32,8 +32,14 @@ const BEFORE: Item[] = [
 ];
 const AFTER: Item[] = [
   { label: 'Từ vựng', href: '/vocab', match: ['/vocab'], icon: 'vocab' },
+];
+/** Lịch sử opens a menu with the student's own work. */
+const HISTORY: Item[] = [
   { label: 'Bài đã viết', href: '/attempts', match: ['/attempts'], icon: 'essays' },
   { label: 'Mạch ý đã chứng minh', href: '/drills', match: ['/drills'], icon: 'chains' },
+];
+const LAST: Item[] = [
+  { label: 'Trò chiện', href: '/tro-chien', match: ['/tro-chien'], icon: 'idea' },
 ];
 
 const tab = (active: boolean) => cn(
@@ -89,8 +95,8 @@ const Chevron = ({ up }: { up?: boolean }) => (
 
 /**
  * The app frame: one header across the top with the logo on the left, the menu in the centre and the account on the
- * right, and the page under it with the whole width. Writing opens a menu with Task 2 and Task 1 side by side. On a
- * narrow screen the menu folds into one "Menu" button.
+ * right, and the page under it with the whole width. Writing opens a menu with Task 2 and Task 1 side by side, and
+ * Lịch sử one with the student's essays and proved mạch ý. On a narrow screen the menu folds into one "Menu" button.
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
@@ -99,6 +105,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const groups = writing(task1);
   const writingOn = groups.some((g) => g.items.some((it) => on(path, it)));
   const write = usePopup(path);
+  const history = usePopup(path);
+  const historyOn = HISTORY.some((it) => on(path, it));
   const small = usePopup(path);
 
   return (
@@ -125,6 +133,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             )}
           </div>
           {AFTER.map((it) => <TopLink key={it.href} it={it} path={path} />)}
+          <div ref={history.ref} className="relative">
+            <button type="button" onClick={() => history.setOpen(!history.open)} aria-haspopup="true" aria-expanded={history.open}
+              className={cn(tab(historyOn || history.open), 'cursor-pointer border-none pr-2.5')}>
+              <NavIcon name="essays" className="hidden size-[18px] xl:inline" />Lịch sử<Chevron up={history.open} />
+            </button>
+            {history.open && (
+              <div className="t-modal absolute left-1/2 top-11 flex w-[260px] -translate-x-1/2 flex-col gap-0.5 rounded-xl border border-line bg-white p-2 shadow-[0_1px_2px_rgba(0,0,0,.05),0_12px_32px_rgba(20,20,19,.10)]">
+                {HISTORY.map((it) => <MenuLink key={it.href} it={it} path={path} onPick={() => history.setOpen(false)} />)}
+              </div>
+            )}
+          </div>
+          {LAST.map((it) => <TopLink key={it.href} it={it} path={path} />)}
         </nav>
 
         <div className="col-start-3 flex items-center gap-2 justify-self-end">
@@ -145,6 +165,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 ))}
                 <div className="mt-1 flex flex-col gap-0.5 border-t border-[#F0F0F0] pt-1.5">
                   {AFTER.map((it) => <MenuLink key={it.href} it={it} path={path} onPick={() => small.setOpen(false)} />)}
+                </div>
+                <div className="mt-1 flex flex-col gap-0.5 border-t border-[#F0F0F0] pt-1.5">
+                  <span className="px-2 pb-1 font-sans text-xs font-semibold text-[#737373]">Lịch sử</span>
+                  {HISTORY.map((it) => <MenuLink key={it.href} it={it} path={path} onPick={() => small.setOpen(false)} />)}
+                </div>
+                <div className="mt-1 flex flex-col gap-0.5 border-t border-[#F0F0F0] pt-1.5">
+                  {LAST.map((it) => <MenuLink key={it.href} it={it} path={path} onPick={() => small.setOpen(false)} />)}
                 </div>
               </div>
             )}
