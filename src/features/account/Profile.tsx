@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useSession } from '@/lib/auth-client';
+import { authClient, useSession } from '@/lib/auth-client';
 import { usePro } from '@/lib/pro';
 import { attemptStore } from '@/features/attempts/store';
 import { task1Store } from '@/features/task1/store';
@@ -90,6 +90,7 @@ function useLook() {
   return { look, save, failed };
 }
 
+const Pen = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M13.5 6.5l4 4" /></svg>;
 const Camera = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>;
 
 /** The last WEEKS weeks, a column per week (Monday on top), each day shaded by how much was done that day. */
@@ -167,6 +168,17 @@ export function Profile() {
   const { look, save, failed } = useLook();
   const avatarIn = useRef<HTMLInputElement>(null);
   const coverIn = useRef<HTMLInputElement>(null);
+  const [naming, setNaming] = useState(false);
+  const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const rename = async () => {
+    const n = name.trim();
+    if (!n) return;
+    setBusy(true);
+    const r = await authClient.updateUser({ name: n }).catch(() => null);
+    setBusy(false);
+    if (r && !r.error) setNaming(false);
+  };
   const user = (session as unknown as { user?: { name?: string; email?: string; image?: string | null } } | null)?.user;
 
   const stats = useMemo(() => {
@@ -206,8 +218,20 @@ export function Profile() {
               {photo ? <img src={photo} alt="" referrerPolicy="no-referrer" /> : initials(user?.name || user?.email || '?')}
               <span className="pf-avatar-cam"><Camera /></span>
             </button>
-            <h1>{user?.name || ' '}</h1>
-            <p>{user?.email}{pro && <span className="pf-pro">PRO</span>}</p>
+            {naming ? (
+              <form className="pf-rename" onSubmit={(e) => { e.preventDefault(); rename(); }}>
+                <input autoFocus value={name} maxLength={60} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setNaming(false); }} aria-label="Tên của bạn" />
+                <button type="submit" className="pf-save" disabled={!name.trim() || busy}>Lưu</button>
+                <button type="button" className="pf-cancel" onClick={() => setNaming(false)}>Huỷ</button>
+              </form>
+            ) : (
+              <div className="pf-nameline">
+                <h1>{user?.name || ' '}</h1>
+                {pro && <span className="pf-pro">PRO</span>}
+                <button type="button" className="pf-pen" aria-label="Đổi tên" onClick={() => { setName(user?.name || ''); setNaming(true); }}><Pen /></button>
+              </div>
+            )}
+            <p>{user?.email}</p>
             {look.avatar && <button type="button" className="pf-link" onClick={() => save({ avatar: null })}>Dùng lại ảnh Google</button>}
             {failed && <p role="alert" className="pf-err">Chưa lưu được ảnh. Thử lại nhé.</p>}
           </div>
