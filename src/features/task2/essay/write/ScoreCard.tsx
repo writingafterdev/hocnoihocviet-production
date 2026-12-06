@@ -57,15 +57,15 @@ export function ScoreCard({ panel, scores, prevScores, tab, onTab, retry, retryi
           other criteria are graded as usual; Task Response has no sentence rewrites, since the student rewrites it. */}
       {panel.misread && (
         <div style={{ margin: '0 18px 14px', borderRadius: 10, background: '#FDF0EB', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 6, fontFamily: CL.sans, fontSize: 13, lineHeight: 1.55, color: CL.ink7 }}>
-          <b style={{ fontWeight: 600, color: '#D2401B' }}>Bài của bạn đang trả lời một câu hỏi khác với đề</b>
+          <b style={{ fontWeight: 600, color: '#D2401B' }}>Ơ, bài mình đang trả lời hơi lệch đề rồi nè :(</b>
           <span>{panel.misread.asks}</span>
           {panel.misread.reuse && <span>{panel.misread.reuse}</span>}
-          <span style={{ color: CL.ink6 }}>Vì vậy Task Response tối đa là 5. Các tiêu chí còn lại vẫn được chấm như bình thường: bạn viết lại bài cho đúng câu hỏi nhé.</span>
+          <span style={{ color: CL.ink6 }}>Nên Task Response lần này tối đa 5 thôi. Mấy tiêu chí kia vẫn chấm bình thường nha, bạn viết lại cho trúng câu hỏi là ổn liền :D</span>
         </div>
       )}
       {!panel.misread && panel.missed && (
         <div style={{ margin: '0 18px 14px', borderRadius: 10, background: '#FDF0EB', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 6, fontFamily: CL.sans, fontSize: 13, lineHeight: 1.55, color: CL.ink7 }}>
-          <b style={{ fontWeight: 600, color: '#D2401B' }}>Bài của bạn chưa trả lời đúng chữ khoá của đề</b>
+          <b style={{ fontWeight: 600, color: '#D2401B' }}>Bài mình còn sót chữ khoá của đề nè</b>
           <span>{panel.missed}</span>
         </div>
       )}

@@ -63,7 +63,7 @@ export function toScores(out: { position?: { answers_claim?: boolean; body_suppo
   const tr = Math.min(clampBand(cr.tr?.score), wrong ? 5 : offTask ? 6 : 9), cc = clampBand(cr.cc?.score), lr = clampBand(cr.lr?.score), gra = clampBand(cr.gra?.score);
   const txt = (x: unknown) => (typeof x === 'string' ? x.trim() : '');
   const skeleton = toSkeleton(out.skeleton, sectionIds);
-  const asks = txt(out.position?.asks) || (unargued ? `Đề nói "${abs}". Chữ này gần như không chứng minh được vì luôn có ngoại lệ, nên lập trường dễ bảo vệ nhất là không đồng ý hoặc chỉ đồng ý một phần, với ranh giới rõ.` : '');
+  const asks = txt(out.position?.asks) || (unargued ? `Đề nói "${abs}". Chữ này khó chứng minh lắm vì kiểu gì cũng có ngoại lệ, nên bạn thử không đồng ý hoặc chỉ đồng ý một phần, nói rõ tới đâu thì dễ bảo vệ hơn nhiều nha :)` : '');
   return {
     ...(skeleton ? { skeleton } : {}),
     ...(wrong && asks ? { misread: { asks, reuse: txt(out.position?.reuse) } } : {}),
