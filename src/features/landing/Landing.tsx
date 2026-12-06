@@ -268,10 +268,10 @@ function End() {
         <div className="ld-foot">
           <div>
             <img src={WORDMARK} alt="Học Nói Học Viết" style={{ height: 40, width: 'auto', display: 'block' }} />
-            <p style={{ margin: '14px 0 0', fontSize: 15, color: '#5B6170', lineHeight: 1.55, maxWidth: 300 }}>Luyện viết IELTS bằng tiếng Việt, cho học sinh Việt.</p>
+            <p style={{ margin: '14px 0 0', fontSize: 15, color: '#5B6170', lineHeight: 1.55, maxWidth: 300 }}>be creative, be original</p>
           </div>
-          <nav aria-label="Học"><b>Học</b><a href="#try">Luyện viết Task 2</a><a href="#features">Task 1</a><a href="#features">Từ vựng</a><a href="#features">Chép mẫu</a></nav>
-          <nav aria-label="hocnoihocviet"><b>hocnoihocviet</b><a href="#reviews">Học viên</a><a href="#soon">Sắp ra mắt</a><Link href="/login">Đăng nhập</Link></nav>
+          <nav aria-label="Task 2"><b>Task 2</b><Link href="/prove">Phát triển ý</Link><Link href="/writing">Luyện viết</Link><Link href="/copy">Chép mẫu</Link></nav>
+          <nav aria-label="Học thêm"><b>Học thêm</b><Link href="/tai-lieu">Tài liệu</Link><Link href="/task1">Task 1</Link><Link href="/vocab">Từ vựng</Link><Link href="/tro-chien">Trò chiện</Link></nav>
           <nav aria-label="Pháp lý"><b>Pháp lý</b><Link href="/privacy">Quyền riêng tư</Link><Link href="/terms">Điều khoản</Link></nav>
         </div>
         <div style={{ marginTop: 48, paddingTop: 20, borderTop: '1px solid #E7EAF0', fontSize: 14, color: '#5B6170' }}>© 2026 hocnoihocviet</div>
