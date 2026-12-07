@@ -111,7 +111,7 @@ export function AiModels() {
               })}
             </tbody>
           </table>
-          <Capacity models={info.models.map((m) => m.model)} keys={info.keys} />
+          <Capacity models={info.models.map((m) => m.model)} keys={info.keys} todayOk={Object.fromEntries(info.models.map((m) => [m.model, m.today.ok]))} />
           <ByKind rows={info.byKind || []} models={info.models.map((m) => m.model)} />
           {!!info.keyList?.length && <KeyTable keys={info.keyList} probe={keyProbe} probing={probingKeys} onProbe={runKeyProbe} />}
           <p className="adm-sub" style={{ margin: 0, padding: '12px 24px 18px', lineHeight: 1.5 }}>
@@ -192,11 +192,16 @@ const FREE_TIER: Record<string, { rpm: number; rpd: number }> = {
 };
 
 /** "Tổng hạn mức": every model's free allowance times the number of keys, per minute and per day, and the total. */
-function Capacity({ models, keys }: { models: string[]; keys: number }) {
+function Capacity({ models, keys, todayOk }: { models: string[]; keys: number; todayOk: Record<string, number> }) {
   const rows = models.map((m) => ({ m, t: FREE_TIER[m] }));
   const rpm = rows.reduce((s, r) => s + (r.t ? r.t.rpm * keys : 0), 0);
   const rpd = rows.reduce((s, r) => s + (r.t ? r.t.rpd * keys : 0), 0);
   const unknown = rows.filter((r) => !r.t).length;
+  // Grading, Task 1 and the long paragraph review skip the Lite models, so they share what the other models have left today.
+  // A Task 2 grading is 6 calls (scores, flow, tr, cc, lr, gra). Approximate: our day starts at midnight in Vietnam, Google's at midnight in California.
+  const strong = rows.filter((r) => r.t && !r.m.includes('-lite'));
+  const left = strong.reduce((a, r) => a + Math.max(0, r.t!.rpd * keys - (todayOk[r.m] || 0)), 0);
+  const cap = strong.reduce((a, r) => a + r.t!.rpd * keys, 0);
   const cell = { textAlign: 'right' as const, padding: '12px' };
   return (
     <div style={{ borderTop: '1px solid #F0F0F0' }}>
@@ -232,6 +237,9 @@ function Capacity({ models, keys }: { models: string[]; keys: number }) {
           </tr>
         </tbody>
       </table>
+      <p className="adm-sub" style={{ margin: 0, padding: '12px 24px 0', lineHeight: 1.5 }}>
+        Hôm nay còn khoảng <span className="adm-num" style={{ color: '#2F62C4', fontWeight: 700 }}>{num(left)}</span> / <span className="adm-num">{num(cap)}</span> lượt cho các mô hình không phải Lite, đủ chấm khoảng <span className="adm-num" style={{ color: '#2F62C4', fontWeight: 700 }}>{num(Math.floor(left / 6))}</span> bài Task 2 (mỗi bài 6 lượt). Hết thì bài chấm sang gói trả phí.
+      </p>
       {unknown > 0 && <p className="adm-sub" style={{ margin: 0, padding: '10px 24px 0' }}>{unknown} mô hình chưa có số hạn mức nên chưa tính vào tổng.</p>}
     </div>
   );
