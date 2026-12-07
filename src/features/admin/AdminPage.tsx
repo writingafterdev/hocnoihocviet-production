@@ -185,6 +185,8 @@ export function AdminPage() {
 
         <AiModels />
 
+        <EarlyAccess />
+
         <SharedDevices />
 
         <section id="hoc-vien">
@@ -270,6 +272,50 @@ function SharedDevices() {
           ))}
         </ul>
       ) : <p className="adm-sub">Chưa có thiết bị nào dùng nhiều tài khoản.</p>}
+    </Panel>
+  );
+}
+
+type Early = { email: string; addedAt: number; joined: string | null };
+
+/** Emails let in before launch: each can create its account with Google while the countdown is on. */
+function EarlyAccess() {
+  const [items, setItems] = useState<Early[] | null>(null);
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  useEffect(() => { fetch('/api/admin/early-access', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((d) => d && setItems(d.items)).catch(() => {}); }, []);
+  const send = async (method: 'POST' | 'DELETE', body: object) => {
+    setBusy(true); setErr('');
+    try {
+      const r = await fetch('/api/admin/early-access', { method, credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      if (!r.ok) { setErr(r.status === 400 ? 'Có email chưa đúng, kiểm tra lại nha.' : 'Chưa lưu được. Thử lại nhé.'); return; }
+      setItems((await r.json()).items);
+      if (method === 'POST') setText('');
+    } finally { setBusy(false); }
+  };
+  if (!items) return null;
+  const joined = items.filter((i) => i.joined).length;
+  return (
+    <Panel label="Mở sớm" value={items.length} chip={joined + ' đã vào'} chipTone="flat">
+      <form onSubmit={(e) => { e.preventDefault(); if (text.trim()) send('POST', { emails: text }); }} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+        <label style={{ flex: '1 1 260px', display: 'block' }}>
+          <span className="adm-sr">Email Google</span>
+          <input className="adm-field" type="text" placeholder="email@gmail.com, có thể dán nhiều email" value={text} onChange={(e) => setText(e.target.value)} style={{ width: '100%' }} />
+        </label>
+        <button type="submit" className="adm-btn" disabled={busy || !text.trim()}>Thêm</button>
+      </form>
+      {err && <p role="alert" className="adm-sub" style={{ color: '#D2401B', marginBottom: 8 }}>{err}</p>}
+      {items.length ? (
+        <ul className="ak-list">
+          {items.map((i) => (
+            <li key={i.email}>
+              <span style={{ overflowWrap: 'anywhere' }}>{i.email}<div className="adm-sub">{i.joined ? 'Đã vào app' : 'Chưa đăng nhập'} · thêm {dm(i.addedAt)}</div></span>
+              <button type="button" className="adm-btn sm" disabled={busy} onClick={() => send('DELETE', { email: i.email })}>Bỏ</button>
+            </li>
+          ))}
+        </ul>
+      ) : <p className="adm-sub">Chưa có ai trong danh sách.</p>}
     </Panel>
   );
 }

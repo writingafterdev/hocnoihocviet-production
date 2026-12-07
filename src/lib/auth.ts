@@ -27,8 +27,11 @@ function createAuth(env: CloudflareEnv, origin: string, urlOrigin: string) {
       user: {
         create: {
           before: async (user) => {
-            // Before launch only the accounts that already exist can sign in.
-            if (!launched()) throw new APIError('FORBIDDEN', { message: 'not_open' });
+            // Before launch only the accounts that already exist, and emails on the early-access list, can sign in.
+            if (!launched()) {
+              const early = await env.DB.prepare('select 1 from early_access where email = ?').bind(user.email.toLowerCase()).first().catch(() => null);
+              if (!early) throw new APIError('FORBIDDEN', { message: 'not_open' });
+            }
             if (allowed.length && !allowed.includes(user.email.toLowerCase())) {
               throw new APIError('FORBIDDEN', { message: 'not_allowed' });
             }
