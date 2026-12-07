@@ -11,7 +11,7 @@ import { AiError } from './errors';
 import { configured, env } from './env';
 import { recordTokens, reserve } from './quota';
 import { systemText } from './system';
-import { callGemini, geminiKeys, GeminiError, GRADE_MODELS, streamGemini } from './providers/gemini';
+import { callGemini, geminiKeys, GeminiError, GRADE_MODELS, logKindUse, streamGemini } from './providers/gemini';
 import { budgetAsk, type Budget } from './providers/glm';
 import { callMessages, isClaude, messagesBody, messagesHeaders, messagesUrl, viaOpenRouter } from './providers/claude';
 
@@ -72,6 +72,7 @@ export async function ask<T = string>({ userId, kind, task, input, schema, effor
         try { r = await callGemini(e, { system: systemText(task, schema, grounded), input, maxTokens, timeoutMs: paid || e.AI_HINT_API_KEY ? FREE_MS[kind] : TIMEOUT_MS[kind], effort, noLite, modelCapMs, only: paid && (kind === 'essay' || kind === 'task1') ? GRADE_MODELS : undefined }); }
         catch (err) { throw err instanceof GeminiError ? new AiError(err.code, err.message) : err; }
         console.log('ai_call', kind, r.model, (Date.now() - started) + 'ms', 'in=' + r.input, 'out=' + r.output, r.stop);
+        await logKindUse(e, kind, r.model);
         await (quota ? quota.record({ input: r.input, output: r.output }) : recordTokens(DB, userId, kind, { input: r.input, output: r.output })).catch(() => {});
         const bad = (why: string) => { console.error('ai_bad_output', kind, r.model, why, r.stop, JSON.stringify(r.text.slice(0, 300))); return new AiError('bad_output', why); };
         if (!schema) { if (r.stop === 'max_tokens') throw bad('max_tokens'); return r.text.trim() as T; }
@@ -86,7 +87,7 @@ export async function ask<T = string>({ userId, kind, task, input, schema, effor
     if (budget && e.AI_HINT_API_KEY) {
       const b = typeof budget === 'object' ? budget : {};
       const out = await budgetAsk<T>(e, kind, { system: systemText(task, schema, grounded, b.rules ? '\n\n' + b.rules : ''), input, schema, effort, maxTokens, check: b.check }, (u) => recordTokens(DB, userId, kind, u).catch(() => {}));
-      if (out !== undefined) return out;
+      if (out !== undefined) { await logKindUse(e, kind, 'glm'); return out; }
     }
     if (!paid) throw new AiError('upstream', 'no_paid_route');
     const model = e.AI_MODEL || MODEL;
@@ -95,6 +96,7 @@ export async function ask<T = string>({ userId, kind, task, input, schema, effor
     // One plain request, no streaming: the reply arrives as one JSON document, which costs the Worker far less
     // CPU than parsing hundreds of stream events (Workers Free allows 10 ms of CPU per request; waiting is free).
     const msg = await callMessages(e, kind, model, messagesBody(model, viaOpenRouter(e), { task, input, schema, effort, maxTokens, grounded }));
+    await logKindUse(e, kind, 'paid');
     console.log('ai_call', kind, model, (Date.now() - started) + 'ms', 'in=' + (msg.usage.input_tokens || 0), 'out=' + (msg.usage.output_tokens || 0), msg.stop_reason);
     const used = { input: (msg.usage.input_tokens || 0) + (msg.usage.cache_read_input_tokens || 0) + (msg.usage.cache_creation_input_tokens || 0), output: msg.usage.output_tokens || 0 };
     await (quota ? quota.record(used) : recordTokens(DB, userId, kind, used)).catch(() => {});
@@ -153,10 +155,10 @@ export async function askStream({ kind, task, input, schema, effort = 'medium', 
   if (!configured(e)) throw new AiError('not_configured');
   const model = e.AI_MODEL || MODEL;
   if (geminiKeys(e).length) {
-    if (!e.ANTHROPIC_API_KEY) return streamGemini(e, { system: systemText(task, schema, grounded, tail), input, maxTokens, timeoutMs: 240_000, effort, quality: true });
+    if (!e.ANTHROPIC_API_KEY) return streamGemini(e, { system: systemText(task, schema, grounded, tail), input, maxTokens, timeoutMs: 240_000, effort, quality: true, kind });
     // Free first, the paid route (one plain request, sent as the same event stream) if Gemini can't answer in time.
     // Grading order: GRADE_MODELS (Hydrogen fails often and slowly, so it goes last before the paid route).
-    return streamGemini(e, { system: systemText(task, schema, grounded, tail), input, maxTokens, timeoutMs: FREE_MS[kind], effort, only: GRADE_MODELS }, async () => {
+    return streamGemini(e, { system: systemText(task, schema, grounded, tail), input, maxTokens, timeoutMs: FREE_MS[kind], effort, only: GRADE_MODELS, kind }, async () => {
       const msg = await callMessages(e, kind, model, messagesBody(model, viaOpenRouter(e), { task, input, schema, effort, maxTokens, grounded, tail }));
       console.log('ai_stream', kind, model, 'fallback', 'in=' + (msg.usage.input_tokens || 0), 'out=' + (msg.usage.output_tokens || 0));
       return { text: msg.content.map((b) => (b.type === 'text' ? b.text || '' : '')).join(''), stop: msg.stop_reason };

@@ -1,7 +1,7 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { getAdmin, notFound } from '@/lib/admin';
 import { vnDay } from '@/lib/ai/config';
-import { geminiKeys, geminiModels, keyTail, keyUse, modelUse, probeKeys, probeModels } from '@/lib/ai/providers/gemini';
+import { geminiKeys, geminiModels, keyTail, keyUse, kindUse, modelUse, probeKeys, probeModels } from '@/lib/ai/providers/gemini';
 import { json } from '@/lib/http';
 
 
@@ -31,7 +31,9 @@ export async function GET(request: Request) {
     const r = keyRows.find((x) => x.tail === keyTail(key));
     return { n: i + 1, tail: keyTail(key), today: { ok: r?.ok || 0, limited: r?.limited || 0, bad: r?.bad || 0 }, last: r?.lastStatus ? { status: r.lastStatus, at: r.lastAt } : null };
   });
+  const byKind = await kindUse(env, vnDay(6)).catch(() => []);
   return json({
+    byKind,
     keyList: gemini ? keyList : [],
     provider: gemini ? 'gemini' : env.ANTHROPIC_API_KEY ? 'anthropic' : 'none',
     keys: geminiKeys(env).length,

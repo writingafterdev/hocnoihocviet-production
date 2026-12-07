@@ -47,6 +47,25 @@ export async function logModelUse(e: CloudflareEnv, model: string, outcome: 'ok'
       .bind(vnToday(), model, outcome === 'ok' ? 1 : 0, outcome === 'limited' ? 1 : 0, outcome === 'failed' ? 1 : 0, o.input || 0, o.output || 0, o.ms || 0, o.status || outcome, Date.now()).run();
   } catch { tableReady = null; }
 }
+/**
+ * Which model answered which kind of call, per day (7 days shown in the admin's "Ai trả lời việc gì"). `model` is a
+ * Gemini model, or "paid" / "glm" when the call went to those routes. Created on first use; best effort, never breaks a call.
+ */
+let kindReady: Promise<unknown> | null = null;
+const KIND_TABLE = 'create table if not exists ai_kind_use (day text not null, kind text not null, model text not null, n integer not null default 0, primary key (day, kind, model))';
+export async function logKindUse(e: CloudflareEnv, kind: string | undefined, model: string) {
+  try {
+    if (!e.DB || !kind) return;
+    kindReady = kindReady || e.DB.prepare(KIND_TABLE).run();
+    await kindReady;
+    await e.DB.prepare('insert into ai_kind_use (day, kind, model, n) values (?1, ?2, ?3, 1) on conflict (day, kind, model) do update set n = n + 1').bind(vnToday(), kind, model).run();
+  } catch { kindReady = null; }
+}
+export async function kindUse(e: CloudflareEnv, fromDay: string) {
+  kindReady = kindReady || e.DB.prepare(KIND_TABLE).run();
+  await kindReady;
+  return (await e.DB.prepare('select kind, model, sum(n) as n from ai_kind_use where day >= ? group by kind, model').bind(fromDay).all<{ kind: string; model: string; n: number }>()).results;
+}
 export async function modelUse(e: CloudflareEnv, fromDay: string) {
   tableReady = tableReady || e.DB.prepare(USE_TABLE).run();
   await tableReady;
@@ -209,7 +228,7 @@ export async function callGemini(e: CloudflareEnv, { system, input, maxTokens, t
  * A long call (essay grading) as the event stream the browser already reads (Anthropic's format): the response starts
  * at once and sends a keep-alive comment every 15 s while Gemini works, then the whole reply as one text delta.
  */
-export function streamGemini(e: CloudflareEnv, args: { system: string; input: string; maxTokens: number; timeoutMs: number; effort?: Effort; quality?: boolean; noLite?: boolean | 'last'; only?: string[] }, fallback?: () => Promise<{ text: string; stop: string }>): Response {
+export function streamGemini(e: CloudflareEnv, args: { system: string; input: string; maxTokens: number; timeoutMs: number; effort?: Effort; quality?: boolean; noLite?: boolean | 'last'; only?: string[]; kind?: string }, fallback?: () => Promise<{ text: string; stop: string }>): Response {
   const enc = new TextEncoder();
   const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
   const w = writable.getWriter();
@@ -221,11 +240,13 @@ export function streamGemini(e: CloudflareEnv, args: { system: string; input: st
       try {
         const g = await callGemini(e, args);
         console.log('ai_stream', 'gemini', g.model, 'in=' + g.input, 'out=' + g.output);
+        await logKindUse(e, args.kind, g.model);
         r = g;
       } catch (err) {
         if (!fallback) throw err;
         console.warn('ai_free_fallback', 'stream', err instanceof Error ? err.message : err);
         r = await fallback();
+        await logKindUse(e, args.kind, 'paid');
       }
       await send({ type: 'content_block_delta', delta: { type: 'text_delta', text: r.text } });
       await send({ type: 'message_delta', delta: { stop_reason: r.stop } });

@@ -10,7 +10,7 @@ interface ModelRow {
 }
 interface KeyRow { n: number; tail: string; today: { ok: number; limited: number; bad: number }; last: { status: string; at: number | null } | null }
 interface KeyProbe { n: number; tail: string; model: string; status: string; ms: number; note: string }
-interface AiInfo { provider: 'gemini' | 'anthropic' | 'none'; keys: number; keyList?: KeyRow[]; custom: boolean; fallback: string | null; models: ModelRow[] }
+interface AiInfo { byKind?: { kind: string; model: string; n: number }[]; provider: 'gemini' | 'anthropic' | 'none'; keys: number; keyList?: KeyRow[]; custom: boolean; fallback: string | null; models: ModelRow[] }
 interface Probe { model: string; status: string; ms: number; note: string }
 
 const num = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
@@ -112,6 +112,7 @@ export function AiModels() {
             </tbody>
           </table>
           <Capacity models={info.models.map((m) => m.model)} keys={info.keys} />
+          <ByKind rows={info.byKind || []} models={info.models.map((m) => m.model)} />
           {!!info.keyList?.length && <KeyTable keys={info.keyList} probe={keyProbe} probing={probingKeys} onProbe={runKeyProbe} />}
           <p className="adm-sub" style={{ margin: 0, padding: '12px 24px 18px', lineHeight: 1.5 }}>
             Hôm nay <span className="adm-num">{num(answered)}</span> lượt được trả lời. Số liệu tính theo ngày giờ Việt Nam; hạn mức miễn phí của Google đặt lại lúc nửa đêm giờ California.
@@ -232,6 +233,44 @@ function Capacity({ models, keys }: { models: string[]; keys: number }) {
         </tbody>
       </table>
       {unknown > 0 && <p className="adm-sub" style={{ margin: 0, padding: '10px 24px 0' }}>{unknown} mô hình chưa có số hạn mức nên chưa tính vào tổng.</p>}
+    </div>
+  );
+}
+
+const KIND_NAME: Record<string, string> = {
+  essay: 'Chấm Task 2', task1: 'Chấm Task 1', guided: 'Viết có hướng dẫn', fix: 'Sửa câu', chain: 'Kiểm tra mạch ý',
+  hint: 'Gợi ý', translate: 'Dịch', vocab: 'Từ vựng', assist: 'Trợ giúp',
+};
+
+/** "Ai trả lời việc gì": for the last 7 days, how many calls of each kind each model (or the cheap / paid route) answered. Counting starts from when this was added. */
+function ByKind({ rows, models }: { rows: { kind: string; model: string; n: number }[]; models: string[] }) {
+  const kinds = Object.keys(KIND_NAME).filter((k) => rows.some((r) => r.kind === k));
+  const cols = [...models, ...(rows.some((r) => r.model === 'glm') ? ['glm'] : []), ...(rows.some((r) => r.model === 'paid') ? ['paid'] : [])];
+  const n = (k: string, m: string) => rows.find((r) => r.kind === k && r.model === m)?.n || 0;
+  return (
+    <div style={{ borderTop: '1px solid #F0F0F0' }}>
+      <div style={{ padding: '16px 24px 10px' }}>
+        <h3 className="adm-h2" style={{ fontSize: 15, margin: 0 }}>Ai trả lời việc gì</h3>
+        <p className="adm-sub" style={{ margin: '6px 0 0' }}>7 ngày gần nhất, tính từ lúc bắt đầu ghi nhận.</p>
+      </div>
+      {kinds.length ? (
+        <table style={{ width: '100%', minWidth: 640, borderCollapse: 'collapse', fontSize: 14 }}>
+          <thead>
+            <tr style={{ background: '#FAFAF8' }}>
+              <th className="adm-th" scope="col" style={{ textAlign: 'left', padding: '12px 24px' }}>Việc</th>
+              {cols.map((m) => <th key={m} className="adm-th" scope="col" style={{ textAlign: 'right', padding: '12px' }}>{m === 'paid' ? 'Trả phí' : m === 'glm' ? 'GLM' : m.replace('gemini-', '')}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {kinds.map((k) => (
+              <tr key={k} className="adm-row" style={{ borderTop: '1px solid #F0F0F0' }}>
+                <th scope="row" style={{ textAlign: 'left', padding: '12px 24px', fontWeight: 600 }}>{KIND_NAME[k]}</th>
+                {cols.map((m) => <td key={m} className="adm-num" style={{ textAlign: 'right', padding: '12px', color: n(k, m) ? '#171717' : '#A3A3A3' }}>{n(k, m) ? num(n(k, m)) : '—'}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : <p className="adm-sub" style={{ margin: 0, padding: '0 24px 14px' }}>Chưa có lượt nào được ghi nhận.</p>}
     </div>
   );
 }
