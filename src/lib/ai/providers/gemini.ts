@@ -119,8 +119,8 @@ export type Effort = 'low' | 'medium' | 'high';
  */
 export const QUALITY_FIRST = ['gemini-4-hydrogen'];
 
-/** Grading when a paid route stands behind (the user's call, 3/12/2026): 3 Flash, then 3.5 Flash Lite, then Hydrogen, then paid. */
-export const GRADE_MODELS = ['gemini-3-flash-preview', 'gemini-3.5-flash-lite', 'gemini-4-hydrogen'];
+/** Grading when a paid route stands behind (the user's call, 8/12/2026, no Flash Lite: its feedback is too thin): 3 Flash, then 3.6 Flash, then Hydrogen, then paid. */
+export const GRADE_MODELS = ['gemini-3-flash-preview', 'gemini-3.6-flash', 'gemini-4-hydrogen'];
 
 /** `quality` (essay grading only): the strongest model goes first; otherwise the fast ones lead. */
 /**
