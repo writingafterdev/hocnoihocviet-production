@@ -111,6 +111,7 @@ export function AiModels() {
               })}
             </tbody>
           </table>
+          <Capacity models={info.models.map((m) => m.model)} keys={info.keys} />
           {!!info.keyList?.length && <KeyTable keys={info.keyList} probe={keyProbe} probing={probingKeys} onProbe={runKeyProbe} />}
           <p className="adm-sub" style={{ margin: 0, padding: '12px 24px 18px', lineHeight: 1.5 }}>
             Hôm nay <span className="adm-num">{num(answered)}</span> lượt được trả lời. Số liệu tính theo ngày giờ Việt Nam; hạn mức miễn phí của Google đặt lại lúc nửa đêm giờ California.
@@ -173,6 +174,64 @@ function KeyTable({ keys, probe, probing, onProbe }: { keys: KeyRow[]; probe: Re
           })}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+/**
+ * Google AI Studio's free tier, per key (one key per project) and model: requests per minute and per day. Google's
+ * numbers as of 3/12/2026; update here if they change. A model missing from this list counts as unknown.
+ */
+const FREE_TIER: Record<string, { rpm: number; rpd: number }> = {
+  'gemini-3-flash-preview': { rpm: 5, rpd: 20 },
+  'gemini-3.6-flash': { rpm: 5, rpd: 20 },
+  'gemini-4-hydrogen': { rpm: 5, rpd: 20 },
+  'gemini-3.5-flash-lite': { rpm: 15, rpd: 500 },
+  'gemini-3.1-flash-lite': { rpm: 15, rpd: 500 },
+};
+
+/** "Tổng hạn mức": every model's free allowance times the number of keys, per minute and per day, and the total. */
+function Capacity({ models, keys }: { models: string[]; keys: number }) {
+  const rows = models.map((m) => ({ m, t: FREE_TIER[m] }));
+  const rpm = rows.reduce((s, r) => s + (r.t ? r.t.rpm * keys : 0), 0);
+  const rpd = rows.reduce((s, r) => s + (r.t ? r.t.rpd * keys : 0), 0);
+  const unknown = rows.filter((r) => !r.t).length;
+  const cell = { textAlign: 'right' as const, padding: '12px' };
+  return (
+    <div style={{ borderTop: '1px solid #F0F0F0' }}>
+      <div style={{ padding: '16px 24px 10px' }}>
+        <h3 className="adm-h2" style={{ fontSize: 15, margin: 0 }}>Tổng hạn mức</h3>
+        <p className="adm-sub" style={{ margin: '6px 0 0' }}>Hạn mức miễn phí của mỗi mô hình nhân với <span className="adm-num">{keys}</span> khoá.</p>
+      </div>
+      <table style={{ width: '100%', minWidth: 640, borderCollapse: 'collapse', fontSize: 14 }}>
+        <thead>
+          <tr style={{ background: '#FAFAF8' }}>
+            <th className="adm-th" scope="col" style={{ textAlign: 'left', padding: '12px 24px' }}>Mô hình</th>
+            <th className="adm-th" scope="col" style={cell}>Mỗi khoá / phút</th>
+            <th className="adm-th" scope="col" style={cell}>Mỗi khoá / ngày</th>
+            <th className="adm-th" scope="col" style={cell}>Tổng / phút</th>
+            <th className="adm-th" scope="col" style={{ ...cell, paddingRight: 24 }}>Tổng / ngày</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(({ m, t }) => (
+            <tr key={m} className="adm-row" style={{ borderTop: '1px solid #F0F0F0' }}>
+              <th scope="row" style={{ textAlign: 'left', padding: '12px 24px', fontWeight: 600 }}>{m}</th>
+              <td className="adm-num" style={{ ...cell, color: '#525252' }}>{t ? t.rpm : '—'}</td>
+              <td className="adm-num" style={{ ...cell, color: '#525252' }}>{t ? num(t.rpd) : '—'}</td>
+              <td className="adm-num" style={cell}>{t ? num(t.rpm * keys) : '—'}</td>
+              <td className="adm-num" style={{ ...cell, paddingRight: 24 }}>{t ? num(t.rpd * keys) : '—'}</td>
+            </tr>
+          ))}
+          <tr style={{ borderTop: '1px solid #E5E5E5', background: '#F7F9FD' }}>
+            <th scope="row" style={{ textAlign: 'left', padding: '12px 24px', fontWeight: 700 }}>Tổng cộng</th>
+            <td /><td />
+            <td className="adm-num" style={{ ...cell, fontWeight: 700, color: '#2F62C4' }}>{num(rpm)}</td>
+            <td className="adm-num" style={{ ...cell, paddingRight: 24, fontWeight: 700, color: '#2F62C4' }}>{num(rpd)}</td>
+          </tr>
+        </tbody>
+      </table>
+      {unknown > 0 && <p className="adm-sub" style={{ margin: 0, padding: '10px 24px 0' }}>{unknown} mô hình chưa có số hạn mức nên chưa tính vào tổng.</p>}
     </div>
   );
 }
