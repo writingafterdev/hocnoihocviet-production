@@ -4,7 +4,7 @@
  * themselves; nothing needs deploying.
  */
 /** Master switch for the countdown gate. false = the site is open to everyone now (landing, guest mode, sign-up); true = the countdown holds it until LAUNCH_AT. */
-export const COUNTDOWN_ON = false;
+export const COUNTDOWN_ON = true;
 
 export const LAUNCH_AT = Date.parse('2026-12-20T20:00:00+07:00');
 
