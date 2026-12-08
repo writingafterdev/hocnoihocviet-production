@@ -162,12 +162,12 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
   const startFix = () => { setActive(null); setError(''); setEssay((e) => ({ ...e, fixing: true })); };
 
   /**
-   * "Viết lại" after the fix round: every rewrite goes in place of its struck words (cut sentences are taken out), and
+   * "Viết lại" after the fix round (offered once every comment is fixed): every rewrite goes in place of its struck words (cut sentences are taken out), and
    * the essay is graded again in full toward the target, so there are fresh comments until it gets there.
    */
   const resubmitFix = () => {
     const fix = essay.fix;
-    if (sending || !fix) return;
+    if (sending || !fix || solvedN < tasks.length) return;
     const drafts = Object.fromEntries(Object.entries(essay.drafts).map(([id, t]) => [id, applyEdits(t, tasks.filter((x) => x.item.sectionId === id), fix.edits || {})]));
     setOpenFix(null);
     setEssay((e) => ({ ...e, drafts, fix: null }));
@@ -255,7 +255,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
             : sending ? <ProBeam><button type="button" className="cl-btn cl-primary" disabled style={{ ...primaryBtn, opacity: 0.45 }}>Đang chấm…</button></ProBeam>
             : tasks.length ? <>
               <span style={{ fontFamily: CL.sans, fontSize: 12.5, color: CL.ink5, marginRight: 4 }}>Đã sửa <b style={{ color: CL.ink }}>{solvedN}</b> / {tasks.length}</span>
-              <ProBeam><button type="button" className="cl-btn cl-primary" onClick={resubmitFix} disabled={sending || !solvedN} style={{ ...primaryBtn, opacity: sending || !solvedN ? 0.45 : 1 }}>{sending ? 'Đang chấm…' : 'Viết lại'}</button></ProBeam>
+              <ProBeam><button type="button" className="cl-btn cl-primary" onClick={resubmitFix} disabled={sending || solvedN < tasks.length} style={{ ...primaryBtn, opacity: sending || solvedN < tasks.length ? 0.45 : 1 }}>{sending ? 'Đang chấm…' : 'Viết lại'}</button></ProBeam>
             </>
             : <ProBeam><button type="button" className="cl-btn cl-primary" onClick={startFix} style={primaryBtn}>Sửa bài</button></ProBeam>}
         </div>
