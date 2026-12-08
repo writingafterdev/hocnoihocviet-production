@@ -18,7 +18,7 @@ const dayKey = (t: number) => { const d = new Date(t); return new Date(d.getFull
 const ddmm = (t: number) => { const d = new Date(t); return `${d.getDate()}/${d.getMonth() + 1}`; };
 const initials = (name: string) => name.trim().split(/\s+/).slice(-2).map((w) => w[0]).join('').toUpperCase();
 
-interface Data { t2: Item[]; t1: Item[]; chains: number; grades: { t: number; band: number }[]; days: Map<number, number> }
+interface Data { reached: Set<string>; t2: Item[]; t1: Item[]; chains: number; grades: { t: number; band: number }[]; days: Map<number, number> }
 
 /** Everything the profile shows, read from the stores the app already has: Task 2 and Task 1 essays (with each grading),
  *  proved mạch ý, and the saved words. A store that fails to load just counts as empty. */
@@ -34,11 +34,14 @@ function useProfileData(): Data | null {
       const days = new Map<number, number>();
       const hit = (t?: number) => { if (t) { const k = dayKey(t); days.set(k, (days.get(k) || 0) + 1); } };
       const grades: Data['grades'] = [];
+      const reached = new Set<string>();
       for (const a of t2) {
         hit(a.createdAt);
         const h = a.essay?.history ?? [];
         for (const g of h) { hit(g.at); grades.push({ t: g.at, band: bandOf(g.scores.tr, g.scores.cc, g.scores.lr, g.scores.gra) }); }
         const r = a.essay?.review;
+        const tg = r?.target ?? a.essay?.target;
+        if (r && r.source === 'ai' && tg && bandOf(r.scores.tr, r.scores.cc, r.scores.lr, r.scores.gra) >= tg) reached.add(a.id);
         if (r && r.source === 'ai' && !h.length) { hit(a.updatedAt); grades.push({ t: a.updatedAt, band: bandOf(r.scores.tr, r.scores.cc, r.scores.lr, r.scores.gra) }); }
       }
       for (const a of t1) { hit(a.createdAt); if (a.review) { hit(a.updatedAt); grades.push({ t: a.updatedAt, band: a.review.scores.band }); } }
@@ -46,7 +49,7 @@ function useProfileData(): Data | null {
       for (const v of (vocab.items || []) as { createdAt?: number }[]) hit(v.createdAt);
       grades.sort((a, b) => a.t - b.t);
       const recent = (l: (Item | null)[]) => (l.filter(Boolean) as Item[]).sort((a, b) => b.updatedAt - a.updatedAt);
-      setD({ t2: recent(t2.map(fromTask2)), t1: recent(t1.map(fromTask1)), chains: drills.length, grades, days });
+      setD({ reached, t2: recent(t2.map(fromTask2)), t1: recent(t1.map(fromTask1)), chains: drills.length, grades, days });
     });
   }, []);
   return d;
@@ -148,7 +151,7 @@ function Recent({ d }: { d: Data | null }) {
               <Link href={it.href}>
                 <span className="pf-r-text">{it.text}</span>
                 <span className="pf-r-meta">{it.category} · {ddmm(it.updatedAt)}</span>
-                <b data-none={it.band == null}>{it.band != null ? it.band.toFixed(1) : 'Đang viết'}</b>
+                <b data-none={it.band == null}>{it.band != null ? (d!.reached.has(it.id) ? <span className="pro-text">{it.band.toFixed(1)}</span> : it.band.toFixed(1)) : 'Đang viết'}</b>
               </Link>
             </li>
           ))}
