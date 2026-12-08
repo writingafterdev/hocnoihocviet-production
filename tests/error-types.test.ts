@@ -10,6 +10,7 @@ const c = (quote: string, kind: string) => ({ criterion: 'gra', sectionId: 'b1',
 test('type ids are unique and every criterion has types', () => {
   assert.equal(new Set(ERROR_TYPES.map((t) => t.id)).size, ERROR_TYPES.length);
   for (const k of ['tr', 'cc', 'lr', 'gra']) assert.ok(ERROR_TYPES.some((t) => t.crit === k));
+  for (const t of ERROR_TYPES) assert.ok(t.rule.length > 10, t.id + ' has a rule');
 });
 
 test('cleanKind keeps a known type of the criterion and drops anything else', () => {

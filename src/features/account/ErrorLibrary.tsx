@@ -16,19 +16,18 @@ function since(p: Period) {
   return d.getTime();
 }
 
-/** "Thư viện lỗi": the error types the student saved from "Lần sau", most common first, by criterion and by week or month. */
+/** "Thư viện lỗi": the error types the student saved from "Lần sau", most common first, by criterion and by week or month, each with the way to avoid it. */
 export function ErrorLibrary() {
   const { items } = useErrorLibrary();
   const [crit, setCrit] = useState<'all' | 'tr' | 'cc' | 'lr' | 'gra'>('all');
   const [period, setPeriod] = useState<Period>('week');
 
   const rows = useMemo(() => {
-    const from = since(period), by = new Map<string, { kind: string; crit: string; n: number; fixes: { bad: string; good: string }[] }>();
+    const from = since(period), by = new Map<string, { kind: string; crit: string; n: number }>();
     for (const it of items || []) {
       if (it.at < from || (crit !== 'all' && it.crit !== crit) || !errorType(it.kind)) continue;
-      const r = by.get(it.kind) || { kind: it.kind, crit: it.crit, n: 0, fixes: [] };
+      const r = by.get(it.kind) || { kind: it.kind, crit: it.crit, n: 0 };
       r.n += it.n;
-      if (it.good && r.fixes.length < 3 && !r.fixes.some((f) => f.bad === it.bad && f.good === it.good)) r.fixes.push({ bad: it.bad, good: it.good });
       by.set(it.kind, r);
     }
     return [...by.values()].sort((a, b) => b.n - a.n);
@@ -58,7 +57,7 @@ export function ErrorLibrary() {
                   <span className="pf-lib-name">{errorType(r.kind)!.name}</span>
                   <span className="pf-lib-n">{r.n}</span>
                 </div>
-                {r.fixes.map((f, i) => <p key={i} className="pf-lib-fix">{f.bad} <i>→</i> <b>{f.good}</b></p>)}
+                <p className="pf-lib-fix">{errorType(r.kind)!.rule}</p>
               </li>
             );
           })}
