@@ -23,6 +23,7 @@ import { ProBeam } from '@/components/ui/pro-beam';
 import { CommentBone, ReviewBone } from './write/bones';
 import { Marked, type Note } from './write/Marked';
 import { NoteCard } from './write/NoteCard';
+import { LanSau } from './write/LanSau';
 import { ScoreCard } from './write/ScoreCard';
 import { FREE_SECTIONS, sectionsFor } from './write/sections';
 import { SkeletonView } from './write/SkeletonView';
@@ -312,6 +313,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
               <div className="cl-scroll" style={{ height: '100%', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 14, padding: '2px 2px 4px' }}>
           {sending && !scores && <ReviewBone />}
           {panel && scores && <ScoreCard panel={panel} scores={scores} prevScores={essay.prevScores} tab={tab} onTab={(id) => { setTab(id); setActive(null); }} retry={retry} retrying={retrying} />}
+          {panel && !sending && !panel.loading?.includes(tab) && panel.source === 'ai' && <LanSau notes={tabNotes} crit={tab} gid={panel.ticket || panel.key} />}
           {panel && (panel.loading?.includes(tab)
             ? <><span style={{ alignSelf: 'flex-start' }}><ThinkingLoader size="sm" phases={['Đang đọc lại bài', 'Đang chọn chỗ cần sửa', 'Đang viết nhận xét']} timer /></span><CommentBone /><CommentBone /></>
             : <ClLabel>{tabNotes.length ? tabNotes.length + ' nhận xét' : 'Không có nhận xét'}</ClLabel>)}

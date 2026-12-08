@@ -2,6 +2,7 @@
 import type { Prompt } from '@/content/prompts';
 import type { Chain } from '@/features/task2/chainlab/types';
 import { CRITERIA } from '@/features/task2/desk/scoring';
+import { ERROR_TYPES, kindRules, OTHER_KIND, typesOf } from '@/lib/error-types';
 import { describeChains, describePrompt } from './describe';
 import { ASSESS_TASK } from './prompts/grading';
 
@@ -12,12 +13,13 @@ const TASK = ASSESS_TASK;
 const COMMENT = (criteria: string[]) => ({
   type: 'object',
   additionalProperties: false,
-  required: ['criterion', 'sectionId', 'quote', 'label', 'text', 'fix', 'vi', 'how', 'example', 'chainId', 'step'],
+  required: ['criterion', 'sectionId', 'quote', 'label', 'kind', 'text', 'fix', 'vi', 'how', 'example', 'chainId', 'step'],
   properties: {
     criterion: { type: 'string', enum: criteria },
     sectionId: { type: 'string' },
     quote: { type: 'string' },
     label: { type: 'string' },
+    kind: { type: 'string', enum: [...criteria.flatMap((c) => typesOf(c).map((t) => t.id)), OTHER_KIND] },
     text: { type: 'string' },
     fix: { type: 'string' },
     vi: { type: 'string' },
@@ -117,8 +119,8 @@ const FLOW_SCHEMA = {
             items: {
               type: 'object',
               additionalProperties: false,
-              required: ['sentence', 'keep', 'criterion', 'label', 'text', 'fix', 'vi', 'how', 'join'],
-              properties: { sentence: { type: 'string' }, keep: { type: 'boolean' }, criterion: { type: 'string', enum: ['tr', 'cc'] }, label: { type: 'string' }, text: { type: 'string' }, fix: { type: 'string' }, vi: { type: 'string' }, how: { type: 'string' }, join: { type: 'integer' } },
+              required: ['sentence', 'keep', 'criterion', 'label', 'kind', 'text', 'fix', 'vi', 'how', 'join'],
+              properties: { sentence: { type: 'string' }, keep: { type: 'boolean' }, criterion: { type: 'string', enum: ['tr', 'cc'] }, label: { type: 'string' }, kind: { type: 'string', enum: [...ERROR_TYPES.filter((t) => t.crit === 'tr' || t.crit === 'cc').map((t) => t.id), OTHER_KIND] }, text: { type: 'string' }, fix: { type: 'string' }, vi: { type: 'string' }, how: { type: 'string' }, join: { type: 'integer' } },
             },
           },
         },
@@ -135,7 +137,7 @@ const COMMENTS_SCHEMA = (criteria: string[]) => ({
 });
 
 const ONLY_SCORES = '\n\n# LẦN GỌI NÀY\nTrước khi chấm, điền position: claim = mệnh đề đề bài đưa ra, chép đủ mọi chữ giới hạn (tần suất, mức độ, phạm vi, ai, ở đâu); answer = câu trả lời của bài cho đúng mệnh đề đó, một câu tiếng Việt, theo mở bài và kết bài; answers_claim = bài có nói đồng ý hay không (hay mức độ) với CHÍNH mệnh đề đó, kể cả chữ giới hạn, không phải trả lời một câu khác như lợi hay hại nhiều hơn; body_supports = thân bài có chứng minh đúng câu trả lời đó không (không bênh điều ngược với chữ giới hạn, và nếu lập trường nói một phía nặng hơn thì bài có thật sự đặt hai phía lên cân, không chỉ kể song song). answers_claim hay body_supports là false thì TR tối đa 6, và why của TR nói rõ vì sao.\nabsolute = chữ tuyệt đối trong mệnh đề của đề ("all", "every", "only", "always", "never", "the best", "the most important"…), chép đúng chữ; "" nếu không có. full_agree = bài đồng ý hoàn toàn (hay gần như hoàn toàn) với mệnh đề, không giới hạn lại. absolute_argued = thân bài có thật sự bàn tới chữ tuyệt đối đó (xét trường hợp ngoại lệ, những người hay nơi khó áp dụng, hay so với các cách khác); false nếu chỉ nêu lợi ích chung. Khi absolute khác "" mà full_agree = true và absolute_argued = false, luôn viết asks và reuse như với "wrong". fit: "ok" khi answers_claim và body_supports đều true. "adjust" khi thân bài vẫn bàn đúng điều đề hỏi, chỉ lập trường lệch một chữ giới hạn hay chưa so sánh đủ, nên chỉ cần sửa lập trường và vài câu chủ đề, câu kết đoạn. "wrong" khi bài trả lời một câu hỏi khác. Phép thử: câu nhắc lại đề ở mở bài có nói đúng điều đề hỏi không, với đúng nghĩa các chữ khoá? Nếu nó nhắc lại thành một mệnh đề khác (đổi nghĩa chữ khoá, vd "entitled to time off" thành "should not work") và thân bài lập luận theo mệnh đề khác đó (bênh hay bác điều đề không nói), thì là "wrong", kể cả khi thân bài cùng chủ đề và nêu được vài ý dùng lại được. Các trường hợp "wrong": đọc sai điều đề hỏi (vd đề hỏi người cha có nên ĐƯỢC NGHỈ PHÉP (entitled to time off) mà bài bàn người cha có nên ĐI LÀM hay không), hay đề hỏi so sánh mà cả bài chỉ bàn một bên (đề có "more… than", "outweigh", "rather than", "the best", "the only", "the most important" mà bài không hề đặt điều đề nêu cạnh bên kia hay các cách khác: chỉ kể lợi ích, hay lợi và hại, của riêng điều đề nêu); thân bài bàn chuyện khác nên sửa vài câu không cứu được. Đề có chữ tuyệt đối ("all", "every", "only", "always", "never", "the best", "the most important") mà bài đồng ý hoàn toàn nhưng không hề bàn tới chữ đó (không xét trường hợp ngoại lệ, không xét các cách khác): cũng là "wrong", vì chữ tuyệt đối gần như không chứng minh được (luôn có ngoại lệ) và sửa vài câu không cứu được lập trường. fit = "wrong" thì TR tối đa 5. asks: khi fit khác "ok", một câu tiếng Việt nói đề thật sự hỏi gì, nhắc đúng những chữ khoá (vd "Đề hỏi có nên cho MỌI người cha QUYỀN nghỉ phép sau khi con ra đời không, không phải người cha có nên ngừng đi làm"); "" khi ok. Với chữ tuyệt đối, asks nói rõ chữ đó gần như không chứng minh được và gợi ý không đồng ý hay chỉ đồng ý một phần với ranh giới rõ (vd "Đề nói MỌI người cha. Gần như luôn có ngoại lệ (người làm tự do, công ty rất nhỏ), nên lập trường dễ bảo vệ nhất là chỉ đồng ý một phần: hầu hết người cha nên có quyền này, nhưng không phải mọi người trong mọi công việc"). reuse: khi fit = "wrong", 1–3 câu tiếng Việt nói ý nào của học sinh vẫn dùng lại được cho đúng câu hỏi và dùng thế nào, chỉ rõ đoạn (vd "Ý ở Thân bài 1 về thu nhập gia đình thành lý do nghỉ phép nên có lương hoặc ngắn ngày"); "" khi khác.\nChỉ trả về position, criteria, summary và praise. KHÔNG viết comments; các nhận xét chi tiết do những lần gọi khác viết. Vẫn đọc kỹ cả bài và chấm đúng theo bảng mô tả band ở trên. Trả về JSON: {"position": {...}, "criteria": {...}, "summary": string, "praise": string}.';
-const ONLY_COMMENTS = (id: string, name: string) => `\n\n# LẦN GỌI NÀY\nChỉ viết nhận xét chi tiết (comments) cho MỘT tiêu chí: ${name} (criterion = "${id}"). Không chấm điểm, không viết summary hay praise, không nhận xét tiêu chí khác (các lần gọi khác làm phần đó). Đọc hết cả bài và nêu mọi chỗ làm bài mất điểm ở tiêu chí này.` + (id === 'lr' || id === 'gra' ? LR_GRA_SPLIT : '') + (id === 'lr' ? LR_UPGRADE : '') + FIX_FIELDS(id) + `\nTrả về JSON: {"comments": [...]}.`;
+const ONLY_COMMENTS = (id: string, name: string) => `\n\n# LẦN GỌI NÀY\nChỉ viết nhận xét chi tiết (comments) cho MỘT tiêu chí: ${name} (criterion = "${id}"). Không chấm điểm, không viết summary hay praise, không nhận xét tiêu chí khác (các lần gọi khác làm phần đó). Đọc hết cả bài và nêu mọi chỗ làm bài mất điểm ở tiêu chí này.` + (id === 'lr' || id === 'gra' ? LR_GRA_SPLIT : '') + (id === 'lr' ? LR_UPGRADE : '') + FIX_FIELDS(id) + kindRules([id]) + `\nTrả về JSON: {"comments": [...]}.`;
 
 /**
  * Ideas and flow (TR and CC) come from ONE call that rewrites each paragraph at the target band and then goes through every
@@ -172,10 +174,10 @@ Làm theo đúng thứ tự này:
 - criterion = "tr" khi chỗ đó là về ý: câu thừa hay lạc ý, ý lặp không thêm gì, thiếu bước, khái quát hay phóng đại quá mức, lập trường chưa rõ. criterion = "cc" khi về cách nối và sắp ý: câu không nối vào câu trước, từ nối sai quan hệ hay máy móc, chữ trỏ không rõ, thứ tự ý.
 - fix là câu đúng hoàn chỉnh ở band MỤC TIÊU: nếu câu gốc có lỗi từ vựng hay ngữ pháp thì fix sửa luôn.
 - Với mỗi câu keep = false (trừ câu được gộp vào câu trước):
-  - label: vấn đề, 2–6 chữ, lời thường. text: tiếng Việt, khoảng 40 chữ, vì sao đó là vấn đề và giám khảo nghĩ gì khi đọc tới đó.
+  - label: vấn đề, 2–6 chữ, lời thường. text: tiếng Việt, khoảng 40 chữ, vì sao đó là vấn đề và giám khảo nghĩ gì khi đọc tới đó.${kindRules(['tr', 'cc'])}
   - vi: nghĩa tiếng Việt tự nhiên của fix ("" khi bỏ câu).
   - how: CÁCH SỬA: MỘT câu chỉ dẫn tiếng Việt, viết thường ở đầu, bắt đầu bằng động từ ("bỏ câu này…", "gộp…", "viết lại…", "thêm…", "nói rõ…"), nói đúng điều fix làm. Không đặt câu hỏi, không chép sẵn câu tiếng Anh.
-Trả về JSON: {"position": {"student": string, "bodies": string, "wrong": boolean, "final": string}, "paragraphs": [{"sectionId": string, "sentences": [{"sentence": string, "keep": boolean, "criterion": "tr"|"cc", "label": string, "text": string, "fix": string, "vi": string, "how": string, "join": number}]}]}.`;
+Trả về JSON: {"position": {"student": string, "bodies": string, "wrong": boolean, "final": string}, "paragraphs": [{"sectionId": string, "sentences": [{"sentence": string, "keep": boolean, "criterion": "tr"|"cc", "label": string, "kind": string, "text": string, "fix": string, "vi": string, "how": string, "join": number}]}]}.`;
 
 /** LR also lifts the student's own plainest words toward the target band, not only errors. */
 const LR_UPGRADE = `

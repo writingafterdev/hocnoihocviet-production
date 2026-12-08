@@ -7,6 +7,7 @@ import { usePro } from '@/lib/pro';
 import { attemptStore } from '@/features/attempts/store';
 import { task1Store } from '@/features/task1/store';
 import { fromTask1, fromTask2, type Item } from '@/features/attempts/AttemptHistory';
+import { ErrorLibrary } from './ErrorLibrary';
 import { listAttempts } from '@/features/drill/drill-attempts';
 import { bandOf } from '@/features/task2/desk/scoring';
 import './profile.css';
@@ -243,6 +244,8 @@ export function Profile() {
         <input ref={avatarIn} type="file" accept="image/*" hidden onChange={pick('avatar')} />
         <input ref={coverIn} type="file" accept="image/*" hidden onChange={pick('cover')} />
       </section>
+
+      <ErrorLibrary />
 
       <div className="pf-grid">
         <div className="pf-col">

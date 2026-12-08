@@ -2,11 +2,12 @@
  * Turns the AI's essay-review replies into the review shown on the Writing Desk. Runs in the browser:
  * the replies are streamed straight through the server (see lib/ai/essay-review.ts).
  */
+import { cleanKind } from '@/lib/error-types';
 import type { Chain, ReviewItem } from '../chainlab/types';
 import { bandOf, CRITERIA, type EssayReview } from './scoring';
 
 export interface SectionIn { id: string; label: string; text: string }
-interface Comment { criterion: string; sectionId: string; quote: string; label?: string; text: string; fix: string; vi?: string; ask?: string[]; how?: string; example?: string; chainId: string; step?: number }
+interface Comment { criterion: string; sectionId: string; quote: string; label?: string; kind?: string; text: string; fix: string; vi?: string; ask?: string[]; how?: string; example?: string; chainId: string; step?: number }
 type Criteria = Record<'tr' | 'cc' | 'lr' | 'gra', { score: number; why: string; gap?: string; next: string; band_quote?: string; next_quote?: string }>;
 
 const norm = (s: string) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').toLowerCase();
@@ -93,6 +94,7 @@ export function toItems(criterion: string, out: { comments?: Comment[] }, sectio
     const fix = typeof c.fix === 'string' ? c.fix.trim() : '';
     const example = typeof c.example === 'string' ? c.example.trim() : '';
     const label = typeof c.label === 'string' ? c.label.trim().slice(0, 60) : '';
+    const kind = cleanKind(c.kind, criterion);
     const vi = typeof c.vi === 'string' ? c.vi.trim().slice(0, 1200) : '';
     const ask = (Array.isArray(c.ask) ? c.ask : []).map((q) => (typeof q === 'string' ? q.trim().slice(0, 400) : '')).filter(Boolean).slice(0, 2);
     const how = typeof c.how === 'string' ? c.how.trim().slice(0, 500) : '';
@@ -106,6 +108,7 @@ export function toItems(criterion: string, out: { comments?: Comment[] }, sectio
       word: hit.text,
       quote: hit.text,
       ...(label ? { label } : {}),
+      ...(kind ? { kind } : {}),
       ...(fix && fix !== hit.text ? { fix, ...(vi ? { vi } : {}) } : {}),
       // Ideas and flow: an empty fix with "bỏ…" as the way to fix it means the sentence is cut.
       ...(!fix && (criterion === 'tr' || criterion === 'cc') && /^bỏ(\s|$)/i.test(how) ? { cut: true } : {}),
@@ -119,7 +122,7 @@ export function toItems(criterion: string, out: { comments?: Comment[] }, sectio
   return items;
 }
 
-interface FlowSentence { sentence?: string; keep?: boolean; criterion?: string; label?: string; text?: string; fix?: string; vi?: string; how?: string; join?: number }
+interface FlowSentence { sentence?: string; keep?: boolean; criterion?: string; label?: string; kind?: string; text?: string; fix?: string; vi?: string; how?: string; join?: number }
 interface FlowOut { paragraphs?: { sectionId?: string; sentences?: FlowSentence[] }[] }
 
 /**
@@ -145,7 +148,7 @@ export function toFlowItems(out: FlowOut, sections: SectionIn[], chains: Chain[]
       const a = sec.text.indexOf(first.text), b = sec.text.indexOf(last.text, a) + last.text.length;
       const quote = a >= 0 && b > a ? sec.text.slice(a, b) : first.text;
       const crit = s.criterion === 'cc' ? 'cc' : 'tr';
-      res[crit].push({ criterion: crit, sectionId: sec.id, quote, label: s.label, text: s.text || s.label || '', fix: s.fix || '', vi: s.vi, how: s.fix || /^bỏ(\s|$)/i.test(s.how || '') ? s.how || '' : 'bỏ câu này.', chainId: '', step: -1 });
+      res[crit].push({ criterion: crit, sectionId: sec.id, quote, label: s.label, kind: s.kind, text: s.text || s.label || '', fix: s.fix || '', vi: s.vi, how: s.fix || /^bỏ(\s|$)/i.test(s.how || '') ? s.how || '' : 'bỏ câu này.', chainId: '', step: -1 });
     }
   }
   return { tr: toItems('tr', { comments: res.tr }, sections, chains), cc: toItems('cc', { comments: res.cc }, sections, chains) };

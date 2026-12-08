@@ -17,6 +17,7 @@ const OWN: { table: string; col: string; order?: string }[] = [
   { table: 'profile_look', col: 'userId' },
   { table: 'device_seen', col: 'userId', order: 'firstSeen' },
   { table: 'pro', col: 'userId', order: 'since' },
+  { table: 'error_library', col: 'userId', order: 'at' },
 ];
 
 const parse = (v: unknown) => { if (typeof v !== 'string') return v; try { return JSON.parse(v); } catch { return v; } };
