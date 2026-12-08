@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { errorType } from '@/lib/error-types';
+import { ErrorExample } from '../../../errors/ErrorExample';
 import { useErrorLibrary } from '../../../errors/library';
 import { CL } from '../../chainlab/constants';
 import type { Note } from './Marked';
@@ -49,6 +50,7 @@ export function LanSau({ notes, crit, gid }: { notes: Note[]; crit: string; gid:
             <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
               <span style={{ fontSize: 13.5, fontWeight: 600, color: CL.ink }}>{errorType(r.kind)!.name} <span style={{ fontWeight: 500, color: CL.ink5 }}>×{r.n}</span></span>
               <span style={{ fontSize: 13, lineHeight: 1.55, color: CL.ink6 }}>{errorType(r.kind)!.rule}</span>
+              <ErrorExample text={errorType(r.kind)!.example} />
             </div>
             <button type="button" className="cl-btn" disabled={!ready} onClick={() => (on ? lib.remove([idOf(r)]) : lib.save([toRow(r)], crit))} style={btn(on)}>{on ? 'Đã lưu' : 'Lưu'}</button>
           </div>

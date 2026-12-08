@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { ErrorExample } from '@/features/errors/ErrorExample';
 import { useErrorLibrary } from '@/features/errors/library';
 import { CRITERION_STYLE } from '@/features/task2/desk/scoring';
 import { errorType } from '@/lib/error-types';
@@ -57,7 +58,7 @@ export function ErrorLibrary() {
                   <span className="pf-lib-name">{errorType(r.kind)!.name}</span>
                   <span className="pf-lib-n">{r.n}</span>
                 </div>
-                <p className="pf-lib-fix">{errorType(r.kind)!.rule}</p>
+                <div className="pf-lib-fix"><p>{errorType(r.kind)!.rule}</p><ErrorExample text={errorType(r.kind)!.example} /></div>
               </li>
             );
           })}
