@@ -121,7 +121,7 @@ export function Dashboard() {
         <div className="mx-auto flex max-w-[1040px] flex-col">
 
           <div className="flex flex-col items-center gap-4 pt-4 text-center">
-            <div style={{ width: 148, height: 148, borderRadius: 32, overflow: 'hidden', boxShadow: '0 18px 36px -22px rgba(47,98,196,.7)' }}><FrostCloud crop background color="brand" label="Đám mây hocnoihocviet" /></div>
+            <div style={{ width: 220, marginBottom: -28 }}><FrostCloud background={false} color="brand" label="Đám mây hocnoihocviet" /></div>
             <h1 className="m-0 text-[clamp(30px,3.2vw,42px)] font-semibold leading-[1.1] tracking-[-0.03em]">Hôm nay luyện gì?</h1>
           </div>
 

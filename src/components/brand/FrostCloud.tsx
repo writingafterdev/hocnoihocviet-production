@@ -347,6 +347,14 @@ const css = /* css */ `
   --ui-fc-shadow: rgba(47, 98, 196, 0.5);
   --ui-fc-ground: rgba(30, 70, 160, 0.4);
 }
+/* hocnoihocviet: on white (no sky) the brand cloud takes a blue body and a firmer edge, so it still reads */
+.ui-fc[data-color="brand"]:not([data-bg]) {
+  --ui-fc-frost: #D3E1F8;
+  --ui-fc-tint: rgba(47, 98, 196, 0.34);
+  --ui-fc-halo: rgba(47, 98, 196, 0.3);
+  --ui-fc-edge: rgba(47, 98, 196, 0.7);
+  --ui-fc-shadow: rgba(47, 98, 196, 0.38);
+}
 /* hocnoihocviet: "crop" fills a round avatar with the cloud */
 .ui-fc--crop { aspect-ratio: auto; width: 100%; height: 100%; overflow: hidden; cursor: inherit; }
 .ui-fc--crop svg { max-width: none; width: 168%; flex: none; transform: translateY(-3%); }
