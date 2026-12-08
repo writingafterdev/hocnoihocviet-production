@@ -118,7 +118,7 @@ export function Dashboard() {
       <div className="mx-auto w-full max-w-[1560px] flex-1 px-8 pb-4 pt-6">
         <div className="mx-auto flex max-w-[1040px] flex-col">
 
-          <div className="flex flex-col items-center gap-4 pt-4 text-center">
+          <div className="flex flex-col items-center gap-4 pt-[144px] text-center">
             <h1 className="m-0 text-[clamp(30px,3.2vw,42px)] font-semibold leading-[1.1] tracking-[-0.03em]">Hôm nay luyện gì đâyyyy (≧▽≦)</h1>
           </div>
 
