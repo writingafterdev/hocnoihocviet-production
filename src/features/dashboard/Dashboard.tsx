@@ -6,8 +6,6 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { RiShuffleLine } from '@remixicon/react';
-import { Illustration } from '@/components/brand/Illustration';
-import { FrostCloud } from '@/components/brand/FrostCloud';
 import { NavIcon, type NavIconName } from '@/components/brand/NavIcon';
 import { AppCredits } from '@/components/shell/AppCredits';
 import { findPrompt, PROMPTS, TOPIC_ILLUSTRATION, type Prompt } from '@/content/prompts';
@@ -121,8 +119,7 @@ export function Dashboard() {
         <div className="mx-auto flex max-w-[1040px] flex-col">
 
           <div className="flex flex-col items-center gap-4 pt-4 text-center">
-            <div style={{ width: 220, marginBottom: -28 }}><FrostCloud background={false} color="brand" label="Đám mây hocnoihocviet" /></div>
-            <h1 className="m-0 text-[clamp(30px,3.2vw,42px)] font-semibold leading-[1.1] tracking-[-0.03em]">Hôm nay luyện gì?</h1>
+            <h1 className="m-0 text-[clamp(30px,3.2vw,42px)] font-semibold leading-[1.1] tracking-[-0.03em]">Hôm nay luyện gì đâyyyy (≧▽≦)</h1>
           </div>
 
           {/* A random prompt, as the same card as the library's, with a way to swap it. */}
