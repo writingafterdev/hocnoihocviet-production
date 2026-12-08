@@ -1,5 +1,6 @@
 'use client';
 
+import { FrostCloud } from '@/components/brand/FrostCloud';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -7,9 +8,8 @@ import { signOut, useSession } from '@/lib/auth-client';
 import { usePro } from '@/lib/pro';
 import { ProBeam } from '@/components/ui/pro-beam';
 
-const initials = (name: string) => name.trim().split(/\s+/).slice(-2).map((w) => w[0]).join('').toUpperCase();
 
-/** Avatar (Google photo or initials) with "Trang cá nhân", "Cài đặt" and "Đăng xuất". Shows a login link when signed out. */
+/** Avatar (Google photo, or the cloud) with "Trang cá nhân", "Cài đặt" and "Đăng xuất". Shows a login link when signed out. */
 export function UserMenu({ placement = 'down', variant = 'avatar' }: { placement?: 'down' | 'up'; variant?: 'avatar' | 'row' }) {
   const router = useRouter();
   const { data, isPending } = useSession();
@@ -47,7 +47,7 @@ export function UserMenu({ placement = 'down', variant = 'avatar' }: { placement
         <button type="button" onClick={() => setOpen(!open)} aria-haspopup="menu" aria-expanded={open} aria-label="Tài khoản" className="cl-rv" style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: 8, border: 'none', borderRadius: 10, background: open ? 'rgba(0,0,0,0.045)' : 'none', cursor: 'pointer', textAlign: 'left', fontFamily: 'var(--font-sans)' }}>
           <ProBeam radius={18} kind="avatar">
             <span style={{ width: 32, height: 32, borderRadius: 9999, background: 'var(--brand-blue-soft)', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 600, color: 'var(--brand-blue-deep)', flexShrink: 0 }}>
-              {user.image ? <img src={user.image} alt="" referrerPolicy="no-referrer" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : initials(user.name || user.email)}
+              {user.image ? <img src={user.image} alt="" referrerPolicy="no-referrer" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <FrostCloud crop background color="brand" followPointer={false} label="" />}
             </span>
           </ProBeam>
           <span style={{ minWidth: 0, flex: 1 }}>
@@ -58,7 +58,7 @@ export function UserMenu({ placement = 'down', variant = 'avatar' }: { placement
       ) : (
       <ProBeam radius={14} kind="avatar">
       <button type="button" onClick={() => setOpen(!open)} aria-haspopup="menu" aria-expanded={open} aria-label="Tài khoản" style={{ width: 28, height: 28, padding: 0, border: 'none', borderRadius: 9999, background: 'var(--brand-blue-soft)', overflow: 'hidden', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-sans)', fontSize: 12, fontWeight: 600, color: 'var(--brand-blue-deep)' }}>
-        {user.image ? <img src={user.image} alt="" referrerPolicy="no-referrer" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : initials(user.name || user.email)}
+        {user.image ? <img src={user.image} alt="" referrerPolicy="no-referrer" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <FrostCloud crop background color="brand" followPointer={false} label="" />}
       </button>
       </ProBeam>
       )}

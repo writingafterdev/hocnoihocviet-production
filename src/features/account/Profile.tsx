@@ -1,5 +1,6 @@
 'use client';
 
+import { FrostCloud } from '@/components/brand/FrostCloud';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { authClient, useSession } from '@/lib/auth-client';
@@ -17,7 +18,6 @@ const DAY = 86400000;
 const WEEKS = 26;
 const dayKey = (t: number) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
 const ddmm = (t: number) => { const d = new Date(t); return `${d.getDate()}/${d.getMonth() + 1}`; };
-const initials = (name: string) => name.trim().split(/\s+/).slice(-2).map((w) => w[0]).join('').toUpperCase();
 
 interface Data { targets: Map<string, number>; t2: Item[]; t1: Item[]; chains: number; grades: { t: number; band: number }[]; days: Map<number, number> }
 
@@ -220,7 +220,7 @@ export function Profile() {
         <div className="pf-me-in">
           <div className="pf-who">
             <button type="button" className="pf-avatar" aria-label="Đổi ảnh đại diện" onClick={() => avatarIn.current?.click()}>
-              {photo ? <img src={photo} alt="" referrerPolicy="no-referrer" /> : initials(user?.name || user?.email || '?')}
+              {photo ? <img src={photo} alt="" referrerPolicy="no-referrer" /> : <FrostCloud crop background color="brand" followPointer={false} label="" />}
               <span className="pf-avatar-cam"><Camera /></span>
             </button>
             {naming ? (

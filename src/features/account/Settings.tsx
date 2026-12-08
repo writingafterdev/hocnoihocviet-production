@@ -1,5 +1,6 @@
 'use client';
 
+import { FrostCloud } from '@/components/brand/FrostCloud';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { authClient, signOut, useSession } from '@/lib/auth-client';
@@ -62,7 +63,7 @@ function ProfileRows({ user }: { user: User }) {
   return (
     <>
       <div className="st-row">
-        <span className="st-av">{/* eslint-disable-next-line @next/next/no-img-element */}{pic ? <img src={pic} alt="" referrerPolicy="no-referrer" /> : (user.name || user.email).slice(0, 1).toUpperCase()}</span>
+        <span className="st-av">{/* eslint-disable-next-line @next/next/no-img-element */}{pic ? <img src={pic} alt="" referrerPolicy="no-referrer" /> : <FrostCloud crop background color="brand" followPointer={false} label="" />}</span>
         <div className="st-row-l"><b>Ảnh đại diện</b><small>Ảnh vuông là đẹp nhất.</small></div>
         {look.avatar && <button type="button" className="st-btn" onClick={() => save({ avatar: null })}>Dùng lại ảnh Google</button>}
         <button type="button" className="st-btn" onClick={() => file.current?.click()}>Đổi ảnh</button>

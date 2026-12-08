@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { RiShuffleLine } from '@remixicon/react';
 import { Illustration } from '@/components/brand/Illustration';
+import { FrostCloud } from '@/components/brand/FrostCloud';
 import { NavIcon, type NavIconName } from '@/components/brand/NavIcon';
 import { AppCredits } from '@/components/shell/AppCredits';
 import { findPrompt, PROMPTS, TOPIC_ILLUSTRATION, type Prompt } from '@/content/prompts';
@@ -120,7 +121,7 @@ export function Dashboard() {
         <div className="mx-auto flex max-w-[1040px] flex-col">
 
           <div className="flex flex-col items-center gap-4 pt-4 text-center">
-            <Illustration name="person-typing-essay-on-laptop-digital-writing-or-blogging" className="h-28 w-auto" />
+            <div style={{ width: 148, height: 148, borderRadius: 32, overflow: 'hidden', boxShadow: '0 18px 36px -22px rgba(47,98,196,.7)' }}><FrostCloud crop background color="brand" label="Đám mây hocnoihocviet" /></div>
             <h1 className="m-0 text-[clamp(30px,3.2vw,42px)] font-semibold leading-[1.1] tracking-[-0.03em]">Hôm nay luyện gì?</h1>
           </div>
 
