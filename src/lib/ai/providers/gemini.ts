@@ -14,12 +14,14 @@ const URL_CHAT = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/c
 /**
  * Tried in this order, from production (ai_model_use, 19/11–3/12/2026, answered / failed, average time):
  * 3 Flash 314 / 43, about 10 s; 3.5 Flash Lite 77 / 7, about 5 s; 3.6 Flash 53 / 37, about 11 s; 3.1 Flash Lite 18 / 8,
- * about 8 s; 4 Hydrogen 23 / 51, about 39 s. 3.8 Flash and Gemma 4 never answered, so they are left out. Flash Lite answers
+ * about 8 s; 4 Hydrogen 23 / 51, about 39 s. Gemma 4 never answered, so it is left out (3.8 Flash: see below). Flash Lite answers
  * feedback too thinly, so those calls skip it (`noLite`). Essay grading puts the strongest model (Hydrogen) first when no
  * paid route stands behind (QUALITY_FIRST); with one, grading uses GRADE_MODELS. Override with GEMINI_MODELS.
  */
 export const DEFAULT_MODELS = [
   'gemini-3-flash-preview', 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.1-flash-lite', 'gemini-4-hydrogen',
+  // Tried again on 8/12: in November it never answered (400, then 503 "high demand"). Last, so a busy 3.8 can't slow the others.
+  'gemini-3.8-flash',
 ];
 
 const list = (x?: string) => (x || '').split(',').map((s) => s.trim()).filter(Boolean);
