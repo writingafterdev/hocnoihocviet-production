@@ -15,7 +15,7 @@ export type FrostCloudProps = {
   /** Fill the whole illustration with the sky gradient; false leaves the cloud on a transparent background */
   background?: boolean;
   /** "blue": a blue-to-cyan sky · "orange": a red-to-orange sky · "brand": hocnoihocviet blue (#2F62C4 to #77A1DD) */
-  color?: "blue" | "orange" | "brand";
+  color?: "blue" | "orange" | "brand" | "tomato" | "sun" | "leaf" | "blush";
   /** The eyes follow the pointer while it's over the illustration */
   followPointer?: boolean;
   className?: string;
@@ -346,6 +346,27 @@ const css = /* css */ `
   --ui-fc-edge: rgba(47, 98, 196, 0.4);
   --ui-fc-shadow: rgba(47, 98, 196, 0.5);
   --ui-fc-ground: rgba(30, 70, 160, 0.4);
+}
+/* hocnoihocviet: more brand colours for avatars (see src/lib/cloud-colors.ts) */
+.ui-fc[data-color="tomato"] {
+  --ui-fc-sky-top: #D2401B; --ui-fc-sky-bottom: #FF8A66; --ui-fc-sky-light: rgba(255,196,170,.55); --ui-fc-frost: #FFF4F0; --ui-fc-tint: rgba(210,64,27,.2);
+  --ui-fc-hole-1: #E8572F; --ui-fc-hole-2: #FF9C7A; --ui-fc-eye-drop: rgba(0,0,0,.08); --ui-fc-eye-shade: rgba(150,35,10,.26);
+  --ui-fc-halo: rgba(210,64,27,.2); --ui-fc-edge: rgba(210,64,27,.4); --ui-fc-shadow: rgba(210,64,27,.5); --ui-fc-ground: rgba(150,35,10,.4);
+}
+.ui-fc[data-color="sun"] {
+  --ui-fc-sky-top: #E8A21F; --ui-fc-sky-bottom: #FFD36B; --ui-fc-sky-light: rgba(255,236,170,.6); --ui-fc-frost: #FFFAEB; --ui-fc-tint: rgba(232,162,31,.22);
+  --ui-fc-hole-1: #F2B033; --ui-fc-hole-2: #FFDC85; --ui-fc-eye-drop: rgba(0,0,0,.08); --ui-fc-eye-shade: rgba(160,100,0,.26);
+  --ui-fc-halo: rgba(232,162,31,.22); --ui-fc-edge: rgba(232,162,31,.45); --ui-fc-shadow: rgba(200,130,10,.5); --ui-fc-ground: rgba(160,100,0,.4);
+}
+.ui-fc[data-color="leaf"] {
+  --ui-fc-sky-top: #2D881A; --ui-fc-sky-bottom: #7CC66A; --ui-fc-sky-light: rgba(190,235,170,.55); --ui-fc-frost: #F2FAEF; --ui-fc-tint: rgba(45,136,26,.2);
+  --ui-fc-hole-1: #3F9C2C; --ui-fc-hole-2: #8FD07E; --ui-fc-eye-drop: rgba(0,0,0,.08); --ui-fc-eye-shade: rgba(20,90,10,.26);
+  --ui-fc-halo: rgba(45,136,26,.2); --ui-fc-edge: rgba(45,136,26,.4); --ui-fc-shadow: rgba(30,110,15,.5); --ui-fc-ground: rgba(20,90,10,.4);
+}
+.ui-fc[data-color="blush"] {
+  --ui-fc-sky-top: #E8709A; --ui-fc-sky-bottom: #FFB3CD; --ui-fc-sky-light: rgba(255,214,228,.6); --ui-fc-frost: #FFF5F9; --ui-fc-tint: rgba(232,112,154,.2);
+  --ui-fc-hole-1: #F0809F; --ui-fc-hole-2: #FFC0D5; --ui-fc-eye-drop: rgba(0,0,0,.08); --ui-fc-eye-shade: rgba(170,50,95,.24);
+  --ui-fc-halo: rgba(232,112,154,.2); --ui-fc-edge: rgba(232,112,154,.4); --ui-fc-shadow: rgba(210,90,130,.5); --ui-fc-ground: rgba(170,50,95,.38);
 }
 /* hocnoihocviet: on white (no sky) the brand cloud takes a blue body and a firmer edge, so it still reads */
 .ui-fc[data-color="brand"]:not([data-bg]) {

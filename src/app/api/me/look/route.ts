@@ -1,6 +1,7 @@
 import { getUser } from '@/lib/auth';
 import { getLook, setLook } from '@/lib/db/account';
 import { fail, json } from '@/lib/http';
+import { isCloudColor } from '@/lib/cloud-colors';
 
 // A JPEG data URL resized in the browser; the cap keeps a row well under D1's limit.
 const MAX = { avatar: 200_000, cover: 600_000 };
@@ -13,14 +14,15 @@ export async function GET(request: Request) {
   return json(await getLook(user.id));
 }
 
-/** { avatar?, cover? } → sets either (a data URL, or null to go back to the default). */
+/** { avatar?, cover?, cloud? } → sets either (a data URL; cloud is a colour id; null goes back to the default). */
 export async function PUT(request: Request) {
   const user = await getUser(request);
   if (!user) return fail('unauthorized', 401);
-  let body: { avatar?: unknown; cover?: unknown } = {};
+  let body: { avatar?: unknown; cover?: unknown; cloud?: unknown } = {};
   try { body = await request.json(); } catch { return fail('invalid', 400); }
-  const patch: { avatar?: string | null; cover?: string | null } = {};
+  const patch: { avatar?: string | null; cover?: string | null; cloud?: string | null } = {};
   if (body.avatar !== undefined) { if (!ok(body.avatar, MAX.avatar)) return fail('invalid', 400); patch.avatar = body.avatar as string | null; }
   if (body.cover !== undefined) { if (!ok(body.cover, MAX.cover)) return fail('invalid', 400); patch.cover = body.cover as string | null; }
+  if (body.cloud !== undefined) { if (body.cloud !== null && !isCloudColor(body.cloud)) return fail('invalid', 400); patch.cloud = body.cloud as string | null; }
   return json(await setLook(user.id, patch));
 }

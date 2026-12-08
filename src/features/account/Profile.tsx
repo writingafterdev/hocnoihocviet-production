@@ -1,6 +1,5 @@
 'use client';
 
-import { FrostCloud } from '@/components/brand/FrostCloud';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { authClient, useSession } from '@/lib/auth-client';
@@ -12,6 +11,8 @@ import { fromTask1, fromTask2, type Item } from '@/features/attempts/AttemptHist
 import { ErrorLibrary } from './ErrorLibrary';
 import { listAttempts } from '@/features/drill/drill-attempts';
 import { bandOf } from '@/features/task2/desk/scoring';
+import { Avatar, AvatarPicker } from './Avatar';
+import { shrink, useLook } from './look';
 import './profile.css';
 
 const DAY = 86400000;
@@ -61,37 +62,6 @@ function longestStreak(days: Map<number, number>) {
   let best = 0, run = 0, prev = 0;
   for (const k of keys) { run = prev && Math.round((k - prev) / DAY) === 1 ? run + 1 : 1; best = Math.max(best, run); prev = k; }
   return best;
-}
-
-/** Reads a picked image and shrinks it in the browser to a JPEG data URL that covers w×h (centred). */
-export function shrink(file: File, w: number, h: number): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      const s = Math.max(w / img.width, h / img.height);
-      const c = document.createElement('canvas'); c.width = w; c.height = h;
-      c.getContext('2d')!.drawImage(img, (w - img.width * s) / 2, (h - img.height * s) / 2, img.width * s, img.height * s);
-      URL.revokeObjectURL(url);
-      resolve(c.toDataURL('image/jpeg', 0.82));
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image')); };
-    img.src = url;
-  });
-}
-
-/** The picture and cover the student set (null = default), and a way to change either. */
-export function useLook() {
-  const [look, setLook] = useState<{ avatar: string | null; cover: string | null }>({ avatar: null, cover: null });
-  const [failed, setFailed] = useState(false);
-  useEffect(() => { fetch('/api/me/look', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((d) => d && setLook(d), () => {}); }, []);
-  const save = async (patch: { avatar?: string | null; cover?: string | null }) => {
-    const before = look;
-    setLook({ ...look, ...patch }); setFailed(false);
-    const r = await fetch('/api/me/look', { method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch) }).catch(() => null);
-    if (!r || !r.ok) { setLook(before); setFailed(true); }
-  };
-  return { look, save, failed };
 }
 
 const Pen = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M13.5 6.5l4 4" /></svg>;
@@ -170,6 +140,15 @@ export function Profile() {
   const { data: session, isPending } = useSession();
   const pro = usePro();
   const d = useProfileData();
+  const [picking, setPicking] = useState(false);
+  const pickRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!picking) return;
+    const close = (e: MouseEvent) => { if (!pickRef.current?.contains(e.target as Node)) setPicking(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setPicking(false); };
+    document.addEventListener('mousedown', close); document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', esc); };
+  }, [picking]);
   const { look, save, failed } = useLook();
   const avatarIn = useRef<HTMLInputElement>(null);
   const coverIn = useRef<HTMLInputElement>(null);
@@ -206,7 +185,6 @@ export function Profile() {
   const last = d?.grades.at(-1)?.band;
   const first = d?.grades[0]?.band;
   const moved = last != null && first != null && d!.grades.length > 1 ? last - first : 0;
-  const photo = look.avatar || user?.image;
 
   return (
     <div className="pf">
@@ -219,10 +197,17 @@ export function Profile() {
         </div>
         <div className="pf-me-in">
           <div className="pf-who">
-            <button type="button" className="pf-avatar" aria-label="Đổi ảnh đại diện" onClick={() => avatarIn.current?.click()}>
-              {photo ? <img src={photo} alt="" referrerPolicy="no-referrer" /> : <FrostCloud crop background color="brand" followPointer={false} label="" />}
-              <span className="pf-avatar-cam"><Camera /></span>
-            </button>
+            <div ref={pickRef} className="pf-av-wrap">
+              <button type="button" className="pf-avatar" aria-label="Đổi ảnh đại diện" aria-expanded={picking} onClick={() => setPicking((v) => !v)}>
+                <Avatar image={user?.image} look={look} />
+                <span className="pf-avatar-cam"><Camera /></span>
+              </button>
+              <div className="co-fold pf-av-pop" data-open={picking ? '' : undefined}>
+                <div inert={!picking} aria-hidden={!picking} style={{ minHeight: 0, overflow: 'hidden' }}>
+                  <div className="pf-av-card"><AvatarPicker look={look} image={user?.image} save={save} onUpload={() => { setPicking(false); avatarIn.current?.click(); }} /></div>
+                </div>
+              </div>
+            </div>
             {naming ? (
               <form className="pf-rename" onSubmit={(e) => { e.preventDefault(); rename(); }}>
                 <input autoFocus value={name} maxLength={60} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setNaming(false); }} aria-label="Tên của bạn" />

@@ -74,21 +74,21 @@ export async function setGoal(userId: string, band: number) {
   await d.prepare('insert into goal (userId, band, setAt) values (?, ?, ?) on conflict (userId) do update set band = excluded.band, setAt = excluded.setAt').bind(userId, band, Date.now()).run();
 }
 
-export interface Look { avatar: string | null; cover: string | null }
+export interface Look { avatar: string | null; cover: string | null; cloud: string | null }
 
 export async function getLook(userId: string): Promise<Look> {
   const d = await db();
   try {
-    const r = await d.prepare('select avatar, cover from profile_look where userId = ?').bind(userId).first<Look>();
-    return { avatar: r?.avatar ?? null, cover: r?.cover ?? null };
-  } catch { return { avatar: null, cover: null }; }
+    const r = await d.prepare('select avatar, cover, cloud from profile_look where userId = ?').bind(userId).first<Look>();
+    return { avatar: r?.avatar ?? null, cover: r?.cover ?? null, cloud: r?.cloud ?? null };
+  } catch { return { avatar: null, cover: null, cloud: null }; }
 }
 
 /** Sets the picture and/or the cover; a field left undefined keeps its value, null puts the default back. */
 export async function setLook(userId: string, patch: Partial<Look>) {
   const now = await getLook(userId);
-  const next = { avatar: patch.avatar === undefined ? now.avatar : patch.avatar, cover: patch.cover === undefined ? now.cover : patch.cover };
+  const next = { avatar: patch.avatar === undefined ? now.avatar : patch.avatar, cover: patch.cover === undefined ? now.cover : patch.cover, cloud: patch.cloud === undefined ? now.cloud : patch.cloud };
   const d = await db();
-  await d.prepare('insert into profile_look (userId, avatar, cover, updatedAt) values (?, ?, ?, ?) on conflict (userId) do update set avatar = excluded.avatar, cover = excluded.cover, updatedAt = excluded.updatedAt').bind(userId, next.avatar, next.cover, Date.now()).run();
+  await d.prepare('insert into profile_look (userId, avatar, cover, cloud, updatedAt) values (?, ?, ?, ?, ?) on conflict (userId) do update set avatar = excluded.avatar, cover = excluded.cover, cloud = excluded.cloud, updatedAt = excluded.updatedAt').bind(userId, next.avatar, next.cover, next.cloud, Date.now()).run();
   return next;
 }

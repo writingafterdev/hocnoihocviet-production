@@ -1,12 +1,12 @@
 'use client';
 
-import { FrostCloud } from '@/components/brand/FrostCloud';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { authClient, signOut, useSession } from '@/lib/auth-client';
 import { GOAL_BANDS } from '@/features/goal/bands';
 import { saveGoal, useGoal } from '@/features/goal/useGoal';
-import { shrink, useLook } from './Profile';
+import { shrink, useLook } from './look';
+import { Avatar, AvatarPicker } from './Avatar';
 import './settings.css';
 
 type User = { name: string; email: string; image?: string | null };
@@ -45,7 +45,6 @@ function ProfileRows({ user }: { user: User }) {
   const [name, setName] = useState(user.name || '');
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState(false);
-  const pic = look.avatar || user.image;
   const changed = name.trim() && name.trim() !== user.name;
 
   const saveName = async () => {
@@ -63,10 +62,9 @@ function ProfileRows({ user }: { user: User }) {
   return (
     <>
       <div className="st-row">
-        <span className="st-av">{/* eslint-disable-next-line @next/next/no-img-element */}{pic ? <img src={pic} alt="" referrerPolicy="no-referrer" /> : <FrostCloud crop background color="brand" followPointer={false} label="" />}</span>
-        <div className="st-row-l"><b>Ảnh đại diện</b><small>Ảnh vuông là đẹp nhất.</small></div>
-        {look.avatar && <button type="button" className="st-btn" onClick={() => save({ avatar: null })}>Dùng lại ảnh Google</button>}
-        <button type="button" className="st-btn" onClick={() => file.current?.click()}>Đổi ảnh</button>
+        <span className="st-av"><Avatar image={user.image} look={look} /></span>
+        <div className="st-row-l"><b>Ảnh đại diện</b><small>Chọn màu cho đám mây, hoặc tải ảnh của bạn (ảnh vuông là đẹp nhất).</small></div>
+        <AvatarPicker look={look} image={user.image} save={save} onUpload={() => file.current?.click()} />
         <input ref={file} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} />
         {failed && <p className="st-err">Chưa lưu được ảnh. Thử lại nhé.</p>}
       </div>
