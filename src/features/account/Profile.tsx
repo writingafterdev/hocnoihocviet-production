@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { authClient, useSession } from '@/lib/auth-client';
 import { usePro } from '@/lib/pro';
+import { useGoal } from '@/features/goal/useGoal';
 import { attemptStore } from '@/features/attempts/store';
 import { task1Store } from '@/features/task1/store';
 import { fromTask1, fromTask2, type Item } from '@/features/attempts/AttemptHistory';
@@ -18,7 +19,7 @@ const dayKey = (t: number) => { const d = new Date(t); return new Date(d.getFull
 const ddmm = (t: number) => { const d = new Date(t); return `${d.getDate()}/${d.getMonth() + 1}`; };
 const initials = (name: string) => name.trim().split(/\s+/).slice(-2).map((w) => w[0]).join('').toUpperCase();
 
-interface Data { reached: Set<string>; t2: Item[]; t1: Item[]; chains: number; grades: { t: number; band: number }[]; days: Map<number, number> }
+interface Data { targets: Map<string, number>; t2: Item[]; t1: Item[]; chains: number; grades: { t: number; band: number }[]; days: Map<number, number> }
 
 /** Everything the profile shows, read from the stores the app already has: Task 2 and Task 1 essays (with each grading),
  *  proved mạch ý, and the saved words. A store that fails to load just counts as empty. */
@@ -34,14 +35,14 @@ function useProfileData(): Data | null {
       const days = new Map<number, number>();
       const hit = (t?: number) => { if (t) { const k = dayKey(t); days.set(k, (days.get(k) || 0) + 1); } };
       const grades: Data['grades'] = [];
-      const reached = new Set<string>();
+      const targets = new Map<string, number>();
       for (const a of t2) {
         hit(a.createdAt);
         const h = a.essay?.history ?? [];
         for (const g of h) { hit(g.at); grades.push({ t: g.at, band: bandOf(g.scores.tr, g.scores.cc, g.scores.lr, g.scores.gra) }); }
         const r = a.essay?.review;
         const tg = r?.target ?? a.essay?.target;
-        if (r && r.source === 'ai' && tg && bandOf(r.scores.tr, r.scores.cc, r.scores.lr, r.scores.gra) >= tg) reached.add(a.id);
+        if (tg) targets.set(a.id, tg);
         if (r && r.source === 'ai' && !h.length) { hit(a.updatedAt); grades.push({ t: a.updatedAt, band: bandOf(r.scores.tr, r.scores.cc, r.scores.lr, r.scores.gra) }); }
       }
       for (const a of t1) { hit(a.createdAt); if (a.review) { hit(a.updatedAt); grades.push({ t: a.updatedAt, band: a.review.scores.band }); } }
@@ -49,7 +50,7 @@ function useProfileData(): Data | null {
       for (const v of (vocab.items || []) as { createdAt?: number }[]) hit(v.createdAt);
       grades.sort((a, b) => a.t - b.t);
       const recent = (l: (Item | null)[]) => (l.filter(Boolean) as Item[]).sort((a, b) => b.updatedAt - a.updatedAt);
-      setD({ reached, t2: recent(t2.map(fromTask2)), t1: recent(t1.map(fromTask1)), chains: drills.length, grades, days });
+      setD({ targets, t2: recent(t2.map(fromTask2)), t1: recent(t1.map(fromTask1)), chains: drills.length, grades, days });
     });
   }, []);
   return d;
@@ -134,6 +135,7 @@ function BandChart({ grades }: { grades: Data['grades'] }) {
 function Recent({ d }: { d: Data | null }) {
   const [tab, setTab] = useState<'t2' | 't1'>('t2');
   const list = d ? d[tab].slice(0, 6) : [];
+  const { band: goal } = useGoal();
   return (
     <section className="pf-card pf-box pf-recent">
       <div className="pf-box-h">
@@ -151,7 +153,7 @@ function Recent({ d }: { d: Data | null }) {
               <Link href={it.href}>
                 <span className="pf-r-text">{it.text}</span>
                 <span className="pf-r-meta">{it.category} · {ddmm(it.updatedAt)}</span>
-                <b data-none={it.band == null}>{it.band != null ? (d!.reached.has(it.id) ? <span className="pro-text">{it.band.toFixed(1)}</span> : it.band.toFixed(1)) : 'Đang viết'}</b>
+                <b data-none={it.band == null} data-pro={(it.band != null && goal != null && it.band >= (d!.targets.get(it.id) ?? goal)) || undefined}>{it.band != null ? it.band.toFixed(1) : 'Đang viết'}</b>
               </Link>
             </li>
           ))}
