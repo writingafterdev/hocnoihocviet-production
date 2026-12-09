@@ -55,7 +55,9 @@ export async function POST(request: Request) {
       return json({ saved: await putCachedReview(r.userId, hash, rv) });
     }
     if (part === 'start') {
-      const cached = await getCachedReview(r.userId, hash).catch(() => null);
+      // An admin's essay is always graded again (no stored review), so the same essay can be tried on different models.
+      const admin = await getAdmin(request).catch(() => null);
+      const cached = admin ? null : await getCachedReview(r.userId, hash).catch(() => null);
       if (cached) return json({ cached });
       const t = await startTicket(r.userId, 'essay', typeof prevTicket === 'string' ? prevTicket.slice(0, 64) : undefined);
       // Write the shared prompt + essay to the cache (about a second) before the browser sends the parts at once.
