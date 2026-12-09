@@ -54,3 +54,6 @@ export const BUDGET_MS: Record<AiKind, number> = { hint: 20_000, chain: 30_000, 
 
 /** The Vietnam calendar day (YYYY-MM-DD), `ago` days back. */
 export const vnDay = (ago = 0) => new Date(Date.now() + 7 * 3600_000 - ago * 86_400_000).toISOString().slice(0, 10);
+
+/** Viết lại rounds one essay gets after its Nộp bài (one session). */
+export const MAX_ROUNDS = 10;

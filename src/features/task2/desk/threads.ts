@@ -14,7 +14,7 @@ export interface UnifyIn {
   reasons: { crit: string; label: string; text: string; word?: string; fix?: string; cut?: boolean }[];
 }
 /** What it returns for one thread: one rewrite of the whole sentence, or `cut` when the sentence should go. */
-export interface UnifyOut { id: string; fix: string; cut: boolean }
+export interface UnifyOut { id: string; fix: string; cut: boolean; vi?: string }
 
 /** A criterion's comment, kept with the criterion it came from. */
 export interface Placed { crit: string; item: ReviewItem }
@@ -32,7 +32,10 @@ export function sentenceBounds(text: string): [number, number][] {
   return out;
 }
 
-/** The sentences a comment's quote touches, as one range (its own words when the quote can't be placed). */
+/** A "sentence" longer than this is a run-on (periods missing): comments in it keep their own words instead of the whole stretch. */
+const MAX_SPAN = 300;
+
+/** The sentences a comment's quote touches, as one range (its own words when the quote can't be placed, or the sentence is a run-on). */
 function rangeOf(it: ReviewItem): [number, number] | null {
   const q = it.quote || '', snap = it.snap || '';
   const at = q ? snap.indexOf(q) : -1;
@@ -40,7 +43,10 @@ function rangeOf(it: ReviewItem): [number, number] | null {
   const end = at + q.length, ss = sentenceBounds(snap);
   const first = ss.find(([, b]) => at < b), last = [...ss].reverse().find(([a]) => end - 1 >= a);
   if (!first || !last) return [at, end];
-  return [Math.min(first[0], at), Math.max(last[1], end)];
+  const from = Math.min(first[0], at), to = Math.max(last[1], end);
+  // A student who forgets the full stops makes one "sentence" of a whole paragraph: every comment in it would be merged into one
+  // thread that quotes all of it. Such a comment keeps just its own words.
+  return to - from > MAX_SPAN && end - at <= MAX_SPAN ? [at, end] : [from, to];
 }
 
 interface Cluster { sectionId: string; from: number; to: number; members: Placed[] }
@@ -137,7 +143,9 @@ export function applyUnify(threads: Thread[], out: UnifyOut[]): Placed[] {
     if (o.cut) return { crit: t.placed.crit, item: { ...t.placed.item, fix: undefined, cut: true } };
     const fix = o.fix.trim();
     const lead = t.placed.item.reasons?.[0]?.fix;
-    return fix ? { crit: t.placed.crit, item: { ...t.placed.item, fix, cut: undefined, vi: fix === lead ? t.placed.item.vi : undefined } } : t.placed;
+    // The Vietnamese meaning of the new rewrite comes from the same call (the lead comment's own meaning when its fix was kept).
+    const vi = fix === lead ? t.placed.item.vi : typeof o.vi === 'string' && o.vi.trim() ? o.vi.trim().slice(0, 1200) : undefined;
+    return fix ? { crit: t.placed.crit, item: { ...t.placed.item, fix, cut: undefined, vi } } : t.placed;
   });
 }
 

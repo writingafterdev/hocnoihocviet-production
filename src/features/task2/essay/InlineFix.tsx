@@ -134,8 +134,8 @@ export function FixCard({ task, where, comment, open, onOpen, edit, setEdit, sol
 }
 
 /**
- * The fix itself, inside a comment: one guiding question on top, then "Gợi ý thêm" opens the model rewrite's meaning and
- * the first letter of each word; then the box for the new words and "Kiểm tra" (both gone once fixed). `preparing`: the AI's
+ * The fix itself, inside a comment: the suggestion on top, then each press of the help button adds the next step (the
+ * rewrite's Vietnamese meaning, then the first letter of each word); then the box for the new words and "Kiểm tra" (both gone once fixed). `preparing`: the AI's
  * questions and hints are still on their way (the comment's own text stands in until then).
  */
 export function FixBody({ task, edit, setEdit, solved, verdict, checking, error, onCheck, preparing, onClose }: {
@@ -143,7 +143,8 @@ export function FixBody({ task, edit, setEdit, solved, verdict, checking, error,
   /** "Để sau": closes the fix and leaves it for later (what was typed stays). */
   onClose?: () => void;
 }) {
-  const [hints, setHints] = useState(false);
+  /** The help ladder: 0 the suggestion only, 1 + the Vietnamese meaning, 2 + the first letter of each word. One step per press. */
+  const [level, setLevel] = useState(0);
   /** First-letter words the student tapped to see in full: one word at a time. */
   const [peek, setPeek] = useState<Set<number>>(new Set());
   const box = useRef<HTMLTextAreaElement>(null);
@@ -173,9 +174,9 @@ export function FixBody({ task, edit, setEdit, solved, verdict, checking, error,
         {task.how
           ? <span style={{ fontFamily: CL.sans, fontSize: 13.5, fontWeight: 600, lineHeight: 1.45, color: CL.ink }}><span style={{ fontWeight: 500, color: CL.ink5 }}>Cách sửa: </span>{task.how}</span>
           : task.ask[0] && <span style={{ fontFamily: CL.sans, fontSize: 13.5, fontWeight: 600, lineHeight: 1.45, color: CL.ink }}>{task.ask[0]}</span>}
-        {hints && model && <>
-          {vi && <span style={{ fontFamily: CL.sans, fontSize: 13, lineHeight: 1.45, color: CL.ink7 }}>{vi}</span>}
-          <span style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+        {level >= 1 && vi && <span className="co-unfold" style={{ fontFamily: CL.sans, fontSize: 13, lineHeight: 1.45, color: CL.ink7 }}>{vi}</span>}
+        {level >= 2 && model && <>
+          <span className="co-unfold" style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
             {tokens.map((w, i) => {
               const good = states[i]?.s === 'ok', bad = states[i]?.s === 'bad';
               const seen = peek.has(i);
@@ -201,10 +202,10 @@ export function FixBody({ task, edit, setEdit, solved, verdict, checking, error,
         </span>
       )}
       {error && <span role="alert" style={{ fontFamily: CL.sans, fontSize: 12.5, color: CL.redText }}>{error}</span>}
-      {/* Fixed: nothing left to do here. Two layers of help only: the guiding question, then "Gợi ý thêm" for the first-letter hints. */}
+      {/* Fixed: nothing left to do here. Help comes one step at a time: the suggestion, then its Vietnamese meaning, then the first-letter hints. */}
       {!solved && <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
         {onClose && <button type="button" className="cl-btn" onClick={onClose} style={smallBtn}>Để sau</button>}
-        {model && !hints && <button type="button" className="cl-btn" onClick={() => setHints(true)} style={smallBtn}>Gợi ý thêm</button>}
+        {model && level < 2 && <button type="button" className="cl-btn" onClick={() => setLevel(level === 0 && vi ? 1 : 2)} style={smallBtn}>{level === 0 && vi ? 'Xem nghĩa tiếng Việt' : 'Gợi ý chữ cái'}</button>}
         {checking
           ? <span style={{ marginLeft: 'auto' }}><ThinkingLoader size="sm" phases={['Đang đọc câu bạn sửa', 'Đang so với nhận xét', 'Đang xem đã ổn chưa']} interval={1800} /></span>
           : <button type="button" className="cl-btn cl-primary" onClick={onCheck} disabled={!edit.trim()} style={{ ...primaryBtn, height: 32, fontSize: 13, marginLeft: 'auto', opacity: !edit.trim() ? 0.45 : 1 }}>Kiểm tra</button>}

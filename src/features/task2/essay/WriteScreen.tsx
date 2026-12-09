@@ -1,6 +1,7 @@
 'use client';
 
-import { useGoal } from '@/features/goal/useGoal';
+import { GOAL_BANDS } from '@/features/goal/bands';
+import { saveGoal, useGoal } from '@/features/goal/useGoal';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Prompt } from '@/content/prompts';
 import { SignedOutError, type EssayState } from '../../attempts/store';
@@ -13,7 +14,7 @@ import { ClLabel, PromptText, toolbarBtn } from '../chainlab/ui/primitives';
 import { CoachGrid, SidePanel } from '../coach/CoachGrid';
 import { TranslatorChat } from '../coach/TranslatorChat';
 import { primaryBtn } from '../coach/ui';
-import { CRITERIA, CRITERION_STYLE, draftsKey, requestEssayReview, retryEssayPart, saveEssayReview, wordCount, type EssayReview, type EssaySection, type GradeGoal } from '../desk/scoring';
+import { CRITERIA, CRITERION_STYLE, draftsKey, requestEssayRecap, requestEssayReview, retryEssayPart, saveEssayReview, wordCount, type EssayReview, type EssaySection, type GradeGoal } from '../desk/scoring';
 import { touches } from '../desk/threads';
 import { applyEdits } from './InlineFix';
 import { GuidedHeader, GuidedWriter, useGuidedPlan } from './GuidedWriter';
@@ -25,11 +26,12 @@ import { CommentBone, ReviewBone } from './write/bones';
 import { Versions, type Version } from './write/Versions';
 import { Marked, type Note } from './write/Marked';
 import { NoteCard } from './write/NoteCard';
-import { LanSau } from './write/LanSau';
+import { Recap, recapNotes } from './write/Recap';
 import { ScoreCard } from './write/ScoreCard';
 import { FREE_SECTIONS, sectionsFor } from './write/sections';
 import { SkeletonView } from './write/SkeletonView';
 import { fixKey, useFixRound } from './write/useFixRound';
+import { MAX_ROUNDS } from '@/lib/ai/config';
 
 export interface WriteProps {
   prompt: Prompt;
@@ -78,11 +80,18 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
   const [sending, setSending] = useState(false);
   // A first Nộp bài needs a grading left this month (a Viết lại doesn't count).
   const out = useLeft('essay') === 0 && !review;
+  /** The session's Viết lại rounds are used up (accounts with a cap only): the button greys out. */
+  const roundsOut = !!review?.capped && (review.rounds ?? 0) >= MAX_ROUNDS;
+  const roundsMsg = 'Bạn đã dùng hết ' + MAX_ROUNDS + ' lần Viết lại của bài này rồi nha.';
   /** While grading: the review so far (scores first, then each criterion's comments as they land). Never saved. */
   const [live, setLive] = useState<EssayReview | null>(null);
   const [error, setError] = useState('');
   const [active, setActive] = useState<Note | null>(null);
   const [retrying, setRetrying] = useState(false);
+  const [recapping, setRecapping] = useState(false);
+  const [pickGoal, setPickGoal] = useState(false);
+  const [savingRecap, setSavingRecap] = useState(false);
+  const [recapSaveFailed, setRecapSaveFailed] = useState(false);
   /** The criterion tab open in the feedback panel; the essay highlights only its comments. */
   const [tab, setTab] = useState('tr');
   /** What the feedback panel shows: the review, or while grading, what has arrived so far (null = all skeleton). */
@@ -136,7 +145,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
   const [versionsOpen, setVersionsOpen] = useState(false);
   const versions: Version[] = useMemo(() => {
     const past = (essay.history || []).filter((h) => h.sections && h.items).map((h) => ({ target: h.target, scores: h.scores, sections: h.sections!, items: h.items! }));
-    const now = review && review.source === 'ai' && !review.partial && review.sections ? [{ target: review.target, scores: review.scores, sections: review.sections, items: review.groups.flatMap((g) => g.items.map((item) => ({ crit: g.id, item }))) }] : [];
+    const now = review && review.source === 'ai' && review.sections ? [{ target: review.target, scores: review.scores, sections: review.sections, items: review.groups.flatMap((g) => g.items.map((item) => ({ crit: g.id, item }))) }] : [];
     return [...past, ...now].map((v, i) => ({ id: 'v' + i, name: 'Bản ' + (i + 1), target: v.target, scores: v.scores, sections: v.sections, notes: v.items.map((x, k) => ({ item: x.item, crit: x.crit, n: k + 1 })) }));
   }, [essay.history, review]);
   const tabNotes = notes.filter((n) => touches(n.item, tab, n.crit));
@@ -144,43 +153,65 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
   const setDraft = (id: string, v: string) => setEssay((e) => ({ ...e, drafts: { ...e.drafts, [id]: v } }));
   const move = (i: number, d: -1 | 1) => setChains((cs) => { const a = [...cs]; [a[i], a[i + d]] = [a[i + d], a[i]]; return a; });
 
-  const submit = async (override?: Record<string, string>, fixed?: GradeGoal['fixed']) => {
+  /** Grades the essay; true when a review came back (false: it failed, and the page says why). */
+  const submit = async (override?: Record<string, string>, fixed?: GradeGoal['fixed'], aim: number = target): Promise<boolean> => {
     const drafts = override || essay.drafts;
-    if (sending || !words) return;
+    if (sending || !words) return false;
     setSending(true); setError(''); setActive(null); setLive(null); setChat(false); setTab('tr');
     try {
       // A Viết lại is graded again in full, toward the target, from the last scores; its early rounds are free.
       const last = review?.source === 'ai' ? review : null;
-      const r = await requestEssayReview(prompt, sections, drafts, chains, stance, { target, prevTicket: last?.ticket, prev: last?.scores, fixed: last ? fixed : undefined }, setLive);
+      const r = await requestEssayReview(prompt, sections, drafts, chains, stance, { target: aim, prevTicket: last?.ticket, prev: last?.scores, fixed: last ? fixed : undefined }, setLive);
       if (!last) refreshAllowance();
-      setEssay((e) => ({ ...e, review: r, fixing: false, fix: null, prevScores: e.review ? e.review.scores : null, target, history: e.review?.source === 'ai' ? [...(e.history || []), snapshot(e.review)].slice(-8) : e.history }));
+      setEssay((e) => ({ ...e, review: r, recap: null, fixing: false, fix: null, prevScores: e.review ? e.review.scores : null, target: aim, history: e.review?.source === 'ai' ? [...(e.history || []), snapshot(e.review)].slice(-8) : e.history }));
       setTab('tr');
       setChat(false);
     } catch (e) {
-      if (e instanceof SignedOutError) { location.href = '/login?next=' + encodeURIComponent(location.pathname); return; }
+      if (e instanceof SignedOutError) { location.href = '/login?next=' + encodeURIComponent(location.pathname); return false; }
       setError(aiErrorText(e));
+      setLive(null);
+      setSending(false);
+      return false;
     }
     setLive(null);
     setSending(false);
+    return true;
   };
-  /** "Xem thêm lỗi" on the card shown when the band already reached the target: the comments the grading skipped, under the same ticket. */
-  const more = async () => {
-    if (!review?.partial || sending) return;
-    setSending(true); setError(''); setActive(null); setChat(false);
-    setLive({ ...review, partial: undefined, loading: CRITERIA.map(([c]) => c) });
+  /** "Đổi mục tiêu" on the congrats card: keeps the higher band as the student's goal and grades the same essay toward it. */
+  const aimHigher = (band: number) => {
+    if (sending || band <= (review?.target || target)) return;
+    setPickGoal(false);
+    saveGoal(band);
+    submit(undefined, undefined, band);
+  };
+  /** "Tổng hợp những thứ cần nhớ" on the congrats card: one summary of the comments of every grading, kept with the essay. */
+  const recap = async () => {
+    const notes = recapNotes(essay.history, review);
+    if (recapping || !notes.length) return;
+    setRecapping(true); setError('');
     try {
-      const r = await requestEssayReview(prompt, sections, essay.drafts, chains, stance, { target: review.target || target, resume: review }, setLive);
-      setEssay((e) => ({ ...e, review: r }));
+      const r = await requestEssayRecap(prompt.text, notes);
+      setEssay((e) => ({ ...e, recap: r }));
     } catch (e) {
       if (e instanceof SignedOutError) { location.href = '/login?next=' + encodeURIComponent(location.pathname); return; }
       setError(aiErrorText(e));
     }
-    setLive(null);
-    setSending(false);
+    setRecapping(false);
+  };
+  /** "Lưu vào hồ sơ" under the summary: kept in the profile (one per essay, so saving again only refreshes it). */
+  const saveRecap = async () => {
+    const r = essay.recap;
+    if (!r || savingRecap || r.saved) return;
+    setSavingRecap(true); setRecapSaveFailed(false);
+    const res = await fetch('/api/me/recaps', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: prompt.id + ':' + (essay.history?.[0]?.at ?? r.at), promptId: prompt.id, prompt: prompt.text, things: r.things }) }).catch(() => null);
+    if (res?.ok) setEssay((e) => (e.recap ? { ...e, recap: { ...e.recap, saved: true } } : e));
+    else setRecapSaveFailed(true);
+    setSavingRecap(false);
   };
   const retry = async () => {
     if (!review || !review.failed || retrying) return;
-    setRetrying(true);
+    setRetrying(true); setError('');
     let groups = review.groups, failed = [...review.failed];
     // TR and CC come back together from "flow"; a review made before it retries them one by one.
     const parts = review.target ? [...new Set(review.failed.map((id) => (id === 'tr' || id === 'cc' ? 'flow' : id)))] : review.failed;
@@ -189,7 +220,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
         const got = await retryEssayPart(review, prompt, sections, essay.drafts, chains, stance, part);
         groups = groups.map((g) => (got[g.id] ? { ...g, items: got[g.id] } : g));
         failed = failed.filter((x) => !got[x]);
-      } catch { /* stays failed */ }
+      } catch (e) { setError(aiErrorText(e)); /* stays failed */ }
     }
     const done: EssayReview = { ...review, groups, failed: failed.length ? failed : undefined };
     setEssay((e) => ({ ...e, review: e.review ? { ...e.review, groups, failed: done.failed } : e.review }));
@@ -215,13 +246,15 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
    * "Viết lại" after the fix round (offered once every comment is fixed): every rewrite goes in place of its struck words (cut sentences are taken out), and
    * the essay is graded again in full toward the target, so there are fresh comments until it gets there.
    */
-  const resubmitFix = () => {
+  const resubmitFix = async () => {
     const fix = essay.fix;
     if (sending || !fix || solvedN < tasks.length) return;
+    const before = { drafts: essay.drafts, fix };
     const drafts = Object.fromEntries(Object.entries(essay.drafts).map(([id, t]) => [id, applyEdits(t, tasks.filter((x) => x.item.sectionId === id), fix.edits || {})]));
     setOpenFix(null);
     setEssay((e) => ({ ...e, drafts, fix: null }));
-    submit(drafts, fixedPlaces(fix));
+    // If the grading fails (AI busy), the fix round comes back as it was, so "Viết lại" can be pressed again.
+    if (!(await submit(drafts, fixedPlaces(fix)))) setEssay((e) => ({ ...e, drafts: before.drafts, fix: before.fix }));
   };
   /** The places the student rewrote in this round (their words before and after), which the grading is told about. */
   const fixedPlaces = (fix: NonNullable<typeof essay.fix>): GradeGoal['fixed'] =>
@@ -289,11 +322,11 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
           {!sending && versions.length >= 2 && <button type="button" className="cl-btn" onClick={() => setVersionsOpen(true)} style={toolbarBtn(false)}>Các phiên bản<span style={{ marginLeft: 6, color: CL.yellowText, fontWeight: 600 }}>{versions.length}</span></button>}
           <button type="button" className="cl-btn" onClick={() => setChat(!chat)} aria-pressed={chat} style={toolbarBtn(chat)}>Dịch</button>
           {editing
-            ? <ProBeam><button type="button" className="cl-btn cl-primary" onClick={() => submit()} disabled={sending || !words || guidedOn || out} style={{ ...primaryBtn, opacity: sending || !words || guidedOn || out ? 0.4 : 1 }}>{sending ? 'Đang chấm…' : review ? 'Viết lại' : 'Nộp bài'}</button></ProBeam>
+            ? <ProBeam><button type="button" className="cl-btn cl-primary" onClick={() => (roundsOut ? setError(roundsMsg) : submit())} disabled={sending || !words || guidedOn || out} aria-disabled={roundsOut || undefined} title={roundsOut ? roundsMsg : undefined} style={{ ...primaryBtn, opacity: sending || !words || guidedOn || out || roundsOut ? 0.4 : 1 }}>{sending ? 'Đang chấm…' : review ? 'Viết lại' : 'Nộp bài'}</button></ProBeam>
             : sending ? <ProBeam><button type="button" className="cl-btn cl-primary" disabled style={{ ...primaryBtn, opacity: 0.45 }}>Đang chấm…</button></ProBeam>
             : tasks.length ? <>
               <span style={{ fontFamily: CL.sans, fontSize: 12.5, color: CL.ink5, marginRight: 4 }}>Đã sửa <b style={{ color: CL.ink }}>{solvedN}</b> / {tasks.length}</span>
-              <ProBeam><button type="button" className="cl-btn cl-primary" onClick={resubmitFix} disabled={sending || solvedN < tasks.length} style={{ ...primaryBtn, opacity: sending || solvedN < tasks.length ? 0.45 : 1 }}>{sending ? 'Đang chấm…' : 'Viết lại'}</button></ProBeam>
+              <ProBeam><button type="button" className="cl-btn cl-primary" onClick={() => (roundsOut ? setError(roundsMsg) : resubmitFix())} disabled={sending || solvedN < tasks.length} aria-disabled={roundsOut || undefined} title={roundsOut ? roundsMsg : undefined} style={{ ...primaryBtn, opacity: sending || solvedN < tasks.length || roundsOut ? 0.45 : 1 }}>{sending ? 'Đang chấm…' : 'Viết lại'}</button></ProBeam>
             </>
             : <ProBeam><button type="button" className="cl-btn cl-primary" onClick={startFix} style={primaryBtn}>Sửa bài</button></ProBeam>}
         </div>
@@ -352,17 +385,32 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
               <div className="cl-scroll" style={{ height: '100%', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 14, padding: '2px 2px 4px' }}>
           {sending && !scores && <ReviewBone />}
           {panel && scores && <ScoreCard panel={panel} scores={scores} prevScores={essay.prevScores} tab={tab} onTab={(id) => { setTab(id); setActive(null); }} retry={retry} retrying={retrying} />}
-          {panel && !panel.partial && !sending && !panel.loading?.includes(tab) && panel.source === 'ai' && <LanSau notes={tabNotes} crit={tab} gid={panel.ticket || panel.key} />}
           {panel?.partial && !sending && (
-            <div style={{ borderRadius: 12, background: CL.mintSoft, padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 12 }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/illustrations/person-in-a-star-costume-running-happily-success-outstanding-employee-reward.svg" alt="" style={{ width: 52, height: 52, flexShrink: 0, objectFit: 'contain' }} />
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontFamily: CL.sans, fontSize: 13, lineHeight: 1.5, color: CL.ink7 }}>
-                <span><b style={{ fontWeight: 600, color: CL.greenText }}>Chúc mừng, bạn đã đạt mục tiêu band {panel.target}!</b> Bạn có muốn xem thêm những lỗi còn lại ở mức điểm này không?</span>
-                <button type="button" className="cl-btn" onClick={more} style={{ alignSelf: 'flex-start', padding: '7px 14px', borderRadius: 8, background: CL.yellowText, color: '#fff', fontWeight: 600, fontSize: 13 }}>Xem thêm lỗi</button>
+            <div style={{ borderRadius: 12, background: CL.mintSoft, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 12, fontFamily: CL.sans, fontSize: 13, lineHeight: 1.5, color: CL.ink7 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/illustrations/person-in-a-star-costume-running-happily-success-outstanding-employee-reward.svg" alt="" style={{ width: 52, height: 52, flexShrink: 0, objectFit: 'contain' }} />
+                <span><b style={{ fontWeight: 600, color: CL.greenText }}>Chúc mừng, bạn đã đạt mục tiêu band {panel.target}!</b> Gom lại những thứ cần nhớ từ các lần chấm để mang sang bài sau nhé.</span>
+              </div>
+              {!essay.recap && recapNotes(essay.history, review).length > 0 && (
+                <ProBeam><button type="button" className="cl-btn cl-primary" disabled={recapping} onClick={recap} style={{ ...primaryBtn, width: '100%' }}>{recapping ? 'Đang tổng hợp…' : 'Tổng hợp những thứ cần nhớ'}</button></ProBeam>
+              )}
+              {GOAL_BANDS.some((x) => x > (panel.target || 0)) && (
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 8 }}>
+                  <button type="button" className="cl-btn" aria-expanded={pickGoal} onClick={() => setPickGoal(!pickGoal)} style={{ padding: 0, fontSize: 12.5, textDecoration: 'underline', color: CL.ink6 }}>Đổi mục tiêu</button>
+                </div>
+              )}
+              <div className="co-fold" data-open={pickGoal ? '' : undefined}>
+                <div inert={!pickGoal} aria-hidden={!pickGoal} style={{ minHeight: 0, overflow: 'hidden' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 8 }}>
+                    <span>Chấm lại với mục tiêu:</span>
+                    {GOAL_BANDS.filter((x) => x > (panel.target || 0)).map((x) => <button key={x} type="button" className="cl-btn" onClick={() => aimHigher(x)} style={{ padding: '6px 14px', borderRadius: 8, background: '#fff', border: '1px solid #DCE7F7', color: CL.yellowText, fontWeight: 700, fontSize: 13 }}>Band {x}</button>)}
+                  </div>
+                </div>
               </div>
             </div>
           )}
+          {essay.recap && !sending && <Recap data={essay.recap} saving={savingRecap} failed={recapSaveFailed} onSave={saveRecap} />}
           {panel && !panel.partial && (panel.loading?.includes(tab)
             ? <><span style={{ alignSelf: 'flex-start' }}><ThinkingLoader size="sm" phases={['Đang đọc lại bài', 'Đang chọn chỗ cần sửa', 'Đang viết nhận xét']} timer /></span><CommentBone /><CommentBone /></>
             : <ClLabel>{tabNotes.length ? tabNotes.length + ' nhận xét' : 'Không có nhận xét'}</ClLabel>)}

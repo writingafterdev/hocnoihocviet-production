@@ -42,6 +42,9 @@ export interface EssayReview {
   failed?: string[];
   /** The grading's ticket: for retrying failed comments, and sent by the next Viết lại so its round is counted. */
   ticket?: string;
+  /** Viết lại rounds this grading's session has used so far, and whether the account has a cap on them (the button greys out at the cap). */
+  rounds?: number;
+  capped?: boolean;
   /** The band the comments were written toward (chosen on the score card). */
   target?: number;
   /**
@@ -224,13 +227,14 @@ export async function requestEssayReview(spec: PromptSpec, sections: EssaySectio
     ...(goal.fixed?.length ? { fixed: goal.fixed.slice(0, 40) } : {}),
   };
   let ticket: string;
+  let rounds = goal.resume?.rounds, capped = goal.resume?.capped;
   if (goal.resume?.ticket) ticket = goal.resume.ticket;
   else try {
-    const started = await postAi<{ ticket?: string; cached?: EssayReview }>('essay-review', { ...body, part: 'start', ...(goal.prevTicket ? { prevTicket: goal.prevTicket } : {}) });
+    const started = await postAi<{ ticket?: string; rounds?: number; capped?: boolean; cached?: EssayReview }>('essay-review', { ...body, part: 'start', ...(goal.prevTicket ? { prevTicket: goal.prevTicket } : {}) });
     // Graded before, word for word: the same review again (no use taken).
     if (started.cached && started.cached.scores) return { ...started.cached, key: draftsKey(drafts), target: goal.target, loading: undefined, sections: gradedSections(sections, drafts) };
     if (!started.ticket) throw new AiRequestError('bad_output');
-    ticket = started.ticket;
+    ticket = started.ticket; rounds = started.rounds; capped = started.capped;
   } catch (e) {
     if (e instanceof AiRequestError && e.code === 'not_configured') return reviewEssay(spec, sections, drafts, chains, stance);
     throw e;
@@ -267,7 +271,7 @@ export async function requestEssayReview(spec: PromptSpec, sections: EssaySectio
   ]);
   if (scored.status === 'rejected') throw scored.reason;
   if (!goal.resume && scored.value.scores.band >= goal.target) {
-    const early: EssayReview = { ...scored.value, key: draftsKey(drafts), source: 'ai', groups: CRITERIA.map(([id, title]) => ({ id, title, items: [] })), target: goal.target, ticket, partial: true, sections: gradedSections(sections, drafts) };
+    const early: EssayReview = { ...scored.value, key: draftsKey(drafts), source: 'ai', groups: CRITERIA.map(([id, title]) => ({ id, title, items: [] })), target: goal.target, ticket, rounds, capped, partial: true, sections: gradedSections(sections, drafts) };
     return early;
   }
   const byCrit: Record<string, ReviewItem[]> = {};
@@ -290,9 +294,16 @@ export async function requestEssayReview(spec: PromptSpec, sections: EssaySectio
   // The ticket is always kept: the next Viết lại sends it, so its round is counted.
   const { partial, ...head0 } = scored.value as EssayReview;
   void partial;
-  const review: EssayReview = { ...head0, key: draftsKey(drafts), source: 'ai', groups, target: goal.target, ticket, sections: gradedSections(sections, drafts), ...(failed.length ? { failed } : {}) };
+  const review: EssayReview = { ...head0, key: draftsKey(drafts), source: 'ai', groups, target: goal.target, ticket, rounds, capped, sections: gradedSections(sections, drafts), ...(failed.length ? { failed } : {}) };
   saveEssayReview(spec, sections, drafts, chains, stance, review);
   return review;
+}
+
+/** "Tổng hợp những thứ cần nhớ": the AI's summary of the comments of every grading of the essay. */
+export async function requestEssayRecap(promptText: string, notes: { crit: string; label: string; text: string; quote: string; fix: string; times: number }[]) {
+  const out = await postAi<{ things: { crit: 'tr' | 'cc' | 'lr' | 'gra'; title: string; note: string; bad: string; good: string }[] }>('essay-recap', { prompt: promptText, notes });
+  if (!Array.isArray(out.things) || !out.things.length) throw new AiRequestError('bad_output');
+  return { at: Date.now(), things: out.things };
 }
 
 /**

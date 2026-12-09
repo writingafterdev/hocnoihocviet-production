@@ -15,6 +15,7 @@ import { callGemini, ESSAY_GRADE_MODELS, geminiKeys, GeminiError, GRADE_MODELS, 
 import { budgetAsk, type Budget } from './providers/glm';
 import { callMuse, museConfigured, MUSE_MODEL } from './providers/muse';
 import { streamChain, type Step } from './providers/chain';
+import { fixCjk } from './providers/cjk';
 import { callMessages, isClaude, messagesBody, messagesHeaders, messagesUrl, viaOpenRouter } from './providers/claude';
 
 export interface Ask {
@@ -79,6 +80,7 @@ export async function ask<T = string>({ userId, kind, task, input, schema, effor
         catch (err) { throw err instanceof GeminiError ? new AiError(err.code, err.message) : err; }
         console.log('ai_call', kind, r.model, (Date.now() - started) + 'ms', 'in=' + r.input, 'out=' + r.output, r.stop);
         await logKindUse(e, kind, r.model);
+        r.text = await fixCjk(e, kind, r.text);
         await (quota ? quota.record({ input: r.input, output: r.output }) : recordTokens(DB, userId, kind, { input: r.input, output: r.output })).catch(() => {});
         const bad = (why: string) => { console.error('ai_bad_output', kind, r.model, why, r.stop, JSON.stringify(r.text.slice(0, 300))); return new AiError('bad_output', why); };
         if (!schema) { if (r.stop === 'max_tokens') throw bad('max_tokens'); return r.text.trim() as T; }
@@ -107,7 +109,7 @@ export async function ask<T = string>({ userId, kind, task, input, schema, effor
     const used = { input: (msg.usage.input_tokens || 0) + (msg.usage.cache_read_input_tokens || 0) + (msg.usage.cache_creation_input_tokens || 0), output: msg.usage.output_tokens || 0 };
     await (quota ? quota.record(used) : recordTokens(DB, userId, kind, used)).catch(() => {});
     if (msg.stop_reason === 'refusal') throw new AiError('refused');
-    const text = (msg.content as { type: string; text?: string }[]).map((b) => (b.type === 'text' ? b.text : '')).join('');
+    const text = await fixCjk(e, kind, (msg.content as { type: string; text?: string }[]).map((b) => (b.type === 'text' ? b.text : '')).join(''));
     const bad = (why: string) => { console.error('ai_bad_output', kind, model, why, msg.stop_reason, 'out=' + (msg.usage.output_tokens || 0), JSON.stringify(text.slice(0, 300))); return new AiError('bad_output', why); };
     if (!schema) {
       if (msg.stop_reason === 'max_tokens') throw bad('max_tokens');
@@ -184,5 +186,6 @@ export async function askStream({ kind, task, input, schema, effort = 'medium', 
     } });
   }
   if (!steps.length) throw new AiError('not_configured');
+  console.log('ai_steps', kind, steps.map((x) => x.name).join(' > '));
   return streamChain(e, kind, steps);
 }

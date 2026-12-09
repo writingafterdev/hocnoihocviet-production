@@ -1,7 +1,7 @@
 /** AI allowances (ai_usage, one row per day and kind, summed over each kind's period) and tickets for requests sent in parts (ai_ticket). */
 import { AiError } from './errors';
 import { cookies } from 'next/headers';
-import { FREE_LIMIT, freeLimits, isUnlimitedUser, noLimits, periodStart, vnDay, type AiKind, type Period, type Usage } from './config';
+import { FREE_LIMIT, MAX_ROUNDS, freeLimits, isUnlimitedUser, noLimits, periodStart, vnDay, type AiKind, type Period, type Usage } from './config';
 import { configured, env } from './env';
 import { proOf } from '../db/pro';
 
@@ -16,11 +16,12 @@ async function deviceId() {
  * This user's limits and whether they are free (allowance shared per browser). No limits in local development
  * (next dev, unless HNHV_TEST_LIMITS), for ADMIN_EMAILS, unlimited accounts and Pro. A failed lookup counts as free.
  */
-async function plan(userId: string): Promise<{ limits: Record<AiKind, number>; free: boolean; pro: boolean }> {
+async function plan(userId: string): Promise<{ limits: Record<AiKind, number>; free: boolean; pro: boolean; since?: number; sessions?: number }> {
   if (process.env.NODE_ENV === 'development' && !process.env.HNHV_TEST_LIMITS) return { limits: noLimits(), free: false, pro: false };
   try {
     const e = await env();
-    if (await proOf(e.DB, userId)) return { limits: noLimits(), free: false, pro: true };
+    const pro = await proOf(e.DB, userId);
+    if (pro) return { limits: noLimits(), free: false, pro: true, since: pro.since, sessions: pro.until != null && pro.until - pro.since > PRO_LONG_MS ? PRO_SESSIONS_LONG : PRO_SESSIONS };
     const u = await e.DB.prepare('select email from "user" where id = ?').bind(userId).first<{ email: string }>();
     const admins = (e.ADMIN_EMAILS || '').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
     if (isUnlimitedUser(userId) || (u && admins.includes(u.email.toLowerCase()))) return { limits: noLimits(), free: false, pro: false };
@@ -28,7 +29,12 @@ async function plan(userId: string): Promise<{ limits: Record<AiKind, number>; f
   } catch { return { limits: freeLimits(), free: true, pro: false }; }
 }
 
+/** One essay's Viết lại rounds are capped per session; a Pro account also gets a number of sessions per prompt (a 3-month plan more than a 1-month one). */
+const PRO_SESSIONS = 3, PRO_SESSIONS_LONG = 10, PRO_LONG_MS = 45 * 86_400_000;
+
 export async function limitsOf(userId: string) { return (await plan(userId)).limits; }
+/** True for a plain free account; false for Pro, an admin, an unlimited account, and everyone in local development. */
+export async function isFreeAccount(userId: string) { return (await plan(userId)).free; }
 
 /** Adds one to today's row only while the period's total is under the limit (one statement, so two calls can't both slip in). */
 const take = (DB: D1Database, table: 'ai_usage' | 'device_usage', who: string, day: string, kind: AiKind, from: string, limit: number) => {
@@ -92,51 +98,66 @@ export async function remaining(userId: string): Promise<{ left: Record<AiKind, 
 }
 
 const TICKET_MS = 15 * 60_000;
+/** How many times one part of a ticket can be claimed: the first try and a few retries (a retry on a busy day often fails too). */
+const MAX_CLAIMS = 4;
 const TICKET_KEEP_MS = 60 * 24 * 3600_000;
 
-/** Viết lại rounds on one essay after its Nộp bài that don't use a grading; later rounds use one each. */
-export const FREE_ROUNDS = 3;
 
 /**
  * Takes one use of the allowance for a request the browser sends in parts (each part is its own Worker
  * request, so each gets its own CPU budget). Returns a ticket; each part can be claimed with it once.
  * `prev` is the ticket of the essay's last grading, for a Viết lại: the round count travels with the tickets
- * (in `used`, as |root:…; and |round:n;), and the first FREE_ROUNDS rounds after the Nộp bài take no use.
+ * (in `used`, as |root:…; and |round:n;); a session is one Nộp bài plus up to MAX_ROUNDS Viết lại, and only the Nộp bài takes a use.
+ * A new session (no `prev`) on a Pro account is counted per prompt (`promptId`) and stops at the plan's sessions per prompt.
  */
-export async function startTicket(userId: string, kind: AiKind, prev?: string) {
+export async function startTicket(userId: string, kind: AiKind, prev?: string, promptId?: string) {
   const e = await env();
   const { DB } = e;
   if (!configured(e)) throw new AiError('not_configured');
   let tags = '';
+  let rounds = 0;
+  const pl = await plan(userId);
+  const capped = pl.free || pl.pro;
+  const pid = (promptId || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 60);
   if (prev) {
     const row = await DB.prepare('select id, used from ai_ticket where id = ? and userId = ? and kind = ?').bind(prev, userId, kind).first<{ id: string; used: string }>();
     if (row) {
       const root = /\|root:([^;]+);/.exec(row.used)?.[1] || row.id;
       const round = Number(/\|round:(\d+);/.exec(row.used)?.[1] || 0) + 1;
-      tags = '|root:' + root + ';|round:' + round + ';' + (round <= FREE_ROUNDS ? '|free;' : '');
+      if (capped && round > MAX_ROUNDS) throw new AiError('limit', 'rounds');
+      rounds = round;
+      tags = '|root:' + root + ';|round:' + round + ';|free;' + (pid ? '|p:' + pid + ';' : '');
     }
   }
-  if (!tags.includes('|free;')) await reserve(userId, kind);
+  if (!tags) {
+    if (pl.pro && pl.sessions && pid) {
+      const n = await DB.prepare("select count(*) n from ai_ticket where userId = ? and kind = ? and created >= ? and instr(used, '|sess;') > 0 and instr(used, ?) > 0 and instr(used, '|refunded') = 0")
+        .bind(userId, kind, pl.since ?? 0, '|p:' + pid + ';').first<{ n: number }>();
+      if ((n?.n || 0) >= pl.sessions) throw new AiError('limit', 'sessions');
+    }
+    await reserve(userId, kind);
+    tags = '|sess;' + (pid ? '|p:' + pid + ';' : '');
+  }
   const id = crypto.randomUUID();
   await DB.batch([
     // Kept 60 days, so a criterion that failed can still be fetched again when the student comes back later.
     DB.prepare('delete from ai_ticket where created < ?').bind(Date.now() - TICKET_KEEP_MS),
     DB.prepare('insert into ai_ticket (id, userId, day, kind, created, used) values (?, ?, ?, ?, ?, ?)').bind(id, userId, today(), kind, Date.now(), tags),
   ]);
-  return id;
+  return { id, rounds, capped };
 }
 
 /**
- * Claims one part of a ticket; false if the ticket is unknown, someone else's, or the part was already claimed twice.
- * A part's first claim must come within 15 minutes of "Nộp bài"; its one retry ("Thử lại" after a failed criterion)
- * may come any time while the ticket is kept, so comments that failed on a busy day can still be fetched later
+ * Claims one part of a ticket; false if the ticket is unknown, someone else's, or the part was already claimed MAX_CLAIMS times.
+ * A part's first claim must come within 15 minutes of "Nộp bài"; its retries ("Thử lại" after a failed criterion, or
+ * "Xem thêm lỗi" after an early stop, which claims again) may come any time while the ticket is kept, so comments that failed on a busy day can still be fetched later
  * without using up another grading.
  */
 export async function claimTicket(userId: string, ticket: string, part: string) {
   const { DB } = await env();
   const tag = '|' + part + ';';
-  const res = await DB.prepare("update ai_ticket set used = used || ?1 where id = ?2 and userId = ?3 and (created > ?4 or instr(used, ?1) > 0) and (length(used) - length(replace(used, ?1, ''))) < 2 * length(?1)")
-    .bind(tag, ticket, userId, Date.now() - TICKET_MS).run();
+  const res = await DB.prepare("update ai_ticket set used = used || ?1 where id = ?2 and userId = ?3 and (created > ?4 or instr(used, ?1) > 0) and (length(used) - length(replace(used, ?1, ''))) < ?5 * length(?1)")
+    .bind(tag, ticket, userId, Date.now() - TICKET_MS, MAX_CLAIMS).run();
   return !!res.meta.changes;
 }
 

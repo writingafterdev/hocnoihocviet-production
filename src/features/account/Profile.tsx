@@ -1,5 +1,6 @@
 'use client';
 
+import { SavedRecaps } from './SavedRecaps';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { authClient, useSession } from '@/lib/auth-client';
@@ -8,7 +9,6 @@ import { useGoal } from '@/features/goal/useGoal';
 import { attemptStore } from '@/features/attempts/store';
 import { task1Store } from '@/features/task1/store';
 import { fromTask1, fromTask2, type Item } from '@/features/attempts/AttemptHistory';
-import { ErrorLibrary } from './ErrorLibrary';
 import { listAttempts } from '@/features/drill/drill-attempts';
 import { bandOf } from '@/features/task2/desk/scoring';
 import { Avatar, AvatarPicker } from './Avatar';
@@ -235,7 +235,7 @@ export function Profile() {
         <input ref={coverIn} type="file" accept="image/*" hidden onChange={pick('cover')} />
       </section>
 
-      <ErrorLibrary />
+      <SavedRecaps />
 
       <div className="pf-grid">
         <div className="pf-col">

@@ -44,6 +44,8 @@ export interface EssayState {
   /** The band the student aims for (7–9, chosen on the score card); every grading's comments and fixes are written toward it. */
   target?: number;
   /** Earlier gradings of this essay, oldest first (up to 8): the essay they graded (its drafts key), the scores and the comments. */
+  /** "Tổng hợp những thứ cần nhớ": the summary of every grading's comments, asked for once the essay reached its target band. */
+  recap?: { at: number; saved?: boolean; things: { crit: 'tr' | 'cc' | 'lr' | 'gra'; title: string; note: string; bad: string; good: string }[] } | null;
   history?: { at: number; key: string; scores: EssayReview['scores']; target?: number; summary: string; comments: { crit: string; label: string; quote: string; text: string; fix: string; cut?: boolean }[]; sections?: { id: string; label: string; text: string }[]; items?: { crit: string; item: ReviewItem }[] }[];
 }
 

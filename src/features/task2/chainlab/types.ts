@@ -118,7 +118,7 @@ export interface ReviewItem {
   quote?: string;
   /** Essay feedback: a short name for the error, shown as the comment's title. */
   label?: string;
-  /** Essay feedback: the error type (an id from lib/error-types), for "Lần sau" and Thư viện lỗi. */
+  /** Essay feedback: the error type (an id from lib/error-types). */
   kind?: string;
   /** Essay feedback: a drop-in replacement for `quote`, when the fix fits inside it. */
   fix?: string;

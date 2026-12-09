@@ -247,7 +247,7 @@ const UNIFY_SCHEMA = {
   properties: {
     threads: {
       type: 'array',
-      items: { type: 'object', additionalProperties: false, required: ['id', 'cut', 'fix'], properties: { id: { type: 'string' }, cut: { type: 'boolean' }, fix: { type: 'string' } } },
+      items: { type: 'object', additionalProperties: false, required: ['id', 'cut', 'fix', 'vi'], properties: { id: { type: 'string' }, cut: { type: 'boolean' }, fix: { type: 'string' }, vi: { type: 'string' } } },
     },
   },
 };
@@ -262,8 +262,9 @@ Các nhận xét về bài đã viết xong, mỗi tiêu chí do một lần g�
 - Mỗi reason có thể kèm fix (sửa cho cả câu hoặc cho một cụm "word"). Áp dụng tất cả. Nếu hai fix cùng chạm một cụm, chọn cách viết tự nhiên và đúng nhất, đừng ghép đôi.
 - Nếu một reason ở cấp ý (criterion "tr" hay "cc") đòi viết lại cả câu, lấy fix của nó làm nền rồi áp thêm các sửa về từ và ngữ pháp còn thiếu.
 - cut = true khi câu nên bỏ hẳn (fix = ""); nếu không thì cut = false và fix = câu hoàn chỉnh, đọc liền được vào đoạn.
+- vi = nghĩa tiếng Việt của fix, một hai câu dịch sát nghĩa, đủ để học sinh tự nghĩ ra cách viết tiếng Anh (không chép lại fix tiếng Anh); để chuỗi rỗng khi cut = true.
 - id giữ nguyên. Trả lời cho mọi thread, theo đúng thứ tự.
-Trả về JSON: {"threads": [{"id": string, "cut": boolean, "fix": string}]}.`;
+Trả về JSON: {"threads": [{"id": string, "cut": boolean, "fix": string, "vi": string}]}.`;
 
 /** What the calls have in common, for warmCache before they are sent in parallel. */
 export function essayWarm(prompt: Prompt, sections: SectionIn[], chains: Chain[], stance: string, goal: Goal) {

@@ -32,7 +32,7 @@ export function ScoreCard({ panel, scores, prevScores, tab, onTab, retry, retryi
       {/* The band, and beside it the target line and the summary. The band wears the Pro look only once the
           target chosen at onboarding is reached; below it, it is plain blue. */}
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14, padding: '14px 18px' }}>
-        <span className={reached ? 'pro-text' : undefined} style={{ flexShrink: 0, fontFamily: CL.serif, fontSize: 42, fontWeight: 600, lineHeight: 1, color: reached ? undefined : CL.yellowText }}>{bandText(scores.band, true)}</span>
+        <span className={reached ? 'pro-text' : undefined} style={{ flexShrink: 0, fontFamily: CL.serif, fontSize: 58, fontWeight: 600, lineHeight: 1, color: reached ? undefined : CL.yellowText }}>{bandText(scores.band, true)}</span>
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4, fontFamily: CL.sans, fontSize: 12.5, lineHeight: 1.5, color: CL.ink6 }}>
           {panel.rescore && <span>Đã chấm lại sau vòng sửa.</span>}
           {!panel.rescore && panel.summary && (

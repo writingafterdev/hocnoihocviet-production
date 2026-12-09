@@ -1,5 +1,5 @@
 /**
- * The error types of Task 2, by criterion: the names a student sees in "Lần sau" and "Thư viện lỗi". The grading AI
+ * The error types of Task 2, by criterion: the names the grading AI gives each mistake. The grading AI
  * files each comment under one of these ids (its `kind`), so counts in the library mean the same thing week to week.
  * The names follow crackwriting.com/thu-vien-loi-sai, reworded where a plainer name reads better ("thiếu căn cứ" is folded into "Ý chưa phát triển": the grader could not tell them apart). Task 1 has its own.
  */
@@ -11,7 +11,7 @@ export interface ErrorType {
   name: string;
   /** What the AI looks for, one line (sent in the grading prompt, never shown). */
   hint: string;
-  /** The general way to avoid it next time, shown in "Lần sau" and Thư viện lỗi. */
+  /** The general way to avoid it next time. */
   rule: string;
   /** One example, behind a dropdown: lines starting ✗ (wrong) or ✓ (right), **bold** for the words to look at. */
   example: string;

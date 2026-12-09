@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
 import { useSession } from '@/lib/auth-client';
 import { takeSample, usePro } from '@/lib/pro';
-import { FREE_LIMIT } from '@/lib/ai/config';
+import { FREE_LIMIT, MAX_ROUNDS } from '@/lib/ai/config';
 import './pricing.css';
 
 const WORDMARK = '/assets/brand/wordmark.svg';
@@ -23,13 +23,13 @@ const FREE = [
 ];
 const MONTH = [
   <><b>Không giới hạn</b> phát triển ý, Gợi ý và Dịch</>,
-  <><b>Chấm bài không giới hạn</b>, <b>VIẾT MỎI TAY :&apos;), </b>cả Task 1 và Task 2.</>,
+  <><b>VIẾT MỎI TAY :&apos;)</b>: chấm bao nhiêu đề cũng được, mỗi đề Task 2 luyện <b>3 lượt</b> (mỗi lượt Viết lại thoải mái, tối đa {MAX_ROUNDS} lần).</>,
   <><b>Viết có hướng dẫn</b> bao nhiêu bài cũng được</>,
   <><b>Tài liệu</b>: toàn bộ macro của missbacxiu, có bản tiếng Việt, và thêm nhiều trong tương lai</>,
   <>Các tính năng sắp tới như <b>SPEAKING...</b></>,
 ];
 const QUARTER = [
-  <><b>Mọi thứ của Pro</b>, trong 3 tháng</>,
+  <><b>Mọi thứ của Pro</b>, trong 3 tháng, mỗi đề Task 2 luyện tới <b>10 lượt</b></>,
   <>Quá nà nà nà <b>đủ</b> cho <b>một lộ trình ôn thi</b> trọn vẹn</>,
   <>Tiết kiệm <b>nhì</b>, sau gói miễn phí :&apos;)</>,
 ];

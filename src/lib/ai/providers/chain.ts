@@ -3,6 +3,7 @@
  * a minute or more, and without bytes for about 100 s the gateway drops the request. `name` is what the admin's
  * "Ai trả lời việc gì" records for the step that answered.
  */
+import { fixCjk } from './cjk';
 import { logKindUse } from './gemini';
 
 export interface Step { name: string; run: () => Promise<{ text: string; stop: string; model?: string }> }
@@ -19,6 +20,8 @@ export function streamChain(e: CloudflareEnv, kind: string, steps: Step[]): Resp
       for (const step of steps) {
         try {
           const got = await step.run();
+          // Chinese characters in a reply are translated back, whichever model wrote it; if that fails the next model answers.
+          got.text = await fixCjk(e, kind, got.text);
           console.log('ai_stream', kind, step.name, got.model || '');
           await logKindUse(e, kind, got.model || step.name);
           r = got;

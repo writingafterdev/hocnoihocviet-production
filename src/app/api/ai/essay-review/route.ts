@@ -60,10 +60,10 @@ export async function POST(request: Request) {
       const admin = await getAdmin(request).catch(() => null);
       const cached = admin ? null : await getCachedReview(r.userId, hash).catch(() => null);
       if (cached) return json({ cached });
-      const t = await startTicket(r.userId, 'essay', typeof prevTicket === 'string' ? prevTicket.slice(0, 64) : undefined);
+      const t = await startTicket(r.userId, 'essay', typeof prevTicket === 'string' ? prevTicket.slice(0, 64) : undefined, r.prompt.id);
       // Write the shared prompt + essay to the cache (about a second) before the browser sends the parts at once.
       await warmCache(essayWarm(r.prompt, sections, chains, st, goal));
-      return json({ ticket: t });
+      return json({ ticket: t.id, rounds: t.rounds, capped: t.capped });
     }
     if (!PARTS.includes(part) || typeof ticket !== 'string') return json({ error: 'invalid' }, 400);
     if (part === 'unify' && !validThreads(r.body.threads)) return json({ error: 'invalid' }, 400);

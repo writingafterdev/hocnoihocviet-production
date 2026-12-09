@@ -6,8 +6,8 @@ export interface Budget { rules?: string; check?: (out: unknown) => string }
 
 // The cheap route (calls marked `budget`: Gợi ý, Kiểm tra, Viết bài plan, Sửa câu, translator, word lookups). GLM 5.3 Flash sometimes slips a few Chinese characters into Vietnamese text: only the
 // strings that have them are sent back to be translated, and the main route answers the whole call if that fails too.
-const CJK = /[㐀-鿿぀-ヿ가-힯]/;
-const REPAIR_TASK = 'Bạn sửa MỘT câu tiếng Việt bị lỗi máy: có thể lẫn chữ Trung, Nhật, Hàn hoặc chữ bị vỡ. Dịch phần chữ nước ngoài sang tiếng Việt cho khớp nghĩa câu, sửa chữ bị vỡ cho đúng ý, giữ nguyên mọi phần khác (giọng văn, dấu câu, ngoặc kép). Chỉ trả lại câu đã sửa, không giải thích.';
+import { CJK } from './cjk';
+export const REPAIR_TASK = 'Bạn sửa MỘT câu tiếng Việt bị lỗi máy: có thể lẫn chữ Trung, Nhật, Hàn hoặc chữ bị vỡ. Dịch phần chữ nước ngoài sang tiếng Việt cho khớp nghĩa câu, sửa chữ bị vỡ cho đúng ý, giữ nguyên mọi phần khác (giọng văn, dấu câu, ngoặc kép). Chỉ trả lại câu đã sửa, không giải thích.';
 
 export async function callBudget(e: CloudflareEnv, kind: AiKind, system: string, input: string, effort: string, maxTokens: number, timeoutMs?: number) {
   const url = (e.AI_HINT_BASE_URL || 'https://openrouter.ai/api/v1').replace(/\/+$/, '') + '/chat/completions';

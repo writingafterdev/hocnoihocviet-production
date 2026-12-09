@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { FREE_LIMIT, type AiKind } from '@/lib/ai/config';
+import { FREE_LIMIT, MAX_ROUNDS, type AiKind } from '@/lib/ai/config';
 import { useLeft } from './allowance';
 
 type CardKind = 'essay' | 'task1' | 'guided' | 'chain' | 'hint';
@@ -16,7 +16,10 @@ export const LIMIT_CARD: Record<CardKind, { title: string; text: string }> = {
 };
 
 /** Out-of-uses line for the daily allowances (text only: a new day brings new uses). */
-export const LIMIT_LINE: Partial<Record<AiKind, string>> = {
+export const LIMIT_LINE: Partial<Record<AiKind | 'rounds' | 'sessions' | 'recap', string>> = {
+  rounds: `Bài này bạn đã Viết lại đủ ${MAX_ROUNDS} lần rồi nè. Viết bài mới hoặc nộp lại từ đầu để chấm tiếp nha.`,
+  recap: 'Tổng hợp những thứ cần nhớ dành cho gói Pro nè. Lên Pro để dùng nha.',
+  sessions: 'Đề này bạn đã luyện hết lượt của gói rồi nè. Chọn đề khác để chấm tiếp nha.',
   translate: `Hôm nay bạn dịch hết ${FREE_LIMIT.translate.n} lượt rồi, mai quay lại nha.`,
   fix: `Hôm nay bạn sửa hết ${FREE_LIMIT.fix.n} câu rồi, mai sửa tiếp nha.`,
   vocab: `Hôm nay bạn tạo hết ${FREE_LIMIT.vocab.n} đoạn từ vựng rồi, mai làm tiếp nha.`,
