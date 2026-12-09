@@ -173,7 +173,6 @@ export function FixBody({ task, edit, setEdit, solved, verdict, checking, error,
         {task.how
           ? <span style={{ fontFamily: CL.sans, fontSize: 13.5, fontWeight: 600, lineHeight: 1.45, color: CL.ink }}><span style={{ fontWeight: 500, color: CL.ink5 }}>Cách sửa: </span>{task.how}</span>
           : task.ask[0] && <span style={{ fontFamily: CL.sans, fontSize: 13.5, fontWeight: 600, lineHeight: 1.45, color: CL.ink }}>{task.ask[0]}</span>}
-        {hints && model && <span className="co-unfold" style={{ ...label, display: 'flex' }}>Gợi ý cách viết<span style={{ marginLeft: 'auto' }}>bấm một từ để xem · {ok}/{tokens.length} từ đúng</span></span>}
         {hints && model && <>
           {vi && <span style={{ fontFamily: CL.sans, fontSize: 13, lineHeight: 1.45, color: CL.ink7 }}>{vi}</span>}
           <span style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>

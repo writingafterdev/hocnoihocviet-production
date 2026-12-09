@@ -2,7 +2,7 @@
  * Attempts: one student's work on one prompt (chains, stance, essay, feedback).
  * Saved per signed-in user in D1 through /api/attempts; the screens only talk to `AttemptStore`.
  */
-import type { Chain } from '../task2/chainlab/types';
+import type { Chain, ReviewItem } from '../task2/chainlab/types';
 import type { CheckResult } from '../task2/coach/useCoach';
 import type { EssayReview } from '../task2/desk/scoring';
 import type { CheckOut } from '../task2/essay/fix-api';
@@ -44,7 +44,7 @@ export interface EssayState {
   /** The band the student aims for (7–9, chosen on the score card); every grading's comments and fixes are written toward it. */
   target?: number;
   /** Earlier gradings of this essay, oldest first (up to 8): the essay they graded (its drafts key), the scores and the comments. */
-  history?: { at: number; key: string; scores: EssayReview['scores']; target?: number; summary: string; comments: { crit: string; label: string; quote: string; text: string; fix: string; cut?: boolean }[] }[];
+  history?: { at: number; key: string; scores: EssayReview['scores']; target?: number; summary: string; comments: { crit: string; label: string; quote: string; text: string; fix: string; cut?: boolean }[]; sections?: { id: string; label: string; text: string }[]; items?: { crit: string; item: ReviewItem }[] }[];
 }
 
 export interface Attempt {

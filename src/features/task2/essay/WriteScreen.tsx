@@ -8,7 +8,7 @@ import { refreshAllowance, useLeft } from '../../pro/allowance';
 import { LeftNote, LimitCard } from '../../pro/LimitCard';
 import { aiErrorText } from '../../shared/ai/request';
 import { CL } from '../chainlab/constants';
-import type { Chain } from '../chainlab/types';
+import type { Chain, ReviewItem } from '../chainlab/types';
 import { ClLabel, PromptText, toolbarBtn } from '../chainlab/ui/primitives';
 import { CoachGrid, SidePanel } from '../coach/CoachGrid';
 import { TranslatorChat } from '../coach/TranslatorChat';
@@ -22,6 +22,7 @@ import { ScanText, wordCount as scanWords } from '@/components/ui/scan-text';
 import { ThinkingLoader } from '@/components/ui/thinking-loader';
 import { ProBeam } from '@/components/ui/pro-beam';
 import { CommentBone, ReviewBone } from './write/bones';
+import { Versions, type Version } from './write/Versions';
 import { Marked, type Note } from './write/Marked';
 import { NoteCard } from './write/NoteCard';
 import { LanSau } from './write/LanSau';
@@ -47,9 +48,15 @@ export interface WriteProps {
 
 
 /** A past grading, kept small: the essay it graded (its drafts key), the scores, the summary and each comment. */
+/** What the Các phiên bản view needs of a comment, without the bulky parts (hints, examples). */
+const compact = (it: ReviewItem): ReviewItem => ({
+  key: it.key, where: it.where, text: it.text, sectionId: it.sectionId, quote: it.quote, word: it.word, label: it.label, kind: it.kind, fix: it.fix,
+  ...(it.cut ? { cut: true } : {}), ...(it.reasons ? { reasons: it.reasons } : {}),
+});
 const snapshot = (r: EssayReview) => ({
   at: Date.now(), key: r.key, scores: r.scores, target: r.target, summary: r.summary || '',
   comments: r.groups.flatMap((g) => g.items.map((it) => ({ crit: g.id, label: it.label || '', quote: it.quote || '', text: it.text, fix: it.fix || '', ...(it.cut ? { cut: true } : {}) }))),
+  ...(r.sections ? { sections: r.sections, items: r.groups.flatMap((g) => g.items.map((item) => ({ crit: g.id, item: compact(item) }))) } : {}),
 });
 
 const mmss = (s: number) => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
@@ -125,6 +132,13 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
     setOpenFix(null); setActive(note); setTab(note.crit);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [solvedKeys]);
+  /** Every grading kept with the text it graded (the earlier ones, then this one), for the Các phiên bản view. */
+  const [versionsOpen, setVersionsOpen] = useState(false);
+  const versions: Version[] = useMemo(() => {
+    const past = (essay.history || []).filter((h) => h.sections && h.items).map((h) => ({ target: h.target, scores: h.scores, sections: h.sections!, items: h.items! }));
+    const now = review && review.source === 'ai' && !review.partial && review.sections ? [{ target: review.target, scores: review.scores, sections: review.sections, items: review.groups.flatMap((g) => g.items.map((item) => ({ crit: g.id, item }))) }] : [];
+    return [...past, ...now].map((v, i) => ({ id: 'v' + i, name: 'Bản ' + (i + 1), target: v.target, scores: v.scores, sections: v.sections, notes: v.items.map((x, k) => ({ item: x.item, crit: x.crit, n: k + 1 })) }));
+  }, [essay.history, review]);
   const tabNotes = notes.filter((n) => touches(n.item, tab, n.crit));
   const stale = !!review && review.key !== draftsKey(essay.drafts);
   const setDraft = (id: string, v: string) => setEssay((e) => ({ ...e, drafts: { ...e.drafts, [id]: v } }));
@@ -272,6 +286,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {error && <span role="alert" style={{ fontFamily: CL.sans, fontSize: 12, color: CL.redText, marginRight: 4 }}>{error}</span>}
           {editing && !review && !sending && <LeftNote kind="essay" />}
+          {!sending && versions.length >= 2 && <button type="button" className="cl-btn" onClick={() => setVersionsOpen(true)} style={toolbarBtn(false)}>Các phiên bản<span style={{ marginLeft: 6, color: CL.yellowText, fontWeight: 600 }}>{versions.length}</span></button>}
           <button type="button" className="cl-btn" onClick={() => setChat(!chat)} aria-pressed={chat} style={toolbarBtn(chat)}>Dịch</button>
           {editing
             ? <ProBeam><button type="button" className="cl-btn cl-primary" onClick={() => submit()} disabled={sending || !words || guidedOn || out} style={{ ...primaryBtn, opacity: sending || !words || guidedOn || out ? 0.4 : 1 }}>{sending ? 'Đang chấm…' : review ? 'Viết lại' : 'Nộp bài'}</button></ProBeam>
@@ -368,6 +383,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
           </>
         }
       />
+      {versionsOpen && versions.length >= 2 && <Versions versions={versions} onClose={() => setVersionsOpen(false)} />}
     </div>
   );
 }

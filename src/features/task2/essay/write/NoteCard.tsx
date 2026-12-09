@@ -21,28 +21,31 @@ export function NoteCard({ note, on, onPick, task: t, open, solved, editing, sen
     <Folded solved={solved}>{(folded) => (
       <div role="button" tabIndex={0} aria-pressed={on} className={'cl-btn co-note' + (folded ? ' done' : '') + (sending ? ' co-skel-in' : '')}
         onClick={onPick} onKeyDown={(e) => { if (e.key === 'Enter' && e.target === e.currentTarget) onPick(); }}
-        style={{ flexShrink: 0, textAlign: 'left', cursor: 'pointer', padding: '12px 14px', display: 'flex', flexDirection: 'column', borderRadius: 12, border: '1px solid ' + (open ? '#2F62C4' : CL.ink1), background: on && !open ? CL.panel : '#fff', opacity: stale && !open ? 0.6 : 1, transition: 'background-color .2s, border-color .2s' }}>
+        style={{ flexShrink: 0, textAlign: 'left', cursor: 'pointer', padding: '14px 16px', display: 'flex', flexDirection: 'column', borderRadius: 12, border: '1px solid ' + (open ? '#2F62C4' : CL.ink1), background: on && !open ? CL.panel : '#fff', opacity: stale && !open ? 0.6 : 1, transition: 'background-color .2s, border-color .2s' }}>
         <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {folded ? <DoneTick /> : <span style={{ width: 3, height: 13, borderRadius: 2, background: solved ? CL.green : st.line }} />}
-          <span className="co-note-label" style={{ fontFamily: CL.sans, fontSize: 13, fontWeight: 600, color: folded ? CL.greenText : CL.ink }}>{note.item.label || CRIT_SHORT[note.crit]}</span>
-          <span style={{ marginLeft: 'auto', fontFamily: CL.sans, fontSize: 10.5, color: CL.ink5, textAlign: 'right' }}>{note.item.where.split(' · Mạch')[0]}</span>
+          <span className="co-note-label" style={{ fontFamily: CL.sans, fontSize: 14, fontWeight: 600, color: folded ? CL.greenText : CL.ink }}>{note.item.reasons && note.item.reasons.length > 1 ? note.item.where.split(' · Mạch')[0] : note.item.label || CRIT_SHORT[note.crit]}</span>
+          <span style={{ marginLeft: 'auto', fontFamily: CL.sans, fontSize: 12, color: CL.ink5, textAlign: 'right' }}>{note.item.reasons && note.item.reasons.length > 1 ? note.item.reasons.length + ' lỗi ở câu này' : note.item.where.split(' · Mạch')[0]}</span>
         </span>
         {/* Fixed: everything below the title folds away and the title is crossed off. */}
-        <span className="co-note-fold" aria-hidden={folded || undefined}><span style={{ minHeight: 0, overflow: 'hidden' }}><span style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingTop: 6 }}>
+        <span className="co-note-fold" aria-hidden={folded || undefined}><span style={{ minHeight: 0, overflow: 'hidden' }}><span style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 10 }}>
         {/* No quote: the words are marked in the essay, and picking the card highlights them there. */}
         {note.item.reasons ? (
-          <span style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <span style={{ display: 'flex', flexDirection: 'column' }}>
             {note.item.reasons.map((r, i) => (
-              <span key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-                <span style={{ flexShrink: 0, marginTop: 1, borderRadius: 6, padding: '1px 6px', fontFamily: CL.sans, fontSize: 10.5, fontWeight: 700, background: CRITERION_STYLE[r.crit].soft, color: CRITERION_STYLE[r.crit].fg }}>{CRITERION_STYLE[r.crit].short}</span>
-                <span style={{ fontFamily: CL.sans, fontSize: 12.5, lineHeight: 1.5, color: CL.ink7 }}><b style={{ fontWeight: 600, color: CL.ink }}>{r.label}</b>{r.text ? ' · ' + r.text.replace(/\*\*/g, '') : ''}</span>
+              <span key={i} style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: i ? '14px 0 0' : '0 0 0', marginTop: i ? 14 : 0, borderTop: i ? '1px solid ' + CL.ink1 : 'none' }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <span style={{ flexShrink: 0, borderRadius: 6, padding: '2px 7px', fontFamily: CL.sans, fontSize: 11, fontWeight: 700, background: CRITERION_STYLE[r.crit].soft, color: CRITERION_STYLE[r.crit].fg }}>{CRITERION_STYLE[r.crit].short}</span>
+                  <span style={{ fontFamily: CL.sans, fontSize: 14, fontWeight: 600, lineHeight: 1.4, color: CL.ink }}>{r.label}</span>
+                </span>
+                {r.text && <span style={{ fontFamily: CL.sans, fontSize: 13.5, lineHeight: 1.65, color: CL.ink7 }}>{r.text.replace(/\*\*/g, '')}</span>}
               </span>
             ))}
           </span>
-        ) : <Clamp lines={3} style={{ fontFamily: CL.sans, fontSize: 12.5, lineHeight: 1.5, color: CL.ink7 }}>{note.item.text.replace(/\*\*/g, '')}</Clamp>}
+        ) : <Clamp lines={4} style={{ fontFamily: CL.sans, fontSize: 13.5, lineHeight: 1.65, color: CL.ink7 }}>{note.item.text.replace(/\*\*/g, '')}</Clamp>}
         {/* The fix is the answer to type: hidden here, shown only as first-letter hints inside "Sửa". */}
-        {note.item.fix && !t && <span style={{ fontFamily: CL.sans, fontSize: 12.5, lineHeight: 1.5, color: CL.greenText }}>Sửa: <i style={{ fontFamily: CL.serif }}>{note.item.fix}</i></span>}
-        {note.item.example && !t && <span style={{ fontFamily: CL.sans, fontSize: 12.5, lineHeight: 1.5, color: CL.greenText }}>Ví dụ: <i style={{ fontFamily: CL.serif }}>{note.item.example}</i></span>}
+        {note.item.fix && !t && <span style={{ fontFamily: CL.sans, fontSize: 13.5, lineHeight: 1.6, color: CL.greenText }}>Sửa: <i style={{ fontFamily: CL.serif }}>{note.item.fix}</i></span>}
+        {note.item.example && !t && <span style={{ fontFamily: CL.sans, fontSize: 13.5, lineHeight: 1.6, color: CL.greenText }}>Ví dụ: <i style={{ fontFamily: CL.serif }}>{note.item.example}</i></span>}
         {t && !editing && (open ? (
           <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} style={{ display: 'flex', flexDirection: 'column', gap: 9, cursor: 'default', marginTop: 2 }}>
             <FixBody task={t} edit={edit} setEdit={setEdit} solved={solved} verdict={verdict} checking={checking} error={fixError} onCheck={onCheck} onClose={onCloseFix} />

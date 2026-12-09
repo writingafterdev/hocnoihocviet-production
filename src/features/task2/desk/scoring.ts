@@ -62,6 +62,8 @@ export interface EssayReview {
    * under the score offers them ("Xem thêm lỗi"); `completeEssayReview` fetches them under `ticket`.
    */
   partial?: boolean;
+  /** The essay as it was graded, section by section: the Các phiên bản view shows each grading with its comments on this text. */
+  sections?: { id: string; label: string; text: string }[];
   /** While grading (never saved): criteria whose comments haven't arrived yet. */
   loading?: string[];
 }
@@ -180,6 +182,9 @@ type Crit = 'tr' | 'cc' | 'lr' | 'gra';
  */
 export interface GradeGoal { target: number; prevTicket?: string; prev?: BandScores | null; fixed?: { before: string; after: string }[]; resume?: EssayReview }
 
+/** The essay's sections with the text that was graded. */
+const gradedSections = (sections: EssaySection[], drafts: Record<string, string>) => sections.map((x) => ({ id: x.id, label: x.label, text: drafts[x.id] || '' }));
+
 const reviewBody = (spec: PromptSpec, sections: EssaySection[], drafts: Record<string, string>, chains: Chain[], stance: string, target: number) => ({
   promptId: spec.id,
   sections: sections.map((s) => ({ id: s.id, label: s.label, text: drafts[s.id] || '' })),
@@ -223,7 +228,7 @@ export async function requestEssayReview(spec: PromptSpec, sections: EssaySectio
   else try {
     const started = await postAi<{ ticket?: string; cached?: EssayReview }>('essay-review', { ...body, part: 'start', ...(goal.prevTicket ? { prevTicket: goal.prevTicket } : {}) });
     // Graded before, word for word: the same review again (no use taken).
-    if (started.cached && started.cached.scores) return { ...started.cached, key: draftsKey(drafts), target: goal.target, loading: undefined };
+    if (started.cached && started.cached.scores) return { ...started.cached, key: draftsKey(drafts), target: goal.target, loading: undefined, sections: gradedSections(sections, drafts) };
     if (!started.ticket) throw new AiRequestError('bad_output');
     ticket = started.ticket;
   } catch (e) {
@@ -262,7 +267,7 @@ export async function requestEssayReview(spec: PromptSpec, sections: EssaySectio
   ]);
   if (scored.status === 'rejected') throw scored.reason;
   if (!goal.resume && scored.value.scores.band >= goal.target) {
-    const early: EssayReview = { ...scored.value, key: draftsKey(drafts), source: 'ai', groups: CRITERIA.map(([id, title]) => ({ id, title, items: [] })), target: goal.target, ticket, partial: true };
+    const early: EssayReview = { ...scored.value, key: draftsKey(drafts), source: 'ai', groups: CRITERIA.map(([id, title]) => ({ id, title, items: [] })), target: goal.target, ticket, partial: true, sections: gradedSections(sections, drafts) };
     return early;
   }
   const byCrit: Record<string, ReviewItem[]> = {};
@@ -285,7 +290,7 @@ export async function requestEssayReview(spec: PromptSpec, sections: EssaySectio
   // The ticket is always kept: the next Viết lại sends it, so its round is counted.
   const { partial, ...head0 } = scored.value as EssayReview;
   void partial;
-  const review: EssayReview = { ...head0, key: draftsKey(drafts), source: 'ai', groups, target: goal.target, ticket, ...(failed.length ? { failed } : {}) };
+  const review: EssayReview = { ...head0, key: draftsKey(drafts), source: 'ai', groups, target: goal.target, ticket, sections: gradedSections(sections, drafts), ...(failed.length ? { failed } : {}) };
   saveEssayReview(spec, sections, drafts, chains, stance, review);
   return review;
 }
