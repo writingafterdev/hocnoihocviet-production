@@ -2,7 +2,7 @@
 
 import { Checkbox } from '@/components/base/checkbox/checkbox';
 import { Pagination } from '@/components/base/pagination/pagination';
-import { chainsOfMacro, MACRO_GROUPS, SECTION_LABEL, type MacroGroup, type Section } from '@/content/macros';
+import { chainsOfMacro, findGroup, MACRO_GROUPS, SECTION_LABEL, type MacroGroup, type Section } from '@/content/macros';
 import { findPrompt, TOPIC_ILLUSTRATION, TOPICS_TASK2, type Topic } from '@/content/prompts';
 import { sentenceParts, STATEMENTS, type Statement, type StatementKind } from '@/content/statements';
 import { Filter } from '../library/PromptLibrary';
@@ -68,7 +68,8 @@ export function Sentence({ s }: { s: Statement }) {
  * nhiên" (a random one from the filtered list, with the reel) and one row per statement.
  * `onOpen` gets the statement and the filtered list (what "Câu tiếp" goes on to); `onRandom` gets the filtered list.
  */
-export interface LibraryView { src: string[]; topics: string[]; status: string[]; page: number }
+/** `macro`: a macro opened from its row; the list then shows that macro's chains, in her order. */
+export interface LibraryView { src: string[]; topics: string[]; status: string[]; page: number; macro?: string }
 export const EMPTY_VIEW: LibraryView = { src: [], topics: [], status: [], page: 0 };
 const STATUS = ['todo', 'done'];
 const STATUS_LABEL: Record<string, string> = { todo: 'Chưa làm', done: 'Đã làm' };
@@ -79,15 +80,16 @@ const STATUS_ICON: Record<string, string> = { todo: '', done: '' };
  * `view`/`setView`: the filters and page, kept by the drill so "Thư viện" comes back to the same list. `done`: the
  * statements the student has finished (✓ on their rows, and the Tiến độ filter).
  */
-export function StatementLibrary({ view, setView, done, onOpen, onRandom, onMacro }: { view: LibraryView; setView: (v: LibraryView) => void; done: ReadonlySet<string>; onOpen: (s: Statement, pool: Statement[]) => void; onRandom: (pool: Statement[]) => void; onMacro: (code: string) => void }) {
+export function StatementLibrary({ view, setView, done, onOpen, onRandom, times, onMacro }: { view: LibraryView; setView: (v: LibraryView | ((v: LibraryView) => LibraryView)) => void; done: ReadonlySet<string>; onOpen: (s: Statement, pool: Statement[]) => void; onRandom: (pool: Statement[]) => void; times: Readonly<Record<string, number>>; onMacro: (code: string, from?: number) => void }) {
   const { src, topics, status, page } = view;
+  const openMacro = view.macro ? findGroup(view.macro) : null;
   const setPage = (n: number) => setView({ ...view, page: n });
-  const toggle = (key: 'topics' | 'status', v: string) => { const arr = view[key]; setView({ ...view, [key]: arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v], page: 0 }); };
+  const toggle = (key: 'topics' | 'status', v: string) => { const arr = view[key]; setView({ ...view, macro: undefined, [key]: arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v], page: 0 }); };
   const doneOf = (m: MacroGroup) => chainsOfMacro(m.code).filter((c) => done.has(c.id)).length;
   // Her macros have no topic of the app's, so picking a topic shows only the app's statements.
   const macros = topics.length ? [] : MACRO_GROUPS.filter((m) => (!src.length || src.includes(m.section)) && (!status.length || status.includes(doneOf(m) === chainsOfMacro(m.code).length ? 'done' : 'todo')));
   const statements = src.length ? [] : STATEMENTS.filter((s) => (!topics.length || topics.includes(topicOf(s) || '')) && (!status.length || status.includes(done.has(s.id) ? 'done' : 'todo')));
-  const items: ({ m: MacroGroup } | { s: Statement })[] = [...macros.map((m) => ({ m })), ...statements.map((s) => ({ s }))];
+  const items: ({ m: MacroGroup } | { s: Statement })[] = openMacro ? chainsOfMacro(openMacro.code).map((s) => ({ s })) : [...macros.map((m) => ({ m })), ...statements.map((s) => ({ s }))];
   /** "Câu ngẫu nhiên" draws from the statements and every chain of the macros listed. */
   const pool: Statement[] = [...macros.flatMap((m) => chainsOfMacro(m.code)), ...statements];
   const filtered = statements;
@@ -108,7 +110,7 @@ export function StatementLibrary({ view, setView, done, onOpen, onRandom, onMacr
 
       <div className="pl-grid" style={{ display: 'flex', alignItems: 'flex-start', gap: 32 }}>
         <aside className="cl-scroll" style={{ width: 260, flexShrink: 0, position: 'sticky', top: 0, alignSelf: 'flex-start' }}>
-          <SourceFilter src={src} setSrc={(v) => setView({ ...view, src: v, page: 0 })} />
+          <SourceFilter src={src} setSrc={(v) => setView({ ...view, macro: undefined, src: v, page: 0 })} />
           <div style={{ height: 1, background: 'rgba(0,0,0,0.05)', marginBottom: 32 }} />
           <Filter title="Chủ đề" options={TOPICS} selected={topics} onToggle={(v) => toggle('topics', v)} />
           <div style={{ height: 1, background: 'rgba(0,0,0,0.05)', marginBottom: 32 }} />
@@ -117,15 +119,21 @@ export function StatementLibrary({ view, setView, done, onOpen, onRandom, onMacr
         <div style={{ flex: 1, minWidth: 0, width: '100%', display: 'flex', flexDirection: 'column', gap: 12 }}>
           {items.length > 0 ? (
             <>
-              <p style={{ fontFamily: 'var(--font-sans)', fontSize: 13, color: '#737373', margin: '0 0 4px' }}>{[macros.length && `${macros.length} macro`, filtered.length && `${filtered.length} câu`].filter(Boolean).join(' · ')}</p>
+              {openMacro
+                ? <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '0 0 4px', flexWrap: 'wrap' }}>
+                    <button type="button" onClick={() => setView({ ...view, macro: undefined, page: 0 })} style={{ border: 'none', background: 'none', padding: 0, cursor: 'pointer', font: 'inherit', fontSize: 13, color: '#737373', textDecoration: 'underline' }}>Tất cả macro</button>
+                    <MacroChip m={openMacro} size={11.5} />
+                    <span style={{ fontFamily: 'var(--font-sans)', fontSize: 13, color: '#737373' }}>{openMacro.title} · {items.length} mạch</span>
+                  </div>
+                : <p style={{ fontFamily: 'var(--font-sans)', fontSize: 13, color: '#737373', margin: '0 0 4px' }}>{[macros.length && `${macros.length} macro`, filtered.length && `${filtered.length} câu`].filter(Boolean).join(' · ')}</p>}
               {pages > 1 && pager('mb-1')}
-              <RandomCard label="Câu ngẫu nhiên" onClick={() => onRandom(pool)} />
-              {items.slice(page * PAGE, (page + 1) * PAGE).map((it) => {
-                if ('m' in it) return <MacroRow key={it.m.code} m={it.m} done={doneOf(it.m)} onOpen={() => onMacro(it.m.code)} />;
+              {!openMacro && <RandomCard label="Câu ngẫu nhiên" onClick={() => onRandom(pool)} />}
+              {items.slice(page * PAGE, (page + 1) * PAGE).map((it, at) => {
+                if ('m' in it) return <MacroRow key={it.m.code} m={it.m} done={doneOf(it.m)} onOpen={() => setView({ ...view, macro: it.m.code, page: 0 })} />;
                 const s = it.s;
                 const chip = kindChip(s), topic = topicOf(s);
                 return (
-                  <button key={s.id} type="button" onClick={() => onOpen(s, filtered)} className="pl-card" style={{ display: 'flex', alignItems: 'center', gap: 14, padding: 10, width: '100%', textAlign: 'left', font: 'inherit', color: '#171717', cursor: 'pointer', border: 'none', borderRadius: 12, background: '#fff', boxShadow: '0 0 0 1px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.05)' }}>
+                  <button key={s.id} type="button" onClick={() => (openMacro ? onMacro(openMacro.code, page * PAGE + at) : onOpen(s, filtered))} className="pl-card" style={{ display: 'flex', alignItems: 'center', gap: 14, padding: 10, width: '100%', textAlign: 'left', font: 'inherit', color: '#171717', cursor: 'pointer', border: 'none', borderRadius: 12, background: '#fff', boxShadow: '0 0 0 1px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.05)' }}>
                     <div style={{ width: 84, height: 84, borderRadius: 8, background: '#F5F5F5', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       {topic && <img src={'/illustrations/' + TOPIC_ILLUSTRATION[topic] + '.svg'} alt="" style={{ width: 70, height: 70, objectFit: 'contain', mixBlendMode: 'multiply' }} />}
                     </div>
@@ -136,7 +144,9 @@ export function StatementLibrary({ view, setView, done, onOpen, onRandom, onMacr
                       </div>
                       <p style={{ fontFamily: 'var(--font-sans)', fontSize: 14, fontWeight: 500, lineHeight: 1.5, margin: 0 }}><Sentence s={s} /></p>
                     </div>
-                    {done.has(s.id) && <span aria-label="Đã làm" style={{ flexShrink: 0, width: 24, marginRight: 8, textAlign: 'center', fontSize: 15, fontWeight: 700, color: '#2D6E1E' }}>✓</span>}
+                    {times[s.id] > 0
+                      ? <span style={{ flexShrink: 0, marginRight: 8, borderRadius: 8, background: '#EDF7EA', padding: '4px 10px', fontSize: 13, fontWeight: 600, color: '#2D6E1E', whiteSpace: 'nowrap' }}>✓ {times[s.id]} lần</span>
+                      : done.has(s.id) && <span aria-label="Đã làm" style={{ flexShrink: 0, width: 24, marginRight: 8, textAlign: 'center', fontSize: 15, fontWeight: 700, color: '#2D6E1E' }}>✓</span>}
                   </button>
                 );
               })}

@@ -28,6 +28,7 @@ import { ENDS } from '../task2/coach/ends';
 import { Sentence, sentenceStyle } from './Sentence';
 import { useDrillSave } from './useDrillSave';
 import { useDrillSounds } from './useDrillSounds';
+import { listAttempts } from './drill-attempts';
 import { MacroChip, RunDone, RunProgress } from './MacroRun';
 
 const shuffle = <T,>(xs: T[]) => { const a = [...xs]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -51,9 +52,19 @@ export function ProveDrill() {
   const [view, setView] = useState<LibraryView>(EMPTY_VIEW);
   /** Statements this student has finished (saved to their account): ✓ in the library. */
   const [done, setDone] = useState<Set<string>>(new Set());
+  /** How many times each statement's mạch ý passed Kiểm tra ("✓ 2 lần" on its row). */
+  const [times, setTimes] = useState<Record<string, number>>({});
+  // Read again each time the library is shown, so a chain just finished is counted.
+  const inLibrary = !deck;
   useEffect(() => {
+    if (!inLibrary) return;
     fetch('/api/drill/done', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((d: { ids?: string[] } | null) => { if (d?.ids) setDone(new Set(d.ids)); }).catch(() => {});
-  }, []);
+    listAttempts().then((r) => {
+      const t: Record<string, number> = {};
+      if (r !== 'signed-out') for (const a of r) t[a.statementId] = (t[a.statementId] || 0) + 1;
+      setTimes(t);
+    }).catch(() => {});
+  }, [inLibrary]);
   /** The macro being practised as a run (its code), and whether its last chain is done. */
   const [run, setRun] = useState<string | null>(null);
   const [finished, setFinished] = useState(false);
@@ -117,13 +128,14 @@ export function ProveDrill() {
     land(0);
   };
   /** A macro's run: its chains in her order, from the first. */
-  const startRun = (code: string) => {
+  const startRun = (code: string, from = 0) => {
     if (rolling) return;
     const chains = chainsOfMacro(code);
     if (!chains.length) return;
-    setRun(code); setFinished(false); setDeck(chains); land(0);
+    setRun(code); setFinished(false); setDeck(chains); land(Math.min(from, chains.length - 1));
   };
-  const backToPick = () => { if (rolling) return; setRun(null); setFinished(false); setDeck(null); setI(0); setSteps(['']); setActive(null); coach.reset(); };
+  /** Back to the library, or (from a macro's run) to the library showing that macro's chains. */
+  const backToPick = (toMacro = true) => { if (rolling) return; setView((v) => ({ ...v, macro: toMacro && run ? run : undefined, page: 0 })); setRun(null); setFinished(false); setDeck(null); setI(0); setSteps(['']); setActive(null); coach.reset(); };
 
   /** Spin to the next statement: other statements slide past, slow down, and the new one eases into place. */
   /** "Câu tiếp" on the paragraph screen: back to the drill, then spin to the next statement once it's on screen. */
@@ -196,12 +208,12 @@ export function ProveDrill() {
     open(target, STATEMENTS);
     router.replace('/prove', { scroll: false });
   }, [wanted]); // eslint-disable-line react-hooks/exhaustive-deps
-  // "Luyện A1" on the Input page: /prove?m=A1 starts that macro's run.
+  // "Luyện A1" on the Input page: /prove?m=A1 shows that macro's chains.
   useEffect(() => {
     const first = wantedMacro ? firstGroupOfChart(wantedMacro) : null;
     if (!first || opened.current === 'm:' + wantedMacro) return;
     opened.current = 'm:' + wantedMacro;
-    startRun(first.code);
+    setView({ ...EMPTY_VIEW, macro: first.code });
     router.replace('/prove', { scroll: false });
   }, [wantedMacro]); // eslint-disable-line react-hooks/exhaustive-deps
   const runMacro = run ? findGroup(run) : null;
@@ -212,14 +224,14 @@ export function ProveDrill() {
     <div style={{ height: '100%', background: '#fff', display: 'flex', flexDirection: 'column' }}>
       <WorkspaceHeader />
       <div style={{ flex: 1, minHeight: 0, width: '100%', maxWidth: 1560, margin: '0 auto', padding: '24px 32px 24px', display: 'flex', flexDirection: 'column' }}>
-        {!deck ? <StatementLibrary view={view} setView={setView} done={done} onOpen={open} onRandom={choose} onMacro={startRun} />
-          : finished && run ? <RunDone code={run} total={deck.length} onNext={startRun} onReread={runChart ? () => router.push('/tai-lieu/' + runChart.code) : undefined} onLibrary={backToPick} />
+        {!deck ? <StatementLibrary view={view} setView={setView} done={done} onOpen={open} onRandom={choose} times={times} onMacro={startRun} />
+          : finished && run ? <RunDone code={run} total={deck.length} onNext={startRun} onReread={runChart ? () => router.push('/tai-lieu/' + runChart.code) : undefined} onLibrary={() => backToPick(false)} />
           : para && s && prompt ? <DrillParagraph key={s.id + para} s={s} prompt={prompt} steps={steps} guided={para === 'guided'} onReviewed={onReviewed} onBack={() => setPara(null)} onNext={() => { nextAfter.current = true; setPara(null); }}
           saved={drafts.current.get([s.id, para, ...steps.map((x) => x.trim()).filter(Boolean)].join('|'))}
           onSave={(d) => drafts.current.set([s.id, para, ...steps.map((x) => x.trim()).filter(Boolean)].join('|'), d)} /> : <>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, minHeight: 42, paddingBottom: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            {s && <button type="button" className="cl-btn" onClick={backToPick} disabled={rolling} style={{ ...toolbarBtn(false), opacity: rolling ? 0.5 : 1 }}>Thư viện</button>}
+            {s && <button type="button" className="cl-btn" onClick={() => backToPick()} disabled={rolling} style={{ ...toolbarBtn(false), opacity: rolling ? 0.5 : 1 }}>{run ? 'Danh sách mạch' : 'Thư viện'}</button>}
             {runMacro && deck
               ? <><MacroChip m={runMacro} /><RunProgress at={Math.min(i + 1, deck.length)} total={deck.length} /></>
               : <button type="button" className="cl-btn" onClick={() => go()} disabled={rolling || !s} style={{ ...toolbarBtn(false), opacity: rolling || !s ? 0.5 : 1 }}><span className={'co-dice' + (rolling ? ' on' : '')} aria-hidden="true">⟳</span> Đổi câu</button>}

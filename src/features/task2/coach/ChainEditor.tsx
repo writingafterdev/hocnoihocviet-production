@@ -307,6 +307,11 @@ export function ChainEditor(p: ChainEditorProps) {
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path className="co-tick" d="M5 12l5 5 9-10" /></svg>Mạch ý đi liền
             </span>
           )}
+          {green && p.check?.result?.summary && (
+            <p className="co-pop" style={{ margin: '10px 0 0', maxWidth: 520, borderRadius: 10, background: CL.mintSoft, padding: '10px 14px', fontFamily: CL.sans, fontSize: 14, lineHeight: 1.6, color: CL.ink }}>
+              <b style={{ color: CL.greenText, fontWeight: 600 }}>Ghi nhớ: </b>{p.check.result.summary}
+            </p>
+          )}
         </div>
       </li>
     </ol>

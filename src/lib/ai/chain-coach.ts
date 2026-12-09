@@ -130,9 +130,10 @@ const HINT_SCHEMA = {
 };
 
 const CHECK_SCHEMA = {
-  type: 'object', additionalProperties: false, required: ['good', 'notes', 'sample'],
+  type: 'object', additionalProperties: false, required: ['good', 'takeaway', 'notes', 'sample'],
   properties: {
     good: { type: 'boolean' },
+    takeaway: { type: 'string' },
     notes: {
       type: 'array',
       items: {
@@ -213,7 +214,8 @@ export async function aiChainCheck(userId: string, prompt: Prompt, chain: ChainI
   const sample = notes.length ? (Array.isArray(out.sample) ? out.sample : [])
     .map((x) => ({ text: String(x?.text || '').trim().slice(0, 400), tag: (x?.tag === 'edit' || x?.tag === 'add' ? x.tag : 'keep') as SampleStep['tag'] }))
     .filter((x) => x.text).slice(0, 10) : [];
-  return { notes, summary: '', good: !!out.good && !notes.some((x) => BREAKS.includes(x.type)), sample };
+  // `summary` carries the takeaway: what to remember about this chain's subjects (shown once the chain holds).
+  return { notes, summary: String((out as { takeaway?: string }).takeaway || '').trim().slice(0, 400), good: !!out.good && !notes.some((x) => BREAKS.includes(x.type)), sample };
 }
 
 export interface NoteCheckOut { fixed: boolean; why: string }
