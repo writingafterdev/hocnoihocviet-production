@@ -105,6 +105,26 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
     return panel.groups.flatMap((g) => g.items.map((item) => ({ item, crit: g.id, n: ++n })));
   }, [panel]);
   const { tasks, taskOf, edits, solvedN, fixing, setEdit, checkTask, openFix, setOpenFix, checkingFix, fixError, setFixError } = useFixRound({ notes, sending, essay, setEssay, review, prompt, chains });
+  /**
+   * A comment that has just been fixed (Enter, check, done): move on to the next one that isn't, in reading order. It is only
+   * selected, not opened: its sentence is highlighted and brought into view, and "Sửa" stays the student's to press.
+   */
+  const solvedKeys = essay.fix?.solved;
+  const seen = useRef<string[] | null>(null);
+  useEffect(() => {
+    const now = solvedKeys || [];
+    const before = seen.current;
+    seen.current = now;
+    if (!before || sending) return;
+    const just = now.find((k) => !before.includes(k));
+    if (!just) return;
+    const at = tasks.findIndex((t) => t.item.key === just);
+    const next = [...tasks.slice(at + 1), ...tasks.slice(0, Math.max(at, 0))].find((t) => !now.includes(t.item.key));
+    const note = next && notes.find((n) => fixKey(n) === next.item.key);
+    if (!note) return;
+    setOpenFix(null); setActive(note); setTab(note.crit);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [solvedKeys]);
   const tabNotes = notes.filter((n) => touches(n.item, tab, n.crit));
   const stale = !!review && review.key !== draftsKey(essay.drafts);
   const setDraft = (id: string, v: string) => setEssay((e) => ({ ...e, drafts: { ...e.drafts, [id]: v } }));
