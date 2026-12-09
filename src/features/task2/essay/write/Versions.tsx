@@ -103,7 +103,7 @@ function Column({ versions, at, other, onAt }: { versions: Version[]; at: number
 export function Versions({ versions, onClose }: { versions: Version[]; onClose: () => void }) {
   const [at, setAt] = useState<[number, number]>([Math.max(0, versions.length - 2), versions.length - 1]);
   return (
-    <div role="dialog" aria-label="Các phiên bản của bài" style={{ position: 'fixed', inset: 0, zIndex: 60, background: '#fff', overflowY: 'auto' }}>
+    <div role="dialog" aria-label="Các phiên bản của bài" style={{ position: 'fixed', top: 60, left: 0, right: 0, bottom: 0, zIndex: 20, background: '#fff', overflowY: 'auto' }}>
       <div style={{ position: 'sticky', top: 0, zIndex: 6, height: 64, display: 'flex', alignItems: 'center', gap: 16, padding: '0 36px', background: '#fff', borderBottom: '1px solid ' + CL.border }}>
         <button type="button" className="cl-btn" onClick={onClose} style={{ background: 'transparent', border: 'none', fontFamily: CL.sans, fontSize: 14, color: CL.ink6, cursor: 'pointer', padding: 0 }}>← Quay lại bài viết</button>
         <span style={{ fontFamily: CL.sans, fontSize: 16, fontWeight: 600, color: CL.ink }}>Các phiên bản của bài</span>
