@@ -11,7 +11,7 @@ import { AiError } from './errors';
 import { configured, env } from './env';
 import { recordTokens, reserve } from './quota';
 import { systemText } from './system';
-import { callGemini, geminiKeys, GeminiError, GRADE_MODELS, logKindUse, streamGemini } from './providers/gemini';
+import { callGemini, geminiKeys, GeminiError, GRADE_MODELS, LITE_GRADE_MODELS, logKindUse, streamGemini } from './providers/gemini';
 import { budgetAsk, type Budget } from './providers/glm';
 import { callMessages, isClaude, messagesBody, messagesHeaders, messagesUrl, viaOpenRouter } from './providers/claude';
 
@@ -35,6 +35,8 @@ export interface Ask {
    * Gemini: appended to the task, as before.
    */
   tail?: string;
+  /** Gemini: this call lists comments only, so it runs on Flash Lite; without it, grading never uses Lite. */
+  lite?: boolean;
   /** false = don't take a use from the allowance: the caller already did, via `startTicket` (one essay = several calls). */
   counted?: boolean;
   /**
@@ -150,15 +152,15 @@ export async function warmCache({ kind, task, input, effort = 'medium', grounded
  * replies, which must stream: without bytes for about 100 s the provider's gateway drops the request (524).
  * The allowance is taken by the caller (ticket). Token counts aren't recorded: the Worker never reads the reply.
  */
-export async function askStream({ kind, task, input, schema, effort = 'medium', maxTokens = 16000, grounded = true, tail }: Omit<Ask, 'userId' | 'counted'>): Promise<Response> {
+export async function askStream({ kind, task, input, schema, effort = 'medium', maxTokens = 16000, grounded = true, tail, lite }: Omit<Ask, 'userId' | 'counted'>): Promise<Response> {
   const e = await env();
   if (!configured(e)) throw new AiError('not_configured');
   const model = e.AI_MODEL || MODEL;
   if (geminiKeys(e).length) {
-    if (!e.ANTHROPIC_API_KEY) return streamGemini(e, { system: systemText(task, schema, grounded, tail), input, maxTokens, timeoutMs: 240_000, effort, quality: true, kind });
+    if (!e.ANTHROPIC_API_KEY) return streamGemini(e, { system: systemText(task, schema, grounded, tail), input, maxTokens, timeoutMs: 240_000, effort, ...(lite ? { only: LITE_GRADE_MODELS } : { quality: true, noLite: true }), kind });
     // Free first, the paid route (one plain request, sent as the same event stream) if Gemini can't answer in time.
     // Grading order: GRADE_MODELS (Hydrogen fails often and slowly, so it goes last before the paid route).
-    return streamGemini(e, { system: systemText(task, schema, grounded, tail), input, maxTokens, timeoutMs: FREE_MS[kind], effort, only: GRADE_MODELS, kind }, async () => {
+    return streamGemini(e, { system: systemText(task, schema, grounded, tail), input, maxTokens, timeoutMs: FREE_MS[kind], effort, only: lite ? LITE_GRADE_MODELS : GRADE_MODELS, kind }, async () => {
       const msg = await callMessages(e, kind, model, messagesBody(model, viaOpenRouter(e), { task, input, schema, effort, maxTokens, grounded, tail }));
       console.log('ai_stream', kind, model, 'fallback', 'in=' + (msg.usage.input_tokens || 0), 'out=' + (msg.usage.output_tokens || 0));
       return { text: msg.content.map((b) => (b.type === 'text' ? b.text || '' : '')).join(''), stop: msg.stop_reason };

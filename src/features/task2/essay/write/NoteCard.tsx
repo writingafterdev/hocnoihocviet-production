@@ -30,7 +30,16 @@ export function NoteCard({ note, on, onPick, task: t, open, solved, editing, sen
         {/* Fixed: everything below the title folds away and the title is crossed off. */}
         <span className="co-note-fold" aria-hidden={folded || undefined}><span style={{ minHeight: 0, overflow: 'hidden' }}><span style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingTop: 6 }}>
         {/* No quote: the words are marked in the essay, and picking the card highlights them there. */}
-        <Clamp lines={3} style={{ fontFamily: CL.sans, fontSize: 12.5, lineHeight: 1.5, color: CL.ink7 }}>{note.item.text.replace(/\*\*/g, '')}</Clamp>
+        {note.item.reasons ? (
+          <span style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {note.item.reasons.map((r, i) => (
+              <span key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+                <span style={{ flexShrink: 0, marginTop: 1, borderRadius: 6, padding: '1px 6px', fontFamily: CL.sans, fontSize: 10.5, fontWeight: 700, background: CRITERION_STYLE[r.crit].soft, color: CRITERION_STYLE[r.crit].fg }}>{CRITERION_STYLE[r.crit].short}</span>
+                <span style={{ fontFamily: CL.sans, fontSize: 12.5, lineHeight: 1.5, color: CL.ink7 }}><b style={{ fontWeight: 600, color: CL.ink }}>{r.label}</b>{r.text ? ' · ' + r.text.replace(/\*\*/g, '') : ''}</span>
+              </span>
+            ))}
+          </span>
+        ) : <Clamp lines={3} style={{ fontFamily: CL.sans, fontSize: 12.5, lineHeight: 1.5, color: CL.ink7 }}>{note.item.text.replace(/\*\*/g, '')}</Clamp>}
         {/* The fix is the answer to type: hidden here, shown only as first-letter hints inside "Sửa". */}
         {note.item.fix && !t && <span style={{ fontFamily: CL.sans, fontSize: 12.5, lineHeight: 1.5, color: CL.greenText }}>Sửa: <i style={{ fontFamily: CL.serif }}>{note.item.fix}</i></span>}
         {note.item.example && !t && <span style={{ fontFamily: CL.sans, fontSize: 12.5, lineHeight: 1.5, color: CL.greenText }}>Ví dụ: <i style={{ fontFamily: CL.serif }}>{note.item.example}</i></span>}

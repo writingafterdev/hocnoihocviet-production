@@ -10,6 +10,7 @@ import { parseReply } from '@/lib/ai/json';
 import { AiRequestError, postAi, postAiStream } from '../../shared/ai/request';
 import { toFlowItems, toItems, toScores, type SectionIn } from './essay-parse';
 import { hasVerdict } from '../chainlab/model';
+import { applyUnify, buildThreads, type UnifyIn, type UnifyOut } from './threads';
 import type { Chain, PromptSpec, ReviewGroup, ReviewItem } from '../chainlab/types';
 
 export interface EssaySection {
@@ -75,22 +76,6 @@ const overlaps = (a: ReviewItem, b: ReviewItem) => {
   const x = span(a), y = span(b);
   return x && y ? x[0] < y[1] && y[0] < x[1] : a.quote === b.quote;
 };
-const covers = (a: ReviewItem, b: ReviewItem) => { const x = span(a), y = span(b); return !!x && !!y && x[0] <= y[0] && y[1] <= x[1] && x[1] - x[0] > y[1] - y[0]; };
-
-/**
- * Comments from different criteria whose quoted words overlap would stack two highlights and two different fixes on one
- * phrase (e.g. LR "goverment" → "governments", GRA "goverment should build" → "the government should build"). One stays:
- * the one whose quote contains all the others it overlaps (its fix rewrites those words too), else the earlier criterion.
- */
-function dropOverlaps(items: ReviewItem[]): Set<ReviewItem> {
-  const kept: ReviewItem[] = [];
-  for (const it of items) {
-    const hit = kept.filter((k) => overlaps(k, it));
-    if (!hit.length) kept.push(it);
-    else if (hit.every((k) => covers(it, k))) { hit.forEach((k) => kept.splice(kept.indexOf(k), 1)); kept.push(it); }
-  }
-  return new Set(kept);
-}
 
 /** Per criterion: short code, underline/bar colour, soft background and text colour. */
 export const CRITERION_STYLE: Record<string, { short: string; line: string; soft: string; fg: string }> = {
@@ -227,7 +212,7 @@ const split = (crits: string[], out: Record<string, unknown>, sections: SectionI
   'paragraphs' in out ? toFlowItems(out as never, sections, chains)
     : Object.fromEntries(crits.map((c) => [c, toItems(c, { comments: ((out.comments as { criterion?: string }[]) || []).filter((x) => x?.criterion === c) as never }, sections, chains)]));
 /** The keys a part's reply must have before it counts as complete. */
-const needs = (part: string) => (part === 'scores' ? ['criteria', 'summary'] : part === 'flow' ? ['paragraphs'] : ['comments']);
+const needs = (part: string) => (part === 'scores' ? ['criteria', 'summary'] : part === 'flow' ? ['paragraphs'] : part === 'unify' ? ['threads'] : ['comments']);
 
 /**
  * Sends the essay for scoring. Falls back to the rule-based checks when the AI is not configured. `onPart` gets the
@@ -251,7 +236,7 @@ export async function requestEssayReview(spec: PromptSpec, sections: EssaySectio
   }
   // Scores and the comments are separate requests, sent together under one ticket = one use of the daily
   // allowance (none for an early Viết lại). Each reply streams through the server and is parsed here.
-  const call = (part: string) => postAiStream('essay-review', { ...body, part, ticket }).then(({ text, stop }) => {
+  const call = (part: string, extra?: Record<string, unknown>) => postAiStream('essay-review', { ...body, part, ticket, ...extra }).then(({ text, stop }) => {
     try { return parseReply<Record<string, unknown>>(text, stop, needs(part)); } catch { throw new AiRequestError('bad_output'); }
   });
   let head: ReturnType<typeof toScores> | null = null;
@@ -261,7 +246,8 @@ export async function requestEssayReview(spec: PromptSpec, sections: EssaySectio
   let flowWrong = false;
   const emit = () => {
     if (!head || !onPart) return;
-    onPart({ ...head, key: draftsKey(drafts), source: 'ai', groups: CRITERIA.map(([id, title]) => ({ id, title, items: got[id] || [] })), loading: CRITERIA.map(([id]) => id).filter((id) => !(id in got)) });
+    // The comments are put together by sentence once every part has landed, so until then all four are still on their way.
+    onPart({ ...head, key: draftsKey(drafts), source: 'ai', groups: CRITERIA.map(([id, title]) => ({ id, title, items: [] })), loading: CRITERIA.map(([id]) => id) });
   };
   const [scored, ...parts] = await Promise.allSettled([
     call('scores').then((out) => { const h = toScores(out, body.sections.map((s) => s.id)); const up = withFloor(h.scores, goal.floor), raised = CRITERIA.map(([c]) => c).filter((c) => up[c as Crit] > h.scores[c as Crit]); head = { ...h, scores: up, ...(raised.length ? { raised } : {}) }; emit(); return head; }),
@@ -273,11 +259,21 @@ export async function requestEssayReview(spec: PromptSpec, sections: EssaySectio
   if (scored.status === 'rejected') throw scored.reason;
   const byCrit: Record<string, ReviewItem[]> = {};
   PARTS.forEach(([, crits], k) => { const r = parts[k]; if (r.status === 'fulfilled') Object.assign(byCrit, r.value); });
-  // Answered a different question: the notice says so, and no sentence is rewritten toward an essay the student didn't write.
-  // TR and CC come first, so a word fix inside a sentence they rewrite or cut gives way to them.
-  const kept = dropOverlaps(CRITERIA.flatMap(([id]) => byCrit[id] || []));
-  const groups = CRITERIA.map(([id, title]) => ({ id, title, items: (byCrit[id] || []).filter((it) => kept.has(it)) }));
   const failed = PARTS.filter((_, k) => parts[k].status === 'rejected').flatMap(([, crits]) => crits);
+  // Every comment on the same sentence becomes one thread with one rewrite (one more call writes it where fixes meet). With a
+  // part missing the comments stay as they came, per criterion, until it is retried.
+  let placed: { crit: string; item: ReviewItem }[];
+  if (failed.length) placed = CRITERIA.flatMap(([id]) => (byCrit[id] || []).map((item) => ({ crit: id, item })));
+  else {
+    const threads = buildThreads(byCrit, body.sections.map((x) => x.id));
+    const ask = threads.map((t) => t.unify).filter((u): u is UnifyIn => !!u);
+    let out: UnifyOut[] = [];
+    if (ask.length) {
+      try { out = ((await call('unify', { threads: ask })).threads as UnifyOut[]) || []; } catch { /* each thread keeps its local rewrite */ }
+    }
+    placed = applyUnify(threads, out);
+  }
+  const groups = CRITERIA.map(([id, title]) => ({ id, title, items: placed.filter((p) => p.crit === id).map((p) => p.item) }));
   // The ticket is always kept: the next Viết lại sends it, so its round is counted.
   const review: EssayReview = { ...scored.value, key: draftsKey(drafts), source: 'ai', groups, target: goal.target, ticket, ...(failed.length ? { failed } : {}) };
   saveEssayReview(spec, sections, drafts, chains, stance, review);

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { errorType } from '@/lib/error-types';
 import { ErrorExample } from '../../../errors/ErrorExample';
 import { useErrorLibrary } from '../../../errors/library';
@@ -19,16 +19,20 @@ const btn = (on: boolean): React.CSSProperties => ({
  */
 export function LanSau({ notes, crit, gid }: { notes: Note[]; crit: string; gid: string }) {
   const lib = useErrorLibrary();
+  const [shown, setShown] = useState(false);
   const rows: Row[] = useMemo(() => {
     const m = new Map<string, Row>();
     for (const { item } of notes) {
-      if (!item.kind || !errorType(item.kind)) continue;
-      const r = m.get(item.kind) || { kind: item.kind, n: 0 };
-      r.n++;
-      m.set(item.kind, r);
+      // A thread counts the mistakes of this criterion among its reasons.
+      for (const kind of item.reasons ? item.reasons.filter((x) => x.crit === crit).map((x) => x.kind) : [item.kind]) {
+        if (!kind || !errorType(kind)) continue;
+        const r = m.get(kind) || { kind, n: 0 };
+        r.n++;
+        m.set(kind, r);
+      }
     }
     return [...m.values()].sort((a, b) => b.n - a.n);
-  }, [notes]);
+  }, [notes, crit]);
   if (!rows.length) return null;
 
   const idOf = (r: Row) => gid + ':' + r.kind;
@@ -38,11 +42,20 @@ export function LanSau({ notes, crit, gid }: { notes: Note[]; crit: string; gid:
   const toRow = (r: Row) => ({ id: idOf(r), kind: r.kind, n: r.n, bad: '', good: '' });
 
   return (
-    <section aria-label="Lần sau" style={{ flexShrink: 0, borderRadius: 12, background: CL.panel, padding: '12px 16px 6px', fontFamily: CL.sans }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
-        <span style={{ flex: 1, fontSize: 14, fontWeight: 700, color: CL.ink }}>Lần sau</span>
-        {rows.length > 1 && <button type="button" className="cl-btn" disabled={!ready || !open.length} onClick={() => lib.save(open.map(toRow), crit)} style={btn(!open.length)}>{open.length ? 'Lưu tất cả' : 'Đã lưu hết'}</button>}
-      </div>
+    <section aria-label="Lần sau" style={{ flexShrink: 0, borderRadius: 12, background: CL.panel, padding: '0 16px', fontFamily: CL.sans }}>
+      <button type="button" aria-expanded={shown} onClick={() => setShown(!shown)}
+        style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', height: 44, padding: 0, border: 0, background: 'none', cursor: 'pointer', fontFamily: CL.sans, textAlign: 'left' }}>
+        <span style={{ flex: 1, fontSize: 14, fontWeight: 700, color: CL.ink }}>Ghi nhớ cho lần sau</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={CL.ink} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: shown ? 'rotate(180deg)' : 'none', transition: 'transform .3s cubic-bezier(.22,1,.36,1)' }}><path d="M6 9l6 6 6-6" /></svg>
+      </button>
+      {/* Slides open and closed (the app's .co-fold); closed, it is out of the tab order and hidden from screen readers. */}
+      <div className="co-fold" data-open={shown ? '' : undefined}>
+        <div inert={!shown} aria-hidden={!shown} style={{ minHeight: 0, overflow: 'hidden' }}>
+      {rows.length > 1 && (
+        <div style={{ display: 'flex', justifyContent: 'flex-end', paddingBottom: 6 }}>
+          <button type="button" className="cl-btn" disabled={!ready || !open.length} onClick={() => lib.save(open.map(toRow), crit)} style={btn(!open.length)}>{open.length ? 'Lưu tất cả' : 'Đã lưu hết'}</button>
+        </div>
+      )}
       {rows.map((r) => {
         const on = saved.has(idOf(r));
         return (
@@ -57,6 +70,9 @@ export function LanSau({ notes, crit, gid }: { notes: Note[]; crit: string; gid:
         );
       })}
       {lib.failed && <p role="alert" style={{ margin: '0 0 8px', fontSize: 12, color: CL.redText }}>Chưa lưu được. Thử lại nhé.</p>}
+          <div style={{ height: 6 }} />
+        </div>
+      </div>
     </section>
   );
 }

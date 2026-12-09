@@ -6,9 +6,9 @@ import { useRef, type ReactNode } from 'react';
  * Main column + right column. The right column slides open and shut like the old writing screens: the grid
  * track eases, while the panel inside keeps its width and fades and drifts (see .co-grid in globals.css).
  */
-export function CoachGrid({ main, side, open }: { main: ReactNode; side: ReactNode; open: boolean }) {
+export function CoachGrid({ main, side, open, wide }: { main: ReactNode; side: ReactNode; open: boolean; wide?: boolean }) {
   return (
-    <div className={'co-grid' + (open ? '' : ' shut')}>
+    <div className={'co-grid' + (open ? '' : ' shut') + (wide ? ' wide' : '')}>
       {main}
       <aside className="co-side" aria-hidden={!open || undefined} inert={!open || undefined}>
         <div className="co-side-in">{side}</div>

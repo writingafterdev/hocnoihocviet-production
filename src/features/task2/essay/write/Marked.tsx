@@ -1,7 +1,8 @@
 import { useMemo, type ReactNode } from 'react';
+import type React from 'react';
 import type { ReviewItem } from '../../chainlab/types';
 import { CL } from '../../chainlab/constants';
-import { markStyle } from '../../desk/scoring';
+import { CRITERION_STYLE, markStyle } from '../../desk/scoring';
 import { shownEdit } from '../InlineFix';
 
 /** A comment from the review, with its criterion and its number in the list. */
@@ -37,6 +38,31 @@ export function Marked({ text, notes, active, onPick, fixing = {}, keyOf, onFix 
           {edit && <>{' '}<span style={{ borderRadius: 3, padding: '1px 3px', background: CL.mintSoft, color: CL.greenText, boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' }}>{edit}</span></>}
         </span>,
       );
+      last = s.end;
+      return;
+    }
+    const rs = s.note.item.reasons;
+    if (rs) {
+      // A thread: the sentence in its own band, and the words a reason points at in that reason's colour.
+      const sentence = text.slice(s.at, s.end);
+      const first = rs.find((r) => !r.word) || rs[0];
+      const dim = !!active && !on;
+      const band = (crit: string, deep: boolean): React.CSSProperties => {
+        const st = CRITERION_STYLE[crit];
+        return { color: 'inherit', padding: '1px 0', borderRadius: 3, cursor: 'pointer', boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone', transition: 'background .25s', background: deep ? 'color-mix(in srgb, ' + st.line + ' 30%, ' + st.soft + ')' : dim ? 'color-mix(in srgb, ' + st.soft + ' 40%, transparent)' : st.soft };
+      };
+      const parts: ReactNode[] = [];
+      let rest = sentence, k2 = 0;
+      for (const w of [...new Set(rs.filter((r) => r.word).map((r) => r.word!))]) {
+        const at = rest.indexOf(w);
+        if (at < 0) continue;
+        const r = rs.find((x) => x.word === w)!;
+        if (at > 0) parts.push(<mark key={'a' + k2} style={band(first.crit, on)}>{rest.slice(0, at)}</mark>);
+        parts.push(<mark key={'w' + k2} style={{ ...band(r.crit, on), ...(on ? { boxShadow: '0 0 0 2px ' + CRITERION_STYLE[r.crit].fg + '33' } : {}) }}>{w}</mark>);
+        rest = rest.slice(at + w.length); k2++;
+      }
+      if (rest) parts.push(<mark key={'z' + k2} style={band(first.crit, on)}>{rest}</mark>);
+      out.push(<span key={'m' + k} ref={on ? (el) => el?.scrollIntoView({ block: 'center', behavior: 'smooth' }) : undefined} onClick={() => onPick(s.note)}>{parts}</span>);
       last = s.end;
       return;
     }

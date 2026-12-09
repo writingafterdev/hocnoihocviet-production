@@ -14,6 +14,7 @@ import { CoachGrid, SidePanel } from '../coach/CoachGrid';
 import { TranslatorChat } from '../coach/TranslatorChat';
 import { primaryBtn } from '../coach/ui';
 import { CRITERIA, CRITERION_STYLE, draftsKey, requestEssayReview, retryEssayPart, saveEssayReview, wordCount, type EssayReview, type EssaySection, type GradeGoal } from '../desk/scoring';
+import { touches } from '../desk/threads';
 import { applyEdits } from './InlineFix';
 import { GuidedHeader, GuidedWriter, useGuidedPlan } from './GuidedWriter';
 import { MiniChain } from './MiniChain';
@@ -104,7 +105,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
     return panel.groups.flatMap((g) => g.items.map((item) => ({ item, crit: g.id, n: ++n })));
   }, [panel]);
   const { tasks, taskOf, edits, solvedN, fixing, setEdit, checkTask, openFix, setOpenFix, checkingFix, fixError, setFixError } = useFixRound({ notes, sending, essay, setEssay, review, prompt, chains });
-  const tabNotes = notes.filter((n) => n.crit === tab);
+  const tabNotes = notes.filter((n) => touches(n.item, tab, n.crit));
   const stale = !!review && review.key !== draftsKey(essay.drafts);
   const setDraft = (id: string, v: string) => setEssay((e) => ({ ...e, drafts: { ...e.drafts, [id]: v } }));
   const move = (i: number, d: -1 | 1) => setChains((cs) => { const a = [...cs]; [a[i], a[i + d]] = [a[i + d], a[i]]; return a; });
@@ -186,7 +187,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
     const clean = put.every((t) => fix.solved.includes(t.item.key)) && sections.every((x) => (essay.drafts[x.id] || '') === (fix.before?.[x.id] ?? essay.drafts[x.id] ?? ''));
     if (!clean) return null;
     return Object.fromEntries(CRITERIA.map(([c]) => {
-      const mine = tasks.filter((t) => t.crit === c);
+      const mine = tasks.filter((t) => touches(t.item, c, t.crit));
       const all = mine.length > 0 && mine.every((t) => fix.solved.includes(t.item.key));
       return [c, last[c as 'tr'] + (all ? 1 : 0)];
     }));
@@ -206,7 +207,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
     const wc = wordCount(text);
     const range = s.guide.match(/\d+/g)!.map(Number);
     // This tab's comments, plus any comment being fixed (from any tab) so its strike-through stays in place.
-    const own = notes.filter((n) => n.item.sectionId === s.id && (n.crit === tab || !!fixing[fixKey(n)]));
+    const own = notes.filter((n) => n.item.sectionId === s.id && (touches(n.item, tab, n.crit) || !!fixing[fixKey(n)]));
     return (
       <div ref={(el) => { paraRefs.current[s.id] = el; }} style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8, scrollMarginTop: 12 }}>
         <span style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
@@ -263,6 +264,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
 
       {editing && !review && !sending && <LimitCard kind="essay" style={{ marginBottom: 12 }} />}
       <CoachGrid
+        wide
         open={chat || !!review || sending}
         main={
         <main className="co-col co-write3" style={{ minWidth: 0 }}>

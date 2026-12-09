@@ -225,8 +225,9 @@ const essayInput = (prompt: Prompt, sections: SectionIn[], chains: Chain[], stan
  * straight to the browser, which parses the reply (features/task2/desk/essay-parse.ts). "tr" and "cc" alone are kept for
  * retrying reviews made before "flow".
  */
-export function essayCall(part: string, prompt: Prompt, sections: SectionIn[], chains: Chain[], stance: string, goal: Goal) {
+export function essayCall(part: string, prompt: Prompt, sections: SectionIn[], chains: Chain[], stance: string, goal: Goal, threads?: UnifyThread[]) {
   const input = essayInput(prompt, sections, chains, stance, goal);
+  if (part === 'unify') return { kind: 'essay' as const, effort: 'medium' as const, task: TASK, tail: ONLY_UNIFY, schema: UNIFY_SCHEMA, input: input + '\n\nTHREADS:\n' + JSON.stringify(threads || []), grounded: false };
   // The calls share TASK and the essay (cached, written once by essayWarm); only the tail differs.
   if (part === 'scores') {
     const free = !chains.length;
@@ -234,8 +235,34 @@ export function essayCall(part: string, prompt: Prompt, sections: SectionIn[], c
   }
   if (part === 'flow') return { kind: 'essay' as const, effort: 'high' as const, task: TASK, tail: ONLY_FLOW, schema: FLOW_SCHEMA, input, grounded: false };
   const name = CRITERIA.find(([id]) => id === part)[1];
-  return { kind: 'essay' as const, effort: 'high' as const, task: TASK, tail: ONLY_COMMENTS(part, name), schema: COMMENTS_SCHEMA([part]), input, grounded: false };
+  return { kind: 'essay' as const, effort: 'high' as const, task: TASK, tail: ONLY_COMMENTS(part, name), schema: COMMENTS_SCHEMA([part]), input, grounded: false, lite: true };
 }
+
+/** "unify": one rewrite per sentence that has comments from several criteria. */
+const UNIFY_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['threads'],
+  properties: {
+    threads: {
+      type: 'array',
+      items: { type: 'object', additionalProperties: false, required: ['id', 'cut', 'fix'], properties: { id: { type: 'string' }, cut: { type: 'boolean' }, fix: { type: 'string' } } },
+    },
+  },
+};
+
+export interface UnifyThread { id: string; sentence: string; reasons: { crit: string; label: string; text: string; word?: string; fix?: string; cut?: boolean }[] }
+
+const ONLY_UNIFY = `
+
+# LẦN GỌI NÀY
+Các nhận xét về bài đã viết xong, mỗi tiêu chí do một lần gọi riêng nên có chỗ nhiều nhận xét cùng nằm trên MỘT câu. Với mỗi câu dưới đây (THREADS, JSON), viết ĐÚNG MỘT bản sửa cho cả câu, gộp mọi nhận xét của câu đó:
+- Giữ ý, giọng và các chữ đúng của học sinh; chỉ đổi những chỗ các nhận xét nêu. Không thêm ý mới ngoài điều nhận xét đòi hỏi, không viết lại cả câu khi chỉ cần sửa vài chữ.
+- Mỗi reason có thể kèm fix (sửa cho cả câu hoặc cho một cụm "word"). Áp dụng tất cả. Nếu hai fix cùng chạm một cụm, chọn cách viết tự nhiên và đúng nhất, đừng ghép đôi.
+- Nếu một reason ở cấp ý (criterion "tr" hay "cc") đòi viết lại cả câu, lấy fix của nó làm nền rồi áp thêm các sửa về từ và ngữ pháp còn thiếu.
+- cut = true khi câu nên bỏ hẳn (fix = ""); nếu không thì cut = false và fix = câu hoàn chỉnh, đọc liền được vào đoạn.
+- id giữ nguyên. Trả lời cho mọi thread, theo đúng thứ tự.
+Trả về JSON: {"threads": [{"id": string, "cut": boolean, "fix": string}]}.`;
 
 /** What the calls have in common, for warmCache before they are sent in parallel. */
 export function essayWarm(prompt: Prompt, sections: SectionIn[], chains: Chain[], stance: string, goal: Goal) {
@@ -243,7 +270,7 @@ export function essayWarm(prompt: Prompt, sections: SectionIn[], chains: Chain[]
 }
 
 /** Bumped whenever the grading prompts change, so essays graded under the old ones are graded again. */
-const GRADING_VERSION = 10;
+const GRADING_VERSION = 11;
 
 /**
  * What decides a grading, as one fingerprint (and the grading prompts' version): the prompt, the target band, each section's text with its spacing evened

@@ -143,6 +143,12 @@ export const QUALITY_FIRST = ['gemini-4-hydrogen'];
 /** Grading when a paid route stands behind (the user's call, 8/12/2026, no Flash Lite: its feedback is too thin): 3 Flash, then 3.6 Flash, then Hydrogen, then paid. */
 export const GRADE_MODELS = ['gemini-3-flash-preview', 'gemini-3.6-flash', 'gemini-4-hydrogen'];
 
+/**
+ * Grading calls that only list comments (Lexical Resource, Grammar) run on Flash Lite, which is fast and cheap enough for
+ * that job; scores and the sentence-by-sentence flow stay on GRADE_MODELS (no Lite). The user's call, 9/12/2026.
+ */
+export const LITE_GRADE_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+
 /** `quality` (essay grading only): the strongest model goes first; otherwise the fast ones lead. */
 /**
  * `noLite`: never the Flash Lite models (for feedback they tend to skip, e.g. answering an empty list); 'last': only once

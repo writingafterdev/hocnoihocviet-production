@@ -247,6 +247,12 @@ a:hover { color: #404040; }
    the panel inside keeps its width and fades + drifts. Panels in it share the height and fold away the same way. */
 .co-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 406px; transition: grid-template-columns var(--duration-slow) var(--co-ease); }
 .co-grid.shut { grid-template-columns: minmax(0, 1fr) 0px; }
+/* A wider right column, for the comment threads. */
+.co-grid.wide { grid-template-columns: minmax(0, 1fr) 520px; }
+.co-grid.wide.shut { grid-template-columns: minmax(0, 1fr) 0px; }
+.co-grid.wide .co-side-in { width: 520px; }
+@media (max-width: 1500px) { .co-grid.wide { grid-template-columns: minmax(0, 1fr) 460px; } .co-grid.wide .co-side-in { width: 460px; } .co-grid.wide.shut { grid-template-columns: minmax(0, 1fr) 0px; } }
+@media (max-width: 1300px) { .co-grid.wide { grid-template-columns: minmax(0, 1fr) 400px; } .co-grid.wide .co-side-in { width: 400px; } .co-grid.wide.shut { grid-template-columns: minmax(0, 1fr) 0px; } }
 .co-col { min-height: 0; display: flex; flex-direction: column; gap: 14px; }
 .co-write3 { display: grid !important; grid-template-columns: 340px minmax(0, 1fr); gap: 22px; }
 /* Laptops (the app sidebar takes ~240px of these widths): narrower side panels so the essay keeps a readable column. */

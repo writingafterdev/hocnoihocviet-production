@@ -134,6 +134,11 @@ export interface ReviewItem {
   example?: string;
   /** A guided fix (the sample review): questions, a sentence starter, and a model rewrite of the quote with its meaning (the copy-hints in "Gợi ý cách viết"). */
   task?: { title?: string; ask: string[]; starter?: string; ok?: string; model?: string; vi?: string };
+  /**
+   * Essay feedback, one thread per place in the essay: every comment on this sentence (ideas, flow, words, grammar) as a
+   * reason. The thread's own `quote` is the sentence and its `fix` the one rewrite that covers all of them.
+   */
+  reasons?: { crit: string; label: string; text: string; kind?: string; word?: string; fix?: string; cut?: boolean }[];
   para?: boolean;
   fixed?: boolean;
 }
