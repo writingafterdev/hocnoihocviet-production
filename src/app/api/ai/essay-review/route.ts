@@ -5,6 +5,7 @@ import { essayCall, essayFingerprint, essayWarm, type Goal, type SectionIn, type
 import { getCachedReview, putCachedReview } from '@/lib/db/review-cache';
 import { readAiRequest } from '@/lib/ai/http';
 import { json } from '@/lib/http';
+import { getAdmin } from '@/lib/admin';
 import { CRITERIA } from '@/features/task2/desk/scoring';
 import type { Chain } from '@/features/task2/chainlab/types';
 
@@ -67,7 +68,9 @@ export async function POST(request: Request) {
     // The reply is streamed to the browser as it is written (a long reply must stream, or the provider's
     // gateway drops it after about 100 s); the browser parses it.
     try {
-      return await askStream(essayCall(part, r.prompt, sections, chains, st, goal, part === 'unify' ? (r.body.threads as UnifyThread[]) : undefined));
+      // An admin's grading goes to Muse when its key is set (Gemini answers if Muse can't).
+      const muse = !!(await getAdmin(request).catch(() => null));
+      return await askStream({ ...essayCall(part, r.prompt, sections, chains, st, goal, part === 'unify' ? (r.body.threads as UnifyThread[]) : undefined), muse });
     } catch (err) {
       // Without scores there is no review: give the use back. (A stream that breaks later can't be seen here.)
       if (part === 'scores') await refundTicket(r.userId, ticket).catch(() => {});

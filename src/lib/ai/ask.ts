@@ -13,6 +13,7 @@ import { recordTokens, reserve } from './quota';
 import { systemText } from './system';
 import { callGemini, geminiKeys, GeminiError, GRADE_MODELS, LITE_GRADE_MODELS, logKindUse, streamGemini } from './providers/gemini';
 import { budgetAsk, type Budget } from './providers/glm';
+import { museConfigured, streamMuse } from './providers/muse';
 import { callMessages, isClaude, messagesBody, messagesHeaders, messagesUrl, viaOpenRouter } from './providers/claude';
 
 export interface Ask {
@@ -37,6 +38,8 @@ export interface Ask {
   tail?: string;
   /** Gemini: this call lists comments only, so it runs on Flash Lite; without it, grading never uses Lite. */
   lite?: boolean;
+  /** Admin only: answer on Muse (providers/muse.ts), with the Gemini route below as the fallback. Ignored when the Muse key isn't set. */
+  muse?: boolean;
   /** false = don't take a use from the allowance: the caller already did, via `startTicket` (one essay = several calls). */
   counted?: boolean;
   /**
@@ -152,8 +155,12 @@ export async function warmCache({ kind, task, input, effort = 'medium', grounded
  * replies, which must stream: without bytes for about 100 s the provider's gateway drops the request (524).
  * The allowance is taken by the caller (ticket). Token counts aren't recorded: the Worker never reads the reply.
  */
-export async function askStream({ kind, task, input, schema, effort = 'medium', maxTokens = 16000, grounded = true, tail, lite }: Omit<Ask, 'userId' | 'counted'>): Promise<Response> {
+export async function askStream({ kind, task, input, schema, effort = 'medium', maxTokens = 16000, grounded = true, tail, lite, muse }: Omit<Ask, 'userId' | 'counted'>): Promise<Response> {
   const e = await env();
+  if (muse && museConfigured(e) && geminiKeys(e).length) {
+    const system = systemText(task, schema, grounded, tail);
+    return streamMuse(e, { system, input, maxTokens, kind }, () => callGemini(e, { system, input, maxTokens, timeoutMs: 240_000, effort, only: lite ? LITE_GRADE_MODELS : GRADE_MODELS }));
+  }
   if (!configured(e)) throw new AiError('not_configured');
   const model = e.AI_MODEL || MODEL;
   if (geminiKeys(e).length) {

@@ -45,6 +45,8 @@ interface CloudflareEnv {
   GEMINI_API_KEY?: string;
   /** Optional: Gemini model ids to rotate through, comma-separated, in order. Unset = the list in src/lib/ai/providers/gemini.ts. */
   GEMINI_MODELS?: string;
+  /** Optional secret: OpenRouter key for admin-only grading on Muse Spark 1.3 Contributor (src/lib/ai/providers/muse.ts). Unset = admins grade like everyone else. */
+  OPENROUTER_MUSE_KEY?: string;
   /** Comma-separated emails that can open /admin. Unset = nobody. */
   ADMIN_EMAILS?: string;
   /** Optional: full URL of Model Studio's decision-model endpoint (…/compatible-mode/v1/systemone). Unset = derived from a Model Studio AI_BASE_URL. */
