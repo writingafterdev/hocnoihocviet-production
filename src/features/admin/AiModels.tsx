@@ -251,10 +251,12 @@ const KIND_NAME: Record<string, string> = {
   hint: 'Gợi ý', translate: 'Dịch', vocab: 'Từ vựng', assist: 'Trợ giúp',
 };
 
+const MUSE = 'meta/muse-spark-1.3-contributor';
+
 /** "Ai trả lời việc gì": for the last 7 days, how many calls of each kind each model (or the cheap / paid route) answered. Counting starts from when this was added. */
 function ByKind({ rows, models }: { rows: { kind: string; model: string; n: number }[]; models: string[] }) {
   const kinds = Object.keys(KIND_NAME).filter((k) => rows.some((r) => r.kind === k));
-  const cols = [...models, ...(rows.some((r) => r.model === 'glm') ? ['glm'] : []), ...(rows.some((r) => r.model === 'paid') ? ['paid'] : [])];
+  const cols = [...models, ...(rows.some((r) => r.model === 'glm') ? ['glm'] : []), ...(rows.some((r) => r.model === MUSE) ? [MUSE] : []), ...(rows.some((r) => r.model === 'paid') ? ['paid'] : [])];
   const n = (k: string, m: string) => rows.find((r) => r.kind === k && r.model === m)?.n || 0;
   return (
     <div style={{ borderTop: '1px solid #F0F0F0' }}>
@@ -267,7 +269,7 @@ function ByKind({ rows, models }: { rows: { kind: string; model: string; n: numb
           <thead>
             <tr style={{ background: '#FAFAF8' }}>
               <th className="adm-th" scope="col" style={{ textAlign: 'left', padding: '12px 24px' }}>Việc</th>
-              {cols.map((m) => <th key={m} className="adm-th" scope="col" style={{ textAlign: 'right', padding: '12px' }}>{m === 'paid' ? 'Trả phí' : m === 'glm' ? 'GLM' : m.replace('gemini-', '')}</th>)}
+              {cols.map((m) => <th key={m} className="adm-th" scope="col" style={{ textAlign: 'right', padding: '12px' }}>{m === 'paid' ? 'Trả phí' : m === 'glm' ? 'GLM' : m === MUSE ? 'Muse' : m.replace('gemini-', '')}</th>)}
             </tr>
           </thead>
           <tbody>
