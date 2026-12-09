@@ -130,18 +130,33 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
   const setDraft = (id: string, v: string) => setEssay((e) => ({ ...e, drafts: { ...e.drafts, [id]: v } }));
   const move = (i: number, d: -1 | 1) => setChains((cs) => { const a = [...cs]; [a[i], a[i + d]] = [a[i + d], a[i]]; return a; });
 
-  const submit = async (override?: Record<string, string>, floor?: GradeGoal['floor']) => {
+  const submit = async (override?: Record<string, string>, fixed?: GradeGoal['fixed']) => {
     const drafts = override || essay.drafts;
     if (sending || !words) return;
     setSending(true); setError(''); setActive(null); setLive(null); setChat(false); setTab('tr');
     try {
       // A Viết lại is graded again in full, toward the target, from the last scores; its early rounds are free.
       const last = review?.source === 'ai' ? review : null;
-      const r = await requestEssayReview(prompt, sections, drafts, chains, stance, { target, prevTicket: last?.ticket, prev: last?.scores, floor: last ? floor : null }, setLive);
+      const r = await requestEssayReview(prompt, sections, drafts, chains, stance, { target, prevTicket: last?.ticket, prev: last?.scores, fixed: last ? fixed : undefined }, setLive);
       if (!last) refreshAllowance();
       setEssay((e) => ({ ...e, review: r, fixing: false, fix: null, prevScores: e.review ? e.review.scores : null, target, history: e.review?.source === 'ai' ? [...(e.history || []), snapshot(e.review)].slice(-8) : e.history }));
       setTab('tr');
       setChat(false);
+    } catch (e) {
+      if (e instanceof SignedOutError) { location.href = '/login?next=' + encodeURIComponent(location.pathname); return; }
+      setError(aiErrorText(e));
+    }
+    setLive(null);
+    setSending(false);
+  };
+  /** "Xem thêm lỗi" on the card shown when the band already reached the target: the comments the grading skipped, under the same ticket. */
+  const more = async () => {
+    if (!review?.partial || sending) return;
+    setSending(true); setError(''); setActive(null); setChat(false);
+    setLive({ ...review, partial: undefined, loading: CRITERIA.map(([c]) => c) });
+    try {
+      const r = await requestEssayReview(prompt, sections, essay.drafts, chains, stance, { target: review.target || target, resume: review }, setLive);
+      setEssay((e) => ({ ...e, review: r }));
     } catch (e) {
       if (e instanceof SignedOutError) { location.href = '/login?next=' + encodeURIComponent(location.pathname); return; }
       setError(aiErrorText(e));
@@ -192,26 +207,13 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
     const drafts = Object.fromEntries(Object.entries(essay.drafts).map(([id, t]) => [id, applyEdits(t, tasks.filter((x) => x.item.sectionId === id), fix.edits || {})]));
     setOpenFix(null);
     setEssay((e) => ({ ...e, drafts, fix: null }));
-    submit(drafts, fixFloor(fix));
+    submit(drafts, fixedPlaces(fix));
   };
-  /**
-   * The least each criterion may get after this round, so fixing never costs a band: when every rewrite put in passed
-   * Kiểm tra and nothing else was changed, no criterion goes below the last grading, and a criterion whose comments were
-   * all fixed goes up one band. Anything else (a rewrite that didn't pass, other edits) is graded as it is.
-   */
-  const fixFloor = (fix: NonNullable<typeof essay.fix>): GradeGoal['floor'] => {
-    // After a misread the rewrite is a new essay: graded as it is.
-    const last = review?.source === 'ai' && !review.misread ? review.scores : null;
-    if (!last) return null;
-    const put = tasks.filter((t) => (fix.edits?.[t.item.key] || '').trim());
-    const clean = put.every((t) => fix.solved.includes(t.item.key)) && sections.every((x) => (essay.drafts[x.id] || '') === (fix.before?.[x.id] ?? essay.drafts[x.id] ?? ''));
-    if (!clean) return null;
-    return Object.fromEntries(CRITERIA.map(([c]) => {
-      const mine = tasks.filter((t) => touches(t.item, c, t.crit));
-      const all = mine.length > 0 && mine.every((t) => fix.solved.includes(t.item.key));
-      return [c, last[c as 'tr'] + (all ? 1 : 0)];
-    }));
-  };
+  /** The places the student rewrote in this round (their words before and after), which the grading is told about. */
+  const fixedPlaces = (fix: NonNullable<typeof essay.fix>): GradeGoal['fixed'] =>
+    tasks.filter((t) => (fix.edits?.[t.item.key] || '').trim() && fix.solved.includes(t.item.key))
+      .map((t) => ({ before: (t.item.quote || t.item.word || '').slice(0, 300), after: (fix.edits![t.item.key] || '').trim().slice(0, 300) }))
+      .filter((x) => x.before && x.after);
 
   const hitFor = (c: Chain) => (gNow ? (gNow.section === c.id && gNow.step >= 0 ? { at: gNow.step, bg: '#EEF3FC' } : null)
     : active && active.item.chainId === c.id ? { at: active.item.at ?? null, bg: CRITERION_STYLE[active.crit].soft } : null);
@@ -335,11 +337,21 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
               <div className="cl-scroll" style={{ height: '100%', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 14, padding: '2px 2px 4px' }}>
           {sending && !scores && <ReviewBone />}
           {panel && scores && <ScoreCard panel={panel} scores={scores} prevScores={essay.prevScores} tab={tab} onTab={(id) => { setTab(id); setActive(null); }} retry={retry} retrying={retrying} />}
-          {panel && !sending && !panel.loading?.includes(tab) && panel.source === 'ai' && <LanSau notes={tabNotes} crit={tab} gid={panel.ticket || panel.key} />}
-          {panel && (panel.loading?.includes(tab)
+          {panel && !panel.partial && !sending && !panel.loading?.includes(tab) && panel.source === 'ai' && <LanSau notes={tabNotes} crit={tab} gid={panel.ticket || panel.key} />}
+          {panel?.partial && !sending && (
+            <div style={{ borderRadius: 12, background: CL.mintSoft, padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 12 }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/illustrations/person-in-a-star-costume-running-happily-success-outstanding-employee-reward.svg" alt="" style={{ width: 52, height: 52, flexShrink: 0, objectFit: 'contain' }} />
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontFamily: CL.sans, fontSize: 13, lineHeight: 1.5, color: CL.ink7 }}>
+                <span><b style={{ fontWeight: 600, color: CL.greenText }}>Chúc mừng, bạn đã đạt mục tiêu band {panel.target}!</b> Bạn có muốn xem thêm những lỗi còn lại ở mức điểm này không?</span>
+                <button type="button" className="cl-btn" onClick={more} style={{ alignSelf: 'flex-start', padding: '7px 14px', borderRadius: 8, background: CL.yellowText, color: '#fff', fontWeight: 600, fontSize: 13 }}>Xem thêm lỗi</button>
+              </div>
+            </div>
+          )}
+          {panel && !panel.partial && (panel.loading?.includes(tab)
             ? <><span style={{ alignSelf: 'flex-start' }}><ThinkingLoader size="sm" phases={['Đang đọc lại bài', 'Đang chọn chỗ cần sửa', 'Đang viết nhận xét']} timer /></span><CommentBone /><CommentBone /></>
             : <ClLabel>{tabNotes.length ? tabNotes.length + ' nhận xét' : 'Không có nhận xét'}</ClLabel>)}
-          {panel && tabNotes.map((note) => {
+          {panel && !panel.partial && tabNotes.map((note) => {
             const on = active === note, t = taskOf(note), key = t?.item.key || '';
             return (
               <NoteCard key={note.item.key + note.crit} note={note} on={on} onPick={() => setActive(on ? null : note)} task={t}

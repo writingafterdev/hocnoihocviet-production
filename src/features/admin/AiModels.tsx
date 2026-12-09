@@ -186,8 +186,6 @@ function KeyTable({ keys, probe, probing, onProbe }: { keys: KeyRow[]; probe: Re
 const FREE_TIER: Record<string, { rpm: number; rpd: number }> = {
   'gemini-3-flash-preview': { rpm: 5, rpd: 20 },
   'gemini-3.6-flash': { rpm: 5, rpd: 20 },
-  'gemini-4-hydrogen': { rpm: 5, rpd: 20 },
-  'gemini-3.8-flash': { rpm: 5, rpd: 20 },
   'gemini-3.5-flash-lite': { rpm: 15, rpd: 500 },
   'gemini-3.1-flash-lite': { rpm: 15, rpd: 500 },
 };

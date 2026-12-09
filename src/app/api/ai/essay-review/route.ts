@@ -40,10 +40,11 @@ function goalOf(target: unknown, prev: unknown): Goal {
  * part "save" (with the grading's ticket) to be kept under that fingerprint.
  */
 export async function POST(request: Request) {
-  const r = await readAiRequest<{ promptId: string; chains: Chain[]; stance: string; sections: SectionIn[]; part?: string; ticket?: string; prevTicket?: string; target?: number; prev?: unknown; review?: unknown; threads?: unknown }>(request);
+  const r = await readAiRequest<{ promptId: string; chains: Chain[]; stance: string; sections: SectionIn[]; part?: string; ticket?: string; prevTicket?: string; target?: number; prev?: unknown; fixed?: unknown; review?: unknown; threads?: unknown }>(request);
   if (r instanceof Response) return r;
   const { sections, chains, stance, part, ticket, prevTicket } = r.body;
   const goal = goalOf(r.body.target, r.body.prev);
+  if (Array.isArray(r.body.fixed)) goal.fixed = (r.body.fixed as { before?: unknown; after?: unknown }[]).slice(0, 40).filter((x) => typeof x?.before === 'string' && typeof x?.after === 'string').map((x) => ({ before: String(x.before).slice(0, 300), after: String(x.after).slice(0, 300) }));
   if (!validSections(sections) || !sections.some((s) => s.text.trim())) return json({ error: 'invalid' }, 400);
   const st = String(stance || '').slice(0, 400);
   try {

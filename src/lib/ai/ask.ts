@@ -11,9 +11,10 @@ import { AiError } from './errors';
 import { configured, env } from './env';
 import { recordTokens, reserve } from './quota';
 import { systemText } from './system';
-import { callGemini, geminiKeys, GeminiError, GRADE_MODELS, LITE_GRADE_MODELS, logKindUse, streamGemini } from './providers/gemini';
+import { callGemini, ESSAY_GRADE_MODELS, geminiKeys, GeminiError, GRADE_MODELS, LITE_GRADE_MODELS, logKindUse } from './providers/gemini';
 import { budgetAsk, type Budget } from './providers/glm';
-import { museConfigured, streamMuse } from './providers/muse';
+import { callMuse, museConfigured, MUSE_MODEL } from './providers/muse';
+import { streamChain, type Step } from './providers/chain';
 import { callMessages, isClaude, messagesBody, messagesHeaders, messagesUrl, viaOpenRouter } from './providers/claude';
 
 export interface Ask {
@@ -74,7 +75,7 @@ export async function ask<T = string>({ userId, kind, task, input, schema, effor
       try {
         const started = Date.now();
         let r;
-        try { r = await callGemini(e, { system: systemText(task, schema, grounded), input, maxTokens, timeoutMs: paid || e.AI_HINT_API_KEY ? FREE_MS[kind] : TIMEOUT_MS[kind], effort, noLite, modelCapMs, only: paid && (kind === 'essay' || kind === 'task1') ? GRADE_MODELS : undefined }); }
+        try { r = await callGemini(e, { system: systemText(task, schema, grounded), input, maxTokens, timeoutMs: paid || e.AI_HINT_API_KEY ? FREE_MS[kind] : TIMEOUT_MS[kind], effort, noLite, modelCapMs, only: kind === 'essay' || kind === 'task1' ? (paid ? GRADE_MODELS : undefined) : LITE_GRADE_MODELS }); }
         catch (err) { throw err instanceof GeminiError ? new AiError(err.code, err.message) : err; }
         console.log('ai_call', kind, r.model, (Date.now() - started) + 'ms', 'in=' + r.input, 'out=' + r.output, r.stop);
         await logKindUse(e, kind, r.model);
@@ -157,46 +158,31 @@ export async function warmCache({ kind, task, input, effort = 'medium', grounded
  */
 export async function askStream({ kind, task, input, schema, effort = 'medium', maxTokens = 16000, grounded = true, tail, lite, muse }: Omit<Ask, 'userId' | 'counted'>): Promise<Response> {
   const e = await env();
-  if (muse && museConfigured(e) && geminiKeys(e).length) {
-    const system = systemText(task, schema, grounded, tail);
-    return streamMuse(e, { system, input, maxTokens, kind }, () => callGemini(e, { system, input, maxTokens, timeoutMs: 240_000, effort, only: lite ? LITE_GRADE_MODELS : GRADE_MODELS }));
-  }
-  if (!configured(e)) throw new AiError('not_configured');
-  const model = e.AI_MODEL || MODEL;
-  if (geminiKeys(e).length) {
-    if (!e.ANTHROPIC_API_KEY) return streamGemini(e, { system: systemText(task, schema, grounded, tail), input, maxTokens, timeoutMs: 240_000, effort, ...(lite ? { only: LITE_GRADE_MODELS } : { quality: true, noLite: true }), kind });
-    // Free first, the paid route (one plain request, sent as the same event stream) if Gemini can't answer in time.
-    // Grading order: GRADE_MODELS (Hydrogen fails often and slowly, so it goes last before the paid route).
-    return streamGemini(e, { system: systemText(task, schema, grounded, tail), input, maxTokens, timeoutMs: FREE_MS[kind], effort, only: lite ? LITE_GRADE_MODELS : GRADE_MODELS, kind }, async () => {
+  const system = systemText(task, schema, grounded, tail);
+  const steps: Step[] = [];
+  const museStep: Step = { name: MUSE_MODEL, run: async () => ({ ...(await callMuse(e, { system, input, maxTokens, timeoutMs: 200_000 })), model: MUSE_MODEL }) };
+  // An admin is graded on Muse first.
+  const museKey = museConfigured(e);
+  if (muse && museKey) steps.push(museStep);
+  // Scores and ideas/flow: 3.6 Flash. Vocabulary and grammar (and the unify call): the two Flash Lite models.
+  if (geminiKeys(e).length) steps.push({ name: 'gemini', run: () => callGemini(e, { system, input, maxTokens, timeoutMs: FREE_MS[kind], effort, only: lite ? LITE_GRADE_MODELS : ESSAY_GRADE_MODELS }) });
+  if (!muse && museKey) steps.push(museStep);
+  // GLM 5.3 Flash, then Haiku, for when the ones above can't answer. GLM goes through the same check as the small jobs: a
+  // reply with Chinese characters in it has those strings translated back, and a cut-off or unreadable reply moves on to Haiku.
+  if (e.AI_HINT_API_KEY) steps.push({ name: 'glm', run: async () => {
+    const out = await budgetAsk<unknown>(e, kind, { system, input, schema, effort, maxTokens, timeoutMs: 150_000 }, async () => {});
+    if (out === undefined) throw new Error('glm_unusable');
+    return { text: typeof out === 'string' ? out : JSON.stringify(out), stop: 'end_turn' };
+  } });
+  // Haiku 5.5 through OpenRouter (the same key as Muse), or, without that key, through the main route's key.
+  if (museKey) steps.push({ name: 'paid', run: async () => ({ ...(await callMuse(e, { system, input, maxTokens, timeoutMs: 150_000, model: e.AI_GRADE_MODEL || 'anthropic/claude-haiku-5.5' })), model: 'paid' }) });
+  else if (e.ANTHROPIC_API_KEY) {
+    const model = e.AI_GRADE_MODEL || (viaOpenRouter(e) ? 'anthropic/claude-haiku-5.5' : 'claude-haiku-5-5');
+    steps.push({ name: 'paid', run: async () => {
       const msg = await callMessages(e, kind, model, messagesBody(model, viaOpenRouter(e), { task, input, schema, effort, maxTokens, grounded, tail }));
-      console.log('ai_stream', kind, model, 'fallback', 'in=' + (msg.usage.input_tokens || 0), 'out=' + (msg.usage.output_tokens || 0));
       return { text: msg.content.map((b) => (b.type === 'text' ? b.text || '' : '')).join(''), stop: msg.stop_reason };
-    });
+    } });
   }
-  const url = messagesUrl(e);
-  const headers = messagesHeaders(e, model);
-  const payload = JSON.stringify({ ...messagesBody(model, viaOpenRouter(e), { task, input, schema, effort, maxTokens, grounded, tail }), stream: true });
-  for (let attempt = 0; ; attempt++) {
-    // The time limit covers the start of the response only; once it streams, the browser decides how long to wait.
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 60_000);
-    let res: Response;
-    try {
-      res = await fetch(url, { method: 'POST', headers, body: payload, signal: ctl.signal });
-    } catch (err) {
-      if (attempt < 1 && !ctl.signal.aborted) continue;
-      console.error(ctl.signal.aborted ? 'ai_stream_timeout' : 'ai_stream_failed', kind, err instanceof Error ? err.message : err);
-      throw new AiError(ctl.signal.aborted ? 'timeout' : 'upstream');
-    } finally {
-      clearTimeout(timer);
-    }
-    if (res.ok && res.body) {
-      console.log('ai_stream', kind, model);
-      return new Response(res.body, { headers: { 'content-type': 'text/event-stream', 'cache-control': 'no-store' } });
-    }
-    const detail = (await res.text().catch(() => '')).slice(0, 300);
-    if (attempt < 1 && (res.status === 429 || res.status >= 500)) { await new Promise((r) => setTimeout(r, 1000)); continue; }
-    console.error('ai_stream_failed', kind, res.status, detail);
-    throw new AiError('upstream', 'http_' + res.status);
-  }
+  if (!steps.length) throw new AiError('not_configured');
+  return streamChain(e, kind, steps);
 }

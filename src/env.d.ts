@@ -47,6 +47,8 @@ interface CloudflareEnv {
   GEMINI_MODELS?: string;
   /** Optional secret: OpenRouter key for admin-only grading on Muse Spark 1.3 Contributor (src/lib/ai/providers/muse.ts). Unset = admins grade like everyone else. */
   OPENROUTER_MUSE_KEY?: string;
+  /** Optional: model for the last step of Task 2 grading (Haiku). Unset = Haiku 5.5 (anthropic/claude-haiku-5.5 on OpenRouter with the Muse key; with ANTHROPIC_API_KEY only, claude-haiku-5-5). */
+  AI_GRADE_MODEL?: string;
   /** Comma-separated emails that can open /admin. Unset = nobody. */
   ADMIN_EMAILS?: string;
   /** Optional: full URL of Model Studio's decision-model endpoint (…/compatible-mode/v1/systemone). Unset = derived from a Model Studio AI_BASE_URL. */

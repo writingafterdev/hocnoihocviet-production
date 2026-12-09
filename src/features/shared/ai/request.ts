@@ -68,10 +68,12 @@ export async function postAi<T>(path: string, body: unknown): Promise<T> {
  * why it stopped; a stream that ends early counts as cut off ("max_tokens"), so a mostly complete reply
  * can still be used.
  */
-export async function postAiStream(path: string, body: unknown): Promise<{ text: string; stop: string }> {
+export async function postAiStream(path: string, body: unknown, signal?: AbortSignal): Promise<{ text: string; stop: string }> {
   if (guest.on) { guestBlocked(); throw new AiRequestError('guest'); }
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), WAIT_MS[path] || 120_000);
+  // A caller that stops waiting (the grading no longer needs this part) aborts the request too.
+  if (signal) { if (signal.aborted) ctl.abort(); else signal.addEventListener('abort', () => ctl.abort(), { once: true }); }
   try {
     let res: Response;
     try {

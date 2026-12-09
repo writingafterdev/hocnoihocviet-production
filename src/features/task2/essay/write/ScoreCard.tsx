@@ -34,19 +34,9 @@ export function ScoreCard({ panel, scores, prevScores, tab, onTab, retry, retryi
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14, padding: '14px 18px' }}>
         <span className={reached ? 'pro-text' : undefined} style={{ flexShrink: 0, fontFamily: CL.serif, fontSize: 42, fontWeight: 600, lineHeight: 1, color: reached ? undefined : CL.yellowText }}>{bandText(scores.band, true)}</span>
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4, fontFamily: CL.sans, fontSize: 12.5, lineHeight: 1.5, color: CL.ink6 }}>
-          {reached && (
-            <span style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 13, color: CL.greenText }}>
-              <span>
-                <b style={{ fontWeight: 600 }}>Bạn đã đạt mục tiêu band {panel.target}!</b>{' '}
-                {panel.target! < 9 ? 'Các nhận xét dưới đây là những điều cần biết để lên band ' + (panel.target! + 1) + '.' : 'Giữ vững phong độ này nhé.'}
-              </span>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/illustrations/person-in-a-star-costume-running-happily-success-outstanding-employee-reward.svg" alt="" style={{ width: 36, height: 36, flexShrink: 0, objectFit: 'contain' }} />
-            </span>
-          )}
           {panel.rescore && <span>Đã chấm lại sau vòng sửa.</span>}
           {!panel.rescore && panel.summary && (
-            <Clamp lines={reached ? 2 : 3} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <Clamp lines={3} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <span>{panel.summary.replace(/\*\*/g, '')}</span>
               {panel.praise && <span style={{ color: CL.greenText }}>{panel.praise.replace(/\*\*/g, '')}</span>}
             </Clamp>
@@ -94,7 +84,7 @@ export function ScoreCard({ panel, scores, prevScores, tab, onTab, retry, retryi
         })}
       </div>
       {panel.criteria?.[tab]?.why && (() => {
-        const c = panel.criteria[tab], v = scores[tab as 'tr'], lifted = !!panel.raised?.includes(tab), plain = (x?: string) => (x || '').replace(/\*\*/g, '');
+        const c = panel.criteria[tab], v = scores[tab as 'tr'], plain = (x?: string) => (x || '').replace(/\*\*/g, '');
         const quote = { fontFamily: CL.serif, fontSize: 13, fontStyle: 'italic', color: CL.ink6 } as const;
         return (
           <div style={{ padding: '14px 18px 16px', display: 'flex', flexDirection: 'column', gap: 8, fontFamily: CL.sans, fontSize: 13, lineHeight: 1.55 }}>
@@ -102,9 +92,9 @@ export function ScoreCard({ panel, scores, prevScores, tab, onTab, retry, retryi
             {/* The next step stays in view; the analysis behind it folds after a few lines. */}
             {c.next && !panel.rescore && <span style={{ color: CL.ink, fontWeight: 600 }}>→ {plain(c.next)}</span>}
             <Clamp key={tab} height={112} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {c.bandQuote && !panel.rescore && !lifted && <span style={quote}>Band {v}: “{c.bandQuote}”</span>}
+              {c.bandQuote && !panel.rescore && <span style={quote}>Band {v}: “{c.bandQuote}”</span>}
               <span style={{ color: CL.ink7 }}>{plain(c.why)}</span>
-              {c.nextQuote && !panel.rescore && !lifted && v < 9 && <span style={quote}>Band {v + 1}: “{c.nextQuote}”</span>}
+              {c.nextQuote && !panel.rescore && v < 9 && <span style={quote}>Band {v + 1}: “{c.nextQuote}”</span>}
               {c.gap && <span style={{ color: CL.ink7 }}>{plain(c.gap)}</span>}
             </Clamp>
           </div>

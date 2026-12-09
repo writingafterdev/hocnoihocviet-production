@@ -19,9 +19,8 @@ const URL_CHAT = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/c
  * paid route stands behind (QUALITY_FIRST); with one, grading uses GRADE_MODELS. Override with GEMINI_MODELS.
  */
 export const DEFAULT_MODELS = [
-  'gemini-3-flash-preview', 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.1-flash-lite', 'gemini-4-hydrogen',
-  // Tried again on 8/12: in November it never answered (400, then 503 "high demand"). Last, so a busy 3.8 can't slow the others.
-  'gemini-3.8-flash',
+  'gemini-3-flash-preview', 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.1-flash-lite',
+  // 4 Hydrogen and 3.8 Flash are out (9/12/2026): they failed almost every time.
 ];
 
 const list = (x?: string) => (x || '').split(',').map((s) => s.trim()).filter(Boolean);
@@ -138,10 +137,12 @@ export type Effort = 'low' | 'medium' | 'high';
  * Tried first only for essay grading (streamed, so the wait is expected): the strongest model, but slow (production,
  * Nov 2026: about 31 s a call on average, up to a minute). Everything else starts with the fast Flash models.
  */
-export const QUALITY_FIRST = ['gemini-4-hydrogen'];
+export const QUALITY_FIRST: string[] = [];
 
 /** Grading when a paid route stands behind (the user's call, 8/12/2026, no Flash Lite: its feedback is too thin): 3 Flash, then 3.6 Flash, then Hydrogen, then paid. */
-export const GRADE_MODELS = ['gemini-3-flash-preview', 'gemini-3.6-flash', 'gemini-4-hydrogen'];
+export const GRADE_MODELS = ['gemini-3-flash-preview', 'gemini-3.6-flash'];
+/** Task 2 grading (scores and ideas/flow): 3.6 Flash only, then Muse, GLM and Haiku (see askStream). The user's call, 9/12/2026. */
+export const ESSAY_GRADE_MODELS = ['gemini-3.6-flash'];
 
 /**
  * Grading calls that only list comments (Lexical Resource, Grammar) run on Flash Lite, which is fast and cheap enough for

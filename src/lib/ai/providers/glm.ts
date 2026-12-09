@@ -9,13 +9,13 @@ export interface Budget { rules?: string; check?: (out: unknown) => string }
 const CJK = /[㐀-鿿぀-ヿ가-힯]/;
 const REPAIR_TASK = 'Bạn sửa MỘT câu tiếng Việt bị lỗi máy: có thể lẫn chữ Trung, Nhật, Hàn hoặc chữ bị vỡ. Dịch phần chữ nước ngoài sang tiếng Việt cho khớp nghĩa câu, sửa chữ bị vỡ cho đúng ý, giữ nguyên mọi phần khác (giọng văn, dấu câu, ngoặc kép). Chỉ trả lại câu đã sửa, không giải thích.';
 
-async function callBudget(e: CloudflareEnv, kind: AiKind, system: string, input: string, effort: string, maxTokens: number) {
+export async function callBudget(e: CloudflareEnv, kind: AiKind, system: string, input: string, effort: string, maxTokens: number, timeoutMs?: number) {
   const url = (e.AI_HINT_BASE_URL || 'https://openrouter.ai/api/v1').replace(/\/+$/, '') + '/chat/completions';
   const only = (e.AI_HINT_PROVIDERS || 'wafer/us,cohere/nvfp4').split(',').map((s) => s.trim()).filter(Boolean);
   const model = e.AI_HINT_MODEL || 'z-ai/glm-5.3-flash';
   const started = Date.now();
   const res = await fetch(url, {
-    method: 'POST', signal: AbortSignal.timeout(BUDGET_MS[kind]),
+    method: 'POST', signal: AbortSignal.timeout(timeoutMs ?? BUDGET_MS[kind]),
     headers: { 'content-type': 'application/json', authorization: 'Bearer ' + e.AI_HINT_API_KEY },
     body: JSON.stringify({
       model, max_tokens: maxTokens, reasoning: { effort },
@@ -43,9 +43,9 @@ function strings(v: unknown, set: (s: string) => void, out: { text: string; set:
  * The call on the cheap route. Returns undefined (after logging why) when the main route should answer instead:
  * not set up, an error, a cut-off or unreadable reply, or Chinese text the repair couldn't remove.
  */
-export async function budgetAsk<T>(e: CloudflareEnv, kind: AiKind, { system, input, schema, effort, maxTokens, check }: { system: string; input: string; schema?: Record<string, unknown>; effort: string; maxTokens: number; check?: (out: unknown) => string }, record: (u: Usage) => unknown): Promise<T | undefined> {
+export async function budgetAsk<T>(e: CloudflareEnv, kind: AiKind, { system, input, schema, effort, maxTokens, check, timeoutMs }: { system: string; input: string; schema?: Record<string, unknown>; effort: string; maxTokens: number; timeoutMs?: number; check?: (out: unknown) => string }, record: (u: Usage) => unknown): Promise<T | undefined> {
   try {
-    const r = await callBudget(e, kind, system, input, effort, maxTokens);
+    const r = await callBudget(e, kind, system, input, effort, maxTokens, timeoutMs);
     await record(r.usage);
     if (r.stop === 'max_tokens') throw new Error('max_tokens');
     let box: { v: unknown } = { v: r.text.trim() };
