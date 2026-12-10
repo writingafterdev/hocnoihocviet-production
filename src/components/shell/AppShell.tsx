@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Logo } from '@/components/brand/Logo';
 import { NavIcon, type NavIconName } from '@/components/brand/NavIcon';
 import { cn } from '@/lib/utils';
+import { usePro } from '@/lib/pro';
 import { UpgradeButton, UserMenu } from './UserMenu';
 
 /** One page in the menu. `match`: the paths that count as being on it. */
@@ -100,6 +101,8 @@ const Chevron = ({ up }: { up?: boolean }) => (
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
+  // On the home page a Pro student's gradient runs behind the top bar too, so the bar is see-through there.
+  const sky = usePro() && path === '/home';
   const [task1, setTask1] = useState(false);
   useEffect(() => { fetch('/api/task1/access', { credentials: 'same-origin' }).then((r) => setTask1(r.ok), () => {}); }, []);
   const groups = writing(task1);
@@ -111,7 +114,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex h-screen flex-col bg-white">
-      <header className="relative z-30 grid h-[60px] shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 border-b border-line bg-white px-6">
+      <header className={`relative z-30 grid h-[60px] shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 border-b border-line px-6 ${sky ? 'bg-white/40 backdrop-blur-sm' : 'bg-white'}`}>
         <Link href="/home" aria-label="hocnoihocviet · Trang chủ" className="flex items-center justify-self-start"><Logo /></Link>
 
         <nav aria-label="Chính" className="hidden items-center gap-1 lg:flex">

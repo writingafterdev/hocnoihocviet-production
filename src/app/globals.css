@@ -361,6 +361,19 @@ a:hover { color: #404040; }
  * enough for white text) under a fine white grain. Pro avatars keep a thin ring in the same colours.
  */
 @keyframes pro-flow { 0% { background-position: 0% 30%; } 50% { background-position: 100% 60%; } 100% { background-position: 30% 100%; } }
+/* The home page behind a Pro student (behind the top bar too): a soft version of the same colours, moving slowly. */
+.pro-sky {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-color: #fff;
+  background-image:
+    radial-gradient(55% 60% at 10% 18%, #C3D8F8 0%, transparent 70%),
+    radial-gradient(45% 55% at 90% 12%, #FFD0BE 0%, transparent 70%),
+    radial-gradient(50% 60% at 82% 88%, #FFE39A 0%, transparent 70%),
+    radial-gradient(50% 60% at 18% 92%, #C6E8BA 0%, transparent 70%);
+  background-size: 170% 170%;
+  animation: pro-flow 16s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) { .pro-sky { animation: none; } }
 .pro-fill { display: inline-flex; flex-shrink: 0; }
 /* A whole card in the Pro look (e.g. the Viết có hướng dẫn option): fills its cell. */
 .pro-fill.pro-block { display: flex; min-width: 0; }

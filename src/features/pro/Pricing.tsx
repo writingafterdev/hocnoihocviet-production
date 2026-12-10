@@ -23,8 +23,8 @@ const FREE = [
 ];
 const MONTH = [
   <><b>Không giới hạn</b> phát triển ý, Gợi ý và Dịch</>,
-  <><b>VIẾT MỎI TAY :&apos;)</b>: chấm bao nhiêu đề cũng được, mỗi đề Task 2 luyện <b>3 lượt</b> (mỗi lượt Viết lại thoải mái, tối đa {MAX_ROUNDS} lần).</>,
-  <><b>Viết có hướng dẫn</b> bao nhiêu bài cũng được</>,
+  <><b>Không giới hạn</b> luyện bao nhiêu đề cũng được, mỗi đề Task 2 luyện <b>3 lượt</b> (mỗi lượt Viết lại thoải mái, tối đa {MAX_ROUNDS} lần)</>,
+  <><b>Không giới hạn</b> Viết có hướng dẫn</>,
   <><b>Tài liệu</b>: toàn bộ macro của missbacxiu, có bản tiếng Việt, và thêm nhiều trong tương lai</>,
   <>Các tính năng sắp tới như <b>SPEAKING...</b></>,
 ];
@@ -88,8 +88,9 @@ export function Pricing() {
           <div className="pr-ring">
             <div className="pr-card">
               <Name />
-              <p className="pr-price"><b>149.000đ</b><span>/ tháng</span></p>
+              <p className="pr-price"><b>99.000đ</b><span>/ tháng</span></p>
               <p className="pr-line pr-free-now">Đang miễn phí cho mọi người</p>
+              <p className="pr-hero">Viết mỏi tay luôn (¬‿¬)</p>
               <List items={MONTH} c="#2F62C4" />
               {action('Dùng thử Pro miễn phí', true)}
               {failed && <p className="pr-err">Chưa bật được Pro. Thử lại nhé.</p>}
@@ -98,9 +99,9 @@ export function Pricing() {
 
           <div className="pr-ring soft">
             <div className="pr-card">
-              <div className="pr-top"><Name /><span className="pr-off">Giảm 33%</span></div>
-              <p className="pr-price"><b>300.000đ</b><span>/ 3 tháng</span></p>
-              <p className="pr-line"><s>447.000đ</s> · chỉ <b>100.000đ</b> mỗi tháng</p>
+              <div className="pr-top"><Name /><span className="pr-off">Giảm 16%</span></div>
+              <p className="pr-price"><b>249.000đ</b><span>/ 3 tháng</span></p>
+              <p className="pr-line"><s>297.000đ</s> · chỉ <b>83.000đ</b> mỗi tháng</p>
               <p className="pr-line pr-free-now">Đang miễn phí cho mọi người</p>
               <List items={QUARTER} c="#2F62C4" />
               {/* eslint-disable-next-line @next/next/no-img-element */}

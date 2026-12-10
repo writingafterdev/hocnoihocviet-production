@@ -14,6 +14,8 @@ import { attemptStore, type Attempt } from '../attempts/store';
 import { attemptHref, startAttempt } from '../attempts/start';
 import { ModePickerModal } from '../library/ModePickerModal';
 import { cn } from '@/lib/utils';
+import { usePro } from '@/lib/pro';
+import { ProBeam } from '@/components/ui/pro-beam';
 
 interface SavedWord { id: string; en: string; vi: string }
 
@@ -110,12 +112,15 @@ export function Dashboard() {
     return { cells, days: cells.filter((c) => c.n > 0).length };
   }, [attempts]);
 
+  const pro = usePro();
   const recent = (attempts || []).slice(0, 3);
   const saved = (words || []).slice(0, 4);
 
   return (
     <div className="relative flex min-h-full flex-col bg-white text-ink">
-      <div className="mx-auto w-full max-w-[1560px] flex-1 px-8 pb-4 pt-6">
+      {/* Pro: the page sits on a slow, soft gradient in the brand colours. */}
+      {pro && <div className="pro-sky" aria-hidden="true" />}
+      <div className="relative z-[1] mx-auto w-full max-w-[1560px] flex-1 px-8 pb-4 pt-6">
         <div className="mx-auto flex max-w-[1040px] flex-col">
 
           <div className="flex flex-col items-center gap-4 pt-[144px] text-center">
@@ -141,7 +146,7 @@ export function Dashboard() {
               ) : <p className="m-0 text-sm text-ink-soft">…</p>}
             </div>
             <div className="flex w-36 shrink-0 flex-col items-stretch justify-center gap-2 p-2">
-              <button type="button" onClick={start} disabled={!prompt || starting || rolling} className="cl-primary h-10 cursor-pointer rounded-[10px] border-0 px-4 text-sm font-semibold text-white">Viết bài này</button>
+              <ProBeam className="pro-block"><button type="button" onClick={start} disabled={!prompt || starting || rolling} className="cl-primary h-10 cursor-pointer rounded-[10px] border-0 px-4 text-sm font-semibold text-white">Viết bài này</button></ProBeam>
               <button type="button" onClick={shuffle} disabled={rolling} className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border-0 bg-[#F5F5F5] text-[13px] font-semibold text-ink-soft hover:text-ink"><RiShuffleLine size={15} className={rolling ? 'animate-spin' : undefined} />Đổi đề</button>
             </div>
           </div>
