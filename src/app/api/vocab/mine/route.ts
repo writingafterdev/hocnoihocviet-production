@@ -1,8 +1,9 @@
 import { getUser } from '@/lib/auth';
 import { aiErrorResponse } from '@/lib/ai/errors';
-import { aiVocabDetail, aiVocabMeaning, type VocabDetail } from '@/lib/ai/vocab-detail';
-import { addCustom, CUSTOM_MAX, deleteCustom, getCustom, listCustom, setCustomDetail, setCustomTopic } from '@/lib/db/vocab';
-import { cleanTopic, isSkill, topicsFor } from '@/lib/vocab-topics';
+import { aiVocabDetail, aiVocabMeaning, aiVocabOwn, type VocabDetail } from '@/lib/ai/vocab-detail';
+import { tooFast } from '@/lib/ai/rate';
+import { addCustom, CUSTOM_MAX, deleteCustom, findCustom, getCustom, KNOWN_ITEMS, listCustom, setCustomDetail, setCustomTopic, type CustomPhrase } from '@/lib/db/vocab';
+import { cleanTopic, fileUnder, isSkill, topicsFor } from '@/lib/vocab-topics';
 import { json } from '@/lib/http';
 
 const clean = (x: unknown, max: number) => (typeof x === 'string' ? x.replace(/\s+/g, ' ').trim() : '').slice(0, max);
@@ -21,8 +22,45 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const user = await getUser(request);
   if (!user) return json({ error: 'unauthorized' }, 401);
-  let body: { en?: unknown; vi?: unknown; ctx?: unknown; skill?: unknown; topic?: unknown };
+  let body: { en?: unknown; vi?: unknown; ctx?: unknown; skill?: unknown; topic?: unknown; builtin?: unknown; own?: unknown };
   try { body = await request.json(); } catch { return json({ error: 'invalid' }, 400); }
+  // { skill, builtin: [phrase, …] }: phrases of the built-in sets saved to "Từ đã lưu" with their meaning and details (no AI).
+  if (Array.isArray(body.builtin)) {
+    const sk = body.skill === undefined ? 'task2' : body.skill;
+    if (!isSkill(sk)) return json({ error: 'invalid' }, 400);
+    const known = KNOWN_ITEMS.get(sk)!, items: CustomPhrase[] = [];
+    let full = false;
+    for (const en of [...new Set(body.builtin.filter((x): x is string => typeof x === 'string'))].slice(0, 40)) {
+      const k = known.get(en);
+      if (!k) continue;
+      const have = await findCustom(user.id, sk, en);
+      if (have) { items.push(have); continue; }
+      const item = await addCustom(user.id, sk, fileUnder(sk, k.topicId), en, k.vi);
+      if (!item) { full = true; break; }
+      if (k.detail) { item.detail = k.detail; await setCustomDetail(user.id, item.id, k.detail); }
+      items.push(item);
+    }
+    return json({ items, full });
+  }
+  // { skill, en, vi?, own: true }: a phrase the student typed in. The AI checks it, writes the meaning (unless given), picks the topic and fills the details.
+  if (body.own === true) {
+    const sk = body.skill === undefined ? 'task2' : body.skill;
+    const en = clean(body.en, 100), vi = clean(body.vi, 200);
+    if (!en || !isSkill(sk) || !/[a-z]/i.test(en)) return json({ error: 'invalid' }, 400);
+    const have = await findCustom(user.id, sk, en);
+    if (have) return json({ item: have, already: true });
+    if (await tooFast(user.id)) return json({ error: 'rate' }, 429);
+    const n = await listCustom(user.id);
+    if (n.length >= CUSTOM_MAX) return json({ error: 'full' }, 409);
+    try {
+      const made = await aiVocabOwn(user.id, sk, en, vi);
+      const item = await addCustom(user.id, sk, made.topic, en, made.vi);
+      if (!item) return json({ error: 'full' }, 409);
+      item.detail = made.detail;
+      await setCustomDetail(user.id, item.id, made.detail);
+      return json({ item });
+    } catch (err) { return aiErrorResponse(err, { route: 'vocab/mine', userId: user.id }); }
+  }
   const en = clean(body.en, 300), ctx = clean(body.ctx, 600);
   let vi = clean(body.vi, 600), detail: VocabDetail | null = null;
   const skill = body.skill === undefined ? 'task2' : body.skill;

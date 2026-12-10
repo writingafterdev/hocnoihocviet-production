@@ -6,6 +6,15 @@ import { cleanDetail, type VocabDetail } from '@/lib/ai/vocab-detail';
 /** Every phrase in the vocab sets; only these can be saved or counted. */
 export const KNOWN_PHRASES: ReadonlySet<string> = new Set(VB_SKILLS.flatMap((s) => s.topics.flatMap((t) => t.items.map((i) => i.en))));
 
+/** Every built-in phrase by skill: its meaning, details and the vocab topic it sits in (the first, when a phrase sits in several). */
+export const KNOWN_ITEMS: ReadonlyMap<VocabSkillId, ReadonlyMap<string, { vi: string; topicId: string; detail: VocabDetail | null }>> = new Map(
+  VB_SKILLS.map((sk) => {
+    const m = new Map<string, { vi: string; topicId: string; detail: VocabDetail | null }>();
+    sk.topics.forEach((t) => t.items.forEach((i) => { if (!m.has(i.en)) m.set(i.en, { vi: i.vi, topicId: t.id, detail: cleanDetail({ ipa: i.ipa, pos: i.pos, deep: i.deep, colls: i.colls, ex: i.ex }) }); }));
+    return [sk.id, m] as const;
+  }),
+);
+
 export interface VocabProgress { practiced: Record<string, number> }
 
 async function db() {
@@ -42,6 +51,12 @@ function rowOf(r: Omit<CustomPhrase, 'detail'> & { detail: string | null }): Cus
 
 export async function getCustom(userId: string, id: string): Promise<CustomPhrase | null> {
   const r = await (await db()).prepare('select id, skill, topic, en, vi, createdAt, detail from vocab_custom where userId = ? and id = ?').bind(userId, id).first<Omit<CustomPhrase, 'detail'> & { detail: string | null }>();
+  return r ? rowOf(r) : null;
+}
+
+/** A saved phrase of this skill with this English (any capitals), or null. */
+export async function findCustom(userId: string, skill: VocabSkillId, en: string): Promise<CustomPhrase | null> {
+  const r = await (await db()).prepare('select id, skill, topic, en, vi, createdAt, detail from vocab_custom where userId = ? and skill = ? and lower(en) = lower(?)').bind(userId, skill, en).first<Omit<CustomPhrase, 'detail'> & { detail: string | null }>();
   return r ? rowOf(r) : null;
 }
 

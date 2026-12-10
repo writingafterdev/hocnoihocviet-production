@@ -9,7 +9,7 @@ import { Checkbox } from '@/components/base/checkbox/checkbox';
 import { GW_VOCAB_PALETTE, type GuidedSample } from '../task2/guided/data';
 import { GuidedWriting } from '../task2/guided/GuidedWriting';
 import { GuidedBone } from '../task2/guided/GuidedBone';
-import { aiErrorText, AiRequestError, postAi } from '../shared/ai/request';
+import { AI_ERROR_TEXT, aiErrorText, AiRequestError, postAi } from '../shared/ai/request';
 import { SignedOutError } from '../attempts/store';
 import { topicsFor } from '@/lib/vocab-topics';
 import { vocabHref, type VocabSkillId } from './nav';
@@ -17,6 +17,7 @@ import { GROUP_MAX, groupPhrases, VB_SKILLS, type VocabItem, type VocabSkill, ty
 import { Chip } from '@/components/base/badges/chip';
 import { SkeletonText } from '@/components/base/skeleton/skeleton';
 import { ProBeam } from '@/components/ui/pro-beam';
+import { HCard } from '@/components/ui/h-card';
 
 const VB = {
   head: 'var(--ink-50)', border: 'var(--ink-200)', line: 'var(--ink-100)', strong: 'var(--ink-300)',
@@ -65,22 +66,6 @@ const TOPIC_DRAWING: Record<string, string> = {
   saved: 'finishing-tasks-on-checklist-task-completion-or-productivity-concept',
 };
 const drawingOf = (skill: string, id: string) => TOPIC_DRAWING[skill + ':' + id] || TOPIC_DRAWING[id] || TOPIC_DRAWING.saved;
-
-/** A card laid out like the prompt cards of Luyện viết and Chép mẫu: the drawing on the left, the text beside it. No hover motion. */
-function HCard({ drawing, tint, title, desc, meta, onClick }: { drawing: string; tint: string; title: string; desc?: string; meta: string; onClick: () => void }) {
-  return (
-    <button type="button" onClick={onClick} className="pl-card" style={{ display: 'flex', alignItems: 'center', gap: 14, padding: 10, width: '100%', textAlign: 'left', font: 'inherit', color: VB.ink, cursor: 'pointer', border: 'none', borderRadius: 12, background: '#fff', boxShadow: '0 0 0 1px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.05)' }}>
-      <div style={{ width: 84, height: 84, borderRadius: 8, background: tint, flexShrink: 0, display: 'grid', placeItems: 'center' }}>
-        <img src={'/illustrations/' + drawing + '.svg'} alt="" style={{ width: 70, height: 70, objectFit: 'contain', mixBlendMode: 'multiply' }} />
-      </div>
-      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <span style={{ fontFamily: VB.sans, fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em', lineHeight: 1.35 }}>{title}</span>
-        {desc && <span style={{ fontFamily: VB.sans, fontSize: 13.5, lineHeight: 1.5, color: VB.ink2, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{desc}</span>}
-        <span style={{ fontFamily: VB.sans, fontSize: 13, color: VB.ink3 }}>{meta}</span>
-      </div>
-    </button>
-  );
-}
 
 /** A skill's topics as cards: "Chung" first, then the topics, then the phrases the student saved. */
 function TopicGrid({ skill, saved, practiced, onOpen }: { skill: VocabSkill; saved: number; practiced: (t: VocabTopic) => number; onOpen: (id: string) => void }) {
@@ -142,8 +127,19 @@ const asItem = (m: MinePhrase): VocabItem => ({ en: m.en, vi: m.vi, ipa: '', pos
  * "Từ đã lưu" of one skill: phrases saved from the translator, laid out like a topic page (the list on the left,
  * the phrase in full on the right). The topic filter sits above the list; the topic of a phrase is changed on its card.
  */
-function SavedList({ skill, items, loaded, focus, picked, count, bar, onPick, onPickAll, onFocus, onTopic, onDelete, onEnrich }: { skill: VocabSkill; items: MinePhrase[]; loaded: boolean; focus: string | undefined; picked: string[]; count: Record<string, number>; bar: ReactNode; onPick: (en: string) => void; onPickAll: (ens: string[], on: boolean) => void; onFocus: (id: string) => void; onTopic: (id: string, topic: string) => void; onDelete: (id: string) => void; onEnrich: (id: string) => Promise<boolean> }) {
+function SavedList({ skill, items, loaded, focus, picked, count, bar, onPick, onPickAll, onFocus, onTopic, onDelete, onEnrich, onAdd }: { skill: VocabSkill; items: MinePhrase[]; loaded: boolean; focus: string | undefined; picked: string[]; count: Record<string, number>; bar: ReactNode; onPick: (en: string) => void; onPickAll: (ens: string[], on: boolean) => void; onFocus: (id: string) => void; onTopic: (id: string, topic: string) => void; onDelete: (id: string) => void; onEnrich: (id: string) => Promise<boolean>; onAdd: (en: string) => Promise<string | null> }) {
   const [topic, setTopic] = useState<string>('');
+  const [draft, setDraft] = useState('');
+  /** The phrase the AI is still filling in: it shows at the top of the list as soon as it is sent. */
+  const [adding, setAdding] = useState<string | null>(null);
+  const add = async () => {
+    const en = draft.replace(/\s+/g, ' ').trim();
+    if (!en || adding) return;
+    setAdding(en); setDraft('');
+    const err = await onAdd(en);
+    setAdding(null);
+    if (err) { setDraft(en); toast.error(err); }
+  };
   const [q, setQ] = useState('');
   const [filling, setFilling] = useState<Record<string, 'busy' | 'error'>>({});
   const topics = topicsFor(skill.id);
@@ -165,6 +161,10 @@ function SavedList({ skill, items, loaded, focus, picked, count, bar, onPick, on
   return (
     <div className="vb-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 440px', gap: 22, alignItems: 'start' }}>
       <section aria-label="Từ đã lưu" style={{ minWidth: 0, borderRadius: 12, border: '1px solid ' + VB.border, background: '#fff' }}>
+        <form onSubmit={(e) => { e.preventDefault(); add(); }} style={{ display: 'flex', gap: 8, padding: '12px 14px', borderBottom: '1px solid ' + VB.line }}>
+          <input value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={100} placeholder="Thêm từ của bạn, ví dụ: bridge the gap" aria-label="Thêm từ của bạn" style={{ flex: 1, minWidth: 0, height: 38, borderRadius: 8, border: '1px solid ' + VB.border, background: '#fff', padding: '0 12px', fontFamily: VB.sans, fontSize: 14, color: VB.ink, outline: 'none' }} />
+          <button type="submit" className="cl-btn" disabled={!draft.trim() || !!adding} style={{ height: 38, borderRadius: 8, border: 'none', background: '#2F62C4', color: '#fff', padding: '0 18px', fontFamily: VB.sans, fontSize: 14, fontWeight: 600, cursor: draft.trim() && !adding ? 'pointer' : 'default', opacity: draft.trim() && !adding ? 1 : 0.5 }}>Thêm</button>
+        </form>
         {items.length > 0 && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '11px 14px 11px 18px', borderBottom: '1px solid ' + VB.line, borderRadius: '12px 12px 0 0', background: '#FAFAFA' }}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10, marginRight: 8, fontFamily: VB.sans, fontSize: 12.5, fontWeight: 600, color: VB.ink2 }}>
@@ -177,8 +177,18 @@ function SavedList({ skill, items, loaded, focus, picked, count, bar, onPick, on
         )}
         {!loaded ? (
           <div style={{ padding: '24px' }}><SkeletonText lines={4} lineClassName="h-5" /></div>
-        ) : shown.length ? (
+        ) : shown.length || adding ? (
           <ul className="vb-list" style={{ listStyle: 'none', margin: 0, padding: 6, display: 'flex', flexDirection: 'column' }}>
+            {adding && (
+              <li aria-busy="true" style={{ display: 'grid', gridTemplateColumns: '28px minmax(0,1fr)', alignItems: 'center', gap: 12, padding: '12px 12px 12px 10px' }}>
+                <span />
+                <span style={{ minWidth: 0 }}>
+                  <span style={{ display: 'block', fontFamily: 'var(--font-sans)', fontSize: 17, fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.35, color: VB.ink, overflowWrap: 'anywhere' }}>{adding}</span>
+                  <span role="status" className="sr-only">Đang bổ sung</span>
+                  <SkeletonText lines={1} lineClassName="h-3" />
+                </span>
+              </li>
+            )}
             {shown.map((it) => (
               <li key={it.id} className="vb-row" onClick={() => onFocus(it.id)} aria-current={focused === it || undefined} style={{ display: 'grid', gridTemplateColumns: '28px minmax(0,1fr) auto', alignItems: 'center', gap: 12, padding: '12px 12px 12px 10px', borderRadius: 12, cursor: 'pointer', background: focused === it ? '#FAFAFA' : 'transparent', transition: 'background-color .2s' }}>
                 <span onClick={(e) => e.stopPropagation()}><CheckBox on={picked.includes(it.en)} label={'Chọn ' + it.en} onClick={() => onPick(it.en)} /></span>
@@ -193,7 +203,7 @@ function SavedList({ skill, items, loaded, focus, picked, count, bar, onPick, on
               </li>
             ))}
           </ul>
-        ) : empty(items.length ? 'Không có cụm nào khớp.' : 'Chưa có từ nào. Khi lập ý hoặc viết bài, mở Dịch, dịch một từ hay cụm, rồi bấm "Lưu từ".')}
+        ) : empty(items.length ? 'Không có cụm nào khớp.' : 'Chưa có từ nào. Gõ từ của bạn vào ô trên, hoặc lưu từ ở các chủ đề, hoặc mở Dịch rồi bấm "Lưu từ".')}
         {loaded && items.length > 0 && bar}
       </section>
       {focused && (
@@ -348,6 +358,39 @@ export function VocabBuilder({ skillId, topicId }: { skillId: VocabSkillId | nul
       return !!item.detail;
     } catch { return false; }
   };
+  /** Phrases of the built-in sets saved to "Từ đã lưu", with their meaning and details. */
+  const saveBuiltin = async (ens: string[]) => {
+    if (!skillId || !ens.length) return;
+    try {
+      const r = await fetch('/api/vocab/mine', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ skill: skillId, builtin: ens }) });
+      if (r.status === 401) return signedOut();
+      if (!r.ok) return toast.error('Chưa lưu được. Thử lại nhé.');
+      const d = await r.json() as { items: MinePhrase[]; full: boolean };
+      setMine((m) => [...d.items.filter((x) => !m.some((y) => y.id === x.id)), ...m]);
+      toast.success(d.full ? 'Sổ từ đã đầy, chỉ lưu được một phần.' : d.items.length === 1 ? 'Đã lưu vào Từ đã lưu.' : 'Đã lưu ' + d.items.length + ' cụm vào Từ đã lưu.');
+    } catch { toast.error('Chưa lưu được. Thử lại nhé.'); }
+  };
+  /** A phrase the student typed in; the AI checks it and fills in the meaning, topic and details. Returns the error to show, or null. */
+  const addOwn = async (en: string): Promise<string | null> => {
+    if (!skillId) return null;
+    try {
+      const r = await fetch('/api/vocab/mine', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ skill: skillId, en, own: true }) });
+      if (r.status === 401) { signedOut(); return null; }
+      const d = await r.json().catch(() => ({})) as { item?: MinePhrase; already?: boolean; error?: string };
+      if (!r.ok || !d.item) {
+        if (d.error === 'refused') return 'Mình chưa hiểu cụm này. Bạn thử viết lại bằng tiếng Anh nhé.';
+        if (d.error === 'full') return 'Sổ từ đã đầy rồi, xoá bớt từ cũ trước nhé.';
+        if (d.error === 'rate') return AI_ERROR_TEXT.rate;
+        if (d.error === 'limit') return AI_ERROR_TEXT.limit;
+        return 'Chưa thêm được. Thử lại nhé.';
+      }
+      const item = d.item;
+      setMine((m) => [item, ...m.filter((x) => x.id !== item.id)]);
+      setFocus((f) => ({ ...f, [skillId + ':saved']: item.id }));
+      if (d.already) toast.success('Từ này đã có trong sổ rồi.');
+      return null;
+    } catch { return 'Mạng đang chập chờn. Thử lại nhé.'; }
+  };
   const changeTopic = (id: string, topic: string) => {
     const it = mine.find((x) => x.id === id);
     if (!it || it.topic === topic) return;
@@ -463,6 +506,7 @@ export function VocabBuilder({ skillId, topicId }: { skillId: VocabSkillId | nul
   const bar = (
     <div style={{ position: 'sticky', bottom: 12, margin: '0 6px 6px', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', borderRadius: 10, border: '1px solid ' + VB.border, background: '#fff', padding: '10px 10px 10px 18px', boxShadow: '0 10px 30px rgba(20,20,19,.10)' }}>
       <span style={{ fontSize: 13, color: n > MAX_TICK ? '#B33A1A' : VB.ink3 }}>{n ? <><b style={{ color: VB.ink, fontWeight: 600 }}>{label.split(' · ')[0]}</b>{label.includes(' · ') ? ' · ' + label.split(' · ')[1] : ''}</> : label}</span>
+      {n > 0 && !isSaved && <button type="button" className="cl-btn cl-link" onClick={() => saveBuiltin(picked)} style={{ fontSize: 12, fontWeight: 600, color: '#2F62C4', textDecoration: 'underline', textUnderlineOffset: 3 }}>Lưu {n} cụm</button>}
       {n > 0 && <button type="button" className="cl-btn cl-link" onClick={() => setSel((s) => ({ ...s, [key]: [] }))} style={{ fontSize: 12, fontWeight: 600, color: VB.ink3, textDecoration: 'underline', textUnderlineOffset: 3 }}>Bỏ chọn</button>}
       <ProBeam className="ml-auto"><button type="button" className="cl-btn cl-primary" disabled={!rows.length || making} onClick={() => go()} style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 8, height: 38, borderRadius: 10, color: '#fff', padding: '0 16px', fontFamily: VB.sans, fontSize: 12.5, fontWeight: 700, opacity: !rows.length || making ? 0.5 : 1 }}>{making ? 'Đang tạo đoạn…' : 'Ôn ' + Math.min(n || Math.min(4, rows.length), MAX_TICK) + ' cụm →'}</button></ProBeam>
     </div>
@@ -482,7 +526,7 @@ export function VocabBuilder({ skillId, topicId }: { skillId: VocabSkillId | nul
         </div>
       </div>
 
-      {isSaved ? <SavedList skill={skill} items={mine.filter((m) => m.skill === skill.id)} loaded={mineLoaded} focus={focus[key]} picked={picked} count={count} bar={bar} onPick={toggle} onPickAll={(ens, on) => setSel((s) => ({ ...s, [key]: on ? [...new Set([...picked, ...ens])] : picked.filter((p) => !ens.includes(p)) }))} onFocus={(id) => setFocus((f) => ({ ...f, [key]: id }))} onTopic={changeTopic} onDelete={deleteMine} onEnrich={enrichMine} /> : (
+      {isSaved ? <SavedList skill={skill} items={mine.filter((m) => m.skill === skill.id)} loaded={mineLoaded} focus={focus[key]} picked={picked} count={count} bar={bar} onPick={toggle} onPickAll={(ens, on) => setSel((s) => ({ ...s, [key]: on ? [...new Set([...picked, ...ens])] : picked.filter((p) => !ens.includes(p)) }))} onFocus={(id) => setFocus((f) => ({ ...f, [key]: id }))} onTopic={changeTopic} onDelete={deleteMine} onEnrich={enrichMine} onAdd={addOwn} /> : (
         <div className="vb-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 440px', gap: 22, alignItems: 'start' }}>
           <section aria-label="Danh sách cụm từ" style={{ minWidth: 0, borderRadius: 12, border: '1px solid ' + VB.border, background: '#fff' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 18px', borderBottom: '1px solid ' + VB.line, borderRadius: '18px 18px 0 0', background: '#FAFAFA', fontSize: 12.5, color: VB.ink3 }}>
@@ -501,7 +545,16 @@ export function VocabBuilder({ skillId, topicId }: { skillId: VocabSkillId | nul
           </section>
           {focused && (
             <aside aria-live="polite" className="vb-detail" style={{ position: 'sticky', top: 16, minWidth: 0, borderRadius: 12, border: '1px solid ' + VB.border, background: '#fff', overflow: 'hidden' }}>
-              <PhraseCard item={focused} drawing={drawingOf(skill.id, topicId)} tint={skill.pillar} />
+              <PhraseCard item={focused} drawing={drawingOf(skill.id, topicId)} tint={skill.pillar}>
+                {(() => {
+                  const have = savedItems.find((m) => m.en.toLowerCase() === focused.en.toLowerCase());
+                  return (
+                    <button type="button" className="cl-btn" onClick={() => (have ? deleteMine(have.id) : saveBuiltin([focused.en]))} style={{ height: 38, width: '100%', borderRadius: 8, border: have ? '1px solid ' + VB.border : 'none', background: have ? '#fff' : '#2F62C4', color: have ? VB.ink2 : '#fff', fontFamily: VB.sans, fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
+                      {have ? 'Bỏ lưu' : 'Lưu vào Từ đã lưu'}
+                    </button>
+                  );
+                })()}
+              </PhraseCard>
             </aside>
           )}
         </div>
