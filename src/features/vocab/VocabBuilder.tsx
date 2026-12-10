@@ -18,6 +18,7 @@ import { Chip } from '@/components/base/badges/chip';
 import { SkeletonText } from '@/components/base/skeleton/skeleton';
 import { ProBeam } from '@/components/ui/pro-beam';
 import { HCard } from '@/components/ui/h-card';
+import { track } from '@/lib/track';
 
 const VB = {
   head: 'var(--ink-50)', border: 'var(--ink-200)', line: 'var(--ink-100)', strong: 'var(--ink-300)',
@@ -366,6 +367,7 @@ export function VocabBuilder({ skillId, topicId }: { skillId: VocabSkillId | nul
       if (r.status === 401) return signedOut();
       if (!r.ok) return toast.error('Chưa lưu được. Thử lại nhé.');
       const d = await r.json() as { items: MinePhrase[]; full: boolean };
+      track('vocab_save', { count: d.items.length });
       setMine((m) => [...d.items.filter((x) => !m.some((y) => y.id === x.id)), ...m]);
       toast.success(d.full ? 'Sổ từ đã đầy, chỉ lưu được một phần.' : d.items.length === 1 ? 'Đã lưu vào Từ đã lưu.' : 'Đã lưu ' + d.items.length + ' cụm vào Từ đã lưu.');
     } catch { toast.error('Chưa lưu được. Thử lại nhé.'); }
@@ -378,6 +380,7 @@ export function VocabBuilder({ skillId, topicId }: { skillId: VocabSkillId | nul
       if (r.status === 401) { signedOut(); return null; }
       const d = await r.json().catch(() => ({})) as { item?: MinePhrase; already?: boolean; error?: string };
       if (!r.ok || !d.item) {
+        track(d.error === 'refused' ? 'vocab_add_refused' : 'ai_error', { route: 'vocab-own', code: d.error || String(r.status) });
         if (d.error === 'refused') return 'Mình chưa hiểu cụm này. Bạn thử viết lại bằng tiếng Anh nhé.';
         if (d.error === 'full') return 'Sổ từ đã đầy rồi, xoá bớt từ cũ trước nhé.';
         if (d.error === 'rate') return AI_ERROR_TEXT.rate;
@@ -385,6 +388,7 @@ export function VocabBuilder({ skillId, topicId }: { skillId: VocabSkillId | nul
         return 'Chưa thêm được. Thử lại nhé.';
       }
       const item = d.item;
+      track('vocab_add_own');
       setMine((m) => [item, ...m.filter((x) => x.id !== item.id)]);
       setFocus((f) => ({ ...f, [skillId + ':saved']: item.id }));
       if (d.already) toast.success('Từ này đã có trong sổ rồi.');

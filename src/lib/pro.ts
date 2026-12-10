@@ -1,6 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import { track } from './track';
 
 /**
  * Whether the signed-in account is Pro, from the server (/api/me/pro). The last answer is kept in this browser so the
@@ -29,6 +30,7 @@ export async function takeSample() {
   const r = await fetch('/api/me/pro', { method: 'POST', credentials: 'same-origin' }).catch(() => null);
   if (!r || !r.ok) return false;
   set(true);
+  track('pro_sample');
   return true;
 }
 

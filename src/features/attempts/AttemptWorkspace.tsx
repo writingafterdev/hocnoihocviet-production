@@ -17,6 +17,7 @@ import { WriteScreen } from '../task2/essay/WriteScreen';
 import { MODE_LABEL } from '../library/ModePickerModal';
 import { guest } from '../guest/guest';
 import { attemptStore, modeOf, SignedOutError, type Attempt, type EssayState } from './store';
+import { trackOnce } from '@/lib/track';
 
 type Status = 'loading' | 'ready' | 'missing' | 'error';
 type SaveState = 'saved' | 'saving' | 'failed';
@@ -85,6 +86,11 @@ export function AttemptWorkspace({ attemptId }: { attemptId: string }) {
   }, []);
 
   // Opening ② Viết bài by its address before it is open goes back to ① Dựng mạch; Tự viết has no ① Dựng mạch.
+  // Which step of the flow the student reaches (where they drop off): Chọn hướng bài, Dựng mạch ý, Viết bài.
+  useEffect(() => {
+    if (status !== 'ready' || !attempt) return;
+    trackOnce('step:' + attempt.id + ':' + view, 'writing_step', { step: view, mode: modeOf(attempt) });
+  }, [status, view]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (status !== 'ready' || !attempt) return;
     if (view === 'essay' && !essayOpen(attempt)) router.replace('/write/' + attempt.id + '/chains');

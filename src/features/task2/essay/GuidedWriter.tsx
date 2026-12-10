@@ -14,6 +14,7 @@ import type { EssaySection } from '../desk/scoring';
 import { chunkSpans, hint, wordStates, words as splitWords } from '../guided/matching';
 import { Skeleton } from '@/components/base/skeleton/skeleton';
 import { ThinkingLoader } from '@/components/ui/thinking-loader';
+import { trackOnce } from '@/lib/track';
 
 const Bone = ({ w = '100%', h = 11 }: { w?: number | string; h?: number }) => <Skeleton shape="text" style={{ width: w, height: h }} />;
 
@@ -96,6 +97,13 @@ export function GuidedWriter({ sections, essay, setEssay, plan, error, loading, 
   const ta = useRef<HTMLTextAreaElement>(null);
   const at = g.at;
   useEffect(() => { ta.current?.focus(); }, [at]);
+  // Viết có hướng dẫn: the sentence the student has reached (first, then halfway), and finishing.
+  useEffect(() => {
+    const n = plan?.length || 0;
+    trackOnce('gstart:' + sections.map((s) => s.id).join(), 'guided_start');
+    if (n && at >= n / 2) trackOnce('ghalf:' + sections.map((s) => s.id).join(), 'guided_half');
+    if (g.done) trackOnce('gdone:' + sections.map((s) => s.id).join(), 'guided_done');
+  }, [at, g.done]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handOver = () => setEssay((e) => (e.guided ? { ...e, guided: { ...e.guided, done: true } } : e));
   const setLevel = (level: 'frame' | 'detail') => setEssay((e) => (e.guided ? { ...e, guided: { ...e.guided, level } } : e));

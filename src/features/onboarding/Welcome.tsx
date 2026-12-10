@@ -14,6 +14,7 @@ import { LinkButton } from '@/components/base/buttons/link-button';
 import { HARD } from './hard';
 import { AuthMedia } from './media';
 import { finishQuestions, useOnboarding } from './useOnboarding';
+import { track } from '@/lib/track';
 
 const STEPS = ['avatar', 'name', 'band', 'hard'] as const;
 type Step = (typeof STEPS)[number];
@@ -47,14 +48,14 @@ export function Welcome() {
   if (!data) return null;
 
   const idx = STEPS.indexOf(step);
-  const go = (s: Step) => setStep(s);
+  const go = (s: Step) => { track('onboarding_step', { step: s }); setStep(s); };
   const saveName = async () => {
     const n = shown.trim().slice(0, 60);
     if (n && n !== data.user.name) await authClient.updateUser({ name: n }).catch(() => null);
     go('band');
   };
   const saveBand = async () => { if (band == null) return; setBusy(true); await saveGoal(band); setBusy(false); go('hard'); };
-  const finish = async (answers: string[]) => { setBusy(true); await finishQuestions(answers); router.replace('/home'); };
+  const finish = async (answers: string[]) => { setBusy(true); track('sign_up'); await finishQuestions(answers); router.replace('/home'); };
   const upload = async (f: File | undefined) => {
     if (!f) return;
     const url = await shrink(f, 256, 256).catch(() => null);

@@ -33,6 +33,7 @@ import { bodiesText, freeSectionsFor, sectionsFor, withBodies } from './write/se
 import { SkeletonView } from './write/SkeletonView';
 import { fixKey, useFixRound } from './write/useFixRound';
 import { MAX_ROUNDS, MIN_ESSAY_WORDS } from '@/lib/ai/config';
+import { track, trackOnce } from '@/lib/track';
 
 export interface WriteProps {
   prompt: Prompt;
@@ -119,12 +120,23 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
   /** The band the student chose at onboarding (8 until they choose): every grading aims at it. */
   const { target } = useGoal();
   const words = sections.reduce((n, s) => n + wordCount(essay.drafts[s.id]), 0);
+  // Milestones of the writing: started typing, reached the 250-word minimum.
+  useEffect(() => {
+    if (words > 0) trackOnce('typing:' + prompt.id, 'essay_typing');
+    if (words >= MIN_ESSAY_WORDS) trackOnce('min:' + prompt.id, 'essay_min_words');
+  }, [words]); // eslint-disable-line react-hooks/exhaustive-deps
   const notes: Note[] = useMemo(() => {
     if (!panel) return [];
     let n = 0;
     return panel.groups.flatMap((g) => g.items.map((item) => ({ item, crit: g.id, n: ++n })));
   }, [panel]);
   const { tasks, taskOf, edits, solvedN, fixing, setEdit, checkTask, openFix, setOpenFix, checkingFix, fixError, setFixError } = useFixRound({ notes, sending, essay, setEssay, review, prompt, chains });
+  // The Sửa bài steps: the first comment fixed, and every comment fixed.
+  useEffect(() => {
+    const round = prompt.id + ':' + (review?.ticket || '');
+    if (solvedN > 0) trackOnce('fix1:' + round, 'comment_fixed');
+    if (notes.length > 0 && solvedN >= notes.length) trackOnce('fixall:' + round, 'all_comments_fixed');
+  }, [solvedN, notes.length]); // eslint-disable-line react-hooks/exhaustive-deps
   /**
    * A comment that has just been fixed (Enter, check, done): move on to the next one that isn't, in reading order. It is only
    * selected, not opened: its sentence is highlighted and brought into view, and "Sửa" stays the student's to press.
@@ -167,8 +179,10 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
     try {
       // A Viết lại is graded again in full, toward the target, from the last scores; its early rounds are free.
       const last = review?.source === 'ai' ? review : null;
+      track(last ? 'essay_rewrite' : 'essay_submit');
       const r = await requestEssayReview(prompt, sections, drafts, chains, stance, { target: aim, prevTicket: last?.ticket, prev: last?.scores, fixed: last ? fixed : undefined, history: last ? pastAdvice(last) : undefined }, setLive);
       if (!last) refreshAllowance();
+      track('essay_graded', { band: r.scores?.band ?? 0, reached: !!r.target && (r.scores?.band ?? 0) >= r.target });
       setEssay((e) => ({ ...e, review: r, recap: null, fixing: false, fix: null, prevScores: e.review ? e.review.scores : null, target: aim, history: e.review?.source === 'ai' ? [...(e.history || []), snapshot(e.review)].slice(-8) : e.history }));
       setTab('tr');
       setChat(false);
@@ -194,6 +208,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
   const recap = async () => {
     const notes = recapNotes(essay.history, review);
     if (recapping || !notes.length) return;
+    track('recap_click');
     setRecapping(true); setError('');
     try {
       const r = await requestEssayRecap(prompt.text, notes);

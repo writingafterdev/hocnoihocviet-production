@@ -8,6 +8,7 @@ import { primaryBtn } from '../coach/ui';
 import { GW_MARK_STYLE, GW_SAMPLES, GW_VOCAB_STYLE, moveChip, stepChip, type GuidedSample, type Segment } from './data';
 import { hint, hintLetters, mask, norm, partial, wordStates, words as splitWords } from './matching';
 import { phraseColor, PhrasePicker, phraseRanges } from './PhrasePicker';
+import { trackOnce } from '@/lib/track';
 
 const vStyle = (seg: Segment, k: number) => (seg.vocabStyle && seg.vocabStyle[k]) || GW_VOCAB_STYLE;
 
@@ -177,6 +178,13 @@ export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel =
     } catch { setSaved(false); }
   }, [storeKey, loaded, sig, cur, shown, typed, done]);
   useEffect(() => { if (done && onFinish) onFinish(); }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Where the sentence-by-sentence writing is left: started, halfway, finished (Chép mẫu and the Từ vựng paragraphs).
+  const kind = saveKey ? 'copy' : 'vocab';
+  useEffect(() => {
+    trackOnce(kind + ':' + sample.id + ':start', kind + '_start');
+    if (flat.length && cur >= flat.length / 2) trackOnce(kind + ':' + sample.id + ':half', kind + '_half');
+    if (done) trackOnce(kind + ':' + sample.id + ':done', kind + '_done');
+  }, [cur, done]); // eslint-disable-line react-hooks/exhaustive-deps
   const next = (revealed: boolean) => { if (revealed) setShown((s) => [...s, cur]); setCur((c) => c + 1); };
   const submit = () => { if (all) next(false); else { setShake(true); setTimeout(() => setShake(false), 300); } };
   const restart = () => { setCur(0); setShown([]); setLook(null); };

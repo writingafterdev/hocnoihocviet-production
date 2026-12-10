@@ -7,6 +7,7 @@ import { authClient, signIn, useSession } from '@/lib/auth-client';
 import { launched } from '@/lib/launch';
 import { AuthCard } from '@/components/application/auth/auth-card';
 import { AuthMedia } from '@/features/onboarding/media';
+import { track } from '@/lib/track';
 
 
 /** Only same-site paths are allowed as the post-login destination. */
@@ -32,6 +33,7 @@ export function Login({ dev = false }: { dev?: boolean }) {
 
   const google = async () => {
     if (!agreed) { setFailure('agree'); return; }
+    track('login_click');
     try { localStorage.setItem('hnhv-consent', new Date().toISOString()); } catch { /* storage blocked: the server still has the sign-in */ }
     setBusy(true); setGoogling(true); setFailure(null);
     try {

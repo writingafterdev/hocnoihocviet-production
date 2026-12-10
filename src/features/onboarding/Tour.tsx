@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/base/buttons/button';
 import { LinkButton } from '@/components/base/buttons/link-button';
 import { finishTour, useOnboarding } from './useOnboarding';
+import { track } from '@/lib/track';
 
 interface Stop { target: string; text: string }
 
@@ -40,7 +41,7 @@ export function Tour() {
   }, [stop]);
 
   if (!live) return null;
-  const done = () => { finishTour(); };
+  const done = () => { track('tour_done', { at: i }); finishTour(); };
   const total = live.length;
 
   if (!stop) {

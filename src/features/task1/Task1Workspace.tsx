@@ -25,6 +25,7 @@ import { useTask1Attempt } from './useTask1Attempt';
 import type { FixTask } from '../task2/essay/FixFlow';
 import { applyEdits, matchesFix } from '../task2/essay/InlineFix';
 import type { Task1Comment, Task1Crit } from './store';
+import { track } from '@/lib/track';
 
 
 /** The paragraphs after Sửa bài go back where the student writes: one free text, or the plan's sections that had words, in order. */
@@ -130,6 +131,7 @@ export function Task1Workspace({ attemptId }: { attemptId: string }) {
   const sections = sectionsOf(bodyKeys);
   const mode = a.mode || 'guided', free = mode === 'free';
   const submit = async () => {
+    track('task1_submit');
     const paras = paragraphsOf(mode, a.essay, sections);
     if (!paras.length) { setGradeError('Bài còn trống.'); return; }
     setGrading(true); setGradeError(''); setReading(paras);

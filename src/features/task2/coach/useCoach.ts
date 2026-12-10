@@ -5,6 +5,7 @@ import type { ChainCheckOut, ChainIn, ChainNote } from '@/lib/ai/chain-coach';
 import { SignedOutError } from '../../attempts/store';
 import { aiErrorText, AiRequestError, postAi } from '../../shared/ai/request';
 import { refreshAllowance } from '../../pro/allowance';
+import { track } from '@/lib/track';
 
 export type { ChainNote, ChainIn };
 
@@ -151,6 +152,7 @@ export function useCoach(promptId: string, chain: ChainIn, initial?: CheckResult
   /** `trusted`: positions of steps that are the app's own sample sentences, retyped (the check takes them as right). */
   const runCheck = async (trusted: number[] = []) => {
     if (checking) return;
+    track('chain_check');
     setChecking(true); setError('');
     try {
       // "Kiểm tra lại" after an edit: send what the last check said, so the server only judges those notes (fast).

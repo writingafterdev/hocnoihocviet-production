@@ -3,6 +3,7 @@ import { SignedOutError } from '../../attempts/store';
 import { guest, guestBlocked } from '../../guest/guest';
 import { markOut } from '../../pro/allowance';
 import { isCardKind, LIMIT_LINE } from '../../pro/LimitCard';
+import { track } from '@/lib/track';
 
 export type AiErrorCode = 'not_configured' | 'limit' | 'refused' | 'bad_output' | 'upstream' | 'network' | 'invalid' | 'timeout' | 'guest' | 'rate';
 
@@ -46,7 +47,25 @@ export const AI_ERROR_TEXT: Record<AiErrorCode, string> = {
 /** How long the browser waits per route before giving up (ms): a bit more than the server's two attempts. */
 const WAIT_MS: Record<string, number> = { 'chain-check': 200_000, 'chain-hint': 150_000, 'vocab-bank': 150_000, 'step-vocab': 150_000, 'end-hint': 120_000, 'step-scan': 150_000, 'note-check': 90_000, 'essay-review': 320_000, 'essay-fix': 260_000, 'guided-plan': 300_000, 'task1-plan': 300_000, 'task1-hint': 90_000, 'task1-arrange': 90_000, 'task1-review': 320_000, 'task1-fix': 260_000, 'paragraph-review': 150_000, translate: 100_000, 'vocab-paragraph': 200_000, 'vocab-groups': 30_000 };
 
-export async function postAi<T>(path: string, body: unknown): Promise<T> {
+/** Tells Analytics how a call to an AI route went (route and result only), so features that fail or run out show up. */
+async function watched<T>(path: string, run: () => Promise<T>): Promise<T> {
+  try {
+    const out = await run();
+    track('ai_ok', { route: path });
+    return out;
+  } catch (e) {
+    if (e instanceof AiRequestError) {
+      if (e.code === 'limit') track('ai_limit', { route: path, kind: e.kind || '' });
+      else if (e.code !== 'guest') track('ai_error', { route: path, code: e.code });
+    }
+    throw e;
+  }
+}
+
+export const postAi = <T>(path: string, body: unknown): Promise<T> => watched(path, () => postAiRaw<T>(path, body));
+export const postAiStream = (path: string, body: unknown, signal?: AbortSignal): Promise<{ text: string; stop: string }> => watched(path, () => postAiStreamRaw(path, body, signal));
+
+async function postAiRaw<T>(path: string, body: unknown): Promise<T> {
   if (guest.on) { guestBlocked(); throw new AiRequestError('guest'); }
   let res: Response;
   const ctl = new AbortController();
@@ -69,7 +88,7 @@ export async function postAi<T>(path: string, body: unknown): Promise<T> {
  * why it stopped; a stream that ends early counts as cut off ("max_tokens"), so a mostly complete reply
  * can still be used.
  */
-export async function postAiStream(path: string, body: unknown, signal?: AbortSignal): Promise<{ text: string; stop: string }> {
+async function postAiStreamRaw(path: string, body: unknown, signal?: AbortSignal): Promise<{ text: string; stop: string }> {
   if (guest.on) { guestBlocked(); throw new AiRequestError('guest'); }
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), WAIT_MS[path] || 120_000);

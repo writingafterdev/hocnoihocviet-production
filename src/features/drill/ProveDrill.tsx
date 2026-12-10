@@ -30,6 +30,7 @@ import { useDrillSave } from './useDrillSave';
 import { useDrillSounds } from './useDrillSounds';
 import { listAttempts } from './drill-attempts';
 import { MacroChip, RunDone, RunProgress } from './MacroRun';
+import { track } from '@/lib/track';
 
 const shuffle = <T,>(xs: T[]) => { const a = [...xs]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -106,6 +107,7 @@ export function ProveDrill() {
     setI(k); setSteps(['']); setActive(null); setReel(null); setPara(null); setLanded((n) => n + 1);
     sfx.pop();
     coach.reset();
+    track('drill_open', { run: !!run });
   };
 
   /** "Câu ngẫu nhiên" in the library: shuffle the filtered statements and spin the reel onto the first. */
@@ -144,7 +146,8 @@ export function ProveDrill() {
   /** "Câu tiếp" / "Mạch tiếp theo": the next statement; in a run, after its last chain, the congratulations. */
   const lastOfRun = !!run && !!deck && i + 1 >= deck.length;
   const next = () => {
-    if (lastOfRun) { setFinished(true); setPara(null); sfx.success(); return; }
+    if (lastOfRun) { track('drill_run_done'); setFinished(true); setPara(null); sfx.success(); return; }
+    track('drill_next');
     go();
   };
   const go = () => {
@@ -189,6 +192,8 @@ export function ProveDrill() {
   const checked = !!coach.result;
   const notes = coach.fresh && coach.result ? coach.result.placed : [];
   const clean = !!coach.result && ((coach.fresh && coach.result.placed.length === 0) || coach.allFixed);
+  // Where a chain ends: checked with notes, or clean.
+  useEffect(() => { if (checked) track(clean ? 'drill_clean' : 'drill_notes'); }, [checked, clean]); // eslint-disable-line react-hooks/exhaustive-deps
   /** The check's notes, in the right panel like an essay's comments, kept on the steps the check read (fixed ones crossed off). */
   const liveNotes = coach.result ? place(steps, coach.result.notes, checkedSteps(coach.result.snap)) : [];
   // The right column after a check: the notes, and in a macro run her chain under them (shown even with no notes).
