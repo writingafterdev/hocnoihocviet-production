@@ -5,7 +5,7 @@ import { useSession } from '@/lib/auth-client';
 import { GOAL_BANDS, GOAL_DEFAULT } from './bands';
 
 /**
- * The student's target band, asked once (GoalOnboarding) and kept on the server, with a copy in this browser so it is
+ * The student's target band, asked once (the Welcome screen) and kept on the server, with a copy in this browser so it is
  * there at once. `band` is null until the student has chosen; `known` says the server has answered.
  */
 const KEY = 'hnhv:target';

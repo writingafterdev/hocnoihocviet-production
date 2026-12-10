@@ -13,6 +13,7 @@ const OWN: { table: string; col: string; order?: string }[] = [
   { table: 'drill_attempt', col: 'userId', order: 'createdAt' },
   { table: 'ai_usage', col: 'userId', order: 'day' },
   { table: 'goal', col: 'userId' },
+  { table: 'onboarding', col: 'userId' },
   { table: 'review_cache', col: 'userId', order: 'createdAt' },
   { table: 'profile_look', col: 'userId' },
   { table: 'device_seen', col: 'userId', order: 'firstSeen' },

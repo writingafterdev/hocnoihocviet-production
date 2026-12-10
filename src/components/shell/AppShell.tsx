@@ -51,7 +51,7 @@ const tab = (active: boolean) => cn(
 function TopLink({ it, path }: { it: Item; path: string }) {
   const active = on(path, it);
   return (
-    <Link href={it.href} aria-current={active ? 'page' : undefined} className={tab(active)}>
+    <Link href={it.href} aria-current={active ? 'page' : undefined} className={tab(active)} data-tour={'nav:' + it.href}>
       <NavIcon name={it.icon} className="hidden size-[18px] xl:inline" />{it.label}
     </Link>
   );

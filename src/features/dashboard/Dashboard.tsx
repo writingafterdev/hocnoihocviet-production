@@ -25,9 +25,9 @@ const dayKey = (t: number) => { const d = new Date(t); return d.getFullYear() + 
 const shade = (n: number) => (n === 0 ? '#F0F0F0' : n === 1 ? '#D5E2F7' : n === 2 ? '#A9C3EC' : '#77A1DD');
 
 /** A column of the middle band: a muted heading and rows separated by hairlines, like the Cloudflare account home. */
-function Column({ title, href, children }: { title: string; href?: string; children: React.ReactNode }) {
+function Column({ title, href, children, tour }: { title: string; href?: string; children: React.ReactNode; tour?: string }) {
   return (
-    <section className="min-w-0">
+    <section className="min-w-0" data-tour={tour}>
       <div className="mb-3 flex h-6 items-center text-[13px] font-medium text-ink-soft">
         {href ? <Link href={href} className="inline-flex items-center gap-0.5 hover:text-ink">{title}<ChevronRight className="size-3.5" /></Link> : title}
       </div>
@@ -119,7 +119,7 @@ export function Dashboard() {
         <div className="mx-auto flex max-w-[1040px] flex-col">
 
           <div className="flex flex-col items-center gap-4 pt-[144px] text-center">
-            <h1 className="m-0 text-[clamp(30px,3.2vw,42px)] font-semibold leading-[1.1] tracking-[-0.03em]">Hôm nay luyện gì đâyyyy (≧▽≦)</h1>
+            <h1 className="m-0 text-[clamp(30px,3.2vw,42px)] font-semibold leading-[1.1] tracking-[-0.03em]">Hôm nay luyện gì đâyyyy (¬‿¬)</h1>
           </div>
 
           {/* A random prompt, as the same card as the library's, with a way to swap it. */}
@@ -182,7 +182,7 @@ export function Dashboard() {
           </section>
 
           <div className="mt-12 grid grid-cols-1 gap-x-12 gap-y-10 md:grid-cols-2">
-            <Column title="Luyện tập">
+            <Column title="Luyện tập" tour="practice">
               {PRACTICE.map((p) => <Row key={p.href} href={p.href} icon={<NavIcon name={p.icon} />}>{p.label}</Row>)}
             </Column>
             <Column title="Từ vựng đã lưu" href="/vocab">

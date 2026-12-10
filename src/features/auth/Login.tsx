@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { authClient, signIn, useSession } from '@/lib/auth-client';
 import { launched } from '@/lib/launch';
 import { AuthCard } from '@/components/application/auth/auth-card';
+import { AuthMedia } from '@/features/onboarding/media';
 
 
 /** Only same-site paths are allowed as the post-login destination. */
@@ -49,10 +50,9 @@ export function Login({ dev = false }: { dev?: boolean }) {
     if (r.error) { setBusy(false); setFailure(r.error.message || 'dev login failed'); } else router.replace(next);
   };
   return (
-    <div className="flex min-h-screen flex-col items-center bg-blue-soft px-6 py-6 text-ink">
+    <div className="flex min-h-screen flex-col items-center px-6 py-6 text-ink" style={{ background: 'radial-gradient(40% 50% at 8% 0%, #EEF3FC 0%, transparent 70%), radial-gradient(35% 45% at 100% 8%, #FFF0F5 0%, transparent 70%), radial-gradient(45% 55% at 92% 100%, #FFF7E1 0%, transparent 70%), radial-gradient(40% 50% at 12% 100%, #EDF7EA 0%, transparent 72%), #fff' }}>
       <Link href="/home" className="inline-flex min-h-10 items-center gap-1 self-start text-[13.5px] text-ink-soft hover:text-ink">← Trang chủ</Link>
-      <div className="relative my-auto w-full max-w-[400px] pt-16">
-      <img src="/illustrations/student-walking-with-thought-bubble-backpack.svg" alt="" draggable={false} className="pointer-events-none absolute right-3 top-0 z-10 h-36 w-auto select-none" />
+      <div className="my-auto flex w-full justify-center">
       <AuthCard
         disableForm
         providers={['google']}
@@ -61,7 +61,8 @@ export function Login({ dev = false }: { dev?: boolean }) {
         onProvider={() => { if (!busy) google(); }}
         title="Đăng nhập"
         description=""
-        footnote={<span className="mt-1 inline-flex max-w-[400px] cursor-pointer items-start gap-2 text-left"><input id="agree" type="checkbox" checked={agreed} onChange={(e) => { setAgreed(e.target.checked); if (e.target.checked && failure === 'agree') setFailure(null); }} className="mt-[3px] size-4 shrink-0 cursor-pointer accent-[#2F62C4]" /><label htmlFor="agree" className="cursor-pointer">Mình đồng ý với <Link href="/terms" className="underline">Điều khoản</Link> và <Link href="/privacy" className="underline">Chính sách quyền riêng tư</Link>, trong đó có việc bài viết được gửi ra nước ngoài cho các dịch vụ AI xử lý (bài viết có thể được dùng để huấn luyện AI), và mình từ 16 tuổi trở lên hoặc đã có cha mẹ đồng ý.</label></span>}
+        media={<AuthMedia />}
+        footnote={<span className="mt-1 inline-flex max-w-[520px] cursor-pointer items-start gap-2 text-left"><input id="agree" type="checkbox" checked={agreed} onChange={(e) => { setAgreed(e.target.checked); if (e.target.checked && failure === 'agree') setFailure(null); }} className="mt-[3px] size-4 shrink-0 cursor-pointer accent-[#2F62C4]" /><label htmlFor="agree" className="cursor-pointer">Mình đồng ý với <Link href="/terms" className="underline">Điều khoản</Link> và <Link href="/privacy" className="underline">Chính sách quyền riêng tư</Link>, trong đó có việc bài viết được gửi ra nước ngoài cho các dịch vụ AI xử lý (bài viết có thể được dùng để huấn luyện AI), và mình từ 16 tuổi trở lên hoặc đã có cha mẹ đồng ý.</label></span>}
       >
         {failure === 'agree' && <p role="alert" className={alert}>Bạn tick ô đồng ý ở dưới trước nhé.</p>}
         {failure && failure !== 'agree' && <p role="alert" className={alert}>Chưa mở được trang đăng nhập Google. Chi tiết: <code>{failure}</code></p>}

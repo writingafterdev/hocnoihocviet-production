@@ -62,7 +62,7 @@ export type LinkButtonProps = LinkButtonAnchorProps | LinkButtonButtonProps;
 const styles = sortCx({
   base: [
     "inline-flex items-center justify-center gap-1 whitespace-nowrap",
-    "font-sans select-none cursor-pointer rounded-sm",
+    "font-sans select-none cursor-pointer rounded-sm bg-transparent p-0",
     "underline-offset-3 hover:underline",
     "transition-colors duration-150 ease",
     "outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-border-focus-ring",

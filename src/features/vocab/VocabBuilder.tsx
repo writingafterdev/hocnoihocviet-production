@@ -98,8 +98,8 @@ function TopicGrid({ skill, saved, practiced, onOpen }: { skill: VocabSkill; sav
         </div>
       </div>
       <div style={{ paddingTop: 24, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 420px), 1fr))', gap: 12 }}>
+        <div style={{ gridColumn: '1 / -1' }}>{card('saved', 'Từ đã lưu', saved + ' cụm')}</div>
         {topics.map((t) => { const p = practiced(t); return card(t.id, t.general ? 'Chung' : t.vi, t.items.length + ' cụm' + (p ? ' · đã luyện ' + p : '')); })}
-        {card('saved', 'Từ đã lưu', saved + ' cụm')}
       </div>
     </main>
   );
