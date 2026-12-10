@@ -162,10 +162,10 @@ export async function askStream({ kind, task, input, schema, effort = 'medium', 
   const e = await env();
   const system = systemText(task, schema, grounded, tail);
   const steps: Step[] = [];
-  // Muse gets one more try before the next route answers (Haiku costs 3-5 times as much).
+  // Muse gets one more try when it fails (a Muse call is cheap); there is no Haiku after it (it cost about 7 times a Muse call).
   const askMuse = () => callMuse(e, { system, input, maxTokens, timeoutMs: 200_000 });
   const museStep: Step = { name: MUSE_MODEL, run: async () => ({ ...(await askMuse().catch((err) => { console.warn('ai_muse_retry', kind, err instanceof Error ? err.message : err); return askMuse(); })), model: MUSE_MODEL }) };
-  // Grading goes to Muse first for everyone, then Haiku (Gemini's comments were too weak, 12/2026). Without the Muse key the old route stays.
+  // Grading goes to Muse alone for everyone (Gemini's comments were too weak, 12/2026). Without the Muse key the old route stays.
   const museKey = museConfigured(e);
   if (museKey) steps.push(museStep);
   // Scores and ideas/flow: 3.6 Flash. Vocabulary and grammar (and the unify call): the two Flash Lite models.
@@ -177,10 +177,8 @@ export async function askStream({ kind, task, input, schema, effort = 'medium', 
     if (out === undefined) throw new Error('glm_unusable');
     return { text: typeof out === 'string' ? out : JSON.stringify(out), stop: 'end_turn' };
   } });
-  // Haiku 5.5 through OpenRouter (the same key as Muse), or, without that key, through the main route's key.
-  // Dev tries Muse alone (no Haiku); production adds Haiku as the last step.
-  if (museKey && process.env.NODE_ENV === 'production') steps.push({ name: 'paid', run: async () => ({ ...(await callMuse(e, { system, input, maxTokens, timeoutMs: 150_000, model: e.AI_GRADE_MODEL || 'anthropic/claude-haiku-5.5' })), model: 'paid' }) });
-  else if (e.ANTHROPIC_API_KEY) {
+  // Without the Muse key, Haiku 5.5 (through the main route's key) is the last step.
+  if (!museKey && e.ANTHROPIC_API_KEY) {
     const model = e.AI_GRADE_MODEL || (viaOpenRouter(e) ? 'anthropic/claude-haiku-5.5' : 'claude-haiku-5-5');
     steps.push({ name: 'paid', run: async () => {
       const msg = await callMessages(e, kind, model, messagesBody(model, viaOpenRouter(e), { task, input, schema, effort, maxTokens, grounded, tail }));
