@@ -122,7 +122,7 @@ function Landing({ savedCount, onOpen }: { savedCount: (sk: VocabSkill) => numbe
       </section>
       <section style={{ paddingTop: 24 }}>
         <h2 style={{ fontSize: 15, fontWeight: 700, letterSpacing: '-0.01em', margin: '0 0 22px' }}>Bộ từ vựng</h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 420px), 1fr))', gap: 12 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))', gap: 12 }}>
           {VB_SKILLS.map((sk) => {
             const words = sk.topics.reduce((n, t) => n + t.items.length, 0);
             return <HCard key={sk.id} drawing={sk.ill.replace(/^\/illustrations\/|\.svg$/g, '')} tint={sk.pillar} title={sk.title} desc={sk.desc} meta={words + ' cụm · ' + sk.topics.length + ' chủ đề' + (savedCount(sk) ? ' · ' + savedCount(sk) + ' đã lưu' : '')} onClick={() => onOpen(sk.id)} />;

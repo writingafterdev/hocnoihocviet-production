@@ -10,6 +10,11 @@ export async function grantSample(DB: D1Database, userId: string) {
   await DB.prepare("insert into pro (userId, since, until, source) values (?, ?, null, 'sample') on conflict (userId) do update set until = null").bind(userId, Date.now()).run();
 }
 
+/** Takes Pro away (admin testing: back to the free plan). */
+export async function revokePro(DB: D1Database, userId: string) {
+  await DB.prepare('delete from pro where userId = ?').bind(userId).run();
+}
+
 /** Mobile or desktop, from a user agent (tablets count as phones). */
 export const deviceClass = (ua?: string | null) => (/Mobi|Android|iPhone|iPad|iPod/i.test(ua || '') ? 'phone' : 'computer');
 

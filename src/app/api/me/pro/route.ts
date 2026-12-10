@@ -1,6 +1,7 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { getAuth } from '@/lib/auth';
-import { grantSample, proOf, pruneSessions } from '@/lib/db/pro';
+import { getAdmin } from '@/lib/admin';
+import { grantSample, proOf, pruneSessions, revokePro } from '@/lib/db/pro';
 import { fail, json } from '@/lib/http';
 
 async function who(request: Request) {
@@ -15,6 +16,17 @@ export async function GET(request: Request) {
   const { env } = await getCloudflareContext({ async: true });
   const p = await proOf(env.DB, s.user.id);
   return json({ pro: !!p, until: p?.until ?? null });
+}
+
+/** Admin only: puts the signed-in admin's own account back on the free plan, to check what everyone else sees. */
+export async function DELETE(request: Request) {
+  const admin = await getAdmin(request);
+  if (!admin) return fail('forbidden', 403);
+  const s = await who(request);
+  if (!s) return fail('unauthorized', 401);
+  const { env } = await getCloudflareContext({ async: true });
+  await revokePro(env.DB, s.user.id);
+  return json({ pro: false });
 }
 
 /** The free sample: one click gives Pro with no end, until payments go live. Signs out all but one phone and one computer. */
