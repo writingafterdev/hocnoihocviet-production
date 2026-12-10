@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Script from 'next/script';
 // The font ships with the app (Fontsource), so builds never download from Google. One font everywhere: Inter.
 import '@fontsource-variable/inter';
 import '@fontsource-variable/inter/standard-italic.css';
@@ -15,10 +16,18 @@ export const metadata: Metadata = {
   },
 };
 
+/** Google Tag Manager container (a public id, not a secret). Loaded only on the live site, never on the dev server. */
+const GTM_ID = 'GTM-N8BW6TW2';
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="vi">
-      <body>{children}<Toaster position="bottom-right" /></body>
+      <body>
+        {process.env.NODE_ENV === 'production' && (
+          <Script id="gtm" strategy="afterInteractive">{`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${GTM_ID}');`}</Script>
+        )}
+        {children}<Toaster position="bottom-right" />
+      </body>
     </html>
   );
 }
