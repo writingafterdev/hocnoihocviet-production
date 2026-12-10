@@ -1,3 +1,4 @@
+import { MIN_ESSAY_WORDS } from '@/lib/ai/config';
 import { aiErrorResponse } from '@/lib/ai/errors';
 import { askStream, warmCache } from '@/lib/ai/ask';
 import { claimTicket, ownsTicket, refundTicket, startTicket } from '@/lib/ai/quota';
@@ -57,6 +58,8 @@ export async function POST(request: Request) {
   const goal = goalOf(r.body.target, r.body.prev);
   if (Array.isArray(r.body.fixed)) goal.fixed = (r.body.fixed as { before?: unknown; after?: unknown }[]).slice(0, 40).filter((x) => typeof x?.before === 'string' && typeof x?.after === 'string').map((x) => ({ before: String(x.before).slice(0, 300), after: String(x.after).slice(0, 300) }));
   if (!validSections(sections) || !sections.some((s) => s.text.trim())) return json({ error: 'invalid' }, 400);
+  // A grading starts with its scores: an essay under the minimum is turned away before any AI is used.
+  if (part === 'scores' && sections.reduce((n, s) => n + (s.text.trim() ? s.text.trim().split(/\s+/).length : 0), 0) < MIN_ESSAY_WORDS) return json({ error: 'invalid' }, 400);
   const st = String(stance || '').slice(0, 400);
   try {
     const hash = await essayFingerprint(r.prompt.id, goal.target, sections, Array.isArray(chains) ? chains : [], st);

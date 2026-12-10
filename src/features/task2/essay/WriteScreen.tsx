@@ -32,7 +32,7 @@ import { ScoreCard } from './write/ScoreCard';
 import { bodiesText, freeSectionsFor, sectionsFor, withBodies } from './write/sections';
 import { SkeletonView } from './write/SkeletonView';
 import { fixKey, useFixRound } from './write/useFixRound';
-import { MAX_ROUNDS } from '@/lib/ai/config';
+import { MAX_ROUNDS, MIN_ESSAY_WORDS } from '@/lib/ai/config';
 
 export interface WriteProps {
   prompt: Prompt;
@@ -161,6 +161,8 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
   const submit = async (override?: Record<string, string>, fixed?: GradeGoal['fixed'], aim: number = target): Promise<boolean> => {
     const drafts = override || essay.drafts;
     if (sending || !words) return false;
+    const total = sections.reduce((n, s) => n + wordCount(drafts[s.id]), 0);
+    if (total < MIN_ESSAY_WORDS) { setError('Bài mới có ' + total + ' từ. Viết thêm cho đủ ' + MIN_ESSAY_WORDS + ' từ mình mới chấm được nha.'); return false; }
     setSending(true); setError(''); setActive(null); setLive(null); setChat(false); setTab('tr');
     try {
       // A Viết lại is graded again in full, toward the target, from the last scores; its early rounds are free.

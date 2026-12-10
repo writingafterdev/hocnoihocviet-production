@@ -57,3 +57,6 @@ export const vnDay = (ago = 0) => new Date(Date.now() + 7 * 3600_000 - ago * 86_
 
 /** Viết lại rounds one essay gets after its Nộp bài (one session). */
 export const MAX_ROUNDS = 10;
+
+/** A Task 2 essay shorter than this is not graded (the grading is not worth its cost); IELTS asks for 250. */
+export const MIN_ESSAY_WORDS = 250;
