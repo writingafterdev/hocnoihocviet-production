@@ -219,9 +219,11 @@ export function useStepHelp(promptId: string, base: Omit<ChainIn, 'steps'>, step
     if (!v || v.state === 'error' && left === 0) {
       if (left === 0) return <span style={label}>Đã dùng hết {limit} lượt gợi ý cho câu này</span>;
       return (
-        <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <ProBeam><button type="button" className="cl-btn" onClick={() => askVocab(i)} style={{ ...miniBtn, boxShadow: 'none', background: '#EEF3FC', color: '#2F62C4' }}>Gợi ý</button></ProBeam>
-          {left != null && <span style={label}>còn {left} lượt cho câu này</span>}
+        <span style={{ display: 'flex' }}>
+          {/* One longer button: "Gợi ý" and what is left of its uses, so it is as present as the start and end points. */}
+          <ProBeam><button type="button" className="cl-btn" onClick={() => askVocab(i)} style={{ ...miniBtn, boxShadow: 'none', background: '#EEF3FC', color: '#2F62C4', padding: '0 16px', gap: 10 }}>
+            Gợi ý{left != null && <span style={{ fontWeight: 400, opacity: 0.85 }}>còn {left} lượt cho câu này</span>}
+          </button></ProBeam>
         </span>
       );
     }

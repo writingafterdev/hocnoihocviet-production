@@ -4,7 +4,7 @@ import { guest, guestBlocked } from '../../guest/guest';
 import { markOut } from '../../pro/allowance';
 import { isCardKind, LIMIT_LINE } from '../../pro/LimitCard';
 
-export type AiErrorCode = 'not_configured' | 'limit' | 'refused' | 'bad_output' | 'upstream' | 'network' | 'invalid' | 'timeout' | 'guest';
+export type AiErrorCode = 'not_configured' | 'limit' | 'refused' | 'bad_output' | 'upstream' | 'network' | 'invalid' | 'timeout' | 'guest' | 'rate';
 
 export class AiRequestError extends Error {
   /** `kind`: for "limit", which allowance ran out (chain, essay, translate…). */
@@ -39,6 +39,7 @@ export const AI_ERROR_TEXT: Record<AiErrorCode, string> = {
   network: 'Mạng đang chập chờn. Thử lại nhé.',
   invalid: 'Dữ liệu gửi đi chưa hợp lệ. Tải lại trang rồi thử lại.',
   timeout: 'AI mất quá lâu để trả lời. Thử lại nhé (lượt này không bị tính).',
+  rate: 'Bạn bấm nhanh quá, đợi một chút rồi thử lại nhé.',
   guest: 'Phần này cần AI nên bạn đăng nhập để dùng nhé.',
 };
 

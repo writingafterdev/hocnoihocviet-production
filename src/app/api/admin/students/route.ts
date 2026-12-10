@@ -23,7 +23,7 @@ export async function GET(request: Request) {
     items: results.map((r) => ({
       id: r.id, name: r.name || '(chưa đặt tên)', email: maskEmail(r.email), joined: r.createdAt,
       lastActive: Math.max(r.lastAttempt || 0, r.lastSession ? Date.parse(r.lastSession) || 0 : 0) || null,
-      essays: r.essays, chains: r.chains, vocab: r.vocab, usedToday: r.usedToday,
+      essays: r.essays, chains: r.chains, vocab: r.vocab, usedToday: r.usedToday, aiUsd: r.aiUsd,
     })),
   });
 }

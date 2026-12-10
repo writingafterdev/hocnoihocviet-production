@@ -24,7 +24,7 @@ interface Overview {
   loop: { resubmitted: number; avgBandChange: number | null };
   savedTopics: { topic: string; n: number }[];
 }
-interface Student { id: string; name: string; email: string; lastActive: number | null; essays: number; chains: number; vocab: number; usedToday: number }
+interface Student { id: string; name: string; email: string; lastActive: number | null; essays: number; chains: number; vocab: number; usedToday: number; aiUsd: number }
 interface StudentPage { total: number; limit: number; items: Student[] }
 
 const num = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
@@ -103,7 +103,9 @@ export function AdminPage() {
   const errCodes = Object.entries(ov.errors.byCode).sort((a, b) => b[1] - a[1]);
   const totalPages = sp ? Math.max(1, Math.ceil(sp.total / PAGE)) : 1;
   const th = (t: string, extra?: React.CSSProperties) => <div role="columnheader" className="adm-th" style={{ padding: '12px 16px', ...extra }}>{t}</div>;
-  const COLS = 'minmax(240px, 2.2fr) minmax(150px, 1.3fr) 96px 96px 96px minmax(180px, 1.4fr)';
+  const USD_VND = 26_000; // the rate the cost column uses (the real bill is in dollars: hover a figure)
+  const vnd = (usd: number) => (usd > 0 ? Math.round(usd * USD_VND).toLocaleString('vi-VN') + 'đ' : '0đ');
+  const COLS = 'minmax(240px, 2.2fr) minmax(150px, 1.3fr) 96px 96px 96px 130px minmax(180px, 1.4fr)';
 
   return (
     <div className="adm" style={{ minHeight: '100%', background: '#fff' }}>
@@ -209,7 +211,7 @@ export function AdminPage() {
             <div style={{ overflowX: 'auto' }}>
               <div role="table" aria-label="Danh sách học viên" style={{ minWidth: 820, fontSize: 14 }}>
                 <div role="row" style={{ display: 'grid', gridTemplateColumns: COLS, alignItems: 'center', background: '#F5F5F5' }}>
-                  {th('Học viên', { paddingLeft: 24 })}{th('Hoạt động gần nhất')}{th('Bài đã chấm', { textAlign: 'right' })}{th('Soát mạch', { textAlign: 'right' })}{th('Từ đã lưu', { textAlign: 'right' })}{th('Lượt chấm hôm nay', { paddingRight: 24 })}
+                  {th('Học viên', { paddingLeft: 24 })}{th('Hoạt động gần nhất')}{th('Bài đã chấm', { textAlign: 'right' })}{th('Soát mạch', { textAlign: 'right' })}{th('Từ đã lưu', { textAlign: 'right' })}{th('Chi phí AI tháng này', { textAlign: 'right' })}{th('Lượt chấm hôm nay', { paddingRight: 24 })}
                 </div>
                 {sp && sp.items.map((s) => (
                   <div key={s.id} role="row" className="adm-row" style={{ display: 'grid', gridTemplateColumns: COLS, alignItems: 'center', borderTop: '1px solid #F0F0F0' }}>
@@ -221,6 +223,7 @@ export function AdminPage() {
                     <div role="cell" className="adm-num" style={{ padding: '14px 16px', textAlign: 'right' }}>{s.essays}</div>
                     <div role="cell" className="adm-num" style={{ padding: '14px 16px', textAlign: 'right' }}>{s.chains}</div>
                     <div role="cell" className="adm-num" style={{ padding: '14px 16px', textAlign: 'right' }}>{s.vocab}</div>
+                    <div role="cell" className="adm-num" title={'$' + s.aiUsd.toFixed(4)} style={{ padding: '14px 16px', textAlign: 'right', color: s.aiUsd * USD_VND >= 60_000 ? '#B33A1A' : '#171717', fontWeight: s.aiUsd * USD_VND >= 60_000 ? 600 : 400 }}>{vnd(s.aiUsd)}</div>
                     <div role="cell" style={{ padding: '14px 24px 14px 16px', display: 'flex', alignItems: 'center', gap: 10 }}>
                       <div className={'adm-bar' + (s.usedToday >= (sp.limit || 5) ? ' red' : '')} style={{ flexGrow: 1 }}><i style={{ width: Math.min(100, (s.usedToday / (sp.limit || 5)) * 100) + '%' }} /></div>
                       <span className="adm-num" style={{ fontSize: 12, color: '#737373' }}>{s.usedToday}/{sp.limit || 5}</span>

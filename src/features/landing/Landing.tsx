@@ -58,7 +58,10 @@ function Hero() {
       <div className="ld-head">
         <h1 className="ld-h1">
           <span>Học tìm học hỏi,</span>
-          <img className="ld-h1-mark" src={WORDMARK} alt="học nói học viết" />
+          <span className="ld-h1-row">
+            <img className="ld-h1-mark" src={WORDMARK} alt="học nói học viết" />
+            <span className="ld-h1-face" aria-hidden="true">(¬‿¬)</span>
+          </span>
         </h1>
         <div className="ld-head-side">
           <p className="ld-lead">Tự lập luận, tự viết, tự tự tự làm mọi thứ.....với sự hỗ trợ của chúng mình hi</p>

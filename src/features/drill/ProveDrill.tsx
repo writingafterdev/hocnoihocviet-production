@@ -84,7 +84,7 @@ export function ProveDrill() {
   // The deck is shuffled when a kind is picked (in the browser only), so server and client renders agree.
   const s = deck && deck.length ? deck[i % deck.length] : null;
   const prompt = s ? drillPrompt(s.promptId) : null;
-  const coach = useCoach(s?.promptId || '', { kind: s?.kind || 'impact', tone: s?.tone || null, start: s?.start || '', end: s?.end || '', steps, sentence: s ? plainSentence(s.sentence) : '', stakeholder: s?.stakeholder });
+  const coach = useCoach(s?.promptId || '', { kind: s?.kind || 'impact', tone: s?.tone || null, start: s?.start || '', end: s?.end || '', steps, sentence: s ? plainSentence(s.sentence) : '', stakeholder: s?.stakeholder }, undefined, undefined, (split) => setSteps([...split, '']));
   const rolling = !!reel;
   /** Per-step help: vocabulary when asked, then a rewording panel and the next question after each Enter. */
   const help = useStepHelp(s?.promptId || '', { kind: s?.kind || 'impact', tone: s?.tone || null, start: s?.start || '', end: s?.end || '', stakeholder: s?.stakeholder }, steps, s?.ask || '', 2);
@@ -205,9 +205,17 @@ export function ProveDrill() {
     const target = wanted ? findDrillStatement(wanted) : null;
     if (!target || opened.current === target.id) return;
     opened.current = target.id;
-    open(target, STATEMENTS);
-    router.replace('/prove', { scroll: false });
+    // One of her macro's chains reopens inside its run (at its place); any other statement opens with the rest of the library.
+    const macro = (target as { macro?: string }).macro;
+    const at = macro ? chainsOfMacro(macro).findIndex((c) => c.id === target.id) : -1;
+    if (macro && at >= 0) startRun(macro, at); else open(target, STATEMENTS);
   }, [wanted]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Every chain has its own address (/prove?s=<id>), so a reload (or a shared link) comes back to it; the library is plain /prove.
+  const hadDeck = useRef(false);
+  useEffect(() => {
+    if (s) { hadDeck.current = true; if (wanted !== s.id) { opened.current = s.id; router.replace('/prove?s=' + encodeURIComponent(s.id), { scroll: false }); } return; }
+    if (!deck && hadDeck.current) { hadDeck.current = false; if (wanted) router.replace('/prove', { scroll: false }); }
+  }, [s?.id, !deck]); // eslint-disable-line react-hooks/exhaustive-deps
   // "Luyện A1" on the Input page: /prove?m=A1 shows that macro's chains.
   useEffect(() => {
     const first = wantedMacro ? firstGroupOfChart(wantedMacro) : null;

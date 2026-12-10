@@ -69,6 +69,20 @@ export async function ask<T = string>({ userId, kind, task, input, schema, effor
   const quota = counted ? await reserve(userId, kind) : null;
   const { DB } = e;
   try {
+    // Muse is the fallback for the small jobs (Gợi ý, Kiểm tra, Dịch, Sửa câu...) when Gemini can't answer: the GLM and Claude routes come after it.
+    // Essay and Task 1 grading have their own routes. Every Muse call logs an ai_cost line.
+    const viaMuse = async (): Promise<{ v: T } | undefined> => {
+      if (!museConfigured(e) || kind === 'essay' || kind === 'task1') return undefined;
+      try {
+        // Thinking is mandatory on Muse; 'low' for the small jobs ('minimal' sometimes spent every token thinking and returned nothing).
+        const r = await callMuse(e, { system: systemText(task, schema, grounded), input, maxTokens, timeoutMs: 60_000, effort: 'low', track: { userId, kind } });
+        console.log('ai_call', kind, 'muse-fallback', 'in=' + r.input, 'out=' + r.output, r.stop);
+        await logKindUse(e, kind, 'muse');
+        await (quota ? quota.record({ input: r.input, output: r.output }) : recordTokens(DB, userId, kind, { input: r.input, output: r.output })).catch(() => {});
+        if (!schema) { if (r.stop === 'max_tokens') return undefined; return { v: r.text.trim() as T }; }
+        return { v: parseReply<T>(r.text, r.stop, (schema.required as string[]) || []) };
+      } catch (err) { console.warn('ai_muse_fallback_skip', kind, err instanceof Error ? err.message : err); return undefined; }
+    };
     // 1. Gemini (Google AI Studio, free tier), rotating through models and keys as each one's allowance runs out. With a
     //    paid key set too, it gets FREE_MS and then the call goes on below; without one, it has the whole time limit.
     const paid = !!e.ANTHROPIC_API_KEY;
@@ -87,9 +101,14 @@ export async function ask<T = string>({ userId, kind, task, input, schema, effor
         try { return parseReply<T>(r.text, r.stop, (schema.required as string[]) || []); }
         catch (err) { throw bad(err instanceof Error ? err.message : 'invalid_json'); }
       } catch (err) {
+        const m = await viaMuse();
+        if (m) return m.v;
         if (!paid && !(budget && e.AI_HINT_API_KEY)) throw err;
         console.warn('ai_free_fallback', kind, err instanceof Error ? err.message : err);
       }
+    } else {
+      const m = await viaMuse();
+      if (m) return m.v;
     }
     // 2. Calls marked `budget`: the cheap route (GLM), then 3. the paid route (Claude through ANTHROPIC_API_KEY / AI_BASE_URL).
     if (budget && e.AI_HINT_API_KEY) {
@@ -158,12 +177,12 @@ export async function warmCache({ kind, task, input, effort = 'medium', grounded
  * replies, which must stream: without bytes for about 100 s the provider's gateway drops the request (524).
  * The allowance is taken by the caller (ticket). Token counts aren't recorded: the Worker never reads the reply.
  */
-export async function askStream({ kind, task, input, schema, effort = 'medium', maxTokens = 16000, grounded = true, tail, lite, muse }: Omit<Ask, 'userId' | 'counted'>): Promise<Response> {
+export async function askStream({ userId, kind, task, input, schema, effort = 'medium', maxTokens = 16000, grounded = true, tail, lite, muse }: Omit<Ask, 'userId' | 'counted'> & { userId?: string }): Promise<Response> {
   const e = await env();
   const system = systemText(task, schema, grounded, tail);
   const steps: Step[] = [];
   // Muse gets one more try when it fails (a Muse call is cheap); there is no Haiku after it (it cost about 7 times a Muse call).
-  const askMuse = () => callMuse(e, { system, input, maxTokens, timeoutMs: 200_000 });
+  const askMuse = () => callMuse(e, { system, input, maxTokens, timeoutMs: 200_000, track: userId ? { userId, kind } : undefined });
   const museStep: Step = { name: MUSE_MODEL, run: async () => ({ ...(await askMuse().catch((err) => { console.warn('ai_muse_retry', kind, err instanceof Error ? err.message : err); return askMuse(); })), model: MUSE_MODEL }) };
   // Grading goes to Muse alone for everyone (Gemini's comments were too weak, 12/2026). Without the Muse key the old route stays.
   const museKey = museConfigured(e);

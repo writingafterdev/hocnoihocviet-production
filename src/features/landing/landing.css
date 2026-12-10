@@ -29,6 +29,8 @@
 .ld-head { width: calc(100% - 64px); max-width: 1200px; margin: 0 auto; box-sizing: border-box; padding: 64px 22px 120px; display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 40px; align-items: center; }
 .ld-h1 { margin: 0; font-size: 62px; line-height: 1.06; letter-spacing: -0.035em; font-weight: 800; }
 .ld-h1 > span { display: block; }
+.ld-h1 > .ld-h1-row { display: flex; align-items: flex-end; gap: 14px; }
+.ld-h1-face { font-size: 0.6em; font-weight: 600; letter-spacing: 0; color: #171717; padding-bottom: 22px; white-space: nowrap; }
 .ld-h1-mark { display: block; height: 120px; width: auto; margin-top: 6px; }
 .ld-strike { position: relative; display: inline-block; color: #A3AAB8; }
 .ld-strike svg { position: absolute; left: -4%; top: 34%; width: 108%; height: 44px; overflow: visible; }

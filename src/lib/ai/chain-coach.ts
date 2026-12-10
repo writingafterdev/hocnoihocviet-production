@@ -84,7 +84,8 @@ const BREAKS: NoteType[] = ['jump', 'repeat', 'overclaim'];
 export interface ChainNote { type: NoteType; at: number; text: string; fix?: string }
 /** One step of the sample chain built on the student's own (middle steps only): kept as written, edited, or added. */
 export interface SampleStep { text: string; tag: 'keep' | 'edit' | 'add' }
-export interface ChainCheckOut { notes: ChainNote[]; summary: string; good: boolean; sample?: SampleStep[] }
+/** `steps`: only when a step held several things and was split: the whole middle of the chain after the split (the notes' positions count in it). */
+export interface ChainCheckOut { notes: ChainNote[]; summary: string; good: boolean; sample?: SampleStep[]; steps?: string[] }
 
 export const KIND_VI: Record<ChainKind, string> = {
   cause: 'nguyên nhân (điểm đầu là một nguyên nhân, điểm cuối là hiện tượng đề hỏi)',
@@ -132,6 +133,7 @@ const HINT_SCHEMA = {
 const CHECK_SCHEMA = {
   type: 'object', additionalProperties: false, required: ['good', 'takeaway', 'notes', 'sample'],
   properties: {
+    steps: { type: 'array', items: { type: 'string' } },
     good: { type: 'boolean' },
     takeaway: { type: 'string' },
     notes: {
@@ -189,8 +191,13 @@ export interface PrevCheck { steps: string[]; notes: ChainNote[] }
  * out of one (to a step the student wrote, or to the ending point) can still be pointed out.
  */
 export async function aiChainCheck(userId: string, prompt: Prompt, chain: ChainIn, prev?: PrevCheck | null, trusted: number[] = []): Promise<ChainCheckOut> {
-  const { text: plain, n } = describeChain(chain);
-  const ok = new Set(trusted.filter((i) => i >= 1 && i <= n));
+  // A step with arrows in it ("a -> b -> c") is already several steps: split on the arrows here, before the AI reads it (it splits the other kinds of bundle).
+  const orig = chain.steps.map((x) => x.trim()).filter(Boolean);
+  const pre = orig.flatMap((x) => x.split(/\s*(?:→|->|=>)\s*/).map((y) => y.trim()).filter(Boolean));
+  const trustedText = new Set(trusted.filter((i) => i >= 1 && i <= orig.length).map((i) => orig[i - 1]));
+  const sent = { ...chain, steps: pre };
+  const { text: plain, n } = describeChain(sent);
+  const ok = new Set(pre.map((x, i) => (trustedText.has(x) ? i + 1 : 0)).filter((i) => i > 0));
   const text = plain + (ok.size ? '\n\nCÂU MẪU CỦA APP (học sinh chép đúng câu app gợi ý; coi là ĐÚNG, không nhận xét chúng, không báo nhảy bước VÀO chúng): vị trí ' + [...ok].join(', ') + '. Chỉ còn có thể báo nhảy bước TỪ một câu mẫu sang bước học sinh tự viết hoặc sang điểm cuối.' : '');
   // A mạch ý counts once, at its first Kiểm tra (kind chain); checking it again after edits is a fix.
   // A recheck after notes: short prompt, no METHOD, low effort. Otherwise the full read of the chain.
@@ -204,18 +211,25 @@ export async function aiChainCheck(userId: string, prompt: Prompt, chain: ChainI
       userId, kind: prev ? 'fix' : 'chain', task: CHECK_TASK, schema: CHECK_SCHEMA, effort: 'medium', maxTokens: 8000, modelCapMs: 30_000, budget: CHECK_BUDGET,
       input: describePrompt(prompt) + '\n\n' + text,
     });
+  // A step that held several things comes back split (full check only): taken when it is a sane list (no step lost, none empty,
+  // not too many); then the notes count in it, and the app's sample steps are found again by their text.
+  const got = (!prev || !prev.notes.length) && Array.isArray(out.steps) ? out.steps.map((x) => String(x ?? '').trim()).filter(Boolean) : [];
+  const cut = got.length >= pre.length && got.length <= 12 && got.every((x) => x.length <= 600) ? got : pre;
+  const split = cut.length > orig.length || cut.some((x, i) => x !== orig[i]) ? cut : null;
+  const m = (split || pre).length;
+  const okNow = split ? new Set(split.map((x, i) => (trustedText.has(x) ? i + 1 : 0)).filter((i) => i > 0)) : ok;
   const notes = (out.notes || [])
     .map((x) => ({ type: x.type, at: Math.round(Number(x.at)), text: (x.text || '').trim(), fix: (x.fix || '').trim() }))
     // A jump sits between `at` and `at + 1`, so it can't start at the ending point; a trait or detail is on a middle step.
-    .filter((x) => x.text && NOTE_TYPES.includes(x.type) && (x.type === 'jump' ? x.at >= 0 && x.at <= n : x.at >= 1 && x.at <= n))
+    .filter((x) => x.text && NOTE_TYPES.includes(x.type) && (x.type === 'jump' ? x.at >= 0 && x.at <= m : x.at >= 1 && x.at <= m))
     // The app's own sample steps are right: nothing on them, no jump into them.
-    .filter((x) => (x.type === 'jump' ? !ok.has(x.at + 1) : !ok.has(x.at)));
+    .filter((x) => (x.type === 'jump' ? !okNow.has(x.at + 1) : !okNow.has(x.at)));
   // The sample chain only comes with notes (a clean chain needs none), and only from steps that say something.
   const sample = notes.length ? (Array.isArray(out.sample) ? out.sample : [])
     .map((x) => ({ text: String(x?.text || '').trim().slice(0, 400), tag: (x?.tag === 'edit' || x?.tag === 'add' ? x.tag : 'keep') as SampleStep['tag'] }))
     .filter((x) => x.text).slice(0, 10) : [];
-  // `summary` carries the takeaway: what to remember about this chain's subjects (shown once the chain holds).
-  return { notes, summary: String((out as { takeaway?: string }).takeaway || '').trim().slice(0, 400), good: !!out.good && !notes.some((x) => BREAKS.includes(x.type)), sample };
+  // `summary` carries the takeaway: what to remember about this chain: define the start, what it changes for whom, and that change, each precisely (shown once the chain holds).
+  return { notes, summary: String((out as { takeaway?: string }).takeaway || '').trim().slice(0, 460), good: !!out.good && !notes.some((x) => BREAKS.includes(x.type)), sample, ...(split ? { steps: split } : {}) };
 }
 
 export interface NoteCheckOut { fixed: boolean; why: string }

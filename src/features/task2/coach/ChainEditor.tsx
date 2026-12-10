@@ -249,7 +249,7 @@ export function ChainEditor(p: ChainEditorProps) {
                 {reading ? <ScanText text={s.trim()} offset={readAt[i + 1]} total={readTotal} /> : <ScanText text={s.trim()} />}
               </span>
             ) : <textarea ref={(el) => { refs.current[i] = el; }} className="co-ta" value={s} rows={1} aria-label={'Bước ' + (i + 1)}
-              placeholder={p.stepQuestion?.(i) || (i === 0 ? p.firstQuestion || 'Chuyện này tác động tới ai, ra sao?' : 'Rồi chuyện gì xảy ra tiếp?')}
+              placeholder={p.stepQuestion?.(i) || (i === 0 ? p.firstQuestion || 'Điểm đầu này chính xác là gì, hiểu cụ thể ra sao?' : 'Rồi chuyện gì xảy ra tiếp?')}
               onFocus={() => { lastStep.current = i; p.onFocusStep?.(i); }}
               onChange={(e) => edit(i, e.target.value)}
               onPaste={(e) => { if (p.blockPaste?.(e.clipboardData.getData('text'))) { e.preventDefault(); p.onBlockedPaste?.(); } }}

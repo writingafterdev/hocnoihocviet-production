@@ -115,7 +115,7 @@ export function enterHits(n: PlacedNote, i: number, steps: string[], checked: st
  * "Bí? Gợi ý" and "Kiểm tra" for one chain. The check result keeps a snapshot of the chain it read, so the
  * screen can tell when the student has edited since (highlights go away, "Kiểm tra lại" lights up).
  */
-export function useCoach(promptId: string, chain: ChainIn, initial?: CheckResult | null, onCheck?: (r: CheckResult | null) => void) {
+export function useCoach(promptId: string, chain: ChainIn, initial?: CheckResult | null, onCheck?: (r: CheckResult | null) => void, onSplit?: (steps: string[]) => void) {
   const [hint, setHint] = useState<Hint | null>(null);
   const [asked, setAsked] = useState<string[]>([]);
   const [asking, setAsking] = useState(false);
@@ -161,7 +161,10 @@ export function useCoach(promptId: string, chain: ChainIn, initial?: CheckResult
         try { prev = { steps: JSON.parse(result.snap)[2] as string[], notes: open.map(({ type, at, text, fix }) => ({ type, at, text, fix })) }; } catch { prev = undefined; }
       }
       const r = await postAi<ChainCheckOut>('chain-check', { promptId, chain, ...(prev ? { prev } : {}), ...(trusted.length ? { trusted } : {}) });
-      setResult({ ...r, snap, placed: place(chain.steps, r.notes), fixed: [] });
+      // A step that held several things came back split: the chain takes the new steps (one node each) and the result reads them.
+      const now = r.steps?.length ? r.steps : chain.steps;
+      if (r.steps?.length) onSplit?.(r.steps);
+      setResult({ ...r, snap: r.steps?.length ? snapOf({ ...chain, steps: now }) : snap, placed: place(now, r.notes), fixed: [] });
       if (!prev) refreshAllowance();
       setNoteMiss({});
       setHint(null);

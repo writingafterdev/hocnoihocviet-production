@@ -2,6 +2,7 @@
 import { getAdmin, notFound } from '@/lib/admin';
 import { getUser } from '@/lib/auth';
 import { aiErrorResponse } from '@/lib/ai/errors';
+import { tooFast } from '@/lib/ai/rate';
 
 export const NO_STORE = { 'Cache-Control': 'no-store' } as const;
 export const json = (body: unknown, status = 200) => Response.json(body, { status, headers: NO_STORE });
@@ -16,6 +17,8 @@ type User = NonNullable<Awaited<ReturnType<typeof getUser>>>;
 export async function readJson<T = Record<string, unknown>>(request: Request, { admin = false, maxBytes = 200 * 1024 } = {}): Promise<{ user: User; body: T } | Response> {
   const user = admin ? await getAdmin(request) : await getUser(request);
   if (!user) return admin ? notFound() : fail('unauthorized', 401);
+  // The AI routes have a speed limit per account (a script looping on them would run up the bill).
+  if (!admin && new URL(request.url).pathname.startsWith('/api/ai/') && (await tooFast(user.id))) return fail('rate', 429);
   const raw = await request.text();
   if (raw.length > maxBytes) return fail('invalid', 413);
   try {

@@ -127,7 +127,7 @@ function BodyCard({ prompt, chain, num, canDelete, onChange, onDelete, onFlip, c
   check: CheckResult | null; onCheck: (r: CheckResult | null) => void; focused: boolean; onFocus: () => void; active: number | null; onPick: (k: number | null) => void;
 }) {
   const kind = kindOf(prompt, chain), q = questionOf(prompt, chain), info = KIND_ASK[kind];
-  const coach = useCoach(prompt.id, chainIn(prompt, chain), check, onCheck);
+  const coach = useCoach(prompt.id, chainIn(prompt, chain), check, onCheck, (split) => onChange(withMiddle(chain, split)));
   // The first Kiểm tra of a mạch ý takes one of the week's new mạch ý; a recheck doesn't.
   const chainOut = useLeft('chain') === 0 && !coach.result;
   const { steps: _steps, ...base } = chainIn(prompt, chain); // eslint-disable-line @typescript-eslint/no-unused-vars

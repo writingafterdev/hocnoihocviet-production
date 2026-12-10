@@ -58,8 +58,8 @@ export async function POST(request: Request) {
   const goal = goalOf(r.body.target, r.body.prev);
   if (Array.isArray(r.body.fixed)) goal.fixed = (r.body.fixed as { before?: unknown; after?: unknown }[]).slice(0, 40).filter((x) => typeof x?.before === 'string' && typeof x?.after === 'string').map((x) => ({ before: String(x.before).slice(0, 300), after: String(x.after).slice(0, 300) }));
   if (!validSections(sections) || !sections.some((s) => s.text.trim())) return json({ error: 'invalid' }, 400);
-  // A grading starts with its scores: an essay under the minimum is turned away before any AI is used.
-  if (part === 'scores' && sections.reduce((n, s) => n + (s.text.trim() ? s.text.trim().split(/\s+/).length : 0), 0) < MIN_ESSAY_WORDS) return json({ error: 'invalid' }, 400);
+  // An essay under the minimum is turned away before any AI is used, whichever part asks (not only the scores: the other parts can't be used to get comments on a short text).
+  if (sections.reduce((n, s) => n + (s.text.trim() ? s.text.trim().split(/\s+/).length : 0), 0) < MIN_ESSAY_WORDS) return json({ error: 'invalid' }, 400);
   const st = String(stance || '').slice(0, 400);
   try {
     const hash = await essayFingerprint(r.prompt.id, goal.target, sections, Array.isArray(chains) ? chains : [], st);
@@ -89,7 +89,7 @@ export async function POST(request: Request) {
       // An admin's grading goes to Muse when its key is set (Gemini answers if Muse can't).
       console.log('ai_part', part);
       const muse = !!(await getAdmin(request).catch(() => null));
-      return await askStream({ ...essayCall(part, r.prompt, sections, chains, st, goal, part === 'unify' ? (r.body.threads as UnifyThread[]) : undefined, part === 'reconcile' ? clipRecon(r.body.recon as Recon) : undefined), muse });
+      return await askStream({ userId: r.userId, ...essayCall(part, r.prompt, sections, chains, st, goal, part === 'unify' ? (r.body.threads as UnifyThread[]) : undefined, part === 'reconcile' ? clipRecon(r.body.recon as Recon) : undefined), muse });
     } catch (err) {
       // Without scores there is no review: give the use back. (A stream that breaks later can't be seen here.)
       if (part === 'scores') await refundTicket(r.userId, ticket).catch(() => {});

@@ -1,6 +1,6 @@
 /** AI allowances (ai_usage, one row per day and kind, summed over each kind's period) and tickets for requests sent in parts (ai_ticket). */
 import { AiError } from './errors';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { FREE_LIMIT, MAX_ROUNDS, freeLimits, isUnlimitedUser, noLimits, periodStart, vnDay, type AiKind, type Period, type Usage } from './config';
 import { configured, env } from './env';
 import { proOf } from '../db/pro';
@@ -10,6 +10,21 @@ export const today = () => vnDay(0);
 /** The browser's id (cookie hnhv_dev, set by DeviceTag), or null when it has none yet. */
 async function deviceId() {
   try { const v = (await cookies()).get('hnhv_dev')?.value; return v && /^[a-z0-9-]{16,64}$/i.test(v) ? v : null; } catch { return null; }
+}
+
+/**
+ * The connection's address, hashed (never stored as it is), or null when the request carries none. A free account also takes
+ * its uses from the address's share, so clearing cookies or opening another account on the same connection gives no more
+ * uses. The share is IP_SHARE times one account's, since a home or a school can have several real students on one address.
+ */
+const IP_SHARE = 3;
+async function ipKey() {
+  try {
+    const ip = (await headers()).get('cf-connecting-ip');
+    if (!ip) return null;
+    const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('hnhv-ip:' + ip));
+    return 'ip:' + [...new Uint8Array(h)].slice(0, 12).map((b) => b.toString(16).padStart(2, '0')).join('');
+  } catch { return null; }
 }
 
 /**
@@ -59,11 +74,19 @@ export async function reserve(userId: string, kind: AiKind) {
     await DB.prepare('insert into device_seen (device, userId, firstSeen, lastSeen) values (?, ?, ?, ?) on conflict (device, userId) do update set lastSeen = excluded.lastSeen').bind(device, userId, now, now).run().catch(() => {});
     if (!d.meta.changes) throw new AiError('limit', kind);
   }
-  const unDevice = () => (device ? DB.prepare('update device_usage set count = count - 1 where device = ? and day = ? and kind = ? and count > 0').bind(device, day, kind).run() : Promise.resolve());
+  const undo = (who: string | null) => (who ? DB.prepare('update device_usage set count = count - 1 where device = ? and day = ? and kind = ? and count > 0').bind(who, day, kind).run() : Promise.resolve());
+  const unDevice = () => undo(device);
+  // The connection's share (a free account only): taken after the browser's, given back if anything after it refuses.
+  const ip = free ? await ipKey() : null;
+  if (ip) {
+    const d = await take(DB, 'device_usage', ip, day, kind, from, limits[kind] * IP_SHARE);
+    if (!d.meta.changes) { await unDevice(); throw new AiError('limit', kind); }
+  }
+  const unIp = () => undo(ip);
   const res = await take(DB, 'ai_usage', userId, day, kind, from, limits[kind]);
-  if (!res.meta.changes) { await unDevice(); throw new AiError('limit', kind); }
+  if (!res.meta.changes) { await unDevice(); await unIp(); throw new AiError('limit', kind); }
   return {
-    refund: async () => { await DB.prepare('update ai_usage set count = count - 1 where userId = ? and day = ? and kind = ? and count > 0').bind(userId, day, kind).run(); await unDevice(); },
+    refund: async () => { await DB.prepare('update ai_usage set count = count - 1 where userId = ? and day = ? and kind = ? and count > 0').bind(userId, day, kind).run(); await unDevice(); await unIp(); },
     record: (u: Usage) => recordTokens(DB, userId, kind, u, day),
   };
 }
@@ -171,6 +194,8 @@ export async function refundTicket(userId: string, ticket: string) {
     await DB.prepare('update ai_usage set count = count - 1 where userId = ? and day = ? and kind = ? and count > 0').bind(userId, row.day, row.kind).run();
     const device = await deviceId();
     if (device) await DB.prepare('update device_usage set count = count - 1 where device = ? and day = ? and kind = ? and count > 0').bind(device, row.day, row.kind).run().catch(() => {});
+    const ip = await ipKey();
+    if (ip) await DB.prepare('update device_usage set count = count - 1 where device = ? and day = ? and kind = ? and count > 0').bind(ip, row.day, row.kind).run().catch(() => {});
   }
 }
 
