@@ -17,7 +17,7 @@ export function Tour() {
     { target: 'practice', text: hard.some((h) => ['idea', 'dev', 'write'].includes(h))
       ? 'Mình thấy bạn hay vướng ở khâu ý, nên thử Phát triển ý trước nha: tập chứng minh từng ý, từng bước một. Luyện viết, Chép mẫu và Từ vựng cũng ở đây :)'
       : 'Luyện viết, Phát triển ý, Chép mẫu và Từ vựng đều nằm ở đây. Bạn thấy hợp chỗ nào thì bắt đầu từ chỗ đó nha :)' },
-    { target: 'nav:/tai-lieu', text: 'Kho tài liệu của missbacxiu nằm ở đây nha.' },
+    { target: 'nav:/tai-lieu', text: 'Kho tài liệu của hocnoihocviet ở đây nha (cả của missbacxiu nữa).' },
     { target: 'avatar', text: 'Bài đã viết, những thứ cần nhớ và mục tiêu band ở Trang cá nhân. Hình đại diện hay mục tiêu, bạn đổi lúc nào cũng được nha.' },
   ], [hard]);
   const [i, setI] = useState(0);
