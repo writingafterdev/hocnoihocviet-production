@@ -1,7 +1,7 @@
 import { aiErrorResponse } from '@/lib/ai/errors';
 import { askStream, warmCache } from '@/lib/ai/ask';
 import { claimTicket, ownsTicket, refundTicket, startTicket } from '@/lib/ai/quota';
-import { essayCall, essayFingerprint, essayWarm, type Goal, type SectionIn, type UnifyThread } from '@/lib/ai/essay-review';
+import { essayCall, essayFingerprint, essayWarm, type Goal, type Recon, type SectionIn, type UnifyThread } from '@/lib/ai/essay-review';
 import { getCachedReview, putCachedReview } from '@/lib/db/review-cache';
 import { readAiRequest } from '@/lib/ai/http';
 import { json } from '@/lib/http';
@@ -13,13 +13,24 @@ const validSections = (s: unknown): s is SectionIn[] =>
   Array.isArray(s) && s.length >= 1 && s.length <= 12 && s.every((x) => x && typeof x.id === 'string' && typeof x.label === 'string' && typeof x.text === 'string' && x.text.length <= 8000);
 
 // "flow" writes the TR and CC comments together; "tr" and "cc" alone stay for retrying reviews made before it.
-const PARTS = ['scores', 'flow', 'unify', ...CRITERIA.map(([id]) => id)];
+const PARTS = ['scores', 'flow', 'unify', 'reconcile', ...CRITERIA.map(([id]) => id)];
 
 /** The threads a "unify" part rewrites: a few dozen sentences, each with its comments, all short. */
 const str = (v: unknown, n: number) => typeof v === 'string' && v.length <= n;
 const validThreads = (t: unknown): t is UnifyThread[] =>
   Array.isArray(t) && t.length >= 1 && t.length <= 40 && t.every((x) => x && str(x.id, 80) && str(x.sentence, 1200) && Array.isArray(x.reasons) && x.reasons.length >= 1 && x.reasons.length <= 8
     && x.reasons.every((r: Record<string, unknown>) => r && ['tr', 'cc', 'lr', 'gra'].includes(String(r.crit)) && str(r.label, 160) && str(r.text, 900) && (r.word === undefined || str(r.word, 400)) && (r.fix === undefined || str(r.fix, 900))));
+
+/** The lengths the prompt needs (the browser sends them already cut; this only guards the size of the call). */
+const clipRecon = (r: Recon): Recon => {
+  const c = <T extends { quote: string; text: string; fix?: string }>(x: T): T => ({ ...x, quote: x.quote.slice(0, 400), text: x.text.slice(0, 600), ...(x.fix ? { fix: x.fix.slice(0, 600) } : {}) });
+  return { history: r.history.slice(-60).map(c), now: r.now.slice(0, 60).map(c) };
+};
+const validRecon = (x: unknown): x is Recon => {
+  const r = x as Recon;
+  const ok = (a: unknown, max: number, withId: boolean) => Array.isArray(a) && a.length <= max && a.every((i: Record<string, unknown>) => i && ['tr', 'cc', 'lr', 'gra'].includes(String(i.crit)) && str(i.quote, 3000) && str(i.text, 6000) && (i.fix === undefined || str(i.fix, 6000)) && (!withId || str(i.id, 20)));
+  return !!r && ok(r.history, 60, false) && ok(r.now, 60, true);
+};
 
 /** The target band (7–9, default 8) and the last scores on a Viết lại, from the browser; anything else is ignored. */
 function goalOf(target: unknown, prev: unknown): Goal {
@@ -40,7 +51,7 @@ function goalOf(target: unknown, prev: unknown): Goal {
  * part "save" (with the grading's ticket) to be kept under that fingerprint.
  */
 export async function POST(request: Request) {
-  const r = await readAiRequest<{ promptId: string; chains: Chain[]; stance: string; sections: SectionIn[]; part?: string; ticket?: string; prevTicket?: string; target?: number; prev?: unknown; fixed?: unknown; review?: unknown; threads?: unknown }>(request);
+  const r = await readAiRequest<{ promptId: string; chains: Chain[]; stance: string; sections: SectionIn[]; part?: string; ticket?: string; prevTicket?: string; target?: number; prev?: unknown; fixed?: unknown; review?: unknown; recon?: unknown; threads?: unknown }>(request);
   if (r instanceof Response) return r;
   const { sections, chains, stance, part, ticket, prevTicket } = r.body;
   const goal = goalOf(r.body.target, r.body.prev);
@@ -67,13 +78,15 @@ export async function POST(request: Request) {
     }
     if (!PARTS.includes(part) || typeof ticket !== 'string') return json({ error: 'invalid' }, 400);
     if (part === 'unify' && !validThreads(r.body.threads)) return json({ error: 'invalid' }, 400);
+    if (part === 'reconcile' && !validRecon(r.body.recon)) return json({ error: 'invalid' }, 400);
     if (!(await claimTicket(r.userId, ticket, part))) return json({ error: 'invalid' }, 403);
     // The reply is streamed to the browser as it is written (a long reply must stream, or the provider's
     // gateway drops it after about 100 s); the browser parses it.
     try {
       // An admin's grading goes to Muse when its key is set (Gemini answers if Muse can't).
+      console.log('ai_part', part);
       const muse = !!(await getAdmin(request).catch(() => null));
-      return await askStream({ ...essayCall(part, r.prompt, sections, chains, st, goal, part === 'unify' ? (r.body.threads as UnifyThread[]) : undefined), muse });
+      return await askStream({ ...essayCall(part, r.prompt, sections, chains, st, goal, part === 'unify' ? (r.body.threads as UnifyThread[]) : undefined, part === 'reconcile' ? clipRecon(r.body.recon as Recon) : undefined), muse });
     } catch (err) {
       // Without scores there is no review: give the use back. (A stream that breaks later can't be seen here.)
       if (part === 'scores') await refundTicket(r.userId, ticket).catch(() => {});

@@ -161,7 +161,7 @@ export function ReviewPanel({ review, labels, active, setActive, tab, setTab, fi
         const ix = review.comments.indexOf(n), key = String(ix), t = fixer?.task(ix) || null;
         const on = active === n, st = STYLE(n.crit), open = !!t && fixer!.open === key, solved = !!t && fixer!.solved.includes(key);
         return (
-          <Folded key={ix} solved={solved}>{(folded) => (
+          <Folded key={ix} solved={solved} peek={on}>{(folded) => (
           <div role="button" tabIndex={0} aria-pressed={on} className={'cl-btn co-note' + (folded ? ' done' : '')} onClick={() => setActive(on ? null : n)} onKeyDown={(e) => { if (e.key === 'Enter' && e.target === e.currentTarget) setActive(on ? null : n); }}
             style={{ flexShrink: 0, textAlign: 'left', cursor: 'pointer', padding: '12px 14px', display: 'flex', flexDirection: 'column', borderRadius: 12, border: '1px solid ' + (open ? '#2F62C4' : CL.ink1), background: on && !open ? CL.panel : '#fff' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>

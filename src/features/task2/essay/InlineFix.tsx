@@ -65,19 +65,24 @@ export function applyEdits(text: string, tasks: FixTask[], edits: Record<string,
  * A comment that has just been fixed: its green line shows for a moment, then the card folds down to its title, crossed
  * off with a ✓ (the same motion as a chain note fixed on Enter). One that was already fixed shows folded at once.
  */
-export function useFolded(solved: boolean) {
+export function useFolded(solved: boolean, peek = false) {
   const [folded, setFolded] = useState(solved);
+  const [shown, setShown] = useState(false);
+  const was = useRef(folded);
+  was.current = folded;
   useEffect(() => {
     if (!solved) { setFolded(false); return; }
-    const t = setTimeout(() => setFolded(true), 1800);
+    const t = setTimeout(() => setFolded(true), 900);
     return () => clearTimeout(t);
   }, [solved]);
-  return folded;
+  // `peek`: the student picked a folded card to read it again; it stays open until they pick something else.
+  useEffect(() => { setShown(peek && was.current); }, [peek]);
+  return folded && !shown;
 }
 
 /** `useFolded` for places that render cards in a loop. */
-export function Folded({ solved, children }: { solved: boolean; children: (folded: boolean) => ReactNode }) {
-  return <>{children(useFolded(solved))}</>;
+export function Folded({ solved, peek, children }: { solved: boolean; peek?: boolean; children: (folded: boolean) => ReactNode }) {
+  return <>{children(useFolded(solved, peek))}</>;
 }
 
 /** The ✓ badge a folded comment shows in place of its colour bar. */
@@ -207,7 +212,7 @@ export function FixBody({ task, edit, setEdit, solved, verdict, checking, error,
         {onClose && <button type="button" className="cl-btn" onClick={onClose} style={smallBtn}>Để sau</button>}
         {model && level < 2 && <button type="button" className="cl-btn" onClick={() => setLevel(level === 0 && vi ? 1 : 2)} style={smallBtn}>{level === 0 && vi ? 'Xem nghĩa tiếng Việt' : 'Gợi ý chữ cái'}</button>}
         {checking
-          ? <span style={{ marginLeft: 'auto' }}><ThinkingLoader size="sm" phases={['Đang đọc câu bạn sửa', 'Đang so với nhận xét', 'Đang xem đã ổn chưa']} interval={1800} /></span>
+          ? <span style={{ marginLeft: 'auto' }}><ThinkingLoader phases={['Đang đọc câu bạn sửa', 'Đang so với nhận xét', 'Đang xem đã ổn chưa']} interval={1800} /></span>
           : <button type="button" className="cl-btn cl-primary" onClick={onCheck} disabled={!edit.trim()} style={{ ...primaryBtn, height: 32, fontSize: 13, marginLeft: 'auto', opacity: !edit.trim() ? 0.45 : 1 }}>Kiểm tra</button>}
       </span>}
     </>

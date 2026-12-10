@@ -27,8 +27,9 @@ import { Versions, type Version } from './write/Versions';
 import { Marked, type Note } from './write/Marked';
 import { NoteCard } from './write/NoteCard';
 import { Recap, recapNotes } from './write/Recap';
+import { Remembered, RECAPS_CHANGED } from './write/Remembered';
 import { ScoreCard } from './write/ScoreCard';
-import { FREE_SECTIONS, sectionsFor } from './write/sections';
+import { bodiesText, freeSectionsFor, sectionsFor, withBodies } from './write/sections';
 import { SkeletonView } from './write/SkeletonView';
 import { fixKey, useFixRound } from './write/useFixRound';
 import { MAX_ROUNDS } from '@/lib/ai/config';
@@ -61,6 +62,9 @@ const snapshot = (r: EssayReview) => ({
   ...(r.sections ? { sections: r.sections, items: r.groups.flatMap((g) => g.items.map((item) => ({ crit: g.id, item: compact(item) }))) } : {}),
 });
 
+/** The advice of the last grading, for the call that drops new comments contradicting it (the essay already carries the older fixes). */
+const pastAdvice = (last: EssayReview) => last.groups.flatMap((g) => g.items.map((it) => ({ crit: g.id, quote: (it.quote || '').slice(0, 400), text: it.text.replace(/\*\*/g, '').slice(0, 600), ...(it.fix ? { fix: it.fix.slice(0, 600) } : {}) }))).slice(-60);
+
 const mmss = (s: number) => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
 
 /**
@@ -68,7 +72,7 @@ const mmss = (s: number) => String(Math.floor(s / 60)).padStart(2, '0') + ':' + 
  * and the translator or, after "Nộp bài", the band, scores and comments on the right. Comments point at the essay and the chain.
  */
 export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolbarLeft, chainsHref, free, stance = '' }: WriteProps) {
-  const sections = free ? FREE_SECTIONS : sectionsFor(chains);
+  const sections = free ? freeSectionsFor(essay.drafts) : sectionsFor(chains);
   const review = essay.review;
   const editing = !review || !!essay.fixing;
   // The guided writer needs the room: the translator starts closed there.
@@ -161,7 +165,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
     try {
       // A Viết lại is graded again in full, toward the target, from the last scores; its early rounds are free.
       const last = review?.source === 'ai' ? review : null;
-      const r = await requestEssayReview(prompt, sections, drafts, chains, stance, { target: aim, prevTicket: last?.ticket, prev: last?.scores, fixed: last ? fixed : undefined }, setLive);
+      const r = await requestEssayReview(prompt, sections, drafts, chains, stance, { target: aim, prevTicket: last?.ticket, prev: last?.scores, fixed: last ? fixed : undefined, history: last ? pastAdvice(last) : undefined }, setLive);
       if (!last) refreshAllowance();
       setEssay((e) => ({ ...e, review: r, recap: null, fixing: false, fix: null, prevScores: e.review ? e.review.scores : null, target: aim, history: e.review?.source === 'ai' ? [...(e.history || []), snapshot(e.review)].slice(-8) : e.history }));
       setTab('tr');
@@ -205,7 +209,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
     setSavingRecap(true); setRecapSaveFailed(false);
     const res = await fetch('/api/me/recaps', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: prompt.id + ':' + (essay.history?.[0]?.at ?? r.at), promptId: prompt.id, prompt: prompt.text, things: r.things }) }).catch(() => null);
-    if (res?.ok) setEssay((e) => (e.recap ? { ...e, recap: { ...e.recap, saved: true } } : e));
+    if (res?.ok) { setEssay((e) => (e.recap ? { ...e, recap: { ...e.recap, saved: true } } : e)); window.dispatchEvent(new Event(RECAPS_CHANGED)); }
     else setRecapSaveFailed(true);
     setSavingRecap(false);
   };
@@ -250,7 +254,9 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
     const fix = essay.fix;
     if (sending || !fix || solvedN < tasks.length) return;
     const before = { drafts: essay.drafts, fix };
-    const drafts = Object.fromEntries(Object.entries(essay.drafts).map(([id, t]) => [id, applyEdits(t, tasks.filter((x) => x.item.sectionId === id), fix.edits || {})]));
+    let drafts: Record<string, string> = Object.fromEntries(Object.entries(essay.drafts).map(([id, t]) => [id, fix.final?.[id] ?? applyEdits(t, tasks.filter((x) => x.item.sectionId === id), fix.edits || {})]));
+    // Tự viết: the student may have added or removed paragraphs in the single Thân bài box.
+    if (free && fix.final && Object.keys(fix.final).some((k) => /^body\d+$/.test(k))) drafts = { ...Object.fromEntries(Object.entries(drafts).filter(([k]) => !/^body\d+$/.test(k))), ...Object.fromEntries(Object.entries(fix.final).filter(([k]) => /^body\d+$/.test(k))) };
     setOpenFix(null);
     setEssay((e) => ({ ...e, drafts, fix: null }));
     // If the grading fails (AI busy), the fix round comes back as it was, so "Viết lại" can be pressed again.
@@ -271,8 +277,13 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
   const readTotal = readCounts.reduce((t, n) => t + n, 0);
   const readAt = (id: string) => { const k = sections.findIndex((x) => x.id === id); return readCounts.slice(0, k).reduce((t, n) => t + n, 0); };
 
+  /** Every comment is fixed: the essay opens for free editing (the cut sentences are already gone from it), and "Viết lại" can be pressed with or without further edits. */
+  const finalOpen = !!review && !editing && !sending && tasks.length > 0 && solvedN === tasks.length && !!essay.fix;
+  const finalText = (id: string) => essay.fix?.final?.[id] ?? applyEdits(essay.drafts[id] || '', tasks.filter((x) => x.item.sectionId === id), edits);
+  const setFinal = (id: string, v: string) => setEssay((e) => (e.fix ? { ...e, fix: { ...e.fix, final: { ...(e.fix.final || {}), [id]: v } } } : e));
+
   const paragraph = (s: EssaySection) => {
-    const text = essay.drafts[s.id] || '';
+    const text = finalOpen ? finalText(s.id) : essay.drafts[s.id] || '';
     const wc = wordCount(text);
     const range = s.guide.match(/\d+/g)!.map(Number);
     // This tab's comments, plus any comment being fixed (from any tab) so its strike-through stays in place.
@@ -287,6 +298,9 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
         <div style={{ borderRadius: 12, border: '1px solid ' + CL.ink2, background: '#fff', padding: '14px 18px' }}>
           {sending && text.trim() ? (
             <p style={{ margin: 0, whiteSpace: 'pre-wrap', fontFamily: CL.serif, fontSize: 15, lineHeight: 1.75, color: CL.ink8 }}><ScanText text={text} offset={readAt(s.id)} total={readTotal} /></p>
+          ) : finalOpen ? (
+            <textarea className="co-ta" value={text} onChange={(e) => setFinal(s.id, e.target.value)} rows={3} aria-label={s.label}
+              style={{ display: 'block', width: '100%', minHeight: 72, resize: 'none', border: 'none', outline: 'none', background: 'transparent', padding: 0, fontFamily: CL.serif, fontSize: 15, lineHeight: 1.75, color: CL.ink8 }} />
           ) : editing ? (
             <textarea className="co-ta" value={text} readOnly={sending} onChange={(e) => setDraft(s.id, e.target.value)} onFocus={() => setFocus(s.id)} rows={3} placeholder={s.placeholder} aria-label={s.label}
               style={{ display: 'block', width: '100%', minHeight: 72, resize: 'none', border: 'none', outline: 'none', background: 'transparent', padding: 0, fontFamily: CL.serif, fontSize: 15, lineHeight: 1.75, color: CL.ink8 }} />
@@ -294,6 +308,43 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
             <p style={{ margin: 0, whiteSpace: 'pre-wrap', fontFamily: CL.serif, fontSize: 15, lineHeight: 1.75, color: CL.ink8 }}>{!text ? <span style={{ color: CL.ink4 }}>(trống)</span>
               : <Marked text={text} notes={own} active={active} onPick={(n) => setActive(active === n ? null : n)} fixing={fixing} keyOf={fixKey} onFix={openFixFor} />}</p>
           )}
+        </div>
+      </div>
+    );
+  };
+  /** The comments that sit on a paragraph (this tab's, plus any being fixed so its strike-through stays). */
+  const ownNotes = (id: string) => notes.filter((n) => n.item.sectionId === id && (touches(n.item, tab, n.crit) || !!fixing[fixKey(n)]));
+  const bodySections = sections.filter((x) => /^body\d+$/.test(x.id));
+  /** Tự viết, every phase: all the bodies in ONE box, a new line starting a new paragraph (each is graded as its own Thân bài). */
+  const bodyBox = () => {
+    const final = finalOpen && essay.fix?.final && Object.keys(essay.fix.final).some((k) => /^body\d+$/.test(k)) ? essay.fix.final : null;
+    const text = finalOpen ? (final ? bodiesText(final) : bodySections.map((x) => finalText(x.id)).join('\n')) : bodiesText(essay.drafts);
+    const wc = wordCount(text);
+    const ta = (value: string, onChange: (v: string) => void, readOnly = false) => (
+      <textarea ref={(el) => { if (el) paraRefs.current.body1 = el.parentElement as HTMLDivElement; }} className="co-ta" value={value} readOnly={readOnly} onChange={(e) => onChange(e.target.value)} onFocus={() => setFocus('body1')} rows={8} aria-label="Thân bài"
+        placeholder="Mỗi thân bài một đoạn, xuống dòng để sang đoạn mới. Câu chủ đề, rồi giải thích từng bước cho tới kết quả."
+        style={{ display: 'block', width: '100%', minHeight: 200, resize: 'none', border: 'none', outline: 'none', background: 'transparent', padding: 0, fontFamily: CL.serif, fontSize: 15, lineHeight: 1.75, color: CL.ink8 }} />
+    );
+    const readP = { margin: 0, whiteSpace: 'pre-wrap' as const, fontFamily: CL.serif, fontSize: 15, lineHeight: 1.75, color: CL.ink8 };
+    return (
+      <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8, scrollMarginTop: 12 }}>
+        <span style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+          <span style={{ fontFamily: CL.sans, fontSize: 14, fontWeight: 600, color: CL.ink }}>Thân bài</span>
+          <span style={{ fontFamily: CL.sans, fontSize: 11, color: CL.ink4 }}>85–100 từ mỗi đoạn</span>
+          <span style={{ marginLeft: 'auto', fontFamily: CL.sans, fontSize: 11, fontWeight: 600, color: CL.ink4 }}>{wc} từ</span>
+        </span>
+        <div style={{ borderRadius: 12, border: '1px solid ' + CL.ink2, background: '#fff', padding: '14px 18px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {sending && text.trim() ? bodySections.map((x) => (
+            <p key={x.id} style={readP}><ScanText text={essay.drafts[x.id] || ''} offset={readAt(x.id)} total={readTotal} /></p>
+          ))
+          : finalOpen ? ta(text, (v) => setEssay((e) => (e.fix ? { ...e, fix: { ...e.fix, final: { ...Object.fromEntries(Object.entries(e.fix.final || {}).filter(([k]) => !/^body\d+$/.test(k))), ...Object.fromEntries(v.split('\n').map((t, i) => ['body' + (i + 1), t])) } } } : e)))
+          : editing ? ta(text, (v) => setEssay((x) => ({ ...x, drafts: withBodies(x.drafts, v) })), sending)
+          : bodySections.map((x) => (
+            <p key={x.id} ref={(el) => { paraRefs.current[x.id] = el as unknown as HTMLDivElement | null; }} style={{ ...readP, scrollMarginTop: 12 }}>
+              {!essay.drafts[x.id] ? <span style={{ color: CL.ink4 }}>(trống)</span>
+                : <Marked text={essay.drafts[x.id]} notes={ownNotes(x.id)} active={active} onPick={(n) => setActive(active === n ? null : n)} fixing={fixing} keyOf={fixKey} onFix={openFixFor} />}
+            </p>
+          ))}
         </div>
       </div>
     );
@@ -340,6 +391,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
         <main className="co-col co-write3" style={{ minWidth: 0 }}>
           <aside aria-label={free ? 'Đề bài và ghi chú' : 'Dàn bài'} style={{ minHeight: 0, display: 'flex', flexDirection: 'column', borderRadius: 12, border: '1px solid ' + CL.border, background: '#fff', overflow: 'hidden' }}>
             <PromptText text={prompt.text} reqs={prompt.reqs} style={{ padding: '18px 20px 16px', borderBottom: '1px solid ' + CL.ink1 }} />
+            <Remembered before={!review} />
             {free ? (panel?.skeleton ? (
               <div className="cl-scroll" style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '14px 16px 18px', display: 'flex', flexDirection: 'column', gap: 12 }}>
                 <SkeletonView skeleton={panel.skeleton} sections={sections} onOpen={openPara} />
@@ -374,7 +426,9 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
             {guidedOn
               ? <GuidedWriter sections={sections} essay={essay} setEssay={setEssay} plan={gPlan} error={guided.error} loading={guided.loading} retry={guided.retry} />
               : <div className="cl-scroll" style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '20px 26px 28px', display: 'flex', flexDirection: 'column', gap: 22 }}>
-              {sections.map((s) => <div key={s.id}>{paragraph(s)}</div>)}
+              {free
+                ? <><div>{paragraph(sections[0])}</div><div>{bodyBox()}</div><div>{paragraph(sections[sections.length - 1])}</div></>
+                : sections.map((s) => <div key={s.id}>{paragraph(s)}</div>)}
             </div>}
           </section>
         </main>

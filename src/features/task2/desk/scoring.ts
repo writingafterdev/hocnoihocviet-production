@@ -183,7 +183,7 @@ type Crit = 'tr' | 'cc' | 'lr' | 'gra';
  * Where a grading stands: the target band and, on a Viết lại, the last grading's ticket and scores, and `fixed`: the places the
  * student rewrote in the fix round (their words before and after), which the AI is told about. The AI alone decides the bands.
  */
-export interface GradeGoal { target: number; prevTicket?: string; prev?: BandScores | null; fixed?: { before: string; after: string }[]; resume?: EssayReview }
+export interface GradeGoal { target: number; prevTicket?: string; prev?: BandScores | null; fixed?: { before: string; after: string }[]; /** The comments of the earlier gradings, for the last call that drops new ones which contradict them. */ history?: { crit: string; quote: string; text: string; fix?: string }[]; resume?: EssayReview }
 
 /** The essay's sections with the text that was graded. */
 const gradedSections = (sections: EssaySection[], drafts: Record<string, string>) => sections.map((x) => ({ id: x.id, label: x.label, text: drafts[x.id] || '' }));
@@ -214,7 +214,7 @@ const split = (crits: string[], out: Record<string, unknown>, sections: SectionI
   'paragraphs' in out ? toFlowItems(out as never, sections, chains)
     : Object.fromEntries(crits.map((c) => [c, toItems(c, { comments: ((out.comments as { criterion?: string }[]) || []).filter((x) => x?.criterion === c) as never }, sections, chains)]));
 /** The keys a part's reply must have before it counts as complete. */
-const needs = (part: string) => (part === 'scores' ? ['criteria', 'summary'] : part === 'flow' ? ['paragraphs'] : part === 'unify' ? ['threads'] : ['comments']);
+const needs = (part: string) => (part === 'scores' ? ['criteria', 'summary'] : part === 'flow' ? ['paragraphs'] : part === 'unify' ? ['threads'] : part === 'reconcile' ? ['drops'] : ['comments']);
 
 /**
  * Sends the essay for scoring. Falls back to the rule-based checks when the AI is not configured. `onPart` gets the
@@ -282,6 +282,22 @@ export async function requestEssayReview(spec: PromptSpec, sections: EssaySectio
   let placed: { crit: string; item: ReviewItem }[];
   if (failed.length) placed = CRITERIA.flatMap(([id]) => (byCrit[id] || []).map((item) => ({ crit: id, item })));
   else {
+    // A Viết lại: before they are put together by sentence, one call lays each new comment next to the advice of the last grading and
+    // drops the ones that contradict what the student already did (as tax → in tax) or only repeat it. If it fails, every comment stays.
+    if (goal.history?.length) {
+      try {
+        const flat = CRITERIA.flatMap(([id]) => (byCrit[id] || []).map((item, n) => ({ id: id + ':' + n, crit: id, item })));
+        const now = flat.map((x) => ({ id: x.id, crit: x.crit, quote: (x.item.quote || '').slice(0, 400), text: x.item.text.replace(/\*\*/g, '').slice(0, 600), ...(x.item.fix ? { fix: x.item.fix.slice(0, 600) } : {}) })).slice(0, 60);
+        if (now.length) {
+          const out = await call('reconcile', { recon: { history: goal.history.slice(-60), now } });
+          const drop = new Set(((out.drops as { id?: unknown }[]) || []).map((d) => String(d?.id)));
+          if (drop.size < now.length) for (const [id] of CRITERIA) byCrit[id] = (byCrit[id] || []).filter((_, n) => !drop.has(id + ':' + n));
+          // A comment on a place the student already fixed, but about a different problem, opens with one friendly line (in the same block of text).
+          const intro = new Map(((out.intros as { id?: unknown; intro?: unknown }[]) || []).filter((x) => typeof x?.intro === 'string' && (x.intro as string).trim().length > 0 && (x.intro as string).length <= 240).map((x) => [String(x.id), (x.intro as string).trim()]));
+          for (const x of flat) { const line = intro.get(x.id); if (line && !drop.has(x.id)) x.item.text = line + ' ' + x.item.text; }
+        }
+      } catch { /* keep every comment */ }
+    }
     const threads = buildThreads(byCrit, body.sections.map((x) => x.id));
     const ask = threads.map((t) => t.unify).filter((u): u is UnifyIn => !!u);
     let out: UnifyOut[] = [];

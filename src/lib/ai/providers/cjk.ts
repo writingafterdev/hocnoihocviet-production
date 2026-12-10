@@ -5,14 +5,17 @@
  */
 import { callBudget, REPAIR_TASK } from './glm';
 import { callMuse, museConfigured } from './muse';
+import { callGemini, geminiKeys, LITE_GRADE_MODELS } from './gemini';
 
 export const CJK = /[㐀-鿿぀-ヿ가-힯]/;
 
-/** One string, repaired by the cheap route (GLM) when it is set up, otherwise by Muse. Throws when neither is, or the repair still has the characters. */
+/** One string, repaired by the cheap route (GLM) when it is set up, otherwise by Muse (its reasoning counts toward the limit: 800 came back empty, 12/2026). Throws when neither is, or the repair still has the characters. */
 async function repairOne(e: CloudflareEnv, kind: string, s: string): Promise<string> {
   let text: string;
   if (e.AI_HINT_API_KEY) text = (await callBudget(e, kind as never, REPAIR_TASK, s, 'low', 600)).text;
-  else if (museConfigured(e)) text = (await callMuse(e, { system: REPAIR_TASK, input: s, maxTokens: 800, timeoutMs: 60_000 })).text;
+  // Muse repairing its own Chinese often writes Chinese again (cjk_unrepaired, 12/2026): a Flash Lite model does it when there is no GLM.
+  else if (geminiKeys(e).length) text = (await callGemini(e, { system: REPAIR_TASK, input: s, maxTokens: 1000, timeoutMs: 40_000, effort: 'low', only: LITE_GRADE_MODELS })).text;
+  else if (museConfigured(e)) text = (await callMuse(e, { system: REPAIR_TASK, input: s, maxTokens: 4000, timeoutMs: 60_000 })).text;
   else throw new Error('cjk_no_repair');
   text = text.trim();
   if (!text || CJK.test(text)) throw new Error('cjk_unrepaired');

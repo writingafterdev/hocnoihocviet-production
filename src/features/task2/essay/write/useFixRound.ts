@@ -60,7 +60,7 @@ export function useFixRound({ notes, sending, essay, setEssay, review, prompt, c
     if (matchesFix(t, edits[key] || '')) { verdict({ solved: true, reply: 'Đã sửa đúng chỗ này.', ask: '' }); return; }
     // Anything else, in an AI review, the AI judges: ideas and flow against the comment, and a vocabulary or grammar fix
     // in the student's own words on whether it is correct (the suggested fix is only one right way).
-    const task = (review?.source === 'ai' ? { sectionId: sec, criterion: t.crit as 'tr' | 'cc' | 'lr' | 'gra', quote: t.item.quote!, title: t.title, ask: t.ask.slice(0, 3), how: t.how, starter: t.starter || '', aim: t.item.text.replace(/\*\*/g, ''), ...(t.model && (t.crit === 'lr' || t.crit === 'gra') ? { model: t.model.slice(0, 800) } : {}) } : null);
+    const task = (review?.source === 'ai' ? { sectionId: sec, criterion: t.crit as 'tr' | 'cc' | 'lr' | 'gra', quote: t.item.quote!.slice(0, 600), title: t.title.slice(0, 100), ask: t.ask.slice(0, 3).map((q) => q.slice(0, 400)), how: t.how, starter: (t.starter || '').slice(0, 200), aim: t.item.text.replace(/\*\*/g, '').slice(0, 800), ...(t.model && (t.crit === 'lr' || t.crit === 'gra') ? { model: t.model.slice(0, 800) } : {}) } : null);
     if (!task) {
       const ok = passes(t, after, before);
       verdict({ solved: ok, reply: ok ? t.ok : 'Câu mới còn ngắn quá. Làm theo cách sửa ở trên thay vì chỉ xoá câu cũ.', ask: '' });

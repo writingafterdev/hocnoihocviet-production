@@ -162,22 +162,24 @@ export async function askStream({ kind, task, input, schema, effort = 'medium', 
   const e = await env();
   const system = systemText(task, schema, grounded, tail);
   const steps: Step[] = [];
-  const museStep: Step = { name: MUSE_MODEL, run: async () => ({ ...(await callMuse(e, { system, input, maxTokens, timeoutMs: 200_000 })), model: MUSE_MODEL }) };
-  // An admin is graded on Muse first.
+  // Muse gets one more try before the next route answers (Haiku costs 3-5 times as much).
+  const askMuse = () => callMuse(e, { system, input, maxTokens, timeoutMs: 200_000 });
+  const museStep: Step = { name: MUSE_MODEL, run: async () => ({ ...(await askMuse().catch((err) => { console.warn('ai_muse_retry', kind, err instanceof Error ? err.message : err); return askMuse(); })), model: MUSE_MODEL }) };
+  // Grading goes to Muse first for everyone, then Haiku (Gemini's comments were too weak, 12/2026). Without the Muse key the old route stays.
   const museKey = museConfigured(e);
-  if (muse && museKey) steps.push(museStep);
+  if (museKey) steps.push(museStep);
   // Scores and ideas/flow: 3.6 Flash. Vocabulary and grammar (and the unify call): the two Flash Lite models.
-  if (geminiKeys(e).length) steps.push({ name: 'gemini', run: () => callGemini(e, { system, input, maxTokens, timeoutMs: FREE_MS[kind], effort, only: lite ? LITE_GRADE_MODELS : ESSAY_GRADE_MODELS }) });
-  if (!muse && museKey) steps.push(museStep);
+  if (!museKey && geminiKeys(e).length) steps.push({ name: 'gemini', run: () => callGemini(e, { system, input, maxTokens, timeoutMs: FREE_MS[kind], effort, only: lite ? LITE_GRADE_MODELS : ESSAY_GRADE_MODELS }) });
   // GLM 5.3 Flash, then Haiku, for when the ones above can't answer. GLM goes through the same check as the small jobs: a
   // reply with Chinese characters in it has those strings translated back, and a cut-off or unreadable reply moves on to Haiku.
-  if (e.AI_HINT_API_KEY) steps.push({ name: 'glm', run: async () => {
+  if (!museKey && e.AI_HINT_API_KEY) steps.push({ name: 'glm', run: async () => {
     const out = await budgetAsk<unknown>(e, kind, { system, input, schema, effort, maxTokens, timeoutMs: 150_000 }, async () => {});
     if (out === undefined) throw new Error('glm_unusable');
     return { text: typeof out === 'string' ? out : JSON.stringify(out), stop: 'end_turn' };
   } });
   // Haiku 5.5 through OpenRouter (the same key as Muse), or, without that key, through the main route's key.
-  if (museKey) steps.push({ name: 'paid', run: async () => ({ ...(await callMuse(e, { system, input, maxTokens, timeoutMs: 150_000, model: e.AI_GRADE_MODEL || 'anthropic/claude-haiku-5.5' })), model: 'paid' }) });
+  // Dev tries Muse alone (no Haiku); production adds Haiku as the last step.
+  if (museKey && process.env.NODE_ENV === 'production') steps.push({ name: 'paid', run: async () => ({ ...(await callMuse(e, { system, input, maxTokens, timeoutMs: 150_000, model: e.AI_GRADE_MODEL || 'anthropic/claude-haiku-5.5' })), model: 'paid' }) });
   else if (e.ANTHROPIC_API_KEY) {
     const model = e.AI_GRADE_MODEL || (viaOpenRouter(e) ? 'anthropic/claude-haiku-5.5' : 'claude-haiku-5-5');
     steps.push({ name: 'paid', run: async () => {

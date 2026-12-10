@@ -248,7 +248,7 @@ const css = /* css */ `
   -webkit-font-smoothing: antialiased;
 }
 .ui-tlc[data-size="sm"] {
-  --ui-tlc-h: 26px;
+  --ui-tlc-h: 30px;
   --ui-tlc-font: 12px;
   --ui-tlc-lh: 16px;
   --ui-tlc-icon: 14px;

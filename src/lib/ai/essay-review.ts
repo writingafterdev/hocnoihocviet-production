@@ -226,8 +226,9 @@ const essayInput = (prompt: Prompt, sections: SectionIn[], chains: Chain[], stan
  * straight to the browser, which parses the reply (features/task2/desk/essay-parse.ts). "tr" and "cc" alone are kept for
  * retrying reviews made before "flow".
  */
-export function essayCall(part: string, prompt: Prompt, sections: SectionIn[], chains: Chain[], stance: string, goal: Goal, threads?: UnifyThread[]) {
+export function essayCall(part: string, prompt: Prompt, sections: SectionIn[], chains: Chain[], stance: string, goal: Goal, threads?: UnifyThread[], recon?: Recon) {
   const input = essayInput(prompt, sections, chains, stance, goal);
+  if (part === 'reconcile') return { kind: 'essay' as const, effort: 'medium' as const, task: TASK, tail: ONLY_RECONCILE, schema: RECONCILE_SCHEMA, input: input + '\n\nLỜI KHUYÊN CÁC LẦN TRƯỚC (JSON):\n' + JSON.stringify(recon?.history || []) + '\n\nNHẬN XÉT LẦN NÀY (JSON):\n' + JSON.stringify(recon?.now || []), grounded: false };
   if (part === 'unify') return { kind: 'essay' as const, effort: 'medium' as const, task: TASK, tail: ONLY_UNIFY, schema: UNIFY_SCHEMA, input: input + '\n\nTHREADS:\n' + JSON.stringify(threads || []), grounded: false };
   // The calls share TASK and the essay (cached, written once by essayWarm); only the tail differs.
   if (part === 'scores') {
@@ -238,6 +239,32 @@ export function essayCall(part: string, prompt: Prompt, sections: SectionIn[], c
   const name = CRITERIA.find(([id]) => id === part)[1];
   return { kind: 'essay' as const, effort: 'high' as const, task: TASK, tail: ONLY_COMMENTS(part, name), schema: COMMENTS_SCHEMA([part]), input, grounded: false, lite: true };
 }
+
+/** "reconcile": on a Viết lại, drops the new comments that contradict advice the student already followed (or repeat it). */
+export interface Recon { history: { crit: string; quote: string; text: string; fix?: string }[]; now: { id: string; crit: string; quote: string; text: string; fix?: string }[] }
+const RECONCILE_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['drops', 'intros'],
+  properties: {
+    drops: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['id', 'why'], properties: { id: { type: 'string' }, why: { type: 'string' } } } },
+    intros: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['id', 'intro'], properties: { id: { type: 'string' }, intro: { type: 'string' } } } },
+  },
+};
+const ONLY_RECONCILE = `
+
+# LẦN GỌI NÀY
+Đây là lần chấm lại. Bài đã được chấm trước đó và học sinh đã sửa theo lời khuyên cũ. Dưới đây là LỜI KHUYÊN CÁC LẦN TRƯỚC và NHẬN XÉT LẦN NÀY (mỗi cái có id). Chỉ bỏ nhận xét lần này trong HAI trường hợp:
+1. ĐẢO NGƯỢC chính lựa chọn lần trước cho CÙNG MỘT chỗ: lần trước khuyên viết A, giờ khuyên đổi lại B (hoặc ngược lại) khi cả A và B đều chấp nhận được (ví dụ "collected as tax" rồi "collected in tax"). Chỉ giữ nhận xét mới khi lời khuyên cũ SAI rõ ràng (sai ngữ pháp, sai nghĩa).
+2. LẶP LẠI đúng điều lần trước đã khuyên và học sinh đã sửa xong (cùng vấn đề, cùng chỗ), hoặc chỉ đổi cho khác đi mà không nâng thêm band (sở thích).
+KHÔNG BỎ trong các trường hợp sau, vì đó là lỗi "nối tầng": sửa xong lỗi này thì lộ ra lỗi ở tầng tiếp theo:
+- Nhận xét chỉ ra một VẤN ĐỀ KHÁC trên cùng câu hay cùng chỗ (ví dụ lần trước báo "khái quát quá", lần này báo "lặp ý"; lần trước báo "chưa phát triển", lần này báo "chưa nêu lợi ích cho người xem"; lần trước giữ từ nối trong câu mẫu, lần này nói mở câu nào cũng bằng từ nối).
+- Câu học sinh viết đúng theo câu mẫu của lần trước nhưng nay lộ ra điểm yếu khác: đó là bài đã tiến lên một tầng, không phải mâu thuẫn.
+- Lỗi thật còn lại (chính tả, ngữ pháp sai, kết hợp từ sai, ý thiếu).
+Câu hỏi để quyết định: "nhận xét này nói về CÙNG vấn đề với lời khuyên cũ không?" Khác vấn đề thì GIỮ. Nghi ngờ thì GIỮ.
+
+Câu dẫn (intro): chỉ viết cho nhận xét được GIỮ mà phần trích (quote) của nó TRÙNG hoặc chứa cùng câu/cụm với phần trích của một lời khuyên cũ, và nói về một VẤN ĐỀ KHÁC với lời khuyên cũ đó. Quote khác câu, khác cụm thì KHÔNG viết, dù cùng tiêu chí. Câu dẫn là MỘT câu ngắn tiếng Việt, giọng mình–bạn thân thiện, nói rằng điều trước ở chỗ này đã ổn (chỉ gọi tên điều đó dựa trên chính LỜI KHUYÊN CŨ, đừng tự bịa là học sinh đã sửa gì) và giờ đến điểm kế tiếp. Ví dụ: "Ví dụ Netflix này đã đi đúng hướng rồi, giờ đến điểm tiếp theo nhé." Không dùng mặt cười hay kaomoji, không viết "vụ", không nói "AI" hay "lần chấm trước", không dùng "chạm". Nghi ngờ thì KHÔNG viết intro.
+Trả về JSON: {"drops": [{"id": string, "why": string}], "intros": [{"id": string, "intro": string}]} (why: một câu ngắn nói rõ chỗ nào bị đảo ngược hoặc lặp). Không có gì thì trả {"drops": [], "intros": []}.`;
 
 /** "unify": one rewrite per sentence that has comments from several criteria. */
 const UNIFY_SCHEMA = {

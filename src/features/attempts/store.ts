@@ -28,7 +28,7 @@ export interface EssayState {
    * struck words and put in place of them at "Nộp lại"; `solved` holds the keys that passed "Kiểm tra" and `checks` the latest
    * verdict per key. (`view` and `step` are left from the old one-task-at-a-time screen.)
    */
-  fix?: { view: 'fix' | 'diff' | 'paused'; step: number; solved: string[]; before: Record<string, string>; checks?: Record<string, CheckOut>; edits?: Record<string, string> } | null;
+  fix?: { view: 'fix' | 'diff' | 'paused'; step: number; solved: string[]; before: Record<string, string>; checks?: Record<string, CheckOut>; edits?: Record<string, string>; /** Once every comment is fixed the essay opens for free editing: each section's text as the student edits it. */ final?: Record<string, string> } | null;
   /**
    * "Viết có hướng dẫn": the sample essay from the chains, sentence by sentence (null while it is being made).
    * `at` is the sentence being written; each finished sentence is appended to its section's draft. `done` hands
