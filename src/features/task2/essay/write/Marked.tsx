@@ -12,7 +12,7 @@ export interface Note { item: ReviewItem; crit: string; n: number }
  * Paragraph text with the review's quotes highlighted; the selected one stands out. A comment being fixed shows its
  * words struck through, with the typed rewrite after them in green; clicking them opens that comment's fix.
  */
-export function Marked({ text, notes, active, onPick, fixing = {}, keyOf, onFix }: { text: string; notes: Note[]; active: Note | null; onPick: (n: Note) => void; fixing?: Record<string, { edit: string; open: boolean }>; keyOf?: (n: Note) => string; onFix?: (n: Note) => void }) {
+export function Marked({ text, notes, active, onPick, reasonAt = null, fixing = {}, keyOf, onFix }: { text: string; notes: Note[]; active: Note | null; onPick: (n: Note) => void; reasonAt?: number | null; fixing?: Record<string, { edit: string; open: boolean }>; keyOf?: (n: Note) => string; onFix?: (n: Note) => void }) {
   const spans = useMemo(() => {
     const found: { at: number; end: number; note: Note }[] = [];
     for (const note of notes) {
@@ -43,25 +43,17 @@ export function Marked({ text, notes, active, onPick, fixing = {}, keyOf, onFix 
     }
     const rs = s.note.item.reasons;
     if (rs) {
-      // A thread: the sentence in its own band, and the words a reason points at in that reason's colour.
+      // A thread: the sentence in ONE colour at a time. Until a comment in the card is opened it is the colour of the card's bar (the first
+      // criterion that has one); opening a comment switches the sentence to that comment's criterion, and the words it points at go deeper.
       const sentence = text.slice(s.at, s.end);
-      const first = rs.find((r) => !r.word) || rs[0];
       const dim = !!active && !on;
-      const band = (crit: string, deep: boolean): React.CSSProperties => {
-        const st = CRITERION_STYLE[crit];
-        return { color: 'inherit', padding: '1px 0', borderRadius: 3, cursor: 'pointer', boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone', transition: 'background .25s', background: deep ? 'color-mix(in srgb, ' + st.line + ' 30%, ' + st.soft + ')' : dim ? 'color-mix(in srgb, ' + st.soft + ' 40%, transparent)' : st.soft };
-      };
-      const parts: ReactNode[] = [];
-      let rest = sentence, k2 = 0;
-      for (const w of [...new Set(rs.filter((r) => r.word).map((r) => r.word!))]) {
-        const at = rest.indexOf(w);
-        if (at < 0) continue;
-        const r = rs.find((x) => x.word === w)!;
-        if (at > 0) parts.push(<mark key={'a' + k2} style={band(first.crit, on)}>{rest.slice(0, at)}</mark>);
-        parts.push(<mark key={'w' + k2} style={{ ...band(r.crit, on), ...(on ? { boxShadow: '0 0 0 2px ' + CRITERION_STYLE[r.crit].fg + '33' } : {}) }}>{w}</mark>);
-        rest = rest.slice(at + w.length); k2++;
-      }
-      if (rest) parts.push(<mark key={'z' + k2} style={band(first.crit, on)}>{rest}</mark>);
+      const r = on && reasonAt != null ? rs[reasonAt] : null;
+      const crit = r?.crit ?? s.note.crit;
+      const at = r?.word ? sentence.indexOf(r.word) : -1;
+      const mk = (key: string, t: string, deep: boolean) => <mark key={key} style={{ ...markStyle(crit, deep, dim && !deep), cursor: 'pointer' }}>{t}</mark>;
+      const parts: ReactNode[] = at >= 0 && r?.word
+        ? [...(at > 0 ? [mk('a', sentence.slice(0, at), false)] : []), mk('w', r.word, true), ...(at + r.word.length < sentence.length ? [mk('z', sentence.slice(at + r.word.length), false)] : [])]
+        : [mk('s', sentence, on)];
       out.push(<span key={'m' + k} ref={on ? (el) => el?.scrollIntoView({ block: 'center', behavior: 'smooth' }) : undefined} onClick={() => onPick(s.note)}>{parts}</span>);
       last = s.end;
       return;

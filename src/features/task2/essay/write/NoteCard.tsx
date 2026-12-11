@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { CL } from '../../chainlab/constants';
 import { CRITERION_STYLE } from '../../desk/scoring';
 import type { FixTask } from '../FixFlow';
@@ -12,16 +14,26 @@ type Verdict = { solved: boolean; reply: string; ask: string };
  * One comment in the feedback panel. Picking it highlights its words in the essay; "Sửa" opens its fix inside the card.
  * Once fixed, everything below the title folds away.
  */
-export function NoteCard({ note, on, onPick, task: t, open, solved, editing, sending, stale, edit, setEdit, verdict, checking, fixError, onCheck, onOpenFix, onCloseFix }: {
-  note: Note; on: boolean; onPick: () => void; task: FixTask | null; open: boolean; solved: boolean; editing: boolean; sending: boolean; stale: boolean;
+export function NoteCard({ note, on, onPick, reasonAt, onReason, task: t, open, solved, editing, sending, stale, edit, setEdit, verdict, checking, fixError, onCheck, onOpenFix, onCloseFix }: {
+  note: Note; on: boolean; onPick: () => void; reasonAt: number | null; onReason: (i: number) => void; task: FixTask | null; open: boolean; solved: boolean; editing: boolean; sending: boolean; stale: boolean;
   edit: string; setEdit: (v: string) => void; verdict?: Verdict; checking: boolean; fixError: string; onCheck: () => void; onOpenFix: () => void; onCloseFix: () => void;
 }) {
   const st = CRITERION_STYLE[note.crit];
+  const card = useRef<HTMLDivElement>(null);
+  // Picked (from the card or from the essay), or a comment / the fix opened inside it: the panel scrolls so the card sits near the top,
+  // once now and once after the opening has slid out (its height has changed by then).
+  useEffect(() => {
+    if (!on && !open) return;
+    const go = () => card.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    go();
+    const t = window.setTimeout(go, 420);
+    return () => clearTimeout(t);
+  }, [on, reasonAt, open]);
   return (
     <Folded solved={solved} peek={on}>{(folded) => (
-      <div role="button" tabIndex={0} aria-pressed={on} className={'cl-btn co-note' + (folded ? ' done' : '') + (sending ? ' co-skel-in' : '')}
+      <div ref={card} role="button" tabIndex={0} aria-pressed={on} className={'cl-btn co-note' + (folded ? ' done' : '') + (sending ? ' co-skel-in' : '')}
         onClick={onPick} onKeyDown={(e) => { if (e.key === 'Enter' && e.target === e.currentTarget) onPick(); }}
-        style={{ flexShrink: 0, textAlign: 'left', cursor: 'pointer', padding: '14px 16px', display: 'flex', flexDirection: 'column', borderRadius: 12, border: '1px solid ' + (open ? '#2F62C4' : CL.ink1), background: on && !open ? CL.panel : '#fff', opacity: stale && !open ? 0.6 : 1, transition: 'background-color .2s, border-color .2s' }}>
+        style={{ flexShrink: 0, scrollMarginTop: 16, textAlign: 'left', cursor: 'pointer', padding: '14px 16px', display: 'flex', flexDirection: 'column', borderRadius: 12, border: '1px solid ' + (open ? '#2F62C4' : CL.ink1), background: on && !open ? CL.panel : '#fff', opacity: stale && !open ? 0.6 : 1, transition: 'background-color .2s, border-color .2s' }}>
         <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {folded ? <DoneTick /> : <span style={{ width: 3, height: 13, borderRadius: 2, background: solved ? CL.green : st.line }} />}
           <span className="co-note-label" style={{ fontFamily: CL.sans, fontSize: 14, fontWeight: 600, color: folded ? CL.greenText : CL.ink }}>{note.item.reasons && note.item.reasons.length > 1 ? note.item.where.split(' · Mạch')[0] : note.item.label || CRIT_SHORT[note.crit]}</span>
@@ -32,15 +44,25 @@ export function NoteCard({ note, on, onPick, task: t, open, solved, editing, sen
         {/* No quote: the words are marked in the essay, and picking the card highlights them there. */}
         {note.item.reasons ? (
           <span style={{ display: 'flex', flexDirection: 'column' }}>
-            {note.item.reasons.map((r, i) => (
-              <span key={i} style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: i ? '14px 0 0' : '0 0 0', marginTop: i ? 14 : 0, borderTop: i ? '1px solid ' + CL.ink1 : 'none' }}>
-                <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <span style={{ flexShrink: 0, borderRadius: 6, padding: '2px 7px', fontFamily: CL.sans, fontSize: 11, fontWeight: 700, background: CRITERION_STYLE[r.crit].soft, color: CRITERION_STYLE[r.crit].fg }}>{CRITERION_STYLE[r.crit].short}</span>
-                  <span style={{ fontFamily: CL.sans, fontSize: 14, fontWeight: 600, lineHeight: 1.4, color: CL.ink }}>{r.label}</span>
+            {note.item.reasons.map((r, i) => {
+              const sh = reasonAt === i;
+              return (
+                <span key={i} style={{ display: 'flex', flexDirection: 'column', borderTop: i ? '1px solid ' + CL.ink1 : 'none' }}>
+                  {/* One line per comment: the criterion and the name of the problem. Its explanation slides open on a click. */}
+                  <button type="button" className="cl-btn" aria-expanded={sh} onClick={(e) => { e.stopPropagation(); onReason(i); }}
+                    style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', padding: '10px 0', border: 'none', background: 'none', textAlign: 'left', cursor: 'pointer' }}>
+                    <span style={{ flexShrink: 0, borderRadius: 6, padding: '2px 7px', fontFamily: CL.sans, fontSize: 11, fontWeight: 700, background: CRITERION_STYLE[r.crit].soft, color: CRITERION_STYLE[r.crit].fg }}>{CRITERION_STYLE[r.crit].short}</span>
+                    <span style={{ flex: 1, minWidth: 0, fontFamily: CL.sans, fontSize: 14, fontWeight: 600, lineHeight: 1.4, color: CL.ink }}>{r.label}</span>
+                    <ChevronDown size={16} aria-hidden="true" style={{ flexShrink: 0, color: CL.ink5, transform: sh ? 'rotate(180deg)' : 'none', transition: 'transform .3s cubic-bezier(.22,1,.36,1)' }} />
+                  </button>
+                  <span className="co-fold" data-open={sh ? '' : undefined}>
+                    <span inert={!sh} style={{ minHeight: 0, overflow: 'hidden' }}>
+                      {r.text && <span style={{ display: 'block', paddingBottom: 10, fontFamily: CL.sans, fontSize: 13.5, lineHeight: 1.65, color: CL.ink7 }}>{r.text.replace(/\*\*/g, '')}</span>}
+                    </span>
+                  </span>
                 </span>
-                {r.text && <span style={{ fontFamily: CL.sans, fontSize: 13.5, lineHeight: 1.65, color: CL.ink7 }}>{r.text.replace(/\*\*/g, '')}</span>}
-              </span>
-            ))}
+              );
+            })}
           </span>
         ) : <Clamp lines={4} style={{ fontFamily: CL.sans, fontSize: 13.5, lineHeight: 1.65, color: CL.ink7 }}>{note.item.text.replace(/\*\*/g, '')}</Clamp>}
         {/* The fix is the answer to type: hidden here, shown only as first-letter hints inside "Sửa". */}

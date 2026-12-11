@@ -92,6 +92,9 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
   const [live, setLive] = useState<EssayReview | null>(null);
   const [error, setError] = useState('');
   const [active, setActive] = useState<Note | null>(null);
+  // The comment inside a merged card that is open (its explanation shown, its line thick in the essay); only counts while that card is the picked one.
+  const [reason, setReason] = useState<{ note: Note; i: number } | null>(null);
+  const reasonAt = reason && reason.note === active ? reason.i : null;
   const [retrying, setRetrying] = useState(false);
   const [recapping, setRecapping] = useState(false);
   const [pickGoal, setPickGoal] = useState(false);
@@ -323,7 +326,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
               style={{ display: 'block', width: '100%', minHeight: 72, resize: 'none', border: 'none', outline: 'none', background: 'transparent', padding: 0, fontFamily: CL.serif, fontSize: 15, lineHeight: 1.75, color: CL.ink8 }} />
           ) : (
             <p style={{ margin: 0, whiteSpace: 'pre-wrap', fontFamily: CL.serif, fontSize: 15, lineHeight: 1.75, color: CL.ink8 }}>{!text ? <span style={{ color: CL.ink4 }}>(trống)</span>
-              : <Marked text={text} notes={own} active={active} onPick={(n) => setActive(active === n ? null : n)} fixing={fixing} keyOf={fixKey} onFix={openFixFor} />}</p>
+              : <Marked text={text} notes={own} active={active} reasonAt={reasonAt} onPick={(n) => setActive(active === n ? null : n)} fixing={fixing} keyOf={fixKey} onFix={openFixFor} />}</p>
           )}
         </div>
       </div>
@@ -359,7 +362,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
           : bodySections.map((x) => (
             <p key={x.id} ref={(el) => { paraRefs.current[x.id] = el as unknown as HTMLDivElement | null; }} style={{ ...readP, scrollMarginTop: 12 }}>
               {!essay.drafts[x.id] ? <span style={{ color: CL.ink4 }}>(trống)</span>
-                : <Marked text={essay.drafts[x.id]} notes={ownNotes(x.id)} active={active} onPick={(n) => setActive(active === n ? null : n)} fixing={fixing} keyOf={fixKey} onFix={openFixFor} />}
+                : <Marked text={essay.drafts[x.id]} notes={ownNotes(x.id)} active={active} reasonAt={reasonAt} onPick={(n) => setActive(active === n ? null : n)} fixing={fixing} keyOf={fixKey} onFix={openFixFor} />}
             </p>
           ))}
         </div>
@@ -488,7 +491,8 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
           {panel && !panel.partial && tabNotes.map((note) => {
             const on = active === note, t = taskOf(note), key = t?.item.key || '';
             return (
-              <NoteCard key={note.item.key + note.crit} note={note} on={on} onPick={() => setActive(on ? null : note)} task={t}
+              <NoteCard key={note.item.key + note.crit} note={note} on={on} onPick={() => setActive(on ? null : note)} reasonAt={on ? reasonAt : null}
+                onReason={(i) => { if (!on) { setActive(note); setReason({ note, i }); } else setReason(reasonAt === i ? null : { note, i }); }} task={t}
                 open={!!t && openFix === key && !editing} solved={!!t && !!essay.fix?.solved.includes(key)} editing={editing} sending={sending} stale={stale}
                 edit={edits[key] || ''} setEdit={(v) => setEdit(key, v)} verdict={essay.fix?.checks?.[key]} checking={checkingFix === key} fixError={fixError}
                 onCheck={() => t && checkTask(t)} onOpenFix={() => openFixFor(note)} onCloseFix={() => { setOpenFix(null); setFixError(''); }} />
