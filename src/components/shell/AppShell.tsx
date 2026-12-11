@@ -8,6 +8,7 @@ import { NavIcon, type NavIconName } from '@/components/brand/NavIcon';
 import { cn } from '@/lib/utils';
 import { usePro } from '@/lib/pro';
 import { UpgradeButton, UserMenu } from './UserMenu';
+import { attemptIdOf, useFromHistory } from '@/features/attempts/origin';
 
 /** One page in the menu. `match`: the paths that count as being on it. */
 interface Item { label: string; href: string; match: string[]; icon: NavIconName; soon?: boolean }
@@ -106,10 +107,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [task1, setTask1] = useState(false);
   useEffect(() => { fetch('/api/task1/access', { credentials: 'same-origin' }).then((r) => setTask1(r.ok), () => {}); }, []);
   const groups = writing(task1);
-  const writingOn = groups.some((g) => g.items.some((it) => on(path, it)));
+  // An essay opened from Lịch sử keeps Lịch sử lit (and not Writing).
+  const fromHistory = useFromHistory(attemptIdOf(path));
+  const writingOn = !fromHistory && groups.some((g) => g.items.some((it) => on(path, it)));
   const write = usePopup(path);
   const history = usePopup(path);
-  const historyOn = HISTORY.some((it) => on(path, it));
+  const historyOn = fromHistory || HISTORY.some((it) => on(path, it));
   const small = usePopup(path);
 
   return (

@@ -12,6 +12,7 @@ import { CATEGORIES_TASK1, CATEGORIES_TASK2, PROMPTS, TOPIC_ILLUSTRATION, TOPICS
 import { attemptHref, startAttempt } from '../attempts/start';
 import { RandomCard } from './RandomCard';
 import { SAMPLE_IDS } from '@/content/samples';
+import { clearFromHistory } from '../attempts/origin';
 
 const EASE = 'cubic-bezier(.16,1,.3,1)';
 const PAGE = 20;
@@ -179,7 +180,7 @@ export function PromptLibrary({ mode = 'write' }: { mode?: 'write' | 'copy' }) {
         </div>
       </div>
       {reel && <RandomReel target={reel.target} others={reel.others} onDone={() => { pick(reel.target); setReel(null); }} />}
-      {modalPrompt && <ModePickerModal prompt={modalPrompt} onClose={() => setModalPrompt(null)} onStart={async (m) => router.push(await startAttempt(modalPrompt, m))} onResume={(a) => router.push(attemptHref(a))} />}
+      {modalPrompt && <ModePickerModal prompt={modalPrompt} onClose={() => setModalPrompt(null)} onStart={async (m) => router.push(await startAttempt(modalPrompt, m))} onResume={(a) => { clearFromHistory(a.id); router.push(attemptHref(a)); }} />}
     </div>
   );
 }

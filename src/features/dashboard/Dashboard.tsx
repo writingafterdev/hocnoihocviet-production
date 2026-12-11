@@ -18,6 +18,7 @@ import { usePro } from '@/lib/pro';
 import { ProBeam } from '@/components/ui/pro-beam';
 import { ProWelcome } from '../pro/ProWelcome';
 import { proWelcomeActive } from '../pro/welcome';
+import { clearFromHistory } from '../attempts/origin';
 
 interface SavedWord { id: string; en: string; vi: string }
 
@@ -216,7 +217,7 @@ export function Dashboard() {
         </div>
       </div>
       <footer className="shrink-0 pb-4 pt-8"><AppCredits /></footer>
-      {starting && prompt && <ModePickerModal prompt={prompt} onClose={() => setStarting(false)} onStart={async (m) => router.push(await startAttempt(prompt, m))} onResume={(a) => router.push(attemptHref(a))} />}
+      {starting && prompt && <ModePickerModal prompt={prompt} onClose={() => setStarting(false)} onStart={async (m) => router.push(await startAttempt(prompt, m))} onResume={(a) => { clearFromHistory(a.id); router.push(attemptHref(a)); }} />}
     </div>
   );
 }

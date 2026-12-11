@@ -18,6 +18,7 @@ import { MODE_LABEL } from '../library/ModePickerModal';
 import { guest } from '../guest/guest';
 import { attemptStore, modeOf, SignedOutError, type Attempt, type EssayState } from './store';
 import { trackOnce } from '@/lib/track';
+import { useFromHistory } from './origin';
 
 type Status = 'loading' | 'ready' | 'missing' | 'error';
 type SaveState = 'saved' | 'saving' | 'failed';
@@ -35,6 +36,8 @@ const SAVE_LABEL: Record<SaveState, string> = { saved: 'Đã lưu', saving: 'Đa
 /** One attempt. Viết có hướng dẫn: ① Dựng mạch at /write/[id]/chains, ② Viết bài at /essay. Tự viết: only /essay. Autosaves. */
 export function AttemptWorkspace({ attemptId }: { attemptId: string }) {
   const router = useRouter();
+  const fromHistory = useFromHistory(attemptId);
+  const [libHref, libLabel] = fromHistory ? ['/attempts', 'Bài đã viết'] : ['/writing', 'Thư viện đề'];
   const path = usePathname();
   const view = path.endsWith('/essay') ? 'essay' : path.endsWith('/direction') ? 'direction' : 'chains';
   const [attempt, setAttempt] = useState<Attempt | null>(null);
@@ -149,7 +152,7 @@ export function AttemptWorkspace({ attemptId }: { attemptId: string }) {
   const free = modeOf(attempt) === 'free';
   const freeLeft = (
     <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
-      <Link href="/writing" className="cl-link" style={backLinkStyle}><ClIcon name="left" size={14} />Thư viện đề</Link>
+      <Link href={libHref} className="cl-link" style={backLinkStyle}><ClIcon name="left" size={14} />{libLabel}</Link>
       <span style={{ borderRadius: 6, padding: '2px 8px', background: '#F5F5F5', color: '#404040', fontFamily: 'var(--font-sans)', fontSize: 12, fontWeight: 500 }}>{MODE_LABEL.free}</span>
     </div>
   );
@@ -181,12 +184,12 @@ export function AttemptWorkspace({ attemptId }: { attemptId: string }) {
               }
               router.push(base + '/chains');
             }}
-            toolbarLeft={left('/writing', 'Thư viện đề', 0)} />
+            toolbarLeft={left(libHref, libLabel, 0)} />
         ) : free ? (
           view === 'essay' && <WriteScreen prompt={prompt} chains={[]} setChains={setChains} essay={attempt.essay} setEssay={setEssay} toolbarLeft={freeLeft} chainsHref={base + '/essay'} free />
         ) : view === 'chains' ? (
           <BuildScreen prompt={prompt} chains={attempt.chains} setChains={setChains} checks={attempt.checks || {}} setCheck={setCheck}
-            toolbarLeft={left(picks ? base + '/direction' : '/writing', picks ? 'Chọn hướng bài' : 'Thư viện đề', at(0))}
+            toolbarLeft={left(picks ? base + '/direction' : libHref, picks ? 'Chọn hướng bài' : libLabel, at(0))}
             started={started} guidedOnly={attempt.mode === 'guided'}
             addExtra={attempt.direction?.more && !started ? () => setChains((cs) => withExtra(prompt, attempt.direction!, attempt.direction!.more!, cs)) : undefined}
             onNext={(mode) => {

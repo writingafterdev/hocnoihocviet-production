@@ -26,6 +26,7 @@ import type { FixTask } from '../task2/essay/FixFlow';
 import { applyEdits, matchesFix } from '../task2/essay/InlineFix';
 import type { Task1Comment, Task1Crit } from './store';
 import { track } from '@/lib/track';
+import { useFromHistory } from '../attempts/origin';
 
 
 /** The paragraphs after Sửa bài go back where the student writes: one free text, or the plan's sections that had words, in order. */
@@ -41,6 +42,7 @@ const primary: React.CSSProperties = { height: 36, borderRadius: 10, border: 'no
 
 /** One Task 1 attempt, autosaved. Viết có hướng dẫn: Tổng quan → Mục chính → Đi từng mục → Chia đoạn → Viết bài on one page. Tự viết: straight to writing, the chart and notes on the left. */
 export function Task1Workspace({ attemptId }: { attemptId: string }) {
+  const fromHistory = useFromHistory(attemptId);
   const router = useRouter();
   const toLogin = () => router.replace('/login?next=' + encodeURIComponent(location.pathname));
   const { a, setA, status, save, unsaved, persist } = useTask1Attempt(attemptId, toLogin);
@@ -203,7 +205,7 @@ export function Task1Workspace({ attemptId }: { attemptId: string }) {
       <div style={{ flex: 1, minHeight: 0, width: '100%', maxWidth: 1560, margin: '0 auto', boxSizing: 'border-box', padding: '18px 32px 22px', display: 'flex', flexDirection: 'column' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, minHeight: 42, paddingBottom: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
-            <Link href="/task1" className="cl-link" style={backLinkStyle}><ClIcon name="left" size={14} />Thư viện đề</Link>
+            <Link href={fromHistory ? '/attempts' : '/task1'} className="cl-link" style={backLinkStyle}><ClIcon name="left" size={14} />{fromHistory ? 'Bài đã viết' : 'Thư viện đề'}</Link>
             {!free && <nav aria-label="Các bước" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               {steps.map(([s, label], i) => {
                 const on = a.step === s, why = on ? '' : blocked(s), off = !!why;

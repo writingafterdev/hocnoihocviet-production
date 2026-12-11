@@ -12,6 +12,7 @@ import { MODE_LABEL, ModePickerDialog, ModePickerModal } from '../library/ModePi
 import { startTask1, task1Store, type Task1Attempt } from '../task1/store';
 import { ChartSketch } from '../task1/Thumb';
 import { attemptHref, startAttempt, startSampleAttempt } from './start';
+import { markFromHistory } from './origin';
 import { attemptStore, modeOf, SignedOutError, type Attempt } from './store';
 
 const STATUS = ['draft', 'graded'];
@@ -148,7 +149,7 @@ export function AttemptHistory() {
                           <span style={{ fontSize: 13.5, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{a.text}</span>
                           <span style={{ fontSize: 12, color: '#737373' }}>{hasT1 ? a.task + ' · ' : ''}{a.mode} · {a.words ? a.words + ' từ' : a.note} · {dayMonth(a.updatedAt)}{n > 1 ? ' · ' + n + ' bản nháp' : ''}</span>
                         </span>
-                        <Link href={a.href} style={smallLink}>Viết tiếp</Link>
+                        <Link href={a.href} onClick={() => markFromHistory(a.id)} style={smallLink}>Viết tiếp</Link>
                       </div>
                     );
                   })}
@@ -174,7 +175,7 @@ export function AttemptHistory() {
                             <span style={{ width: 128, color: '#525252', whiteSpace: 'nowrap' }}>{a.mode}</span>
                             <span style={{ flex: 1, color: '#525252', whiteSpace: 'nowrap' }}>{a.words} từ</span>
                             <span style={{ width: 40, textAlign: 'right', fontWeight: 600, color: '#2F62C4', fontVariantNumeric: 'tabular-nums' }}>{a.band!.toFixed(1)}</span>
-                            <Link href={a.href} style={smallLink}>Mở</Link>
+                            <Link href={a.href} onClick={() => markFromHistory(a.id)} style={smallLink}>Mở</Link>
                           </div>
                         ))}
                         <button type="button" onClick={() => setAgain(p)} disabled={!!busy} style={primaryLink}>Viết lại đề này</button>
@@ -188,7 +189,7 @@ export function AttemptHistory() {
           </HistoryLayout>
         )}
       </main>
-      {again && again.task === 'Task 2' && (() => { const p = findPrompt(again.promptId)!; return <ModePickerModal prompt={p} onClose={() => setAgain(null)} onStart={(m) => start(p.id, () => startAttempt(p, m))} onResume={(a) => router.push(attemptHref(a))} />; })()}
+      {again && again.task === 'Task 2' && (() => { const p = findPrompt(again.promptId)!; return <ModePickerModal prompt={p} onClose={() => setAgain(null)} onStart={(m) => start(p.id, () => startAttempt(p, m))} onResume={(a) => { markFromHistory(a.id); router.push(attemptHref(a)); }} />; })()}
       {again && again.task === 'Task 1' && (() => {
         const open1 = t1.filter((a) => a.promptId === again.promptId && !a.review).sort((a, b) => b.updatedAt - a.updatedAt)[0];
         return <ModePickerDialog text={again.text} onClose={() => setAgain(null)} onStart={(m) => start(again.promptId, () => startTask1(again.promptId, m))}
