@@ -17,7 +17,7 @@ export const MAX_BODIES = 8;
 export type RouteId = 'left' | 'right' | 'balanced';
 export type WayId = 'other' | 'own' | 'depends' | 'combine';
 /** holds, fails and gap are no longer offered; kept so chains built with them still show their tag. */
-export type MoveId = 'concede' | 'rebut' | 'reason' | 'reason2' | 'good' | 'bad' | 'strong' | 'weak' | 'more' | 'holds' | 'fails' | 'gap';
+export type MoveId = 'concede' | 'rebut' | 'reason' | 'reason2' | 'good' | 'bad' | 'strong' | 'weak' | 'more' | 'holds' | 'fails' | 'gap' | 'way';
 
 export interface Direction { route: RouteId; way: WayId }
 
@@ -34,6 +34,7 @@ export const MOVE: Record<MoveId | 'end', { tag: string; dot: string; fg: string
   strong: { tag: 'Làm được', dot: '#2D881A', fg: '#2D6E1E', soft: '#EDF7EA' },
   weak: { tag: 'Không làm được', dot: '#D2401B', fg: '#B33A1A', soft: '#FFF0EB' },
   more: { tag: 'Ý thêm', dot: '#2F62C4', fg: '#2F62C4', soft: '#EEF3FC' },
+  way: { tag: 'Hướng đi', dot: '#2F62C4', fg: '#2F62C4', soft: '#EEF3FC' },
   gap: { tag: 'Bù vào', dot: '#2F62C4', fg: '#2F62C4', soft: '#EEF3FC' },
   end: { tag: 'Kết luận', dot: '#B8862B', fg: '#8A5A00', soft: '#FFF7E0' },
 };
@@ -45,8 +46,8 @@ export const WAYS: Record<RouteId, { id: WayId; name: string; moves: MoveId[] }[
   balanced: [{ id: 'depends', name: 'Tuỳ trường hợp', moves: ['good', 'bad', 'good', 'bad'] }, { id: 'combine', name: 'Kết hợp cả hai', moves: ['strong', 'weak', 'strong', 'weak'] }],
 };
 
-/** Cân bằng when the prompt puts forward one thing only (take the course or not): where it works, where it doesn't. */
-const ONE: { id: WayId; name: string; moves: MoveId[] }[] = [{ id: 'depends', name: 'Tuỳ trường hợp', moves: ['holds', 'fails'] }];
+/** Cân bằng when the prompt puts forward one thing only (take the course or not): where it works, where it doesn't, and the way the student finds for each case (what to do, not just "it depends"). */
+const ONE: { id: WayId; name: string; moves: MoveId[] }[] = [{ id: 'depends', name: 'Tuỳ trường hợp', moves: ['holds', 'fails', 'way'] }];
 /** The ways of a route; `two`: the prompt weighs two options or views. */
 export const waysOf = (route: RouteId, two: boolean) => (route === 'balanced' && !two ? ONE : WAYS[route]);
 
@@ -65,7 +66,7 @@ export function routeNames(p: Prompt, q: Question): Record<RouteId, string> {
 
 /** Per route and way: what each mạch ý does (one per move), where the essay lands, and what an added mạch ý does. */
 export type MoveWording = { b: string[]; end: string; more: string };
-export type DirectionWording = { two: boolean; left: { other: MoveWording; own: MoveWording }; right: { other: MoveWording; own: MoveWording }; balanced: { depends: MoveWording; combine: MoveWording } };
+export type DirectionWording = { two: boolean; /** What the Lợi ích / Tác hại boxes ask for this prompt. */ gain?: string; loss?: string; left: { other: MoveWording; own: MoveWording }; right: { other: MoveWording; own: MoveWording }; balanced: { depends: MoveWording; combine: MoveWording } };
 
 export const wordingOf = (w: DirectionWording, d: Direction): MoveWording => (w[d.route] as Record<string, MoveWording>)[d.way];
 
@@ -86,7 +87,7 @@ export const directionKey = (d: Direction) => d.route + ':' + d.way;
  * job as its role); every other question is placed automatically, one mạch ý each. Each verdict mạch ý starts from the prompt
  * and the student writes where it lands.
  */
-export function chainsFor(p: Prompt, d: Direction, w: MoveWording, two: boolean): Chain[] {
+export function chainsFor(p: Prompt, d: Direction, w: MoveWording, two: boolean, ask?: { gain?: string; loss?: string }): Chain[] {
   const vq = directionQuestion(p)!;
   const way = waysOf(d.route, two).find((x) => x.id === d.way) || waysOf(d.route, two)[0];
   // Switchable pairs: Cân bằng's good/bad of the same option, and Công nhận ⇄ Lý do.
@@ -95,11 +96,12 @@ export function chainsFor(p: Prompt, d: Direction, w: MoveWording, two: boolean)
   for (const q of p.questions) {
     if (q.n !== vq.n) { out.push(newBody(p, q, out)); continue; }
     way.moves.forEach((m, k) => {
-      const side = sideOf(d, k);
+      const side: Side = m === 'way' ? null : sideOf(d, k);
       out.push({
-        id: newId('b'), q: q.n, title: '', tone: toneOf(side), side, area: '', split: null, findings: [],
-        steps: [givenEnd(p, q), ''], mine: 'end', built: false,
-        role: { id: m, tag: MOVE[m].tag, text: w.b[k] || '', ...(way.moves[pairOf(k)] ? { alt: { id: way.moves[pairOf(k)], tag: MOVE[way.moves[pairOf(k)]].tag, text: w.b[pairOf(k)] || '' } } : {}) },
+        id: newId('b'), q: q.n, title: '', tone: side ? toneOf(side) : null, side, area: '', split: null, findings: [],
+        // Hướng đi: the student writes the way (start); its end, the problem it answers, comes from the first two bodies.
+        steps: m === 'way' ? ['', ''] : [givenEnd(p, q), ''], mine: m === 'way' ? 'start' : 'end', built: false,
+        role: { id: m, tag: MOVE[m].tag, text: w.b[k] || '', ...((side && ask?.[toneOf(side) === 'benefit' ? 'gain' : 'loss']) ? { ph: ask[toneOf(side) === 'benefit' ? 'gain' : 'loss'] } : {}), ...(way.moves[pairOf(k)] ? { alt: { id: way.moves[pairOf(k)], tag: MOVE[way.moves[pairOf(k)]].tag, text: w.b[pairOf(k)] || '' } } : {}) },
       });
     });
   }
@@ -147,3 +149,11 @@ export function stanceOf(p: Prompt, d: Direction, w: MoveWording): string {
   const way = WAYS[d.route].find((x) => x.id === d.way)!; // the names are the same either way
   return `${w.end} (hướng bài: ${routeNames(p, q)[d.route]} · ${way.name})`;
 }
+
+/** "Phản bác" shows how the other side's point can be wrong, never what is wrong with it in this prompt: the student finds that. */
+export const REBUT_HOW = [
+  { name: 'Chỉ đúng với một số người', ph: 'Điều đó chỉ đến với ai, còn ai bị bỏ lại?' },
+  { name: 'Chưa giải quyết được gốc vấn đề', ph: 'Gốc của vấn đề là gì mà cách này chưa đụng tới?' },
+  { name: 'Kéo theo hệ quả khác', ph: 'Việc đó kéo theo điều gì không mong muốn?' },
+  { name: 'Có cách tốt hơn', ph: 'Cách nào đạt được điều đó mà ít cái giá hơn?' },
+];

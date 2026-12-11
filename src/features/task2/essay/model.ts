@@ -24,9 +24,10 @@ export const KIND_ASK: Record<BodyKind, { ask: string; ph: string; chip: string 
 };
 
 export const questionOf = (p: Prompt, c: Chain): Question => p.questions.find((q) => q.n === (c.q || 1)) || p.questions[0];
-export const kindOf = (p: Prompt, c: Chain): BodyKind => kindOfShape(questionOf(p, c).shape);
+/** The Hướng đi of a Cân bằng essay is a solution whatever the question is: the student writes the way, its end is the problem it answers. */
+export const kindOf = (p: Prompt, c: Chain): BodyKind => (c.role?.id === 'way' ? 'solution' : kindOfShape(questionOf(p, c).shape));
 /** Verdict and problem questions: a chain has a side (benefit or cost). */
-export const hasTone = (p: Prompt, c: Chain) => questionOf(p, c).shape === 'verdict';
+export const hasTone = (p: Prompt, c: Chain) => questionOf(p, c).shape === 'verdict' && c.role?.id !== 'way';
 
 export const startOf = (c: Chain) => c.steps[0] || '';
 export const endOf = (c: Chain) => (c.steps.length > 1 ? c.steps[c.steps.length - 1] : '');

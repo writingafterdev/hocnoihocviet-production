@@ -66,6 +66,8 @@ export interface ChainEditorProps {
   lineScan?: boolean;
   /** Phát triển ý: the notes live in the right panel; the chain keeps only the tints and number badges. */
   notesAside?: boolean;
+  /** The steps can't be written yet (an end is still empty): they are shut and show this line. */
+  locked?: string;
 }
 
 const reduced = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -249,7 +251,7 @@ export function ChainEditor(p: ChainEditorProps) {
                 {reading ? <ScanText text={s.trim()} offset={readAt[i + 1]} total={readTotal} /> : <ScanText text={s.trim()} />}
               </span>
             ) : <textarea ref={(el) => { refs.current[i] = el; }} className="co-ta" value={s} rows={1} aria-label={'Bước ' + (i + 1)}
-              placeholder={p.stepQuestion?.(i) || (i === 0 ? p.firstQuestion || 'Điểm đầu này chính xác là gì, hiểu cụ thể ra sao?' : 'Rồi chuyện gì xảy ra tiếp?')}
+              disabled={!!p.locked} placeholder={p.locked || p.stepQuestion?.(i) || (i === 0 ? p.firstQuestion || 'Điểm đầu này chính xác là gì, hiểu cụ thể ra sao?' : 'Rồi chuyện gì xảy ra tiếp?')}
               onFocus={() => { lastStep.current = i; p.onFocusStep?.(i); }}
               onChange={(e) => edit(i, e.target.value)}
               onPaste={(e) => { if (p.blockPaste?.(e.clipboardData.getData('text'))) { e.preventDefault(); p.onBlockedPaste?.(); } }}

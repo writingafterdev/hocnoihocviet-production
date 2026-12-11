@@ -12,7 +12,7 @@ import { TranslatorChat } from '../coach/TranslatorChat';
 import { primaryBtn } from '../coach/ui';
 import { useCoach, type CheckResult } from '../coach/useCoach';
 import { useStepHelp } from '../../drill/StepHelp';
-import { flipped, MAX_BODIES, MOVE } from './direction';
+import { MAX_BODIES, MOVE, REBUT_HOW } from './direction';
 import { chainIn, endOf, KIND_ASK, kindOf, middleOf, newBody, questionOf, startOf, withEnds, withMiddle } from './model';
 import { Chip } from '@/components/base/badges/chip';
 import { ProBeam } from '@/components/ui/pro-beam';
@@ -42,7 +42,7 @@ export interface BuildProps {
 const addBtn = { ...miniBtn, height: 36, borderRadius: 10, border: '1px solid var(--color-border-button-default)', boxShadow: 'var(--shadow-xs)', padding: '0 12px', fontSize: 14, fontWeight: 500 } as const;
 
 /** A chain is ready for writing when both ends and at least one middle step are there. */
-export const isReady = (c: Chain) => c.built !== false && !!startOf(c).trim() && !!endOf(c).trim() && middleOf(c).some((s) => s.trim());
+export const isReady = (c: Chain) => (c.built !== false || !!c.role) && !!startOf(c).trim() && !!endOf(c).trim() && middleOf(c).some((s) => s.trim());
 export const NEED = 2;
 
 /** Tiny pictures on the two choices: lines of text, and a sentence half typed over first-letter hints. */
@@ -106,25 +106,9 @@ const fieldStyle: React.CSSProperties = { display: 'block', width: '100%', resiz
 
 /** One body paragraph's chain: two boxes until built, then the line with its middle. */
 /** A job that has an opposite (Làm được ⇄ Không làm được…): both shown, the current one lit; picking the other switches it. */
-function RoleSwitch({ role, onFlip }: { role: NonNullable<Chain['role']>; onFlip: () => void }) {
-  const opts = [role, role.alt!].sort((a, b) => (FOR_FIRST.includes(a.id) ? -1 : FOR_FIRST.includes(b.id) ? 1 : 0));
-  return (
-    <div role="group" aria-label="Việc của mạch ý" style={{ flexShrink: 0, display: 'flex', gap: 2, padding: 2, borderRadius: 8, background: CL.ink1 }}>
-      {opts.map((o) => {
-        const on = o.id === role.id, m = MOVE[o.id as keyof typeof MOVE] || MOVE.reason;
-        return (
-          <button key={o.id} type="button" className="cl-btn" aria-pressed={on} onClick={() => { if (!on) onFlip(); }}
-            style={{ height: 24, borderRadius: 6, padding: '0 8px', border: 'none', fontFamily: CL.sans, fontSize: 12, fontWeight: 500, whiteSpace: 'nowrap', cursor: on ? 'default' : 'pointer', background: on ? m.soft : 'transparent', color: on ? m.fg : CL.ink5, boxShadow: on ? '0 1px 2px rgba(0,0,0,.08)' : 'none' }}>{o.tag}</button>
-        );
-      })}
-    </div>
-  );
-}
-/** The "for" job goes first in a switch (Làm được before Không làm được); Công nhận after Lý do. */
-const FOR_FIRST = ['good', 'strong', 'holds', 'reason'];
-
-function BodyCard({ prompt, chain, num, canDelete, onChange, onDelete, onFlip, check, onCheck, focused, onFocus, active, onPick }: {
-  prompt: Prompt; chain: Chain; num: number; canDelete: boolean; onChange: (c: Chain) => void; onDelete: () => void; onFlip: () => void;
+function BodyCard({ prompt, chain, num, canDelete, onChange, onDelete, check, onCheck, focused, onFocus, active, onPick, nav }: {
+  nav?: { onPrev?: () => void; onNext: () => void; label: string; off?: boolean };
+  prompt: Prompt; chain: Chain; num: number; canDelete: boolean; onChange: (c: Chain) => void; onDelete: () => void;
   check: CheckResult | null; onCheck: (r: CheckResult | null) => void; focused: boolean; onFocus: () => void; active: number | null; onPick: (k: number | null) => void;
 }) {
   const kind = kindOf(prompt, chain), q = questionOf(prompt, chain), info = KIND_ASK[kind];
@@ -135,6 +119,7 @@ function BodyCard({ prompt, chain, num, canDelete, onChange, onDelete, onFlip, c
   /** Same per-step help as Phát triển ý: "Gợi ý" (a guiding question as the placeholder + phrases), then rewording after Enter. */
   const help = useStepHelp(prompt.id, base, middleOf(chain).length ? middleOf(chain) : [''], '');
   const mine = chain.mine || 'start';
+  const isWay = chain.role?.id === 'way';
   const start = startOf(chain), end = endOf(chain);
   const ready = !!(start.trim() && end.trim());
   const middle = middleOf(chain);
@@ -147,7 +132,12 @@ function BodyCard({ prompt, chain, num, canDelete, onChange, onDelete, onFlip, c
   const multi = prompt.questions.length > 1;
   /** Viết có hướng dẫn: the job ① Chọn hướng bài gave this mạch ý, in place of the generic question. */
   const role = chain.role ? MOVE[chain.role.id as keyof typeof MOVE] || MOVE.reason : null;
+  /** Under a direction, the box asks for the side the mạch ý is on (benefit / drawback), in the prompt's words when the wording has them. */
+  const toneAsk = chain.role && !isWay && chain.role.id !== 'rebut' ? chain.role.ph || (chain.tone === 'benefit' ? 'Lợi ích này tác động tới ai, cụ thể là gì?' : chain.tone === 'cost' ? 'Tác hại này ảnh hưởng tới ai, cụ thể là gì?' : '') : '';
   const [endHint, setEndHint] = useState<EndHint | null>(null);
+  /** Phản bác: which way the other side's point can be wrong the student picked; it only changes the question in the box. */
+  const [how, setHow] = useState(-1);
+  const clean = !!coach.result && ((coach.fresh && coach.result.placed.length === 0) || coach.allFixed);
   const askEnd = async (which: 'start' | 'end') => {
     const given = which === 'start' ? end : start;
     setEndHint({ given, state: 'loading' });
@@ -160,7 +150,7 @@ function BodyCard({ prompt, chain, num, canDelete, onChange, onDelete, onFlip, c
     }
   };
 
-  const endBox = (which: 'start' | 'end') => {
+  const endBox = (which: 'start' | 'end', inline = false) => {
     const isMine = which === mine;
     const value = which === 'start' ? start : end;
     const h = isMine && endHint && endHint.given === (which === 'start' ? end : start) ? endHint : null;
@@ -168,16 +158,16 @@ function BodyCard({ prompt, chain, num, canDelete, onChange, onDelete, onFlip, c
     /** The answer is in the box, untouched: tagged like the end that came from the prompt. */
     const isAnswer = h?.state === 'done' && !!h.shown && value.trim() === h.answer;
     return (
-      <div className={isMine ? 'cl-field' : undefined} style={box(isMine, !!value.trim())}>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <ClLabel color={isMine ? CL.ink : CL.ink5}>{ENDS[kind][which]}</ClLabel>
-          {!isMine && <span style={smallTag('#E4F5FA', '#17667A')}>Gợi ý từ đề</span>}
+      <div className={isMine && !inline ? 'cl-field' : undefined} style={inline ? { display: 'flex', flexDirection: 'column', gap: 6 } : box(isMine, !!value.trim())}>
+        {(!inline || isAnswer || (!isMine && !isWay)) && <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          {!inline && <ClLabel color={isMine ? CL.ink : CL.ink5}>{ENDS[kind][which]}</ClLabel>}
+          {!isMine && !isWay && <span style={smallTag('#E4F5FA', '#17667A')}>Gợi ý từ đề</span>}
           {isAnswer && <span style={smallTag('#EEF3FC', '#2F62C4')}>Đáp án gợi ý</span>}
-        </span>
-        <textarea className="co-ta" value={value} rows={1} autoFocus={isMine && !value} aria-label={ENDS[kind][which]} placeholder={isMine ? hintQ || info.ph : ''}
+        </span>}
+        <textarea className="co-ta" value={value} rows={1} autoFocus={isMine && !value} aria-label={ENDS[kind][which]} placeholder={isMine || isWay ? hintQ || (chain.role?.id === 'rebut' && how >= 0 ? REBUT_HOW[how].ph : which === 'end' && isWay ? 'Vấn đề mà giải pháp này giải quyết là gì?' : toneAsk || info.ph) : ''}
           onChange={(e) => setEnd(which, e.target.value)} onFocus={onFocus}
-          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); build(); } }}
-          style={fieldStyle} />
+          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); if (inline) { if (ready) document.querySelector<HTMLTextAreaElement>('textarea[aria-label="Bước 1"]')?.focus(); } else build(); } }}
+          style={inline ? { ...fieldStyle, padding: '8px 10px', borderRadius: 8, border: '1px solid ' + (isMine ? CL.ink2 : CL.ink1), background: isMine ? '#fff' : CL.panel } : fieldStyle} />
         {isMine && (h?.state === 'loading' ? <ThinkingLoader size="sm" phases={END_PHASES} interval={1800} />
           : h?.state === 'done' && !h.shown ? (
             <span className="co-unfold" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -195,22 +185,36 @@ function BodyCard({ prompt, chain, num, canDelete, onChange, onDelete, onFlip, c
     );
   };
 
+  const rebutChips = chain.role?.id === 'rebut' ? (
+              <div style={{ marginBottom: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <ClLabel>Bạn muốn chỉ ra điều gì?</ClLabel>
+                <span style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                  {REBUT_HOW.map((h, k) => (
+                    <button key={h.name} type="button" className="cl-btn" aria-pressed={how === k} onClick={() => setHow(how === k ? -1 : k)}
+                      style={{ height: 30, padding: '0 11px', borderRadius: 8, border: '1px solid ' + (how === k ? '#2F62C4' : CL.ink2), background: how === k ? '#EEF3FC' : '#fff', color: how === k ? '#2F62C4' : CL.ink7, fontFamily: CL.sans, fontSize: 13, fontWeight: 500, cursor: 'pointer' }}>{h.name}</button>
+                  ))}
+                </span>
+              </div>
+            ) : null;
+
+  /** Viết có hướng dẫn: one screen. Both ends and the steps are on the chain; the steps open once both ends are written. */
+  const single = !!chain.role;
   return (
     <section onFocusCapture={onFocus} style={{ flexShrink: 0, borderRadius: 12, border: '1px solid ' + CL.border, background: '#fff', overflow: 'hidden' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 56, padding: '0 14px 0 22px', borderBottom: '1px solid ' + CL.ink1 }}>
         <span style={{ flexShrink: 0, fontFamily: CL.sans, fontSize: 14.5, fontWeight: 600, color: CL.ink }}>Mạch ý {num}</span>
         {role ? <>
-          {chain.role!.alt ? <RoleSwitch role={chain.role!} onFlip={onFlip} />
-            : <span style={{ flexShrink: 0, borderRadius: 6, padding: '2px 8px', background: role.soft, color: role.fg, fontFamily: CL.sans, fontSize: 12, fontWeight: 500 }}>{chain.role!.tag}</span>}
+          <span style={{ flexShrink: 0, borderRadius: 6, padding: '2px 8px', background: role.soft, color: role.fg, fontFamily: CL.sans, fontSize: 12, fontWeight: 500 }}>{chain.role!.tag}</span>
           <span title={chain.role!.text} style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontFamily: CL.sans, fontSize: 13.5, color: CL.ink7 }}>{chain.role!.text}</span>
         </> : <Chip variant="caption" color="gray">{multi ? CL_CIRC[q.n - 1] + ' ' : ''}{info.chip}</Chip>}
         {canDelete && <button type="button" className="cl-btn cl-del" onClick={onDelete} aria-label={'Xoá mạch ý ' + num} style={{ marginLeft: 'auto', flexShrink: 0, width: 30, height: 30, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: CL.ink3 }}><ClIcon name="trash" size={14} /></button>}
       </div>
 
-      {!chain.built ? (
+      {!chain.built && !single ? (
         <>
           <div style={{ padding: '20px 24px 18px' }}>
             {!role && <p style={{ margin: '0 0 14px', fontFamily: CL.sans, fontSize: 14, lineHeight: 1.55, color: CL.ink7 }}>{info.ask}{q.q && prompt.questions.length > 1 ? <span style={{ color: CL.ink4 }}> · {q.q}</span> : null}</p>}
+            {rebutChips}
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 36px minmax(0,1fr)', alignItems: 'stretch' }}>
               {endBox('start')}
               {arrow}
@@ -218,32 +222,41 @@ function BodyCard({ prompt, chain, num, canDelete, onChange, onDelete, onFlip, c
             </div>
           </div>
           <div style={{ borderTop: '1px solid ' + CL.ink1, background: CL.panel, padding: '12px 22px', display: 'flex', alignItems: 'center', gap: 10 }}>
+            {nav?.onPrev && <button type="button" className="cl-btn cl-link" onClick={nav.onPrev} style={{ ...miniBtn, border: 'none', background: 'transparent', color: CL.ink5 }}><ClIcon name="left" size={12} />Mạch ý trước</button>}
             <button type="button" className="cl-btn cl-primary" onClick={build} disabled={!ready} style={{ ...miniBtn, background: undefined, boxShadow: undefined, marginLeft: 'auto', border: 'none', color: '#fff', opacity: ready ? 1 : 0.3 }}>Dựng mạch ↵</button>
           </div>
         </>
       ) : (
         <>
           <div style={{ padding: '18px 26px 12px 26px' }}>
+            {single && rebutChips && <div style={{ margin: '0 0 12px' }}>{rebutChips}</div>}
             <ChainEditor autoFocusFirst={justBuilt}
               start={start} end={end}
+              {...(single ? { startNode: endBox('start', true), endNode: endBox('end', true), locked: ready ? undefined : 'Điền hai đầu của mạch ý trước' } : {})}
               startLabel={ENDS[kind].start}
               endLabel={ENDS[kind].end}
               steps={middle.length ? middle : ['']} setSteps={(m) => onChange(withMiddle(chain, m))}
               notes={notes} active={focused ? active : null} onPick={(k) => { onFocus(); onPick(k); }}
               hint={coach.hint} asking={coach.asking} onHint={coach.askHint} onCloseHint={coach.closeHint} hideHint
-              stepQuestion={help.stepQuestion} onSubmitStep={help.onSubmitStep} belowStep={help.belowStep}
+              stepQuestion={help.stepQuestion} onSubmitStep={help.onSubmitStep} belowStep={single && !ready ? undefined : help.belowStep}
               helper={coach.error}
               check={{ result: coach.result, fresh: coach.fresh, checking: coach.checking, busy: coach.noteBusy, miss: coach.noteMiss, onStepEnter: (k, now) => coach.checkStep(k, now) }}
-              checking={coach.checking} clean={!!coach.result && ((coach.fresh && coach.result.placed.length === 0) || coach.allFixed)}
+              checking={coach.checking} clean={clean}
             />
             {coach.locked === 'hint' && <LimitCard kind="hint" style={{ marginTop: 12 }} />}
             {chainOut && <LimitCard kind="chain" style={{ marginTop: 12 }} />}
           </div>
           <div style={{ borderTop: '1px solid ' + CL.ink1, background: CL.panel, padding: '10px 22px', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <button type="button" className="cl-btn cl-link" onClick={() => onChange({ ...chain, built: false })} style={{ ...miniBtn, border: 'none', background: 'transparent', color: CL.ink5 }}>Đổi hai đầu</button>
+            {nav?.onPrev && <button type="button" className="cl-btn cl-link" onClick={nav.onPrev} style={{ ...miniBtn, border: 'none', background: 'transparent', color: CL.ink5 }}><ClIcon name="left" size={12} />Mạch ý trước</button>}
+            {!single && <button type="button" className="cl-btn cl-link" onClick={() => onChange({ ...chain, built: false })} style={{ ...miniBtn, border: 'none', background: 'transparent', color: CL.ink5 }}>Đổi hai đầu</button>}
             {coach.result && !coach.fresh && <span style={{ fontFamily: CL.sans, fontSize: 11.5, color: CL.ink4 }}>Bạn đã sửa mạch ý sau lần kiểm tra trước.</span>}
             <ProBeam className="ml-auto"><button type="button" className="cl-btn cl-add" onClick={() => { onFocus(); onPick(null); coach.runCheck(); }} disabled={!filled || coach.checking || coach.fresh || chainOut}
               style={{ ...miniBtn, marginLeft: 'auto', color: CL.ink, opacity: !filled || coach.checking || coach.fresh || chainOut ? 0.4 : 1 }}>{coach.checking ? 'Đang kiểm tra…' : coach.result ? 'Kiểm tra lại' : 'Kiểm tra mạch'}</button></ProBeam>
+            {nav && (() => {
+              const off = !isReady(chain) || !!nav.off;
+              return <button type="button" className={'cl-btn ' + (clean ? 'cl-primary' : 'cl-add')} onClick={nav.onNext} disabled={off}
+                style={clean ? { ...primaryBtn, opacity: off ? 0.4 : 1 } : { ...addBtn, opacity: off ? 0.4 : 1 }}>{nav.label}<ClIcon name="right" size={13} /></button>;
+            })()}
           </div>
         </>
       )}
@@ -251,9 +264,37 @@ function BodyCard({ prompt, chain, num, canDelete, onChange, onDelete, onFlip, c
   );
 }
 
+/** One body in the frame beside the mạch ý being built: done ones show their line, the one in hand is blue, the rest only their job. */
+function FrameCard({ chain, num, state, locked, onOpen }: { chain: Chain; num: number; state: 'done' | 'now' | 'later'; locked?: boolean; onOpen: () => void }) {
+  const role = chain.role ? MOVE[chain.role.id as keyof typeof MOVE] || MOVE.reason : null;
+  const filled = [startOf(chain), ...middleOf(chain), endOf(chain)].some((x) => x.trim());
+  const items = state === 'later' || (state === 'now' && !filled) ? [{ t: chain.role?.text || '', dot: CL.ink3, sq: false, strong: false }]
+    : [startOf(chain), ...middleOf(chain).filter((x) => x.trim()), endOf(chain)].map((t, k, a) => ({ t, dot: k === 0 ? CL.green : k === a.length - 1 ? '#B8862B' : '#D4D4D4', sq: k === a.length - 1 && k > 0, strong: k === a.length - 1 && k > 0 })).filter((x) => x.t.trim());
+  const now = state === 'now';
+  return (
+    <button type="button" className="cl-btn" onClick={onOpen} disabled={locked} aria-disabled={locked || undefined} style={{ flexShrink: 0, textAlign: 'left', padding: 0, borderRadius: 12, border: (now ? '1.5px solid #2F62C4' : state === 'later' ? '1px dashed ' + CL.ink2 : '1px solid ' + CL.ink2), background: now ? '#F7F9FD' : '#fff', opacity: locked ? 0.55 : state === 'later' ? 0.75 : 1, overflow: 'hidden', cursor: locked ? 'not-allowed' : 'pointer' }}>
+      <span style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px 10px 14px', borderBottom: '1px solid ' + (now ? '#DCE7F7' : CL.ink1) }}>
+        <span style={{ fontFamily: CL.sans, fontSize: 13, fontWeight: 600, color: CL.ink }}>Thân bài {num}</span>
+        {role && <span style={{ borderRadius: 6, padding: '2px 8px', background: role.soft, color: role.fg, fontFamily: CL.sans, fontSize: 12, fontWeight: 500 }}>{chain.role!.tag}</span>}
+        {state === 'done' && <span aria-label="Đã dựng xong" style={{ marginLeft: 'auto', display: 'inline-flex', color: CL.green }}><ClIcon name="check" size={15} /></span>}
+        {now && <span style={{ marginLeft: 'auto', fontFamily: CL.sans, fontSize: 12, fontWeight: 600, color: '#2F62C4' }}>Đang dựng</span>}
+      </span>
+      <span style={{ display: 'flex', flexDirection: 'column', padding: '10px 10px 12px' }}>
+        {items.map((it, k) => (
+          <span key={k} style={{ display: 'flex', gap: 10, alignItems: 'baseline', padding: '4px 6px' }}>
+            <span style={{ width: 9, height: 9, flexShrink: 0, borderRadius: it.sq ? 2 : 99, background: it.dot }} />
+            <span style={{ fontFamily: CL.sans, fontSize: 13, lineHeight: 1.5, fontWeight: it.strong ? 600 : 400, color: it.strong ? '#B33A1A' : state === 'later' ? CL.ink5 : CL.ink7 }}>{it.t}</span>
+          </span>
+        ))}
+      </span>
+    </button>
+  );
+}
+
 /** ① Dựng mạch: the prompt, then one chain card per body paragraph. Right: the chosen chain's notes and the translator. */
 export function BuildScreen({ prompt, chains, setChains, checks, setCheck, toolbarLeft, started, onNext, guidedOnly, addExtra }: BuildProps) {
-  const [chat, setChat] = useState(() => !isPhone());
+  // Viết có hướng dẫn keeps the translator shut until asked for; the older build screen opens it on a desktop.
+  const [chat, setChat] = useState(() => !isPhone() && !chains.some((c) => !!c.role));
   const [picking, setPicking] = useState(false);
   /** Chains built from ① Chọn hướng bài: their number is set by the direction, and every one of them is needed. */
   const fromDirection = chains.some((c) => !!c.role);
@@ -268,6 +309,14 @@ export function BuildScreen({ prompt, chains, setChains, checks, setCheck, toolb
   const add = (n: number) => setChains((cs) => [...cs, newBody(prompt, prompt.questions.find((q) => q.n === n) || prompt.questions[0], cs)]);
   const focused = chains.find((c) => c.id === focus) || null;
   const multi = prompt.questions.length > 1;
+  /** Viết có hướng dẫn: one mạch ý at a time, the whole frame beside it. */
+  const [at, setAt] = useState(0);
+  const idx = Math.min(at, chains.length - 1);
+  /** One mạch ý at a time: a later one opens only when every one before it is built. */
+  const firstOpen = chains.findIndex((c) => !isReady(c));
+  const lockedAt = (i: number) => firstOpen >= 0 && i > firstOpen;
+  const go = () => (started ? onNext() : guidedOnly ? onNext('guided') : setPicking(true));
+
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', width: '100%', maxWidth: 1560, margin: '0 auto', padding: '24px 32px 24px' }}>
@@ -285,28 +334,53 @@ export function BuildScreen({ prompt, chains, setChains, checks, setCheck, toolb
       <CoachGrid
         drawer
         open={chat}
-        main={
+        wide={fromDirection}
+        main={fromDirection ? (
+        <main className="co-col co-write3" style={{ minWidth: 0 }}>
+          <aside aria-label="Đề bài và khung bài" style={{ minHeight: 0, display: 'flex', flexDirection: 'column', borderRadius: 12, border: '1px solid ' + CL.border, background: '#fff', overflow: 'hidden' }}>
+            <PromptText text={prompt.text} reqs={prompt.reqs} style={{ padding: '18px 20px 16px', borderBottom: '1px solid ' + CL.ink1 }} />
+            <div className="cl-scroll" style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '14px 16px 18px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <ClLabel>Khung bài của bạn</ClLabel>
+              <div style={{ flexShrink: 0, borderRadius: 10, border: '1px dashed ' + CL.ink2, padding: '9px 12px', fontFamily: CL.sans, fontSize: 12, color: CL.ink4 }}>Mở bài · không cần mạch ý</div>
+              {chains.map((c, i) => <FrameCard key={c.id} chain={c} num={i + 1} state={i === idx ? 'now' : isReady(c) ? 'done' : 'later'} locked={lockedAt(i)} onOpen={() => { if (!lockedAt(i)) setAt(i); }} />)}
+              <div style={{ flexShrink: 0, borderRadius: 10, border: '1px dashed ' + CL.ink2, padding: '9px 12px', fontFamily: CL.sans, fontSize: 12, color: CL.ink4 }}>Kết bài · không cần mạch ý</div>
+              {addExtra && chains.length < MAX_BODIES && <button type="button" className="cl-btn cl-add" onClick={() => { addExtra(); setAt(chains.length); }} style={{ ...addBtn, alignSelf: 'flex-start' }}><ClIcon name="plus" size={11} />Thêm mạch ý</button>}
+            </div>
+          </aside>
+          <div className="cl-scroll" style={{ minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 12, paddingBottom: 24 }}>
+            <div role="group" aria-label="Tiến độ" style={{ flexShrink: 0, display: 'flex', gap: 6 }}>
+              {chains.map((c, i) => <button key={c.id} type="button" className="cl-btn" onClick={() => setAt(i)} disabled={lockedAt(i)} aria-label={'Mạch ý ' + (i + 1) + (lockedAt(i) ? ', chưa mở' : isReady(c) ? ', đã dựng' : '')} aria-current={i === idx || undefined}
+                style={{ flex: 1, height: 22, padding: 0, border: 'none', background: 'none', cursor: lockedAt(i) ? 'default' : 'pointer', display: 'flex', alignItems: 'center' }}><span style={{ width: '100%', height: 6, borderRadius: 3, background: i === idx ? '#2F62C4' : isReady(c) ? '#2D881A' : CL.ink2 }} /></button>)}
+            </div>
+            {chains.slice(idx, idx + 1).map((c) => (
+              <BodyCard key={c.id} prompt={prompt} chain={c} num={idx + 1} canDelete={chains.length > 1}
+                onChange={update} onDelete={() => { remove(c.id); setAt(Math.max(0, idx - 1)); }}
+                check={checks[c.id] || null} onCheck={(r) => { setCheck(c.id, r); setFocus(c.id); setActive(null); }}
+                focused={focus === c.id} onFocus={() => { if (focus !== c.id) { setFocus(c.id); setActive(null); } }}
+                active={active} onPick={(k) => { setActive(k); }}
+                nav={{ onPrev: idx > 0 ? () => setAt(idx - 1) : undefined, onNext: idx < chains.length - 1 ? () => setAt(idx + 1) : go, label: idx < chains.length - 1 ? 'Mạch ý tiếp theo' : 'Viết bài', off: idx === chains.length - 1 && !canWrite }} />
+            ))}
+          </div>
+        </main>
+        ) : (
         <main className="co-col cl-scroll" style={{ minWidth: 0, overflowY: 'auto', gap: 16, paddingBottom: 24 }}>
           <PromptText text={prompt.text} reqs={prompt.reqs} style={{ flexShrink: 0, background: '#fff' }} />
           {chains.map((c, i) => (
             <BodyCard key={c.id} prompt={prompt} chain={c} num={i + 1} canDelete={chains.length > 1}
-              onChange={update} onDelete={() => remove(c.id)} onFlip={() => { update(flipped(c)); setCheck(c.id, null); }}
+              onChange={update} onDelete={() => remove(c.id)}
               check={checks[c.id] || null} onCheck={(r) => { setCheck(c.id, r); setFocus(c.id); setActive(null); }}
               focused={focus === c.id} onFocus={() => { if (focus !== c.id) { setFocus(c.id); setActive(null); } }}
               active={active} onPick={(k) => { setActive(k); }} />
           ))}
-          {fromDirection && addExtra && chains.length < MAX_BODIES && <div style={{ display: 'flex' }}>
-            <button type="button" className="cl-btn cl-add" onClick={addExtra} style={addBtn}><ClIcon name="plus" size={11} />Thêm mạch ý</button>
-          </div>}
-          {!fromDirection && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {prompt.questions.map((q) => (
               <button key={q.n} type="button" className="cl-btn cl-add" onClick={() => add(q.n)} style={addBtn}>
                 <ClIcon name="plus" size={11} />Thêm mạch ý{multi ? ' · ' + CL_CIRC[q.n - 1] + ' ' + KIND_ASK[kindOf(prompt, { q: q.n } as Chain)].chip.toLowerCase() : ''}
               </button>
             ))}
-          </div>}
+          </div>
         </main>
-        }
+        )}
         side={
           <>
             <SidePanel on={chat} grow={2}>

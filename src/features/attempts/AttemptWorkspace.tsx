@@ -179,7 +179,7 @@ export function AttemptWorkspace({ attemptId }: { attemptId: string }) {
               const key = directionKey(d);
               if (attempt.direction?.built !== key || !attempt.chains.length) {
                 const w = wordingOf(wording, d);
-                const chains = chainsFor(prompt, d, w, wording.two);
+                const chains = chainsFor(prompt, d, w, wording.two, wording);
                 setAttempt((a) => ({ ...a, chains, checks: {}, stance: stanceOf(prompt, d, w), direction: { ...d, built: key, more: w.more }, essay: { ...a.essay, bodies: chains.map((c) => c.id) }, updatedAt: Date.now() }));
               }
               router.push(base + '/chains');
