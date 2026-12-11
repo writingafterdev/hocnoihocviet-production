@@ -506,7 +506,13 @@ a:hover { color: #404040; }
   .tb-row { align-items: flex-start !important; flex-wrap: nowrap !important; }
   .tb-left { flex: 1 1 auto; min-width: 0; flex-wrap: wrap; }
   .tb-prog { flex-basis: 100%; }
-  .tb-stack { flex-direction: column; align-items: flex-end !important; flex-shrink: 0; }
+  /* Phát triển ý: the chain list and bar on the left, sound over Dịch on the right, and "Mạch tiếp theo" on a row of its own. */
+  .tb-row:has(> .tb-stack) { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: start !important; column-gap: 10px; row-gap: 8px; }
+  .tb-row:has(> .tb-stack) > .tb-left { grid-column: 1; grid-row: 1 / span 2; align-self: start; }
+  .tb-stack { display: contents !important; }
+  .tb-stack > button:nth-child(1) { grid-column: 2; grid-row: 1; justify-self: end; }
+  .tb-stack > button:nth-child(2) { grid-column: 2; grid-row: 2; justify-self: end; }
+  .tb-stack > .cl-primary { grid-column: 1 / -1; grid-row: 3; width: 100%; justify-content: center; }
   /* Chọn hướng bài and Dựng mạch ý: the next-step button goes to the right edge. */
   .tb-row:has(> .tb-split) { flex-wrap: wrap !important; }
   .tb-split { flex: 1 1 100%; flex-wrap: wrap; justify-content: space-between; }
@@ -518,6 +524,8 @@ a:hover { color: #404040; }
   .tb-row nav[aria-label='Các bước'] > span[aria-hidden] { display: none; }
 
   /* The translator, as a panel from the right. */
+  /* Notes under the chain: the page scrolls down to them. */
+  .co-grid:not(.drawer) > .co-side { flex: none; overflow: visible; }
   .co-grid.drawer, .co-grid.drawer.shut { display: flex; flex-direction: column; overflow-y: auto; }
   .co-grid.drawer .co-side { position: fixed; top: 0; right: 0; bottom: 0; z-index: 70; width: min(92vw, 420px); display: block !important; overflow: hidden;
     background: #fff; box-shadow: -14px 0 40px rgba(20, 20, 19, .16); transform: none; transition: transform var(--duration-slow) var(--co-ease), box-shadow var(--duration-slow) var(--co-ease); }
