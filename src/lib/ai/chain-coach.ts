@@ -73,6 +73,8 @@ export interface ChainIn {
   /** The statement being proved (drill only), or the stakeholder the statement names. */
   sentence?: string;
   stakeholder?: string;
+  /** Viết có hướng dẫn: the job this mạch ý has in the essay (e.g. "Lợi ích của việc …"). */
+  role?: string;
 }
 
 /** jump: a missing step between `at` and `at + 1`; the rest sit on step `at`: repeat (only says again what is already said), overclaim (a result far bigger than the step before can produce), trait (why this group), detail (too general). */
@@ -93,11 +95,14 @@ export const KIND_VI: Record<ChainKind, string> = {
   solution: 'giải pháp (điểm đầu là một biện pháp, điểm cuối là vấn đề được giải quyết)',
 };
 
+const ROLE_LINE = 'Việc của mạch ý trong bài (mạch chỉ bàn đúng mặt này; câu hỏi, từ vựng và câu mẫu phải đi đúng mặt đó, lợi ích thì chỉ nói lợi ích, tác hại thì chỉ nói tác hại): ';
+
 export function describeChain(c: ChainIn) {
   const mid = c.steps.map((s) => s.trim()).filter(Boolean);
   const lines = ['MẠCH CỦA HỌC SINH', 'Loại mạch: ' + KIND_VI[c.kind] + (c.kind === 'impact' && c.tone ? ' · tông: ' + (c.tone === 'cost' ? 'tác hại' : 'lợi ích') : '')];
   if (c.sentence) lines.push('Câu chủ đề: ' + c.sentence);
   if (c.stakeholder) lines.push('Stakeholder trong câu: ' + c.stakeholder);
+  if (c.role) lines.push(ROLE_LINE + c.role);
   lines.push('vị trí 0 · điểm đầu: ' + (c.start.trim() || '(trống)'));
   mid.forEach((s, i) => lines.push('vị trí ' + (i + 1) + ': ' + s));
   lines.push('vị trí ' + (mid.length + 1) + ' · điểm cuối: ' + (c.end.trim() || '(trống)'));
@@ -116,6 +121,7 @@ export function describeChainAt(c: ChainIn, index: number, current?: string) {
   const lines = ['MẠCH CỦA HỌC SINH', 'Loại mạch: ' + KIND_VI[c.kind] + (c.kind === 'impact' && c.tone ? ' · tông: ' + (c.tone === 'cost' ? 'tác hại' : 'lợi ích') : '')];
   if (c.sentence) lines.push('Câu chủ đề: ' + c.sentence);
   if (c.stakeholder) lines.push('Stakeholder trong câu: ' + c.stakeholder);
+  if (c.role) lines.push(ROLE_LINE + c.role);
   lines.push('vị trí 0 · điểm đầu: ' + (c.start.trim() || '(trống)'));
   before.forEach((x, i) => lines.push('vị trí ' + (i + 1) + ': ' + x));
   const at = before.length + 1;
@@ -263,5 +269,6 @@ export function readChain(x: unknown): ChainIn | null {
     tone: c.tone === 'benefit' || c.tone === 'cost' ? c.tone : null,
     sentence: str(c.sentence, 600) || undefined,
     stakeholder: str(c.stakeholder, 200) || undefined,
+    role: str(c.role, 300) || undefined,
   };
 }

@@ -45,6 +45,8 @@ export interface ChainEditorProps {
   onFocusStep?: (i: number) => void;
   /** The question shown in the empty first step (a question about this chain, not a generic prompt). */
   firstQuestion?: string;
+  /** The question in the empty steps after the first one. */
+  laterQuestion?: string;
   /** Drill: the question shown in each empty step (overrides firstQuestion and the generic one). */
   stepQuestion?: (i: number) => string | undefined;
   /** Drill: Enter on a step with text (before the next step is added). */
@@ -68,6 +70,9 @@ export interface ChainEditorProps {
   notesAside?: boolean;
   /** The steps can't be written yet (an end is still empty): they are shut and show this line. */
   locked?: string;
+  /** Small tags on the same line as the start / end label. */
+  startTag?: ReactNode;
+  endTag?: ReactNode;
 }
 
 const reduced = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -233,7 +238,7 @@ export function ChainEditor(p: ChainEditorProps) {
         <Rail first center={CENTER.end} jump={jumpAt(-1)} dot={plainDot(CL.green)} ok={green} />
         <div className={tinted(-1).trim()} style={{ flex: 1, minWidth: 0, padding: '6px 10px 10px', borderRadius: 10, ...tint(-1), display: 'flex', alignItems: 'flex-start', gap: 8 }}>
           <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <ClLabel color={CL.greenText}>{p.startLabel}</ClLabel>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><ClLabel color={CL.greenText}>{p.startLabel}</ClLabel>{p.startTag}</span>
             {p.startNode ?? <span style={{ fontFamily: CL.sans, fontSize: 15, fontWeight: 500, lineHeight: 1.5, color: CL.greenText }}>{reading ? <ScanText text={p.start} offset={0} total={readTotal} /> : p.start}</span>}
           </div>
           {marks(-1)}
@@ -251,7 +256,7 @@ export function ChainEditor(p: ChainEditorProps) {
                 {reading ? <ScanText text={s.trim()} offset={readAt[i + 1]} total={readTotal} /> : <ScanText text={s.trim()} />}
               </span>
             ) : <textarea ref={(el) => { refs.current[i] = el; }} className="co-ta" value={s} rows={1} aria-label={'Bước ' + (i + 1)}
-              disabled={!!p.locked} placeholder={p.locked || p.stepQuestion?.(i) || (i === 0 ? p.firstQuestion || 'Điểm đầu này chính xác là gì, hiểu cụ thể ra sao?' : 'Rồi chuyện gì xảy ra tiếp?')}
+              disabled={!!p.locked} placeholder={p.locked || p.stepQuestion?.(i) || (i === 0 ? p.firstQuestion || 'Điểm đầu này chính xác là gì, hiểu cụ thể ra sao?' : p.laterQuestion || 'Rồi chuyện gì xảy ra tiếp?')}
               onFocus={() => { lastStep.current = i; p.onFocusStep?.(i); }}
               onChange={(e) => edit(i, e.target.value)}
               onPaste={(e) => { if (p.blockPaste?.(e.clipboardData.getData('text'))) { e.preventDefault(); p.onBlockedPaste?.(); } }}
@@ -268,7 +273,7 @@ export function ChainEditor(p: ChainEditorProps) {
         {p.belowStep && (() => { const below = p.belowStep!(i); return below ? (
           <li style={{ display: 'flex', gap: 18 }}>
             <div aria-hidden="true" style={{ position: 'relative', width: DOT, flexShrink: 0 }}><span style={{ position: 'absolute', left: DOT / 2 - 0.5, width: 1, top: 0, bottom: 0, background: CL.ink2 }} /></div>
-            <div style={{ flex: 1, minWidth: 0, padding: '2px 0 10px' }}>{below}</div>
+            <div style={{ flex: 1, minWidth: 0, padding: '2px 10px 10px' }}>{below}</div>
           </li>
         ) : null; })()}
         </Fragment>
@@ -302,7 +307,7 @@ export function ChainEditor(p: ChainEditorProps) {
       <li style={{ display: 'flex', gap: 18 }}>
         <Rail last center={CENTER.end} ok={green} dot={<span style={{ width: 9, height: 9, borderRadius: 2, background: '#B8862B', boxShadow: '0 0 0 4px #fff' }} />} />
         <div style={{ flex: 1, minWidth: 0, padding: '6px 10px', display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <ClLabel color="#B33A1A">{p.endLabel}</ClLabel>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><ClLabel color="#B33A1A">{p.endLabel}</ClLabel>{p.endTag}</span>
           {p.endNode ?? <span style={{ fontFamily: CL.sans, fontSize: 15, fontWeight: 500, lineHeight: 1.5, color: '#B33A1A' }}>{reading ? <ScanText text={p.end} offset={readAt[readAt.length - 1]} total={readTotal} /> : p.end}</span>}
           {green && (
             <span className="co-pop" style={{ alignSelf: 'flex-start', marginTop: 8, display: 'inline-flex', alignItems: 'center', gap: 6, borderRadius: 8, background: CL.mintSoft, color: CL.greenText, padding: '4px 12px', fontFamily: CL.sans, fontSize: 12, fontWeight: 600 }}>

@@ -106,7 +106,8 @@ export function place(steps: string[], notes: ChainNote[], checked?: string[] | 
  * reword that step). Enter on an unchanged step above only opens the gap, so it doesn't count.
  */
 export function enterHits(n: PlacedNote, i: number, steps: string[], checked: string[] | null): boolean {
-  if (n.type !== 'jump') return n.step === i;
+  // The fix for a flagged step often goes in the step right after it (what the comment asks for is added there), so Enter there counts too.
+  if (n.type !== 'jump') return n.step === i || n.step === i - 1;
   if (n.step === i - 1) return true;
   return n.step === i && !!checked && (steps[i] || '').trim() !== (checked[n.at - 1] || '').trim();
 }

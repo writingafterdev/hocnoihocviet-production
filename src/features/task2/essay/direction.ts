@@ -66,7 +66,7 @@ export function routeNames(p: Prompt, q: Question): Record<RouteId, string> {
 
 /** Per route and way: what each mạch ý does (one per move), where the essay lands, and what an added mạch ý does. */
 export type MoveWording = { b: string[]; /** One question per body for its first step (same order as b). */ q?: string[]; end: string; more: string };
-export type DirectionWording = { two: boolean; /** What the Lợi ích / Tác hại boxes ask for this prompt. */ gain?: string; loss?: string; left: { other: MoveWording; own: MoveWording }; right: { other: MoveWording; own: MoveWording }; balanced: { depends: MoveWording; combine: MoveWording } };
+export type DirectionWording = { two: boolean; /** What the Lợi ích / Tác hại boxes ask for this prompt. */ gain?: string; loss?: string; cost?: string; alt?: string; left: { other: MoveWording; own: MoveWording }; right: { other: MoveWording; own: MoveWording }; balanced: { depends: MoveWording; combine: MoveWording } };
 
 export const wordingOf = (w: DirectionWording, d: Direction): MoveWording => (w[d.route] as Record<string, MoveWording>)[d.way];
 
@@ -87,7 +87,7 @@ export const directionKey = (d: Direction) => d.route + ':' + d.way;
  * job as its role); every other question is placed automatically, one mạch ý each. Each verdict mạch ý starts from the prompt
  * and the student writes where it lands.
  */
-export function chainsFor(p: Prompt, d: Direction, w: MoveWording, two: boolean, ask?: { gain?: string; loss?: string }): Chain[] {
+export function chainsFor(p: Prompt, d: Direction, w: MoveWording, two: boolean, ask?: { gain?: string; loss?: string; cost?: string; alt?: string }): Chain[] {
   const vq = directionQuestion(p)!;
   const way = waysOf(d.route, two).find((x) => x.id === d.way) || waysOf(d.route, two)[0];
   // Switchable pairs: Cân bằng's good/bad of the same option, and Công nhận ⇄ Lý do.
@@ -101,7 +101,7 @@ export function chainsFor(p: Prompt, d: Direction, w: MoveWording, two: boolean,
         id: newId('b'), q: q.n, title: '', tone: side ? toneOf(side) : null, side, area: '', split: null, findings: [],
         // Hướng đi: the student writes the way (start); its end, the problem it answers, comes from the first two bodies.
         steps: m === 'way' ? ['', ''] : [givenEnd(p, q), ''], mine: m === 'way' ? 'start' : 'end', built: false,
-        role: { id: m, tag: MOVE[m].tag, text: w.b[k] || '', ...(w.q?.[k] ? { q: w.q[k] } : {}), ...((side && ask?.[toneOf(side) === 'benefit' ? 'gain' : 'loss']) ? { ph: ask[toneOf(side) === 'benefit' ? 'gain' : 'loss'] } : {}), ...(way.moves[pairOf(k)] ? { alt: { id: way.moves[pairOf(k)], tag: MOVE[way.moves[pairOf(k)]].tag, text: w.b[pairOf(k)] || '' } } : {}) },
+        role: { id: m, tag: MOVE[m].tag, text: w.b[k] || '', ...(w.q?.[k] ? { q: w.q[k] } : {}), ...(m === 'rebut' && ask?.cost ? { cq: ask.cost, aq: ask.alt } : {}), ...((side && ask?.[toneOf(side) === 'benefit' ? 'gain' : 'loss']) ? { ph: ask[toneOf(side) === 'benefit' ? 'gain' : 'loss'] } : {}), ...(way.moves[pairOf(k)] ? { alt: { id: way.moves[pairOf(k)], tag: MOVE[way.moves[pairOf(k)]].tag, text: w.b[pairOf(k)] || '' } } : {}) },
       });
     });
   }
@@ -113,7 +113,7 @@ export function flipped(c: Chain): Chain {
   if (!c.role?.alt) return c;
   const { alt, ...cur } = c.role;
   const side: Side = c.side === 'right' ? 'left' : c.side === 'left' ? 'right' : null;
-  return { ...c, side, tone: side ? toneOf(side) : c.tone, role: { ...alt, alt: cur } };
+  return { ...c, side, tone: side ? toneOf(side) : c.tone, role: { ...alt, ...(cur.extra ? { extra: true } : {}), alt: cur } };
 }
 
 /** The moves that argue for what the prompt puts forward, of each switchable pair. */
@@ -127,12 +127,12 @@ export function withExtra(p: Prompt, d: Direction, more: string, chains: Chain[]
   const side: Exclude<Side, null> = d.route !== 'balanced' ? d.route
     : mine.filter((c) => c.side === 'right').length <= mine.filter((c) => c.side === 'left').length ? 'right' : 'left';
   const paired = d.route === 'balanced' ? mine.find((c) => c.role?.alt) : undefined;
-  let role: NonNullable<Chain['role']> = { id: 'more', tag: MOVE.more.tag, text: more };
+  let role: NonNullable<Chain['role']> = { id: 'more', tag: MOVE.more.tag, text: more, extra: true };
   if (paired) {
     const a = paired.role!, b = paired.role!.alt!;
     const [yes, no] = FOR.includes(a.id as MoveId) ? [a.id, b.id] : [b.id, a.id];
     const [m, o] = (side === 'right' ? [yes, no] : [no, yes]) as MoveId[];
-    role = { id: m, tag: MOVE[m].tag, text: more, alt: { id: o, tag: MOVE[o].tag, text: more } };
+    role = { id: m, tag: MOVE[m].tag, text: more, extra: true, alt: { id: o, tag: MOVE[o].tag, text: more } };
   }
   const c: Chain = {
     id: newId('b'), q: vq.n, title: '', tone: toneOf(side), side, area: '', split: null, findings: [],
@@ -155,5 +155,5 @@ export const REBUT_HOW = [
   { name: 'Chỉ đúng với một số người', ph: 'Điều đó chỉ đến với ai, còn ai bị bỏ lại?' },
   { name: 'Chưa giải quyết được gốc vấn đề', ph: 'Gốc của vấn đề là gì mà cách này chưa đụng tới?' },
   { name: 'Kéo theo hệ quả khác', ph: 'Việc đó kéo theo điều gì không mong muốn?' },
-  { name: 'Có cách tốt hơn', ph: 'Cách nào đạt được điều đó mà ít cái giá hơn?' },
+  { name: 'Có cách tốt hơn', better: true, ph: 'Cách nào đạt được điều đó mà ít cái giá hơn?' },
 ];

@@ -84,5 +84,5 @@ export function bodyFromStatement(p: Prompt, s: Statement, middle: string[]): Ch
 
 /** The chain as the coach reads it. */
 export function chainIn(p: Prompt, c: Chain): ChainIn {
-  return { kind: kindOf(p, c), tone: hasTone(p, c) ? c.tone : null, start: startOf(c), end: endOf(c), steps: middleOf(c) };
+  return { kind: kindOf(p, c), tone: hasTone(p, c) ? c.tone : null, start: startOf(c), end: endOf(c), steps: middleOf(c), ...(c.role?.text ? { role: c.role.text } : {}) };
 }

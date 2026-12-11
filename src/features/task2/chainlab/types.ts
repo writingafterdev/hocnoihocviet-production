@@ -77,6 +77,8 @@ export interface Chain {
   /** Idea map: the cell this chain started from (row × column), the question it asked and, for solutions, the cause it addresses. */
   cell?: { r: string; c: string; q: string; label?: string } | null;
   steps: string[];
+  /** Phản bác · Có cách tốt hơn: one paragraph with two chains. `steps` holds both in a row; this is the index where the second begins. */
+  joint?: number;
   split: Split | null;
   findings: Finding[];
   side?: Side;
@@ -91,7 +93,7 @@ export interface Chain {
   built?: boolean;
   /** Viết có hướng dẫn: the job ① Chọn hướng bài gave this mạch ý (e.g. Công nhận · "Lợi ích của việc…"). */
   /** `alt`: the opposite job it can be switched to (Làm được ⇄ Không làm được…), which also flips its side. */
-  role?: { id: string; tag: string; text: string; /** What the box asks, in the prompt's words (benefit / drawback). */ ph?: string; /** The question in the first step, in the prompt's words. */ q?: string; alt?: { id: string; tag: string; text: string } };
+  role?: { id: string; tag: string; text: string; /** Added with "Thêm mạch ý": the student can retitle, switch and move it. */ extra?: boolean; /** What the box asks, in the prompt's words (benefit / drawback). */ ph?: string; /** The question in the first step, in the prompt's words. */ q?: string; /** Phản bác · Có cách tốt hơn: the first-step question (the cost of the way now) and the later ones (a way that avoids it). */ cq?: string; aq?: string; alt?: { id: string; tag: string; text: string } };
 }
 
 export interface Lens {
