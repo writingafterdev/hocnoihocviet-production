@@ -232,7 +232,7 @@ function BodyCard({ prompt, chain, num, canDelete, onChange, onDelete, check, on
             {single && rebutChips && <div style={{ margin: '0 0 12px' }}>{rebutChips}</div>}
             <ChainEditor autoFocusFirst={justBuilt}
               start={start} end={end}
-              {...(single ? { startNode: endBox('start', true), endNode: endBox('end', true), locked: ready ? undefined : 'Điền hai đầu của mạch ý trước' } : {})}
+              {...(single ? { firstQuestion: chain.role?.q, startNode: endBox('start', true), endNode: endBox('end', true), locked: ready ? undefined : 'Điền hai đầu của mạch ý trước' } : {})}
               startLabel={ENDS[kind].start}
               endLabel={ENDS[kind].end}
               steps={middle.length ? middle : ['']} setSteps={(m) => onChange(withMiddle(chain, m))}

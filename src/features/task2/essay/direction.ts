@@ -65,7 +65,7 @@ export function routeNames(p: Prompt, q: Question): Record<RouteId, string> {
 }
 
 /** Per route and way: what each mạch ý does (one per move), where the essay lands, and what an added mạch ý does. */
-export type MoveWording = { b: string[]; end: string; more: string };
+export type MoveWording = { b: string[]; /** One question per body for its first step (same order as b). */ q?: string[]; end: string; more: string };
 export type DirectionWording = { two: boolean; /** What the Lợi ích / Tác hại boxes ask for this prompt. */ gain?: string; loss?: string; left: { other: MoveWording; own: MoveWording }; right: { other: MoveWording; own: MoveWording }; balanced: { depends: MoveWording; combine: MoveWording } };
 
 export const wordingOf = (w: DirectionWording, d: Direction): MoveWording => (w[d.route] as Record<string, MoveWording>)[d.way];
@@ -101,7 +101,7 @@ export function chainsFor(p: Prompt, d: Direction, w: MoveWording, two: boolean,
         id: newId('b'), q: q.n, title: '', tone: side ? toneOf(side) : null, side, area: '', split: null, findings: [],
         // Hướng đi: the student writes the way (start); its end, the problem it answers, comes from the first two bodies.
         steps: m === 'way' ? ['', ''] : [givenEnd(p, q), ''], mine: m === 'way' ? 'start' : 'end', built: false,
-        role: { id: m, tag: MOVE[m].tag, text: w.b[k] || '', ...((side && ask?.[toneOf(side) === 'benefit' ? 'gain' : 'loss']) ? { ph: ask[toneOf(side) === 'benefit' ? 'gain' : 'loss'] } : {}), ...(way.moves[pairOf(k)] ? { alt: { id: way.moves[pairOf(k)], tag: MOVE[way.moves[pairOf(k)]].tag, text: w.b[pairOf(k)] || '' } } : {}) },
+        role: { id: m, tag: MOVE[m].tag, text: w.b[k] || '', ...(w.q?.[k] ? { q: w.q[k] } : {}), ...((side && ask?.[toneOf(side) === 'benefit' ? 'gain' : 'loss']) ? { ph: ask[toneOf(side) === 'benefit' ? 'gain' : 'loss'] } : {}), ...(way.moves[pairOf(k)] ? { alt: { id: way.moves[pairOf(k)], tag: MOVE[way.moves[pairOf(k)]].tag, text: w.b[pairOf(k)] || '' } } : {}) },
       });
     });
   }

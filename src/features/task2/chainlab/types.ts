@@ -91,7 +91,7 @@ export interface Chain {
   built?: boolean;
   /** Viết có hướng dẫn: the job ① Chọn hướng bài gave this mạch ý (e.g. Công nhận · "Lợi ích của việc…"). */
   /** `alt`: the opposite job it can be switched to (Làm được ⇄ Không làm được…), which also flips its side. */
-  role?: { id: string; tag: string; text: string; /** What the box asks, in the prompt's words (benefit / drawback). */ ph?: string; alt?: { id: string; tag: string; text: string } };
+  role?: { id: string; tag: string; text: string; /** What the box asks, in the prompt's words (benefit / drawback). */ ph?: string; /** The question in the first step, in the prompt's words. */ q?: string; alt?: { id: string; tag: string; text: string } };
 }
 
 export interface Lens {
