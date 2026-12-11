@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from 'react';
 
-export interface Look { avatar: string | null; cover: string | null; cloud: string | null }
+export interface Look { avatar: string | null; cover: string | null; cloud: string | null; badge: string | null }
 export type LookPatch = Partial<Look>;
 
 // One copy for the whole page: the menu, the profile and the settings all show the same picture, and a change in one reaches the others.
-let shared: Look = { avatar: null, cover: null, cloud: null };
+let shared: Look = { avatar: null, cover: null, cloud: null, badge: null };
 let asked = false;
 const subs = new Set<(l: Look) => void>();
 const publish = (l: Look) => { shared = l; subs.forEach((f) => f(l)); };

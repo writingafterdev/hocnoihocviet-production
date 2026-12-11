@@ -18,11 +18,12 @@ export async function GET(request: Request) {
 export async function PUT(request: Request) {
   const user = await getUser(request);
   if (!user) return fail('unauthorized', 401);
-  let body: { avatar?: unknown; cover?: unknown; cloud?: unknown } = {};
+  let body: { avatar?: unknown; cover?: unknown; cloud?: unknown; badge?: unknown } = {};
   try { body = await request.json(); } catch { return fail('invalid', 400); }
-  const patch: { avatar?: string | null; cover?: string | null; cloud?: string | null } = {};
+  const patch: { avatar?: string | null; cover?: string | null; cloud?: string | null; badge?: string | null } = {};
   if (body.avatar !== undefined) { if (!ok(body.avatar, MAX.avatar)) return fail('invalid', 400); patch.avatar = body.avatar as string | null; }
   if (body.cover !== undefined) { if (!ok(body.cover, MAX.cover)) return fail('invalid', 400); patch.cover = body.cover as string | null; }
   if (body.cloud !== undefined) { if (body.cloud !== null && !isCloudColor(body.cloud)) return fail('invalid', 400); patch.cloud = body.cloud as string | null; }
+  if (body.badge !== undefined) { if (body.badge !== null && body.badge !== 'verified') return fail('invalid', 400); patch.badge = body.badge as string | null; }
   return json(await setLook(user.id, patch));
 }

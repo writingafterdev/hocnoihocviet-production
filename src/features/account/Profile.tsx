@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { authClient, useSession } from '@/lib/auth-client';
 import { usePro } from '@/lib/pro';
+import { VerifiedBadge } from '@/components/ui/verified-badge';
 import { useGoal } from '@/features/goal/useGoal';
 import { attemptStore } from '@/features/attempts/store';
 import { task1Store } from '@/features/task1/store';
@@ -217,7 +218,9 @@ export function Profile() {
             ) : (
               <div className="pf-nameline">
                 <h1>{user?.name || ' '}</h1>
-                {pro && <span className="pf-pro">PRO</span>}
+                {pro && (look.badge === 'verified'
+                  ? <button type="button" className="pf-badge" title="Đổi sang huy hiệu PRO" aria-label="Huy hiệu đã xác minh. Bấm để đổi sang PRO" onClick={() => save({ badge: null })}><VerifiedBadge decorative tone="pro" size={24} /></button>
+                  : <button type="button" className="pf-badge" title="Đổi sang dấu tích xanh" aria-label="Huy hiệu PRO. Bấm để đổi sang dấu tích xanh" onClick={() => save({ badge: 'verified' })}><span className="pf-pro">PRO</span></button>)}
                 <button type="button" className="pf-pen" aria-label="Đổi tên" onClick={() => { setName(user?.name || ''); setNaming(true); }}><Pen /></button>
               </div>
             )}
