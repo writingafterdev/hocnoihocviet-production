@@ -373,7 +373,22 @@ a:hover { color: #404040; }
   background-size: 170% 170%;
   animation: pro-flow 16s ease-in-out infinite alternate;
 }
-@media (prefers-reduced-motion: reduce) { .pro-sky { animation: none; } }
+/* The Pro welcome card: the same soft colours as the home page, drifting inside the card. */
+.pro-card {
+  background-color: #fff;
+  background-image:
+    radial-gradient(70% 80% at 8% 10%, #C3D8F8 0%, transparent 70%),
+    radial-gradient(60% 75% at 95% 8%, #FFD0BE 0%, transparent 70%),
+    radial-gradient(65% 80% at 85% 95%, #FFE39A 0%, transparent 70%),
+    radial-gradient(65% 80% at 12% 98%, #C6E8BA 0%, transparent 70%);
+  background-size: 180% 180%;
+  animation: pro-flow 12s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) { .pro-card { animation: none; } }
+/* Right after going Pro the colours spread over the page from the top right corner, then keep drifting as usual. */
+@keyframes pro-reveal { from { clip-path: circle(0% at 100% 0); } to { clip-path: circle(150% at 100% 0); } }
+.pro-sky.reveal { animation: pro-flow 16s ease-in-out infinite alternate, pro-reveal 1.8s cubic-bezier(.22, 1, .36, 1) both; }
+@media (prefers-reduced-motion: reduce) { .pro-sky, .pro-sky.reveal { animation: none; } }
 .pro-fill { display: inline-flex; flex-shrink: 0; }
 /* A whole card in the Pro look (e.g. the Viết có hướng dẫn option): fills its cell. */
 .pro-fill.pro-block { display: flex; min-width: 0; }

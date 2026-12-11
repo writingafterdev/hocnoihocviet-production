@@ -1,9 +1,11 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { useSession } from '@/lib/auth-client';
 import { takeSample, usePro } from '@/lib/pro';
+import { markProWelcome } from './welcome';
 import { FREE_LIMIT, MAX_ROUNDS } from '@/lib/ai/config';
 import './pricing.css';
 
@@ -51,12 +53,16 @@ export function Pricing() {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const signedIn = !!data;
+  const router = useRouter();
 
   const take = async () => {
     setBusy(true); setFailed(false);
     const ok = await takeSample();
     setBusy(false);
-    if (!ok) setFailed(true);
+    if (!ok) { setFailed(true); return; }
+    // Just went Pro: the home page welcomes them (the colours spread, then a short walk through what Pro gives).
+    markProWelcome();
+    router.push('/home');
   };
   const action = (label: string, main: boolean) => {
     if (isPending) return <span className="pr-btn mute" />;

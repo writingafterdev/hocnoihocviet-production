@@ -16,6 +16,8 @@ import { ModePickerModal } from '../library/ModePickerModal';
 import { cn } from '@/lib/utils';
 import { usePro } from '@/lib/pro';
 import { ProBeam } from '@/components/ui/pro-beam';
+import { ProWelcome } from '../pro/ProWelcome';
+import { proWelcomeActive } from '../pro/welcome';
 
 interface SavedWord { id: string; en: string; vi: string }
 
@@ -38,9 +40,9 @@ function Column({ title, href, children, tour }: { title: string; href?: string;
   );
 }
 
-function Row({ href, icon, children, note }: { href: string; icon?: React.ReactNode; children: React.ReactNode; note?: React.ReactNode }) {
+function Row({ href, icon, children, note, tour }: { href: string; icon?: React.ReactNode; children: React.ReactNode; note?: React.ReactNode; tour?: string }) {
   return (
-    <Link href={href} className="flex min-h-12 items-center gap-3 border-t border-[#F0F0F0] py-2.5 first:border-t-0">
+    <Link href={href} data-tour={tour} className="flex min-h-12 items-center gap-3 border-t border-[#F0F0F0] py-2.5 first:border-t-0">
       {icon && <span className="grid size-6 shrink-0 place-items-center">{icon}</span>}
       <span className="min-w-0 flex-1 truncate text-[14.5px] text-ink">{children}</span>
       {note && <span className="max-w-[40%] shrink-0 truncate text-xs text-ink-soft">{note}</span>}
@@ -113,13 +115,15 @@ export function Dashboard() {
   }, [attempts]);
 
   const pro = usePro();
+  const [welcome] = useState(proWelcomeActive);
   const recent = (attempts || []).slice(0, 3);
   const saved = (words || []).slice(0, 4);
 
   return (
     <div className="relative flex min-h-full flex-col bg-white text-ink">
       {/* Pro: the page sits on a slow, soft gradient in the brand colours. */}
-      {pro && <div className="pro-sky" aria-hidden="true" />}
+      {pro && <div className={cn('pro-sky', welcome && 'reveal')} aria-hidden="true" suppressHydrationWarning />}
+      {pro && welcome && <ProWelcome />}
       <div className="relative z-[1] mx-auto w-full max-w-[1560px] flex-1 px-8 pb-4 pt-6">
         <div className="mx-auto flex max-w-[1040px] flex-col">
 
@@ -146,7 +150,7 @@ export function Dashboard() {
               ) : <p className="m-0 text-sm text-ink-soft">…</p>}
             </div>
             <div className="ph-actions flex w-36 shrink-0 flex-col items-stretch justify-center gap-2 p-2">
-              <ProBeam className="pro-block"><button type="button" onClick={start} disabled={!prompt || starting || rolling} className="cl-primary h-10 cursor-pointer rounded-[10px] border-0 px-4 text-sm font-semibold text-white">Viết bài này</button></ProBeam>
+              <ProBeam className="pro-block"><button type="button" data-tour="write" onClick={start} disabled={!prompt || starting || rolling} className="cl-primary h-10 cursor-pointer rounded-[10px] border-0 px-4 text-sm font-semibold text-white">Viết bài này</button></ProBeam>
               <button type="button" onClick={shuffle} disabled={rolling} className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border-0 bg-[#F5F5F5] text-[13px] font-semibold text-ink-soft hover:text-ink"><RiShuffleLine size={15} className={rolling ? 'animate-spin' : undefined} />Đổi đề</button>
             </div>
           </div>
@@ -188,7 +192,7 @@ export function Dashboard() {
 
           <div className="mt-12 grid grid-cols-1 gap-x-12 gap-y-10 md:grid-cols-2">
             <Column title="Luyện tập" tour="practice">
-              {PRACTICE.map((p) => <Row key={p.href} href={p.href} icon={<NavIcon name={p.icon} />}>{p.label}</Row>)}
+              {PRACTICE.map((p) => <Row key={p.href} href={p.href} tour={p.href === '/prove' ? 'prove' : undefined} icon={<NavIcon name={p.icon} />}>{p.label}</Row>)}
             </Column>
             <Column title="Từ vựng đã lưu" href="/vocab">
               {words === null ? <div aria-hidden className="py-3"><SkeletonText lines={3} /></div>
