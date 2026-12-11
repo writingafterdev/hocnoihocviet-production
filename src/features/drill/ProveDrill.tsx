@@ -257,8 +257,9 @@ export function ProveDrill() {
           </div>
         </div>
 
+        {/* Phone: the translator slides in from the right; the notes after Kiểm tra stay on the page under the chain. */}
         <CoachGrid
-          drawer
+          drawer={chat}
           open={chat || showNotes}
           main={
             <main className="co-col" style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
