@@ -211,10 +211,11 @@ export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel =
           return <span key={pi} style={{ flex: p.length, height: 4, borderRadius: 999, background: CL.ink1, overflow: 'hidden' }}><span style={{ display: 'block', width: (doneHere / p.length) * 100 + '%', height: '100%', background: CL.mint, transition: 'width .2s' }} /></span>;
         })}
       </div>
-      <div style={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 26 }}>
+      <div className="gw-grid" style={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 26 }}>
         {/* Left: prompt + the essay, revealed as the student finishes each sentence */}
         <aside className="cl-scroll" style={{ ...card, minHeight: 0, overflowY: 'auto', padding: '26px 26px 30px' }}>
-          <PromptText text={sample.prompt} />
+          <div className="gw-prompt"><PromptText text={sample.prompt} /></div>
+          <div className="gw-essay">
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginTop: 28, marginBottom: 14 }}>
             <ClLabel color={CL.ink}>{textLabel}</ClLabel>
           </div>
@@ -235,6 +236,7 @@ export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel =
                 })}
               </div>
             ))}
+          </div>
           </div>
         </aside>
 

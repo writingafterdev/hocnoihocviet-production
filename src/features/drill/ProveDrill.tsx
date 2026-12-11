@@ -16,6 +16,7 @@ import { ClIcon, ClLabel, toolbarBtn } from '../task2/chainlab/ui/primitives';
 import { ChainEditor, noteDelay } from '../task2/coach/ChainEditor';
 import { NoteCard } from '../task2/coach/NotesPanel';
 import { CoachGrid, SidePanel } from '../task2/coach/CoachGrid';
+import { isPhone } from '@/lib/phone';
 import { TranslatorChat } from '../task2/coach/TranslatorChat';
 import { checkedSteps, noteKey, place, useCoach } from '../task2/coach/useCoach';
 import { DrillParagraph, type ParagraphDraft } from './DrillParagraph';
@@ -72,7 +73,7 @@ export function ProveDrill() {
   const [i, setI] = useState(0);
   const [steps, setSteps] = useState<string[]>(['']);
   const [active, setActive] = useState<number | null>(null);
-  const [chat, setChat] = useState(true);
+  const [chat, setChat] = useState(() => !isPhone());
   /** "Viết mạch ý này thành một đoạn văn": the paragraph screen, written alone or guided. */
   const [para, setPara] = useState<'free' | 'guided' | null>(null);
   /** Paragraphs in progress, per statement, chain and way of writing: going back to the chain and returning resumes them. */
@@ -242,14 +243,14 @@ export function ProveDrill() {
           : para && s && prompt ? <DrillParagraph key={s.id + para} s={s} prompt={prompt} steps={steps} guided={para === 'guided'} onReviewed={onReviewed} onBack={() => setPara(null)} onNext={() => { nextAfter.current = true; setPara(null); }}
           saved={drafts.current.get([s.id, para, ...steps.map((x) => x.trim()).filter(Boolean)].join('|'))}
           onSave={(d) => drafts.current.set([s.id, para, ...steps.map((x) => x.trim()).filter(Boolean)].join('|'), d)} /> : <>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, minHeight: 42, paddingBottom: 12 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div className="tb-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, minHeight: 42, paddingBottom: 12 }}>
+          <div className="tb-left" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             {s && <button type="button" className="cl-btn" onClick={() => backToPick()} disabled={rolling} style={{ ...toolbarBtn(false), opacity: rolling ? 0.5 : 1 }}>{run ? 'Danh sách mạch' : 'Thư viện'}</button>}
             {runMacro && deck
-              ? <><MacroChip m={runMacro} /><RunProgress at={Math.min(i + 1, deck.length)} total={deck.length} /></>
+              ? <><MacroChip m={runMacro} /><span className="tb-prog"><RunProgress at={Math.min(i + 1, deck.length)} total={deck.length} /></span></>
               : <button type="button" className="cl-btn" onClick={() => go()} disabled={rolling || !s} style={{ ...toolbarBtn(false), opacity: rolling || !s ? 0.5 : 1 }}><span className={'co-dice' + (rolling ? ' on' : '')} aria-hidden="true">⟳</span> Đổi câu</button>}
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div className="tb-right tb-stack" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <button type="button" className="cl-btn" onClick={toggleSound} aria-pressed={sound} aria-label={sound ? 'Tắt âm thanh' : 'Bật âm thanh'} title={sound ? 'Tắt âm thanh' : 'Bật âm thanh'} style={{ ...toolbarBtn(false), width: 36, padding: 0, color: sound ? CL.ink7 : CL.ink4 }}>{sound ? <Volume2 size={16} strokeWidth={1.75} /> : <VolumeX size={16} strokeWidth={1.75} />}</button>
             <button type="button" className="cl-btn" onClick={() => setChat(!chat)} aria-pressed={chat} style={toolbarBtn(chat)}>Dịch</button>
             {checked && <button type="button" className="cl-btn cl-primary" onClick={next} disabled={rolling} style={primaryBtn}>{run ? (lastOfRun ? 'Hoàn thành' : 'Mạch tiếp theo') : 'Câu tiếp'}<ClIcon name="right" size={13} /></button>}
@@ -257,6 +258,7 @@ export function ProveDrill() {
         </div>
 
         <CoachGrid
+          drawer
           open={chat || showNotes}
           main={
             <main className="co-col" style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>

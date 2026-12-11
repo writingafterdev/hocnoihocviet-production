@@ -128,8 +128,8 @@ export function Dashboard() {
           </div>
 
           {/* A random prompt, as the same card as the library's, with a way to swap it. */}
-          <div className="mt-8 flex items-stretch rounded-xl bg-white p-3 shadow-ring">
-            <div className="flex min-h-[116px] w-[136px] shrink-0 items-center justify-center rounded-lg bg-[#F5F5F5]">
+          <div className="ph-card mt-8 flex items-stretch rounded-xl bg-white p-3 shadow-ring">
+            <div className="ph-hide flex min-h-[116px] w-[136px] shrink-0 items-center justify-center rounded-lg bg-[#F5F5F5]">
               {prompt && (/* eslint-disable-next-line @next/next/no-img-element */
                 <img src={'/illustrations/' + TOPIC_ILLUSTRATION[prompt.topic] + '.svg'} alt="" className="size-[100px] object-contain mix-blend-multiply" />
               )}
@@ -145,7 +145,7 @@ export function Dashboard() {
                 </>
               ) : <p className="m-0 text-sm text-ink-soft">…</p>}
             </div>
-            <div className="flex w-36 shrink-0 flex-col items-stretch justify-center gap-2 p-2">
+            <div className="ph-actions flex w-36 shrink-0 flex-col items-stretch justify-center gap-2 p-2">
               <ProBeam className="pro-block"><button type="button" onClick={start} disabled={!prompt || starting || rolling} className="cl-primary h-10 cursor-pointer rounded-[10px] border-0 px-4 text-sm font-semibold text-white">Viết bài này</button></ProBeam>
               <button type="button" onClick={shuffle} disabled={rolling} className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border-0 bg-[#F5F5F5] text-[13px] font-semibold text-ink-soft hover:text-ink"><RiShuffleLine size={15} className={rolling ? 'animate-spin' : undefined} />Đổi đề</button>
             </div>
@@ -201,10 +201,10 @@ export function Dashboard() {
           <section aria-label="Hoạt động" className="mt-12 rounded-[18px] bg-black/[0.035] p-1.5">
             <div className="rounded-[14px] bg-white p-6 shadow-ring">
               <div className="mb-5 flex items-baseline justify-between">
-                <h2 className="m-0 text-[15px] font-semibold">Hoạt động</h2>
+                <h2 className="m-0 whitespace-nowrap text-[15px] font-semibold">Hoạt động</h2>
                 <span className="text-xs text-ink-soft">{stats.days} ngày có viết bài trong năm qua</span>
               </div>
-              <div className="grid grid-flow-col grid-rows-7 gap-[3px]" style={{ gridTemplateColumns: 'repeat(' + WEEKS + ', minmax(0, 1fr))' }} role="img" aria-label={stats.days + ' ngày có viết bài trong ' + WEEKS + ' tuần'}>
+              <div className="heat-grid grid grid-flow-col grid-rows-7 gap-[3px]" style={{ gridTemplateColumns: 'repeat(' + WEEKS + ', minmax(0, 1fr))' }} role="img" aria-label={stats.days + ' ngày có viết bài trong ' + WEEKS + ' tuần'}>
                 {stats.cells.map((c, i) => <span key={i} title={c.n >= 0 ? new Date(c.t).toLocaleDateString('vi-VN') + ' · ' + c.n + ' bài' : undefined} className="heat-cell aspect-square rounded-[3px]" style={{ background: c.n < 0 ? 'transparent' : shade(c.n), ['--d' as string]: Math.floor(i / 7) * 12 + 'ms' }} />)}
               </div>
             </div>

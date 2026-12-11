@@ -280,5 +280,6 @@ html[data-md-vi] .md-vi{display:block}
   .md-curves,.md-right{display:none!important}
   .md-phone{display:flex;justify-content:center}
   .md-row{flex-direction:column;gap:0}
+  .md-map .md-dim{opacity:1}
 }
 `;

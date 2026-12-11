@@ -7,6 +7,7 @@ import { CL, CL_CIRC } from '../chainlab/constants';
 import type { Question } from '../chainlab/types';
 import { ClIcon, PromptText, toolbarBtn } from '../chainlab/ui/primitives';
 import { CoachGrid, SidePanel } from '../coach/CoachGrid';
+import { isPhone } from '@/lib/phone';
 import { TranslatorChat } from '../coach/TranslatorChat';
 import { primaryBtn } from '../coach/ui';
 import { Skeleton } from '@/components/base/skeleton/skeleton';
@@ -94,7 +95,7 @@ export interface DirectionProps {
 export function DirectionScreen({ prompt, direction, setDirection, willRebuild, onNext, toolbarLeft }: DirectionProps) {
   const vq = directionQuestion(prompt)!;
   const names = routeNames(prompt, vq);
-  const [chat, setChat] = useState(true);
+  const [chat, setChat] = useState(() => !isPhone());
   const [wording, setWording] = useState<DirectionWording | null>(cache.get(prompt.id) || null);
   const [error, setError] = useState('');
   /** The way shown on each card (its toggle), kept when another card is picked. */
@@ -122,10 +123,10 @@ export function DirectionScreen({ prompt, direction, setDirection, willRebuild, 
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', width: '100%', maxWidth: 1560, margin: '0 auto', padding: '24px 32px 24px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, minHeight: 42, paddingBottom: 12 }}>
+      <div className="tb-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, minHeight: 42, paddingBottom: 12 }}>
         {toolbarLeft}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          {ready && willRebuild(direction!) && <span style={{ fontFamily: CL.sans, fontSize: 12, color: CL.ink5, marginRight: 4 }}>Mạch ý đã dựng sẽ được dựng lại theo hướng mới.</span>}
+        <div className="tb-right tb-split" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          {ready && willRebuild(direction!) && <span className="tb-note" style={{ fontFamily: CL.sans, fontSize: 12, color: CL.ink5, marginRight: 4 }}>Mạch ý đã dựng sẽ được dựng lại theo hướng mới.</span>}
           <button type="button" className="cl-btn" onClick={() => setChat(!chat)} aria-pressed={chat} style={toolbarBtn(chat)}>Dịch</button>
           <button type="button" className="cl-btn cl-primary" disabled={!ready} onClick={() => ready && onNext(direction!, wording!)}
             title={direction ? '' : 'Chọn một hướng bài để dựng mạch ý.'} style={{ ...primaryBtn, opacity: ready ? 1 : 0.4 }}>Dựng mạch ý<ClIcon name="right" size={13} /></button>
@@ -133,6 +134,7 @@ export function DirectionScreen({ prompt, direction, setDirection, willRebuild, 
       </div>
 
       <CoachGrid
+        drawer
         open={chat}
         main={
           <main className="co-col cl-scroll" style={{ minWidth: 0, overflowY: 'auto', gap: 16, paddingBottom: 24 }}>

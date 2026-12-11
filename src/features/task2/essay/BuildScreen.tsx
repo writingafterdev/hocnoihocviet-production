@@ -7,6 +7,7 @@ import type { Chain } from '../chainlab/types';
 import { ClIcon, ClLabel, PromptText, toolbarBtn } from '../chainlab/ui/primitives';
 import { ChainEditor, miniBtn } from '../coach/ChainEditor';
 import { CoachGrid, SidePanel } from '../coach/CoachGrid';
+import { isPhone } from '@/lib/phone';
 import { TranslatorChat } from '../coach/TranslatorChat';
 import { primaryBtn } from '../coach/ui';
 import { useCoach, type CheckResult } from '../coach/useCoach';
@@ -252,7 +253,7 @@ function BodyCard({ prompt, chain, num, canDelete, onChange, onDelete, onFlip, c
 
 /** ① Dựng mạch: the prompt, then one chain card per body paragraph. Right: the chosen chain's notes and the translator. */
 export function BuildScreen({ prompt, chains, setChains, checks, setCheck, toolbarLeft, started, onNext, guidedOnly, addExtra }: BuildProps) {
-  const [chat, setChat] = useState(true);
+  const [chat, setChat] = useState(() => !isPhone());
   const [picking, setPicking] = useState(false);
   /** Chains built from ① Chọn hướng bài: their number is set by the direction, and every one of them is needed. */
   const fromDirection = chains.some((c) => !!c.role);
@@ -270,9 +271,9 @@ export function BuildScreen({ prompt, chains, setChains, checks, setCheck, toolb
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', width: '100%', maxWidth: 1560, margin: '0 auto', padding: '24px 32px 24px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, minHeight: 42, paddingBottom: 12 }}>
+      <div className="tb-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, minHeight: 42, paddingBottom: 12 }}>
         {toolbarLeft}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div className="tb-right tb-split" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <button type="button" className="cl-btn" onClick={() => setChat(!chat)} aria-pressed={chat} style={toolbarBtn(chat)}>Dịch</button>
           <button type="button" className="cl-btn cl-primary" onClick={() => (started ? onNext() : guidedOnly ? onNext('guided') : setPicking(true))} disabled={!canWrite}
             title={canWrite ? '' : (fromDirection ? 'Dựng xong cả ' + need : 'Dựng xong ít nhất ' + need) + ' mạch ý (đủ hai đầu và ít nhất một bước ở giữa) để viết bài.'}
@@ -282,6 +283,7 @@ export function BuildScreen({ prompt, chains, setChains, checks, setCheck, toolb
       {picking && <ModeDialog onClose={() => setPicking(false)} onPick={(m) => { setPicking(false); onNext(m); }} />}
 
       <CoachGrid
+        drawer
         open={chat}
         main={
         <main className="co-col cl-scroll" style={{ minWidth: 0, overflowY: 'auto', gap: 16, paddingBottom: 24 }}>
