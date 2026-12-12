@@ -4,7 +4,7 @@ import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { CL } from '../chainlab/constants';
 import { ClIcon, ClLabel } from '../chainlab/ui/primitives';
 import { CheckSummary, NoteCard } from './NotesPanel';
-import { NOTE_STYLE, checkedSteps, enterHits, noteKey, place, type CheckResult, type Hint, type PlacedNote } from './useCoach';
+import { NOTE_STYLE, checkedSteps, noteKey, place, type CheckResult, type Hint, type PlacedNote } from './useCoach';
 import { ProBeam } from '@/components/ui/pro-beam';
 import { ScanText, wordCount } from '@/components/ui/scan-text';
 import { ThinkingLoader } from '@/components/ui/thinking-loader';
@@ -60,7 +60,7 @@ export interface ChainEditorProps {
    * step is missing. Notes stay on their steps while the student edits; Enter on a step with a note runs
    * `onStepEnter` (a quick check of that note), and a fixed note (`fixed`) folds and is crossed off. Replaces `notes`.
    */
-  check?: { result: CheckResult | null; fresh: boolean; checking: boolean; busy?: string[]; miss?: Record<string, string>; onStepEnter?: (i: number, steps: string[]) => void };
+  check?: { result: CheckResult | null; fresh: boolean; checking: boolean; };
   /** Drill: a paste that copies the sample sentence is refused (the student retypes it); return true to refuse. */
   blockPaste?: (text: string) => boolean;
   onBlockedPaste?: () => void;
@@ -71,6 +71,8 @@ export interface ChainEditorProps {
   /** The steps can't be written yet (an end is still empty): they are shut and show this line. */
   locked?: string;
   /** Small tags on the same line as the start / end label. */
+  /** The fixed last line after the end ("Vì vậy nên …"), shown locked. */
+  ending?: string;
   startTag?: ReactNode;
   endTag?: ReactNode;
 }
@@ -107,19 +109,12 @@ export function ChainEditor(p: ChainEditorProps) {
   const [green, setGreen] = useState(false);
   /** The check's notes, kept on the steps the check read: typing into an inserted step or rewriting one doesn't move them. */
   const live = p.check?.result ? place(p.steps, p.check.result.notes, checkedSteps(p.check.result.snap)) : [];
-  const fixedKeys = p.check?.result?.fixed || [];
   const notes = p.check ? live : p.notes;
-  /** A note still to fix: tints its step, carries a number badge, draws the jump bar. A fixed one only shows as a crossed-off card. */
-  const open = (n: PlacedNote) => !p.check || !fixedKeys.includes(noteKey(n));
   /**
    * While "Kiểm tra" runs, the whole mạch ý is read (ScanText): start, steps, end as one text. While one note is being
    * checked after Enter, only its step is read (a missing step's note: the step typed below the gap).
    */
   const reading = !p.lineScan && !!(p.checking || p.check?.checking);
-  // One signal per Enter: a step with an open note gets only its note check (the step is read), not the phrasing help too.
-  const noteOn = (i: number) => live.some((n) => open(n) && enterHits(n, i, p.steps, p.check?.result ? checkedSteps(p.check.result.snap) : null));
-  // A missing step's note is read on the step typed below the gap, or on the step above when that one was rewritten (nothing below).
-  const busySteps = new Set(live.filter((n) => p.check?.busy?.includes(noteKey(n))).map((n) => (n.type === 'jump' && p.steps[n.step + 1]?.trim() ? n.step + 1 : n.step)));
   const readParts = [p.startNode ? '' : p.start, ...p.steps.map((x) => x.trim()), p.endNode ? '' : p.end];
   const readTotal = readParts.reduce((t, x) => t + wordCount(x), 0);
   const readAt = readParts.map((_, k) => readParts.slice(0, k).reduce((t, x) => t + wordCount(x), 0));
@@ -185,7 +180,7 @@ export function ChainEditor(p: ChainEditorProps) {
     return () => { a.cancel(); line.remove(); timers.forEach(clearTimeout); dots.forEach((d) => d.classList.remove('co-ok')); };
   }, [p.clean]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const notesOn = (i: number) => notes.map((n, k) => ({ n, k })).filter(({ n }) => n.step === i && open(n));
+  const notesOn = (i: number) => notes.map((n, k) => ({ n, k })).filter(({ n }) => n.step === i);
   const edit = (i: number, v: string) => p.setSteps(p.steps.map((s, j) => (j === i ? v : s)));
   const insertAfter = (i: number) => { const next = [...p.steps]; next.splice(i + 1, 0, ''); focusAt.current = i + 1; entering.current.add(i + 1); p.setSteps(next); };
   const remove = (i: number) => {
@@ -205,13 +200,13 @@ export function ChainEditor(p: ChainEditorProps) {
     return { background: NOTE_STYLE[pick.n.type].bg, ['--d' as string]: noteDelay(pick.k) };
   };
   const tinted = (i: number) => (notesOn(i).length ? ' co-noted' : '');
-  const jumpAt = (i: number) => { const k = notes.findIndex((n) => n.type === 'jump' && n.step === i && open(n)); return k >= 0 ? noteDelay(k) : null; };
+  const jumpAt = (i: number) => { const k = notes.findIndex((n) => n.type === 'jump' && n.step === i); return k >= 0 ? noteDelay(k) : null; };
   /** The note cards under row `i` (−1 = the starting point), on the chain's line; a jump keeps its red bar running past them. */
   const cards = (i: number) => {
     if (!p.check || p.notesAside) return null;
     const here = live.map((n, k) => ({ n, k })).filter(({ n }) => n.step === i);
     if (!here.length) return null;
-    const bar = here.some(({ n }) => n.type === 'jump' && open(n));
+    const bar = here.some(({ n }) => n.type === 'jump');
     return (
       <li style={{ display: 'flex', gap: 18 }}>
         <div aria-hidden="true" style={{ position: 'relative', width: DOT, flexShrink: 0 }}>
@@ -219,7 +214,7 @@ export function ChainEditor(p: ChainEditorProps) {
           {bar && <span style={{ position: 'absolute', left: DOT / 2 - 1.5, width: 3, borderRadius: 2, background: CL.red, top: 0, bottom: 0, zIndex: 1 }} />}
         </div>
         <div style={{ flex: 1, minWidth: 0, padding: '2px 0 10px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {here.map(({ n, k }) => { const key = noteKey(n); return <NoteCard key={k} note={n} k={k} on={p.active === k} faded={false} onPick={() => p.onPick(p.active === k ? null : k)} delay={noteDelay(k)} done={!open(n)} busy={p.check?.busy?.includes(key)} miss={p.check?.miss?.[key]} />; })}
+          {here.map(({ n, k }) => <NoteCard key={noteKey(n)} note={n} k={k} on={p.active === k} faded={false} onPick={() => p.onPick(p.active === k ? null : k)} delay={noteDelay(k)} />)}
         </div>
       </li>
     );
@@ -251,7 +246,7 @@ export function ChainEditor(p: ChainEditorProps) {
         <li className={'cl-node' + (entering.current.has(i) ? ' co-enter' : '')} style={{ display: 'flex', gap: 18, minHeight: 46 }}>
           <Rail center={CENTER.step} jump={jumpAt(i)} dot={plainDot(s.trim() ? CL.ink3 : CL.ink2)} track={!!s.trim()} ok={green} />
           <div className={'co-content' + tinted(i)} style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'flex-start', gap: 8, padding: '6px 10px', margin: '2px 0', borderRadius: 10, ...tint(i), transition: 'background-color .3s' }}>
-            {(reading || busySteps.has(i)) && s.trim() ? (
+            {reading && s.trim() ? (
               <span style={{ flex: 1, minWidth: 0, minHeight: 24, whiteSpace: 'pre-wrap', fontFamily: CL.serif, fontSize: 15, lineHeight: 1.55, color: CL.ink8 }}>
                 {reading ? <ScanText text={s.trim()} offset={readAt[i + 1]} total={readTotal} /> : <ScanText text={s.trim()} />}
               </span>
@@ -261,7 +256,7 @@ export function ChainEditor(p: ChainEditorProps) {
               onChange={(e) => edit(i, e.target.value)}
               onPaste={(e) => { if (p.blockPaste?.(e.clipboardData.getData('text'))) { e.preventDefault(); p.onBlockedPaste?.(); } }}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); if (s.trim()) { if (!noteOn(i)) p.onSubmitStep?.(i, s.trim()); p.check?.onStepEnter?.(i, p.steps); if (i === n - 1 || p.steps[i + 1]?.trim()) insertAfter(i); else { focusAt.current = i + 1; refs.current[i + 1]?.focus(); } } }
+                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); if (s.trim()) { p.onSubmitStep?.(i, s.trim()); if (i === n - 1 || p.steps[i + 1]?.trim()) insertAfter(i); else { focusAt.current = i + 1; refs.current[i + 1]?.focus(); } } }
                 else if (e.key === 'Backspace' && !s && n > 1) { e.preventDefault(); remove(i); }
               }}
               style={{ flex: 1, minWidth: 0, minHeight: 24, resize: 'none', border: 'none', outline: 'none', background: 'transparent', padding: 0, fontFamily: CL.serif, fontSize: 15, lineHeight: 1.55, color: CL.ink8 }} />}
@@ -305,7 +300,7 @@ export function ChainEditor(p: ChainEditorProps) {
       )}
 
       <li style={{ display: 'flex', gap: 18 }}>
-        <Rail last center={CENTER.end} ok={green} dot={<span style={{ width: 9, height: 9, borderRadius: 2, background: '#B8862B', boxShadow: '0 0 0 4px #fff' }} />} />
+        <Rail last={!p.ending} center={CENTER.end} ok={green} dot={<span style={{ width: 9, height: 9, borderRadius: 2, background: '#B8862B', boxShadow: '0 0 0 4px #fff' }} />} />
         <div style={{ flex: 1, minWidth: 0, padding: '6px 10px', display: 'flex', flexDirection: 'column', gap: 4 }}>
           <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><ClLabel color="#B33A1A">{p.endLabel}</ClLabel>{p.endTag}</span>
           {p.endNode ?? <span style={{ fontFamily: CL.sans, fontSize: 15, fontWeight: 500, lineHeight: 1.5, color: '#B33A1A' }}>{reading ? <ScanText text={p.end} offset={readAt[readAt.length - 1]} total={readTotal} /> : p.end}</span>}
@@ -321,6 +316,15 @@ export function ChainEditor(p: ChainEditorProps) {
           )}
         </div>
       </li>
+      {p.ending && (
+        <li style={{ display: 'flex', gap: 18 }}>
+          <Rail last center={CENTER.end} dot={<span style={{ width: 9, height: 9, borderRadius: 2, background: '#B8862B', boxShadow: '0 0 0 4px #fff' }} />} track={false} />
+          <div style={{ flex: 1, minWidth: 0, padding: '6px 10px', display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><ClLabel color="#8A5A00">Kết luận</ClLabel><span style={{ borderRadius: 5, padding: '2px 6px', background: '#E4F5FA', color: '#17667A', fontFamily: CL.sans, fontSize: 12, fontWeight: 500 }}>Gợi ý từ đề</span></span>
+            <span style={{ borderRadius: 8, border: '1px solid ' + CL.ink1, background: CL.panel, padding: '8px 10px', fontFamily: CL.sans, fontSize: 15, fontWeight: 500, lineHeight: 1.5, color: CL.ink7 }}>{p.ending}</span>
+          </div>
+        </li>
+      )}
     </ol>
     </div>
   );

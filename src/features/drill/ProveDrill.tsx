@@ -101,8 +101,9 @@ export function ProveDrill() {
     // Notes take the side panel (the translator stays one click away).
     if (coach.result.notes.length) setChat(false);
   }, [coach.result?.snap]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Every note fixed on Enter: the chain is clean now.
-  useEffect(() => { if (coach.allFixed) sfx.success(); }, [coach.allFixed]);
+  // The last check left nothing open: the chain is clean now.
+  const cleanNow = !!coach.result && coach.fresh && coach.result.placed.length === 0;
+  useEffect(() => { if (cleanNow) sfx.success(); }, [cleanNow]);
 
   const land = (k: number) => {
     setI(k); setSteps(['']); setActive(null); setReel(null); setPara(null); setLanded((n) => n + 1);
@@ -192,7 +193,7 @@ export function ProveDrill() {
 
   const checked = !!coach.result;
   const notes = coach.fresh && coach.result ? coach.result.placed : [];
-  const clean = !!coach.result && ((coach.fresh && coach.result.placed.length === 0) || coach.allFixed);
+  const clean = cleanNow;
   // Where a chain ends: checked with notes, or clean.
   useEffect(() => { if (checked) track(clean ? 'drill_clean' : 'drill_notes'); }, [checked, clean]); // eslint-disable-line react-hooks/exhaustive-deps
   /** The check's notes, in the right panel like an essay's comments, kept on the steps the check read (fixed ones crossed off). */
@@ -290,7 +291,7 @@ export function ProveDrill() {
                         notes={notes} active={active} onPick={setActive}
                         hint={coach.hint} asking={coach.asking} onHint={coach.askHint} onCloseHint={coach.closeHint}
                         checking={coach.checking} clean={clean} hideHint lineScan notesAside
-                        check={{ result: coach.result, fresh: coach.fresh, checking: coach.checking, busy: coach.noteBusy, miss: coach.noteMiss, onStepEnter: (k, now) => coach.checkStep(k, now) }}
+                        check={{ result: coach.result, fresh: coach.fresh, checking: coach.checking }}
                         blockPaste={help.isSamplePaste} onBlockedPaste={() => toast('Không dán được câu mẫu: hãy gõ lại bằng tay.')}
                         stepQuestion={help.stepQuestion} onSubmitStep={help.onSubmitStep} belowStep={help.belowStep}
                       />
@@ -325,8 +326,7 @@ export function ProveDrill() {
                   <div className="cl-scroll" style={{ height: '100%', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 10, padding: '2px 2px 4px' }}>
                     {liveNotes.length > 0 && <ClLabel>{liveNotes.length} nhận xét</ClLabel>}
                     {liveNotes.map((n, k) => {
-                      const key = noteKey(n), done = (coach.result?.fixed || []).includes(key);
-                      return <NoteCard key={key} note={n} k={k} on={active === k} faded={false} onPick={() => setActive(active === k ? null : k)} delay={noteDelay(k)} done={done} busy={coach.noteBusy.includes(key)} miss={coach.noteMiss[key]} />;
+                      return <NoteCard key={noteKey(n)} note={n} k={k} on={active === k} faded={false} onPick={() => setActive(active === k ? null : k)} delay={noteDelay(k)} />;
                     })}
                   </div>
                 )}

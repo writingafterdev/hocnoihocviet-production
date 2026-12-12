@@ -79,6 +79,8 @@ export interface Chain {
   steps: string[];
   /** Phản bác · Có cách tốt hơn: one paragraph with two chains. `steps` holds both in a row; this is the index where the second begins. */
   joint?: number;
+  /** The fixed last line of the mạch ý, set by the chosen direction: "Vì vậy nên …" (side right) or "Vì vậy không nên …" (side left). */
+  ending?: { yes: string; no: string };
   split: Split | null;
   findings: Finding[];
   side?: Side;

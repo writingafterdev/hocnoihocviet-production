@@ -66,7 +66,7 @@ export function routeNames(p: Prompt, q: Question): Record<RouteId, string> {
 
 /** Per route and way: what each mạch ý does (one per move), where the essay lands, and what an added mạch ý does. */
 export type MoveWording = { b: string[]; /** One question per body for its first step (same order as b). */ q?: string[]; end: string; more: string };
-export type DirectionWording = { two: boolean; /** What the Lợi ích / Tác hại boxes ask for this prompt. */ gain?: string; loss?: string; cost?: string; alt?: string; left: { other: MoveWording; own: MoveWording }; right: { other: MoveWording; own: MoveWording }; balanced: { depends: MoveWording; combine: MoveWording } };
+export type DirectionWording = { two: boolean; /** The fixed last line of a mạch ý: for (Vì vậy nên …) and against (Vì vậy không nên …) what the prompt asks. */ yes?: string; no?: string; /** What the Lợi ích / Tác hại boxes ask for this prompt. */ gain?: string; loss?: string; cost?: string; alt?: string; left: { other: MoveWording; own: MoveWording }; right: { other: MoveWording; own: MoveWording }; balanced: { depends: MoveWording; combine: MoveWording } };
 
 export const wordingOf = (w: DirectionWording, d: Direction): MoveWording => (w[d.route] as Record<string, MoveWording>)[d.way];
 
@@ -87,7 +87,7 @@ export const directionKey = (d: Direction) => d.route + ':' + d.way;
  * job as its role); every other question is placed automatically, one mạch ý each. Each verdict mạch ý starts from the prompt
  * and the student writes where it lands.
  */
-export function chainsFor(p: Prompt, d: Direction, w: MoveWording, two: boolean, ask?: { gain?: string; loss?: string; cost?: string; alt?: string }): Chain[] {
+export function chainsFor(p: Prompt, d: Direction, w: MoveWording, two: boolean, ask?: { gain?: string; loss?: string; cost?: string; alt?: string; yes?: string; no?: string }): Chain[] {
   const vq = directionQuestion(p)!;
   const way = waysOf(d.route, two).find((x) => x.id === d.way) || waysOf(d.route, two)[0];
   // Switchable pairs: Cân bằng's good/bad of the same option, and Công nhận ⇄ Lý do.
@@ -98,7 +98,7 @@ export function chainsFor(p: Prompt, d: Direction, w: MoveWording, two: boolean,
     way.moves.forEach((m, k) => {
       const side: Side = m === 'way' ? null : sideOf(d, k);
       out.push({
-        id: newId('b'), q: q.n, title: '', tone: side ? toneOf(side) : null, side, area: '', split: null, findings: [],
+        id: newId('b'), q: q.n, title: '', tone: side ? toneOf(side) : null, side, area: '', split: null, findings: [], ...(ask?.yes && ask?.no ? { ending: { yes: ask.yes, no: ask.no } } : {}),
         // Hướng đi: the student writes the way (start); its end, the problem it answers, comes from the first two bodies.
         steps: m === 'way' ? ['', ''] : [givenEnd(p, q), ''], mine: m === 'way' ? 'start' : 'end', built: false,
         role: { id: m, tag: MOVE[m].tag, text: w.b[k] || '', ...(w.q?.[k] ? { q: w.q[k] } : {}), ...(m === 'rebut' && ask?.cost ? { cq: ask.cost, aq: ask.alt } : {}), ...((side && ask?.[toneOf(side) === 'benefit' ? 'gain' : 'loss']) ? { ph: ask[toneOf(side) === 'benefit' ? 'gain' : 'loss'] } : {}), ...(way.moves[pairOf(k)] ? { alt: { id: way.moves[pairOf(k)], tag: MOVE[way.moves[pairOf(k)]].tag, text: w.b[pairOf(k)] || '' } } : {}) },

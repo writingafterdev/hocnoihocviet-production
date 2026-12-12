@@ -10,7 +10,7 @@ import { CoachGrid, SidePanel } from '../coach/CoachGrid';
 import { isPhone } from '@/lib/phone';
 import { TranslatorChat } from '../coach/TranslatorChat';
 import { primaryBtn } from '../coach/ui';
-import { useCoach, checkedSteps, noteKey, type CheckResult } from '../coach/useCoach';
+import { useCoach, checkedSteps, type CheckResult } from '../coach/useCoach';
 import { useStepHelp } from '../../drill/StepHelp';
 import { flipped, MAX_BODIES, MOVE, REBUT_HOW } from './direction';
 import { chainIn, endOf, KIND_ASK, kindOf, middleOf, newBody, questionOf, startOf, withEnds, withMiddle } from './model';
@@ -45,12 +45,12 @@ const addBtn = { ...miniBtn, height: 36, borderRadius: 10, border: '1px solid va
 /** Both ends and at least one step between them. */
 const lineReady = (steps: string[]) => steps.length > 2 && !!steps[0].trim() && !!steps[steps.length - 1].trim() && steps.slice(1, -1).some((s) => s.trim());
 /** A paragraph with two chains (Phản bác · Có cách tốt hơn) is ready when each of them is. */
-/** A chain is developed when it is built and its last check, on the steps as they stand now, left nothing open. */
+/** A chain is developed when it is built and its last check, on the steps as they stand now, found nothing to fix. */
 const partDone = (steps: string[], r: CheckResult | null) => {
   if (!lineReady(steps) || !r) return false;
   const seen = checkedSteps(r.snap), now = steps.slice(1, -1).map((x) => x.trim()).filter(Boolean);
   if (!seen || seen.length !== now.length || seen.some((x, i) => x !== now[i])) return false;
-  return r.notes.every((n) => (r.fixed || []).includes(noteKey(n)));
+  return r.notes.length === 0;
 };
 const jointOf = (c: Chain) => (c.joint && c.joint > 1 && c.joint < c.steps.length - 1 ? c.joint : 0);
 export const isReady = (c: Chain) => (c.built !== false || !!c.role) && (jointOf(c) ? lineReady(c.steps.slice(0, jointOf(c))) && lineReady(c.steps.slice(jointOf(c))) : !!startOf(c).trim() && !!endOf(c).trim() && middleOf(c).some((s) => s.trim()));
@@ -145,7 +145,7 @@ function BodyCard({ prompt, chain, num, canDelete, onChange, onDelete, onFlip, m
   /** For a paragraph with two chains: where each chain's check is kept (by chain id + '-a' / '-b'), so it survives a reload. */
   allChecks?: Record<string, CheckResult>; putCheck?: (id: string, r: CheckResult | null) => void;
   /** One of the two chains of a paragraph (Phản bác · Có cách tốt hơn): just the chain, no card around it. `given`: its start comes from the prompt. */
-  part?: { startLabel: string; endLabel: string; startPh: string; endPh: string; first: string; given: boolean; tail: ReactNode };
+  part?: { startLabel: string; endLabel: string; startPh: string; endPh: string; first: string; given: boolean; tail: ReactNode; ending?: string };
   /** Only for a mạch ý the student added: its switch and its place among the others. */
   onFlip?: () => void; move?: { up?: () => void; down?: () => void };
   nav?: { onPrev?: () => void; onNext: () => void; label: string; off?: boolean };
@@ -191,7 +191,7 @@ function BodyCard({ prompt, chain, num, canDelete, onChange, onDelete, onFlip, m
     if (goBetter && !joint) { const a = chain.steps.length > 1 ? [...chain.steps] : [...chain.steps, '']; onChange({ ...chain, steps: [...a, '', ''], joint: a.length }); }
     if (!goBetter && joint) { const { joint: _j, ...rest } = chain; onChange({ ...rest, steps: partA }); } // eslint-disable-line @typescript-eslint/no-unused-vars
   };
-  const clean = !!coach.result && ((coach.fresh && coach.result.placed.length === 0) || coach.allFixed);
+  const clean = !!coach.result && coach.fresh && coach.result.placed.length === 0;
   /** The ends the student writes: one, or both for the new way of a paragraph with two chains. */
   const mineAt = (w: 'start' | 'end') => w === mine || !!(part && !part.given);
   const askEnd = async (which: 'start' | 'end') => {
@@ -326,22 +326,23 @@ function BodyCard({ prompt, chain, num, canDelete, onChange, onDelete, onFlip, m
                       chain={{ ...chain, id: chain.id + (k ? '-b' : '-a'), steps: x.steps, joint: undefined, mine: 'end', built: true, role: { ...chain.role!, ...(k ? { id: 'way' as const } : {}), text: k ? 'Cách mới: một giải pháp khác với cách hiện tại (' + (partA[0] || '').trim() + '), nghĩ ra để không còn vấn đề này: ' + (partA[partA.length - 1] || '').trim() : x.title } }}
                       onChange={(c) => x.set(c.steps)} check={partCheck[k]} onCheck={(r) => putCheck?.(chain.id + (k ? '-b' : '-a'), r)}
                       focused={false} onFocus={onFocus} active={null} onPick={() => {}}
-                      part={{ startLabel: x.startLabel, endLabel: x.endLabel, startPh: x.startPh, endPh: x.endPh, first: x.first, given: x.given, tail: null }} />}
+                      part={{ startLabel: x.startLabel, endLabel: x.endLabel, startPh: x.startPh, endPh: x.endPh, first: x.first, given: x.given, tail: null, ...(k && chain.ending && chain.side ? { ending: chain.side === 'right' ? chain.ending.yes : chain.ending.no } : {}) }} />}
                   </div>
                 ))}
               </div>
             ) : (
             <ChainEditor autoFocusFirst={justBuilt}
                 start={start} end={end}
-                {...(single ? { firstQuestion: part ? part.first : better ? chain.role?.cq || 'Cách hiện tại khiến ai mất gì, mất ở đâu?' : chain.role?.q, laterQuestion: better ? chain.role?.aq || 'Cách khác nào tránh được cái giá đó?' : undefined, startNode: endBox('start', true), endNode: endBox('end', true), startTag: endTag('start'), endTag: endTag('end'), locked: ready ? undefined : 'Điền hai đầu của mạch ý trước' } : {})}
+                {...(single ? { firstQuestion: part ? part.first : better ? chain.role?.cq || 'Cách hiện tại khiến ai mất gì, mất ở đâu?' : chain.role?.q, laterQuestion: better ? chain.role?.aq || 'Cách khác nào tránh được cái giá đó?' : undefined, startNode: endBox('start', true), endNode: endBox('end', true), startTag: endTag('start'), endTag: endTag('end'), locked: ready ? undefined : 'Điền ' + (part ? part.startLabel : better ? 'Cách hiện tại' : ENDS[kind].start) + ' và ' + (part ? part.endLabel : better ? 'Cách tốt hơn' : ENDS[kind].end) + ' trước' } : {})}
                 startLabel={part ? part.startLabel : better ? 'Cách hiện tại' : ENDS[kind].start}
                 endLabel={part ? part.endLabel : better ? 'Cách tốt hơn' : ENDS[kind].end}
                 steps={middle.length ? middle : ['']} setSteps={(m) => onChange(withMiddle(chain, m))}
+                ending={part ? part.ending : chain.ending && chain.role?.id !== 'way' ? (chain.side === 'right' ? chain.ending.yes : chain.side === 'left' ? chain.ending.no : undefined) : undefined}
                 notes={notes} active={focused ? active : null} onPick={(k) => { onFocus(); onPick(k); }}
                 hint={coach.hint} asking={coach.asking} onHint={coach.askHint} onCloseHint={coach.closeHint} hideHint
                 stepQuestion={help.stepQuestion} onSubmitStep={help.onSubmitStep} belowStep={single && !ready ? undefined : help.belowStep}
                 helper={coach.error}
-                check={{ result: coach.result, fresh: coach.fresh, checking: coach.checking, busy: coach.noteBusy, miss: coach.noteMiss, onStepEnter: (k, now) => coach.checkStep(k, now) }}
+                check={{ result: coach.result, fresh: coach.fresh, checking: coach.checking }}
                 checking={coach.checking} clean={clean} lineScan
               />
             )}

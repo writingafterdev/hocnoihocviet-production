@@ -18,8 +18,7 @@ export interface PlacedNote extends ChainNote {
   where: string;
 }
 
-/** `fixed`: keys (noteKey) of the notes the student has since fixed, each confirmed by a quick check on Enter. */
-export interface CheckResult extends ChainCheckOut { snap: string; placed: PlacedNote[]; fixed?: string[] }
+export interface CheckResult extends ChainCheckOut { snap: string; placed: PlacedNote[] }
 
 /** A note's identity within one check result. */
 export const noteKey = (n: ChainNote) => n.type + '|' + n.at + '|' + n.text;
@@ -101,19 +100,6 @@ export function place(steps: string[], notes: ChainNote[], checked?: string[] | 
 }
 
 /**
- * Whether Enter on step `i` re-checks note `n`. A step's own note: Enter on that step. A missing step ("Nhảy cóc"):
- * Enter on the step typed below the gap, or on the step above it once its text was rewritten (the fix often says to
- * reword that step). Enter on an unchanged step above only opens the gap, so it doesn't count.
- */
-export function enterHits(n: PlacedNote, i: number, steps: string[], checked: string[] | null): boolean {
-  // The fix for a flagged step often goes in the step right after it (what the comment asks for is added there), so Enter there counts too.
-  if (n.type !== 'jump') return n.step === i || n.step === i - 1;
-  if (n.step === i - 1) return true;
-  return n.step === i && !!checked && (steps[i] || '').trim() !== (checked[n.at - 1] || '').trim();
-}
-
-
-/**
  * "Bí? Gợi ý" and "Kiểm tra" for one chain. The check result keeps a snapshot of the chain it read, so the
  * screen can tell when the student has edited since (highlights go away, "Kiểm tra lại" lights up).
  */
@@ -131,9 +117,6 @@ export function useCoach(promptId: string, chain: ChainIn, initial?: CheckResult
     if (e instanceof AiRequestError && e.code === 'limit' && (e.kind === 'chain' || e.kind === 'hint')) setLocked(e.kind);
     return aiErrorText(e);
   };
-  /** Notes being re-checked after Enter, and what is still missing on the ones that weren't fixed yet. */
-  const [noteBusy, setNoteBusy] = useState<string[]>([]);
-  const [noteMiss, setNoteMiss] = useState<Record<string, string>>({});
 
   const setResult = (r: CheckResult | null) => { setResultState(r); onCheck?.(r); };
   const snap = snapOf(chain);
@@ -157,9 +140,8 @@ export function useCoach(promptId: string, chain: ChainIn, initial?: CheckResult
     setChecking(true); setError('');
     try {
       // "Kiểm tra lại" after an edit: send what the last check said, so the server only judges those notes (fast).
-      // Notes already fixed on Enter are left out: only the open ones need judging again.
       let prev: { steps: string[]; notes: ChainNote[] } | undefined;
-      const open = result ? result.notes.filter((n) => !(result.fixed || []).includes(noteKey(n))) : [];
+      const open = result ? result.notes : [];
       if (result && open.length && result.snap !== snap) {
         try { prev = { steps: JSON.parse(result.snap)[2] as string[], notes: open.map(({ type, at, text, fix }) => ({ type, at, text, fix })) }; } catch { prev = undefined; }
       }
@@ -167,56 +149,17 @@ export function useCoach(promptId: string, chain: ChainIn, initial?: CheckResult
       // A step that held several things came back split: the chain takes the new steps (one node each) and the result reads them.
       const now = r.steps?.length ? r.steps : chain.steps;
       if (r.steps?.length) onSplit?.(r.steps);
-      setResult({ ...r, snap: r.steps?.length ? snapOf({ ...chain, steps: now }) : snap, placed: place(now, r.notes), fixed: [] });
+      setResult({ ...r, snap: r.steps?.length ? snapOf({ ...chain, steps: now }) : snap, placed: place(now, r.notes) });
       if (!prev) refreshAllowance();
-      setNoteMiss({});
       setHint(null);
     } catch (e) { setError(errText(e)); }
     setChecking(false);
   };
 
-  const fixed = result?.fixed || [];
-  /** Every note of the last check has been fixed since: the chain counts as clean. */
-  const allFixed = !!result && result.notes.length > 0 && result.notes.every((n) => fixed.includes(noteKey(n)));
-
-  /**
-   * Enter on step `i` after a check: the open notes on that step are each checked quickly (see `enterHits`). A fixed note is marked fixed (its card folds and is crossed off); one that
-   * isn't says what is still missing.
-   */
-  const checkStep = async (i: number, steps: string[]) => {
-    if (!result || !steps[i]?.trim()) return;
-    const checked = checkedSteps(result.snap);
-    const live = place(steps, result.notes, checked);
-    const todo = live.filter((n) => !fixed.includes(noteKey(n)) && !noteBusy.includes(noteKey(n)) && enterHits(n, i, steps, checked));
-    if (!todo.length) return;
-    const now: ChainIn = { ...chain, steps };
-    await Promise.all(todo.map(async (n) => {
-      const key = noteKey(n);
-      setNoteBusy((b) => [...b, key]);
-      setNoteMiss((m) => { const x = { ...m }; delete x[key]; return x; });
-      try {
-        const v = await postAi<{ fixed: boolean; why: string }>('note-check', { promptId, chain: now, note: { type: n.type, at: n.at, text: n.text, fix: n.fix || '' } });
-        if (v.fixed) {
-          setResultState((r) => {
-            if (!r || (r.fixed || []).includes(key)) return r;
-            const next = { ...r, fixed: [...(r.fixed || []), key] };
-            onCheck?.(next);
-            return next;
-          });
-        } else setNoteMiss((m) => ({ ...m, [key]: 'Chưa được: ' + (v.why || 'Chưa đủ, làm đúng theo cách sửa ở trên.') }));
-      } catch (e) {
-        // Said on the note itself: a silent failure reads as "my fix didn't count".
-        const t = errText(e);
-        if (t) setNoteMiss((m) => ({ ...m, [key]: t }));
-      }
-      setNoteBusy((b) => b.filter((x) => x !== key));
-    }));
-  };
-
   /** Clears everything when the chain is replaced (next statement, another body paragraph). */
-  const reset = () => { setHint(null); setAsked([]); setResult(null); setError(''); setNoteBusy([]); setNoteMiss({}); };
+  const reset = () => { setHint(null); setAsked([]); setResult(null); setError(''); };
 
-  return { hint, asking, askHint, closeHint: () => setHint(null), checking, runCheck, result, fresh, filled, error, locked, reset, allFixed, checkStep, noteBusy, noteMiss };
+  return { hint, asking, askHint, closeHint: () => setHint(null), checking, runCheck, result, fresh, filled, error, locked, reset };
 }
 
 export const NOTE_STYLE: Record<ChainNote['type'], { label: string; bg: string; fg: string }> = {

@@ -7,10 +7,10 @@
  */
 import type { Prompt } from '@/content/prompts';
 import { ask } from './ask';
-import { CHECK_BUDGET, NOTE_BUDGET, RECHECK_BUDGET } from './budget-rules';
+import { CHECK_BUDGET, RECHECK_BUDGET } from './budget-rules';
 import { describePrompt } from './describe';
 import { BANK_TASK, CHECK_TASK, HINT_TASK } from './prompts/coach';
-import { CHAIN_RECHECK_TASK, NOTE_CHECK_TASK, STEP_SCAN_TASK, STEP_VOCAB_TASK } from './prompts/drill';
+import { CHAIN_RECHECK_TASK, STEP_SCAN_TASK, STEP_VOCAB_TASK } from './prompts/drill';
 
 const PHRASES_SCHEMA = { type: 'array', items: { type: 'object', additionalProperties: false, required: ['en', 'vi'], properties: { en: { type: 'string' }, vi: { type: 'string' } } } };
 const cleanPhrases = (xs: unknown, max: number): { en: string; vi: string }[] => {
@@ -236,22 +236,6 @@ export async function aiChainCheck(userId: string, prompt: Prompt, chain: ChainI
     .filter((x) => x.text).slice(0, 10) : [];
   // `summary` carries the takeaway: what to remember about this chain: define the start, what it changes for whom, and that change, each precisely (shown once the chain holds).
   return { notes, summary: String((out as { takeaway?: string }).takeaway || '').trim().slice(0, 460), good: !!out.good && !notes.some((x) => BREAKS.includes(x.type)), sample, ...(split ? { steps: split } : {}) };
-}
-
-export interface NoteCheckOut { fixed: boolean; why: string }
-
-/**
- * Enter on a step that had a note: does the chain now do what the note asked? One note, a short prompt, low effort,
- * so the card can collapse (or say what is still missing) right away.
- */
-export async function aiNoteCheck(userId: string, prompt: Prompt, chain: ChainIn, note: ChainNote): Promise<NoteCheckOut> {
-  const { text } = describeChain(chain);
-  const out = await ask<{ fixed: unknown; why: unknown }>({
-    userId, kind: 'fix', task: NOTE_CHECK_TASK, effort: 'low', noLite: 'last', maxTokens: 500, grounded: false, budget: NOTE_BUDGET,
-    schema: { type: 'object', additionalProperties: false, required: ['fixed', 'why'], properties: { fixed: { type: 'boolean' }, why: { type: 'string' } } },
-    input: 'ĐỀ BÀI\n' + prompt.text + '\n\nNHẬN XÉT CẦN XÉT\nloại: ' + note.type + ' · vị trí lúc nhận xét: ' + note.at + '\nvấn đề: ' + note.text + '\ncách sửa: ' + (note.fix || '(không có)') + '\n\n' + text,
-  });
-  return { fixed: !!out.fixed, why: out.fixed ? '' : String(out.why || '').trim().slice(0, 300) };
 }
 
 /** Rough guard against oversized or malformed chain input from the browser. */
