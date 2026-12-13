@@ -86,9 +86,11 @@ export function useGuidedPlan(prompt: Prompt, chains: Chain[], essay: EssayState
  * in their own words. "Vẫn bí?"
  * steps that sentence down to "Chi tiết": the Vietnamese meaning, the first letter of each word and the vocab. Each finished sentence joins its paragraph's draft.
  */
-export function GuidedWriter({ sections, essay, setEssay, plan, error, loading, retry, loadingPhases }: {
+export function GuidedWriter({ sections, essay, setEssay, plan, error, loading, retry, loadingPhases, noHandOver }: {
   sections: EssaySection[]; essay: EssayState; setEssay: (fn: (e: EssayState) => EssayState) => void;
   plan: GuidedSentence[] | null; error: string; loading: boolean; retry: () => void; loadingPhases?: string[];
+  /** No "Tự viết phần còn lại": once a hint is chosen the student stays with it (Thử thách). */
+  noHandOver?: boolean;
 }) {
   const g = essay.guided!;
   const [typed, setTyped] = useState('');
@@ -160,7 +162,7 @@ export function GuidedWriter({ sections, essay, setEssay, plan, error, loading, 
     setEssay((e) => {
       if (!e.guided || e.guided.at !== at) return e;
       const prev = (e.drafts[s.section] || '').trim();
-      return { ...e, drafts: { ...e.drafts, [s.section]: prev ? prev + ' ' + text : text }, guided: { ...e.guided, at: e.guided.at + 1, level: 'frame', done: last ? true : e.guided.done } };
+      return { ...e, drafts: { ...e.drafts, [s.section]: prev ? prev + ' ' + text : text }, guided: { ...e.guided, at: e.guided.at + 1, level: e.guided.letters ? 'detail' : 'frame', done: last ? true : e.guided.done } };
     });
   };
 
@@ -229,7 +231,7 @@ export function GuidedWriter({ sections, essay, setEssay, plan, error, loading, 
       </div>
       <div style={{ flexShrink: 0, padding: '12px 20px', borderTop: '1px solid ' + CL.ink1, background: CL.panel, display: 'flex', alignItems: 'center', gap: 8 }}>
         {!detail && <button type="button" className="cl-btn" onClick={() => setLevel('detail')} style={ghostBtn}>Vẫn bí? Gợi ý chi tiết</button>}
-        <button type="button" className="cl-btn" onClick={handOver} style={linkBtn}>Tự viết phần còn lại</button>
+        {!noHandOver && <button type="button" className="cl-btn" onClick={handOver} style={linkBtn}>Tự viết phần còn lại</button>}
         <button type="button" className="cl-btn cl-primary" onClick={next} disabled={!canNext} style={{ ...primaryBtn, ...nowrap, marginLeft: 'auto', opacity: canNext ? 1 : 0.45 }}>{last ? 'Xong' : 'Câu tiếp'}</button>
       </div>
     </>

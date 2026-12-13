@@ -1,0 +1,21 @@
+/* Thử thách's home: the progress line, the hero and the eight blind boxes. */
+.ch-fl { perspective: 900px; position: relative; display: block; height: 150px; }
+.ch-fi { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.22, 1, .36, 1); }
+.ch-fl.on .ch-fi { transform: rotateY(180deg); }
+.ch-ff, .ch-fb { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 12px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.ch-fb { transform: rotateY(180deg); }
+.ch-ff { display: flex; align-items: center; justify-content: center; font-size: 66px; font-weight: 900; border: 0; cursor: pointer; font-family: inherit; }
+.ch-ff:disabled { cursor: default; }
+.ch-fl.locked { opacity: .35; }
+@keyframes ch-ring { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+@keyframes ch-draw { 0% { stroke-dashoffset: 1; } 100% { stroke-dashoffset: 0; } }
+.ch-tick { animation: ch-ring .35s cubic-bezier(.22, 1, .36, 1) both; }
+.ch-tick path { stroke-dasharray: 1; animation: ch-draw .5s .2s ease-out both; }
+.ch-fill { transition: width .9s cubic-bezier(.22, 1, .36, 1); }
+@media (max-width: 760px) {
+  .ch-track { grid-template-columns: repeat(7, minmax(0, 1fr)); font-size: 11px; }
+  .ch-hero { flex-direction: column; align-items: stretch !important; }
+  .ch-hero > button, .ch-hero > a, .ch-hero > span { width: 100%; justify-content: center; }
+  .ch-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .ch-hero-t { font-size: 26px !important; }
+}

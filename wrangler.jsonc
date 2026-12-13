@@ -27,6 +27,8 @@
     "AI_BASE_URL": "https://openrouter.ai/api",
     "AI_MODEL": "anthropic/claude-haiku-5.5"
   },
+  // Private files (the macros PDF), handed out only by /api/challenge/doc to Pro students and to those who finished Chép mẫu.
+  "r2_buckets": [{ "binding": "DOCS", "bucket_name": "missbacxiu" }],
   "d1_databases": [
     {
       "binding": "DB",

@@ -43,6 +43,8 @@ const HISTORY: Item[] = [
 const LAST: Item[] = [
   { label: 'Trò chiện', href: '/tro-chien', match: ['/tro-chien'], icon: 'idea' },
 ];
+/** Thử thách is open to admins only for now. */
+const CHALLENGE: Item = { label: 'Thử thách', href: '/challenge', match: ['/challenge'], icon: 'drill' };
 
 const tab = (active: boolean) => cn(
   'flex h-9 items-center gap-2 whitespace-nowrap rounded-lg px-3 font-sans text-sm transition-colors',
@@ -105,6 +107,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // On the home page a Pro student's gradient runs behind the top bar too, so the bar is see-through there.
   const sky = usePro() && path === '/home';
   const [task1, setTask1] = useState(false);
+  const [admin, setAdmin] = useState(false);
+  useEffect(() => { fetch('/api/admin/me', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && d.admin) setAdmin(true); }, () => {}); }, []);
+  const last = admin ? [CHALLENGE, ...LAST] : LAST;
   useEffect(() => { fetch('/api/task1/access', { credentials: 'same-origin' }).then((r) => setTask1(r.ok), () => {}); }, []);
   const groups = writing(task1);
   // An essay opened from Lịch sử keeps Lịch sử lit (and not Writing).
@@ -150,7 +155,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
             )}
           </div>
-          {LAST.map((it) => <TopLink key={it.href} it={it} path={path} />)}
+          {last.map((it) => <TopLink key={it.href} it={it} path={path} />)}
         </nav>
 
         <div className="col-start-3 flex items-center gap-3 justify-self-end">
@@ -177,7 +182,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   {HISTORY.map((it) => <MenuLink key={it.href} it={it} path={path} onPick={() => small.setOpen(false)} />)}
                 </div>
                 <div className="mt-1 flex flex-col gap-0.5 border-t border-[#F0F0F0] pt-1.5">
-                  {LAST.map((it) => <MenuLink key={it.href} it={it} path={path} onPick={() => small.setOpen(false)} />)}
+                  {last.map((it) => <MenuLink key={it.href} it={it} path={path} onPick={() => small.setOpen(false)} />)}
                 </div>
               </div>
             )}

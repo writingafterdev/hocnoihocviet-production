@@ -115,15 +115,19 @@ export interface GuidedWritingProps {
   onFinish?: () => void;
   /** Keep progress in this browser under this key, so going back or reloading loses nothing. */
   saveKey?: string;
+  /** Copy only this paragraph (its index): the ones before it are shown in full from the start, the ones after stay hidden. */
+  onlyParagraph?: number;
 }
 
 /**
  * Chép mẫu: rebuild a sample essay one sentence at a time from the Vietnamese meaning,
  * the first letter of every word and the tool chip. Wrong words turn red; no score.
  */
-export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel = 'Thư viện đề', label = 'Chép mẫu', textLabel = 'Bài mẫu', onNext, nextLabel, onFinish, saveKey, taskLabel = 'Writing Task 2' }: GuidedWritingProps) {
+export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel = 'Thư viện đề', label = 'Chép mẫu', textLabel = 'Bài mẫu', onNext, nextLabel, onFinish, saveKey, taskLabel = 'Writing Task 2', onlyParagraph }: GuidedWritingProps) {
   const flat = useMemo(() => sample.paragraphs.flatMap((p, pi) => p.map((s, si) => ({ ...s, pi, si }))), [sample]);
-  const [cur, setCur] = useState(0);
+  const start = onlyParagraph == null ? 0 : Math.max(0, flat.findIndex((x) => x.pi === onlyParagraph));
+  const end = onlyParagraph == null ? flat.length : start + (sample.paragraphs[onlyParagraph]?.length || 0);
+  const [cur, setCur] = useState(start);
   const [typed, setTyped] = useState('');
   const [peek, setPeek] = useState<number[]>([]);
   const [showAll, setShowAll] = useState(false);
@@ -134,7 +138,7 @@ export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel =
   const [saved, setSaved] = useState(false);
   const pendingTyped = useRef<string | null>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
-  const done = cur >= flat.length;
+  const done = cur >= end;
   const storeKey = saveKey ? 'hnhv:chepmau:' + saveKey : '';
   const sig = flat.length + ':' + (flat[0]?.en || '');
   const seg = flat[cur];
@@ -162,7 +166,7 @@ export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel =
     if (!storeKey) return;
     try {
       const v = JSON.parse(localStorage.getItem(storeKey) || 'null');
-      if (v && v.sig === sig && v.cur > 0 && v.cur < flat.length) {
+      if (v && v.sig === sig && v.cur > start && v.cur < end) {
         pendingTyped.current = v.typed || '';
         setCur(v.cur); setShown(Array.isArray(v.shown) ? v.shown : []);
       } else if (v && v.sig === sig && v.typed) setTyped(v.typed);
@@ -174,7 +178,7 @@ export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel =
     try {
       if (done) localStorage.removeItem(storeKey);
       else localStorage.setItem(storeKey, JSON.stringify({ sig, cur, shown, typed, at: Date.now() }));
-      setSaved(cur > 0 || !!typed);
+      setSaved(cur > start || !!typed);
     } catch { setSaved(false); }
   }, [storeKey, loaded, sig, cur, shown, typed, done]);
   useEffect(() => { if (done && onFinish) onFinish(); }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -187,14 +191,14 @@ export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel =
   }, [cur, done]); // eslint-disable-line react-hooks/exhaustive-deps
   const next = (revealed: boolean) => { if (revealed) setShown((s) => [...s, cur]); setCur((c) => c + 1); };
   const submit = () => { if (all) next(false); else { setShake(true); setTimeout(() => setShake(false), 300); } };
-  const restart = () => { setCur(0); setShown([]); setLook(null); };
+  const restart = () => { setCur(start); setShown([]); setLook(null); };
   const viewed = look !== null ? flat[look] : null;
   const card = { borderRadius: 12, border: '1px solid ' + CL.border, background: '#fff' };
   // What comes next: the rest of this paragraph; after its last sentence, the whole next paragraph.
   const upcoming = (() => {
     if (!seg) return { next: false, list: [] as typeof flat };
     const rest = flat.filter((x, k) => k > cur && x.pi === seg.pi);
-    return rest.length ? { next: false, list: rest } : { next: true, list: flat.filter((x) => x.pi === seg.pi + 1) };
+    return rest.length ? { next: false, list: rest } : onlyParagraph != null ? { next: false, list: [] as typeof flat } : { next: true, list: flat.filter((x) => x.pi === seg.pi + 1) };
   })();
   const ghostBtn: React.CSSProperties = { height: 36, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '0 12px', borderRadius: 8, border: '1px solid ' + CL.ink2, background: '#fff', fontFamily: CL.sans, fontSize: 14, fontWeight: 500, color: CL.ink8 };
 
@@ -312,7 +316,7 @@ export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel =
                     </span>
                   </div>
                 ))}
-                {cur + 1 >= flat.length && <p style={{ margin: '8px 0 0', fontFamily: CL.sans, fontSize: 13, color: CL.ink4 }}>Đây là câu cuối của bài.</p>}
+                {cur + 1 >= end && <p style={{ margin: '8px 0 0', fontFamily: CL.sans, fontSize: 13, color: CL.ink4 }}>{onlyParagraph != null ? 'Đây là câu cuối của đoạn.' : 'Đây là câu cuối của bài.'}</p>}
               </section>
             </Fragment>
           )}

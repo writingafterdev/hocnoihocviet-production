@@ -18,6 +18,8 @@ interface D1Database {
 
 interface CloudflareEnv {
   DB: D1Database;
+  /** R2 bucket with the private documents (the macros PDF). */
+  DOCS: R2Bucket;
   BETTER_AUTH_SECRET: string;
   GOOGLE_CLIENT_ID: string;
   GOOGLE_CLIENT_SECRET: string;

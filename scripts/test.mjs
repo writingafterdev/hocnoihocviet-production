@@ -14,6 +14,8 @@ mkdirSync(dir, { recursive: true });
 await build({
   entryPoints: tests.map((f) => join('tests', f)), outdir: dir, outExtension: { '.js': '.mjs' },
   bundle: true, format: 'esm', platform: 'node', packages: 'external', logLevel: 'error',
+  // Node's ESM loader wants the file extension on Next's subpaths (next/link, next/headers); the bundle keeps them as-is.
+  plugins: [{ name: 'next-ext', setup: (b) => b.onResolve({ filter: /^next\/[a-z-]+$/ }, (a) => ({ path: a.path + '.js', external: true })) }],
 });
 const files = readdirSync(dir).filter((f) => f.endsWith('.mjs')).map((f) => join(dir, f));
 // node --test skips anything under node_modules, so each file runs on its own (node:test still reports it).

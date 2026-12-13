@@ -34,7 +34,7 @@ export interface EssayState {
    * `at` is the sentence being written; each finished sentence is appended to its section's draft. `done` hands
    * the essay back to plain editing ("Tự viết phần còn lại", or after the last sentence).
    */
-  guided?: { plan: GuidedSentence[] | null; at: number; level: 'frame' | 'detail'; done?: boolean } | null;
+  guided?: { plan: GuidedSentence[] | null; at: number; level: 'frame' | 'detail'; done?: boolean; /** Gợi ý chữ cái đầu: every sentence opens on its first letters (Chi tiết) instead of the khung. */ letters?: boolean } | null;
   /** How the student chose to write after building the chains ("Tự viết" or "Viết có hướng dẫn"); opens ② Viết bài. */
   mode?: 'free' | 'guided';
   /** Tự viết: the student's own notes beside the essay (anything: ideas, an outline, Vietnamese). */

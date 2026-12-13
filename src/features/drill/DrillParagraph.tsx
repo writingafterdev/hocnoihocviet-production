@@ -33,7 +33,8 @@ export interface ParagraphDraft { essay: EssayState; review: Review | null }
  * sentence by sentence ("Viết có hướng dẫn"). "Nhận xét đoạn văn" gives idea/flow comments, no score; each is fixed
  * inside its comment, the old words struck through in the paragraph with the rewrite after them.
  */
-export function DrillParagraph({ s, prompt, steps, guided: startGuided, onBack, onNext, saved, onSave, onReviewed }: { s: Statement; prompt: Prompt; steps: string[]; guided: boolean; onBack: () => void; onNext?: () => void; saved?: ParagraphDraft; onSave?: (d: ParagraphDraft) => void; onReviewed?: (text: string, tasks: FixTask[]) => void }) {
+export function DrillParagraph({ s, prompt, steps, guided: startGuided, onBack, onNext, saved, onSave, onReviewed, challenge }: { s: Statement; prompt: Prompt; steps: string[]; guided: boolean; onBack: () => void; onNext?: () => void; saved?: ParagraphDraft; onSave?: (d: ParagraphDraft) => void; onReviewed?: (text: string, tasks: FixTask[]) => void;
+  /** Thử thách: free writing first, then a hint of the student's choice (Cấu trúc or Chữ cái đầu, no way back); "Hoàn thành" in place of "Câu tiếp". */ challenge?: boolean }) {
   const chain: Chain = { id: 'para', q: 1, title: '', tone: s.tone || null, area: '', split: null, findings: [], steps: [s.start, ...steps.map((x) => x.trim()).filter(Boolean), s.end], mine: 'start', built: true };
   const sentence = plainSentence(s.sentence);
   const [essay, setEssay] = useState<EssayState>(saved?.essay || { bodies: [], drafts: { para: '' }, seconds: 0, review: null, guided: startGuided ? { plan: null, at: 0, level: 'frame' } : null });
@@ -95,7 +96,7 @@ export function DrillParagraph({ s, prompt, steps, guided: startGuided, onBack, 
     <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, minHeight: 42, paddingBottom: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
-          <button type="button" className="cl-btn cl-link" onClick={onBack} style={backLinkStyle}><ClIcon name="left" size={14} />Về mạch ý</button>
+          <button type="button" className="cl-btn cl-link" onClick={onBack} style={backLinkStyle}><ClIcon name="left" size={14} />{challenge ? 'Thử thách' : 'Về mạch ý'}</button>
           <Chip variant="subtle" color="blue">Phát triển ý</Chip>
           <span style={{ fontFamily: CL.sans, fontSize: 12.5, color: CL.ink5 }}>Viết đoạn văn từ mạch ý</span>
         </div>
@@ -107,7 +108,7 @@ export function DrillParagraph({ s, prompt, steps, guided: startGuided, onBack, 
           {review && (allFixed
             ? <button type="button" className="cl-btn" onClick={askReview} disabled={reviewing || !solvedN} style={{ ...toolbarBtn(false), opacity: reviewing || !solvedN ? 0.45 : 1 }}>{reviewing ? 'Đang đọc…' : 'Nhận xét lại'}</button>
             : <ProBeam><button type="button" className="cl-btn cl-primary" onClick={askReview} disabled={reviewing || !solvedN} style={{ ...primaryBtn, opacity: reviewing || !solvedN ? 0.45 : 1 }}>{reviewing ? 'Đang đọc…' : 'Nhận xét lại'}</button></ProBeam>)}
-          {review && onNext && <button type="button" className={'cl-btn' + (allFixed ? ' cl-primary' : '')} onClick={onNext} disabled={reviewing} style={allFixed ? primaryBtn : toolbarBtn(false)}>Câu tiếp<ClIcon name="right" size={13} /></button>}
+          {review && onNext && <button type="button" className={'cl-btn' + (allFixed ? ' cl-primary' : '')} onClick={onNext} disabled={reviewing} style={allFixed ? primaryBtn : toolbarBtn(false)}>{challenge ? 'Hoàn thành' : 'Câu tiếp'}{!challenge && <ClIcon name="right" size={13} />}</button>}
           {review ? null
             : <ProBeam><button type="button" className="cl-btn cl-primary" onClick={askReview} disabled={reviewing || guidedOn || !text.trim()} style={{ ...primaryBtn, opacity: reviewing || guidedOn || !text.trim() ? 0.45 : 1 }}>{reviewing ? 'Đang đọc…' : 'Nhận xét đoạn văn'}</button></ProBeam>}
         </div>
@@ -147,7 +148,7 @@ export function DrillParagraph({ s, prompt, steps, guided: startGuided, onBack, 
               </>}
           </div>
           {guidedOn
-            ? <GuidedWriter sections={SECTIONS} essay={essay} setEssay={setEssay} plan={essay.guided?.plan || null} error={plan.error} loading={plan.loading} retry={plan.retry} />
+            ? <GuidedWriter sections={SECTIONS} essay={essay} setEssay={setEssay} plan={essay.guided?.plan || null} error={plan.error} loading={plan.loading} retry={plan.retry} noHandOver={challenge} />
             : (
               <div className="cl-scroll" style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '18px 22px' }}>
                 {reviewing && text.trim()
@@ -160,6 +161,12 @@ export function DrillParagraph({ s, prompt, steps, guided: startGuided, onBack, 
                     style={{ display: 'block', width: '100%', minHeight: 240, resize: 'none', border: 'none', outline: 'none', background: 'transparent', padding: 0, fontFamily: CL.serif, fontSize: 15.5, lineHeight: 1.8, color: CL.ink8, fieldSizing: 'content' } as React.CSSProperties} />}
               </div>
             )}
+          {challenge && !guidedOn && !review && !reviewing && !text.trim() && (
+            <div style={{ flexShrink: 0, padding: '12px 20px', borderTop: '1px solid ' + CL.ink1, background: CL.panel, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <button type="button" className="cl-btn" onClick={() => { setChat(false); setEssay((e) => ({ ...e, guided: { plan: null, at: 0, level: 'frame' } })); }} style={toolbarBtn(false)}>Gợi ý theo cấu trúc</button>
+              <button type="button" className="cl-btn" onClick={() => { setChat(false); setEssay((e) => ({ ...e, guided: { plan: null, at: 0, level: 'detail', letters: true } })); }} style={toolbarBtn(false)}>Gợi ý chữ cái đầu</button>
+            </div>
+          )}
         </section>
 
         {(chat || review || reviewing) && (

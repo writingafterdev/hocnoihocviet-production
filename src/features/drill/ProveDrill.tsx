@@ -29,7 +29,7 @@ import { ENDS } from '../task2/coach/ends';
 import { Sentence, sentenceStyle } from './Sentence';
 import { useDrillSave } from './useDrillSave';
 import { useDrillSounds } from './useDrillSounds';
-import { listAttempts } from './drill-attempts';
+import { listAttempts, saveAttempt } from './drill-attempts';
 import { MacroChip, RunDone, RunProgress } from './MacroRun';
 import { track } from '@/lib/track';
 
@@ -206,6 +206,9 @@ export function ProveDrill() {
   const router = useRouter();
   const params = useSearchParams();
   const wanted = params.get('s');
+  // Opened from Thử thách (/prove?s=<id>&c=1): the library's shortcuts go, "Hoàn thành" returns to the challenge.
+  const challenge = params.get('c') === '1';
+  const finishChallenge = async () => { if (!clean && s) await saveAttempt(s.id, steps.map((x) => x.trim()).filter(Boolean), []); router.push('/challenge'); };
   const wantedMacro = params.get('m');
   const opened = useRef<string | null>(null);
   useEffect(() => {
@@ -220,7 +223,7 @@ export function ProveDrill() {
   // Every chain has its own address (/prove?s=<id>), so a reload (or a shared link) comes back to it; the library is plain /prove.
   const hadDeck = useRef(false);
   useEffect(() => {
-    if (s) { hadDeck.current = true; if (wanted !== s.id) { opened.current = s.id; router.replace('/prove?s=' + encodeURIComponent(s.id), { scroll: false }); } return; }
+    if (s) { hadDeck.current = true; if (wanted !== s.id) { opened.current = s.id; router.replace('/prove?s=' + encodeURIComponent(s.id) + (challenge ? '&c=1' : ''), { scroll: false }); } return; }
     if (!deck && hadDeck.current) { hadDeck.current = false; if (wanted) router.replace('/prove', { scroll: false }); }
   }, [s?.id, !deck]); // eslint-disable-line react-hooks/exhaustive-deps
   // "Luyện A1" on the Input page: /prove?m=A1 shows that macro's chains.
@@ -246,15 +249,15 @@ export function ProveDrill() {
           onSave={(d) => drafts.current.set([s.id, para, ...steps.map((x) => x.trim()).filter(Boolean)].join('|'), d)} /> : <>
         <div className="tb-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, minHeight: 42, paddingBottom: 12 }}>
           <div className="tb-left" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            {s && <button type="button" className="cl-btn" onClick={() => backToPick()} disabled={rolling} style={{ ...toolbarBtn(false), opacity: rolling ? 0.5 : 1 }}>{run ? 'Danh sách mạch' : 'Thư viện'}</button>}
+            {s && <button type="button" className="cl-btn" onClick={() => (challenge ? router.push('/challenge') : backToPick())} disabled={rolling} style={{ ...toolbarBtn(false), opacity: rolling ? 0.5 : 1 }}>{challenge ? 'Thử thách' : run ? 'Danh sách mạch' : 'Thư viện'}</button>}
             {runMacro && deck
               ? <><MacroChip m={runMacro} /><span className="tb-prog"><RunProgress at={Math.min(i + 1, deck.length)} total={deck.length} /></span></>
-              : <button type="button" className="cl-btn" onClick={() => go()} disabled={rolling || !s} style={{ ...toolbarBtn(false), opacity: rolling || !s ? 0.5 : 1 }}><span className={'co-dice' + (rolling ? ' on' : '')} aria-hidden="true">⟳</span> Đổi câu</button>}
+              : challenge ? null : <button type="button" className="cl-btn" onClick={() => go()} disabled={rolling || !s} style={{ ...toolbarBtn(false), opacity: rolling || !s ? 0.5 : 1 }}><span className={'co-dice' + (rolling ? ' on' : '')} aria-hidden="true">⟳</span> Đổi câu</button>}
           </div>
           <div className="tb-right tb-stack" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <button type="button" className="cl-btn" onClick={toggleSound} aria-pressed={sound} aria-label={sound ? 'Tắt âm thanh' : 'Bật âm thanh'} title={sound ? 'Tắt âm thanh' : 'Bật âm thanh'} style={{ ...toolbarBtn(false), width: 36, padding: 0, color: sound ? CL.ink7 : CL.ink4 }}>{sound ? <Volume2 size={16} strokeWidth={1.75} /> : <VolumeX size={16} strokeWidth={1.75} />}</button>
             <button type="button" className="cl-btn" onClick={() => setChat(!chat)} aria-pressed={chat} style={toolbarBtn(chat)}>Dịch</button>
-            {checked && <button type="button" className="cl-btn cl-primary" onClick={next} disabled={rolling} style={primaryBtn}>{run ? (lastOfRun ? 'Hoàn thành' : 'Mạch tiếp theo') : 'Câu tiếp'}<ClIcon name="right" size={13} /></button>}
+            {checked && <button type="button" className="cl-btn cl-primary" onClick={challenge ? finishChallenge : next} disabled={rolling} style={primaryBtn}>{challenge ? 'Hoàn thành' : run ? (lastOfRun ? 'Hoàn thành' : 'Mạch tiếp theo') : 'Câu tiếp'}{!challenge && <ClIcon name="right" size={13} />}</button>}
           </div>
         </div>
 
@@ -301,7 +304,7 @@ export function ProveDrill() {
                     {/* The bottom of the chain: Kiểm tra where the student finishes writing; once checked, the paragraph comes next. */}
                     {!rolling && (
                       <div style={{ borderTop: '1px solid ' + CL.ink1, background: CL.panel, padding: '12px 22px', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                        {checked && <>
+                        {checked && !challenge && <>
                           <span style={{ marginRight: 'auto', fontFamily: CL.sans, fontSize: 14, fontWeight: 600, color: CL.ink }}>Viết mạch ý này thành một đoạn văn</span>
                           <button type="button" className="cl-btn" onClick={() => setPara('free')} style={toolbarBtn(false)}>Tự viết</button>
                           <ProBeam><button type="button" className="cl-btn cl-primary" onClick={() => setPara('guided')} style={primaryBtn}>Viết có hướng dẫn</button></ProBeam>
