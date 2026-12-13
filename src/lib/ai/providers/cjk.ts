@@ -9,17 +9,28 @@ import { callGemini, geminiKeys, LITE_GRADE_MODELS } from './gemini';
 
 export const CJK = /[㐀-鿿぀-ヿ가-힯]/;
 
-/** One string, repaired by the cheap route (GLM) when it is set up, otherwise by Muse (its reasoning counts toward the limit: 800 came back empty, 12/2026). Throws when neither is, or the repair still has the characters. */
+/**
+ * One string, repaired: a Flash Lite model first (Muse repairing its own Chinese often writes Chinese again, 12/2026), then GLM,
+ * then Muse. Each answer is checked for CJK; the next route tries when one fails or still has the characters, and it only throws
+ * (cjk_unrepaired) when every route that is set up has failed. Each failure is logged with its route.
+ */
 async function repairOne(e: CloudflareEnv, kind: string, s: string): Promise<string> {
-  let text: string;
-  if (e.AI_HINT_API_KEY) text = (await callBudget(e, kind as never, REPAIR_TASK, s, 'low', 600)).text;
-  // Muse repairing its own Chinese often writes Chinese again (cjk_unrepaired, 12/2026): a Flash Lite model does it when there is no GLM.
-  else if (geminiKeys(e).length) text = (await callGemini(e, { system: REPAIR_TASK, input: s, maxTokens: 1000, timeoutMs: 40_000, effort: 'low', only: LITE_GRADE_MODELS })).text;
-  else if (museConfigured(e)) text = (await callMuse(e, { system: REPAIR_TASK, input: s, maxTokens: 4000, timeoutMs: 60_000 })).text;
-  else throw new Error('cjk_no_repair');
-  text = text.trim();
-  if (!text || CJK.test(text)) throw new Error('cjk_unrepaired');
-  return text;
+  const routes: { name: string; run: () => Promise<string> }[] = [];
+  if (geminiKeys(e).length) routes.push({ name: 'gemini', run: async () => (await callGemini(e, { system: REPAIR_TASK, input: s, maxTokens: 1000, timeoutMs: 40_000, effort: 'low', only: LITE_GRADE_MODELS })).text });
+  if (e.AI_HINT_API_KEY) routes.push({ name: 'glm', run: async () => (await callBudget(e, kind as never, REPAIR_TASK, s, 'low', 600)).text });
+  // Muse's reasoning counts toward its limit: 800 came back empty (12/2026).
+  if (museConfigured(e)) routes.push({ name: 'muse', run: async () => (await callMuse(e, { system: REPAIR_TASK, input: s, maxTokens: 4000, timeoutMs: 60_000 })).text });
+  if (!routes.length) throw new Error('cjk_no_repair');
+  for (const r of routes) {
+    try {
+      const text = (await r.run()).trim();
+      if (text && !CJK.test(text)) return text;
+      console.warn('ai_cjk_repair_failed', kind, r.name, text ? 'still_cjk' : 'empty');
+    } catch (err) {
+      console.warn('ai_cjk_repair_failed', kind, r.name, err instanceof Error ? err.message : err);
+    }
+  }
+  throw new Error('cjk_unrepaired');
 }
 
 /** The reply with every JSON string (or, for a plain-text reply, the whole text) that holds CJK characters repaired. */

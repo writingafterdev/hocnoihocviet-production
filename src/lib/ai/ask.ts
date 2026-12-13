@@ -187,6 +187,8 @@ export async function askStream({ userId, kind, task, input, schema, effort = 'm
   // Grading goes to Muse alone for everyone (Gemini's comments were too weak, 12/2026). Without the Muse key the old route stays.
   const museKey = museConfigured(e);
   if (museKey) steps.push(museStep);
+  // When Muse fails (it retries once; a reply it can't clean of Chinese counts as a failure), Gemini answers that part instead of the part going missing. Its comments are weaker, so it is only the second try.
+  if (museKey && geminiKeys(e).length) steps.push({ name: 'gemini', run: () => callGemini(e, { system, input, maxTokens, timeoutMs: FREE_MS[kind], effort, only: lite ? LITE_GRADE_MODELS : ESSAY_GRADE_MODELS }) });
   // Scores and ideas/flow: 3.6 Flash. Vocabulary and grammar (and the unify call): the two Flash Lite models.
   if (!museKey && geminiKeys(e).length) steps.push({ name: 'gemini', run: () => callGemini(e, { system, input, maxTokens, timeoutMs: FREE_MS[kind], effort, only: lite ? LITE_GRADE_MODELS : ESSAY_GRADE_MODELS }) });
   // GLM 5.3 Flash, then Haiku, for when the ones above can't answer. GLM goes through the same check as the small jobs: a
