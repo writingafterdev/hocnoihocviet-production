@@ -61,7 +61,7 @@ export function ChallengeShare() {
     setBusy(false);
   };
 
-  const nav = (d: number): React.CSSProperties => ({ position: 'absolute', top: '50%', [d < 0 ? 'left' : 'right']: 10, marginTop: -22, width: 44, height: 44, borderRadius: 10, border: 0, background: 'rgba(255,255,255,.92)', boxShadow: '0 1px 6px rgba(0,0,0,.18)', cursor: 'pointer', fontSize: 20, fontWeight: 700 });
+  const nav = (d: number): React.CSSProperties => ({ position: 'absolute', bottom: 12, [d < 0 ? 'left' : 'right']: 10, width: 44, height: 44, borderRadius: 10, border: 0, background: 'rgba(255,255,255,.92)', boxShadow: '0 1px 6px rgba(0,0,0,.18)', cursor: 'pointer', fontSize: 20, fontWeight: 700 });
   const viewer = (
     <div style={{ position: 'relative', aspectRatio: '9 / 16', width: '100%', maxWidth: 360, margin: '0 auto', borderRadius: 14, overflow: 'hidden', border: '1px solid rgba(0,0,0,.1)', background: '#fff' }}>
       {slides[at] && <img src={slides[at]} alt={'Recap, ảnh ' + (at + 1)} style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain' }} />}
@@ -112,8 +112,8 @@ export function ChallengeShare() {
         <div role="dialog" aria-label="Recap" onClick={() => setFull(false)} style={{ position: 'fixed', inset: 0, zIndex: 50, background: 'rgba(0,0,0,.82)', display: 'grid', placeItems: 'center', padding: 24 }}>
           <div onClick={(e) => e.stopPropagation()} style={{ position: 'relative', height: 'min(92vh, 960px)', aspectRatio: '9 / 16', maxWidth: '100%' }}>
             <img src={slides[at]} alt="" style={{ width: '100%', height: '100%', borderRadius: 12, objectFit: 'contain', background: '#fff' }} />
-            {at > 0 && <button type="button" aria-label="Ảnh trước" onClick={() => setAt(at - 1)} style={{ ...nav(-1), left: -64 }}>‹</button>}
-            {at < 4 && <button type="button" aria-label="Ảnh sau" onClick={() => setAt(at + 1)} style={{ ...nav(1), right: -64 }}>›</button>}
+            {at > 0 && <button type="button" aria-label="Ảnh trước" onClick={() => setAt(at - 1)} style={nav(-1)}>‹</button>}
+            {at < 4 && <button type="button" aria-label="Ảnh sau" onClick={() => setAt(at + 1)} style={nav(1)}>›</button>}
             <button type="button" aria-label="Đóng" onClick={() => setFull(false)} style={{ position: 'absolute', right: 10, top: 10, width: 36, height: 36, borderRadius: 9, border: 0, background: 'rgba(255,255,255,.92)', cursor: 'pointer', fontSize: 18 }}>×</button>
           </div>
         </div>

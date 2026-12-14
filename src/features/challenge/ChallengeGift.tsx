@@ -4,7 +4,8 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ProBeam } from '@/components/ui/pro-beam';
 import { primaryBtn } from '../task2/coach/ui';
-import { sfxConfetti, sfxLand, sfxShake, sfxTick } from './sfx';
+import { GIFT_DEADLINE, GIFT_DEADLINE_TEXT } from './progress';
+import { isMuted, setMuted, sfxConfetti, sfxLand, sfxShake, sfxTick } from './sfx';
 
 interface Run { threadsStatus: 'wait' | 'ok' | 'bad' | null; giftDays: number | null; giftActivatedAt: number | null; reviewedAt: number | null }
 const COLORS = ['#D2401B', '#FFC73C', '#2D881A', '#FFA0C1', '#2F62C4', '#77A1DD'];
@@ -20,6 +21,8 @@ export function ChallengeGift() {
   const [fx, setFx] = useState(false);
   const [conf, setConf] = useState<React.CSSProperties[]>([]);
   const [busy, setBusy] = useState(false);
+  const [mute, setMute] = useState(false);
+  useEffect(() => setMute(isMuted()), []);
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   const later = (f: () => void, ms: number) => { timers.current.push(window.setTimeout(f, ms)); };
@@ -75,7 +78,7 @@ export function ChallengeGift() {
 
   if (!run) return <div style={{ minHeight: '100%', background: '#fff' }} />;
   const rolling = phase === 'roll', blur = rolling ? Math.max(0, (190 - delay) / 38) : 0;
-  const activated = !!run.giftActivatedAt;
+  const activated = !!run.giftActivatedAt, expired = !activated && Date.now() > GIFT_DEADLINE;
   return (
     <div className="gf-bg" style={{ minHeight: '100%', flex: 1, position: 'relative', overflow: 'hidden', display: 'flex', flexDirection: 'column', justifyContent: 'center', backgroundColor: '#EAF0FB',
       backgroundImage: 'radial-gradient(60% 90% at 12% 25%,rgba(76,127,224,.55) 0%,transparent 70%),radial-gradient(50% 80% at 88% 20%,rgba(229,83,42,.42) 0%,transparent 70%),radial-gradient(45% 75% at 70% 95%,rgba(242,176,51,.5) 0%,transparent 70%),radial-gradient(55% 85% at 25% 95%,rgba(47,143,36,.4) 0%,transparent 70%)',
@@ -87,7 +90,12 @@ export function ChallengeGift() {
 @keyframes gf-fall{0%{transform:translate(0,-40px) rotate(0);opacity:1}100%{transform:translate(var(--dx),620px) rotate(var(--rot));opacity:1}}
 @keyframes gf-ring{0%{transform:scale(.2);opacity:.9}100%{transform:scale(2.6);opacity:0}}
 @keyframes gf-land{0%{transform:scale(.4);opacity:0}55%{transform:scale(1.25);opacity:1}100%{transform:scale(1);opacity:1}}
+@media (max-width:640px){.gf-btns{flex-direction:column;align-items:stretch;width:100%}.gf-btns button{width:100%}}
 @keyframes gf-rise{0%{transform:translateY(16px);opacity:0}100%{transform:none;opacity:1}}`}</style>
+      <div style={{ position: 'absolute', top: 16, left: 16, right: 16, display: 'flex', justifyContent: 'space-between', zIndex: 6 }}>
+        <button type="button" className="cl-btn" onClick={() => router.push('/challenge')} style={{ ...ghost, height: 40, padding: '0 16px', fontSize: 14 }}>‹ Thử thách</button>
+        <button type="button" className="cl-btn" onClick={() => { setMuted(!mute); setMute(!mute); }} style={{ ...ghost, height: 40, padding: '0 16px', fontSize: 14 }}>{mute ? 'Bật tiếng' : 'Tắt tiếng'}</button>
+      </div>
       <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 5 }}>{conf.map((c, i) => <span key={i} style={c} />)}</div>
       <div style={{ maxWidth: 720, margin: '0 auto', padding: '36px 32px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 22, textAlign: 'center', position: 'relative' }}>
         <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', width: 300, height: 300 }}>
@@ -104,9 +112,10 @@ export function ChallengeGift() {
             </div>
             {phase === 'open' && (
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, animation: 'gf-rise .5s 1.15s both' }}>
-                <div style={{ fontSize: 22, fontWeight: 800, color: '#171717' }}>{activated ? 'Pro của bạn đã được cộng rồi nha (๑˃ᴗ˂)ﻭ' : 'Chúc mừng bạn nha! (ﾉ◕ヮ◕)ﾉ*:･ﾟ✧'}</div>
-                <div style={{ display: 'flex', gap: 10 }}>
-                  {!activated && <ProBeam><button type="button" className="cl-btn cl-primary" onClick={activate} disabled={busy} style={{ ...primaryBtn, height: 48, padding: '0 26px', fontSize: 16, fontWeight: 700 }}>Kích hoạt ngay</button></ProBeam>}
+                <div style={{ fontSize: 22, fontWeight: 800, color: '#171717' }}>{activated ? 'Pro của bạn đã được cộng rồi nha (๑˃ᴗ˂)ﻭ' : expired ? `Hộp quà này đã hết hạn kích hoạt (${GIFT_DEADLINE_TEXT}) (｡•́︿•̀｡)` : 'Chúc mừng bạn nha! (ﾉ◕ヮ◕)ﾉ*:･ﾟ✧'}</div>
+                {!activated && !expired && <div style={{ fontSize: 15, fontWeight: 600, color: '#525252' }}>Nhớ bấm kích hoạt trước {GIFT_DEADLINE_TEXT} nha</div>}
+                <div className="gf-btns" style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
+                  {!activated && !expired && <ProBeam><button type="button" className="cl-btn cl-primary" onClick={activate} disabled={busy} style={{ ...primaryBtn, height: 48, padding: '0 26px', fontSize: 16, fontWeight: 700 }}>Kích hoạt ngay</button></ProBeam>}
                   <button type="button" className="cl-btn" onClick={() => router.push('/challenge')} style={ghost}>{activated ? 'Về thử thách' : 'Để sau'}</button>
                 </div>
               </div>

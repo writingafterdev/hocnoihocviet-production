@@ -1,6 +1,11 @@
 /** Small sounds for the gift box, made with the Web Audio API (no files). Start it from a click so the browser lets it play. */
 let ctx: AudioContext | null = null;
+const KEY = 'ch-mute';
+/** Whether the student turned the gift's sounds off (kept in this browser). */
+export const isMuted = () => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } };
+export const setMuted = (m: boolean) => { try { localStorage.setItem(KEY, m ? '1' : '0'); } catch { /* ignore */ } };
 const audio = () => {
+  if (isMuted()) return null;
   try {
     const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AC) return null;

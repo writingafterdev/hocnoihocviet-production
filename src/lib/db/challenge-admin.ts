@@ -74,3 +74,10 @@ export async function challengeOverview(): Promise<ChallengeOverview> {
     people,
   };
 }
+
+/** How many Threads links wait for the admin to approve or turn them down. */
+export async function waitingThreads(): Promise<number> {
+  const { env } = await getCloudflareContext({ async: true });
+  const r = await env.DB.prepare('select count(*) as n from "challenge_run" where "threadsStatus" = \'wait\'').first<{ n: number }>();
+  return r?.n || 0;
+}

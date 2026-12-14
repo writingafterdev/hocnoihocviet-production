@@ -108,8 +108,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const sky = usePro() && path === '/home';
   const [task1, setTask1] = useState(false);
   const [admin, setAdmin] = useState(false);
-  useEffect(() => { fetch('/api/admin/me', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && d.admin) setAdmin(true); }, () => {}); }, []);
-  const last = admin ? [CHALLENGE, ...LAST] : LAST;
+  const [waiting, setWaiting] = useState(0);
+  useEffect(() => { fetch('/api/admin/me', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && d.admin) { setAdmin(true); setWaiting(d.waiting || 0); } }, () => {}); }, []);
+  const last = admin ? [waiting ? { ...CHALLENGE, label: 'Thử thách · ' + waiting + ' chờ duyệt' } : CHALLENGE, ...LAST] : LAST;
   useEffect(() => { fetch('/api/task1/access', { credentials: 'same-origin' }).then((r) => setTask1(r.ok), () => {}); }, []);
   const groups = writing(task1);
   // An essay opened from Lịch sử keeps Lịch sử lit (and not Writing).

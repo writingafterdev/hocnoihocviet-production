@@ -26,3 +26,7 @@ export function challengeProgress(run: RunState, done: ReadonlySet<string>): Pro
   const dots = [1, 2, 3, 4, 5].map((n) => (step === 7 || n < at ? 'done' : n === at ? 'cur' : 'lock')) as Progress['dots'];
   return { step, firstDone, secondDone, copyDone, p, dots };
 }
+
+/** The gift can be activated until the end of 31/1/2027 (Vietnam time). */
+export const GIFT_DEADLINE = Date.UTC(2027, 0, 31, 16, 59, 59);
+export const GIFT_DEADLINE_TEXT = '31/1';

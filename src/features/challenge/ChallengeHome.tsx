@@ -143,8 +143,8 @@ export function ChallengeHome() {
     const doneStep = (n: number, text: string, kao: string, btn: React.ReactNode) => ({ n, text, kao, btn, done: true });
     if (view === 'doc') return P.copyDone ? {
       n: 2, done: true, text: 'Tài liệu của missbacxiu', kao: '(๑˃ᴗ˂)ﻭ',
-      btn: <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-        <a className="cl-btn" href="/api/challenge/doc" style={{ ...ghostBtn, display: 'inline-flex', alignItems: 'center' }}>Tải PDF</a>
+      btn: <div className="ch-btns" style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+        <a className="cl-btn" href="/api/challenge/doc" style={{ ...ghostBtn, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>Tải PDF</a>
         <ProBeam><Link className="cl-btn cl-primary" href={'/tai-lieu/' + MACROS[0].code} style={heroBtn}>Xem bản số</Link></ProBeam>
       </div>,
     } : { n: 2, done: false, text: 'Chép xong một bài mẫu là mở Tài liệu', kao: KAO.copy, btn: null };

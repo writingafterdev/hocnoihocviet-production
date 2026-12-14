@@ -1,7 +1,7 @@
 /** Thử thách (challenge_run): one run per student; a box is done when the student has a drill_attempt for it since the run began. */
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { dealDeck, pickSample } from '@/features/challenge/deal';
-import { challengeProgress } from '@/features/challenge/progress';
+import { challengeProgress, GIFT_DEADLINE } from '@/features/challenge/progress';
 import { addDrillAttempt } from '@/lib/db/drill';
 
 const db = async () => (await getCloudflareContext({ async: true })).env.DB;
@@ -116,7 +116,7 @@ export async function openGift(userId: string): Promise<number | null> {
 export async function activateGift(userId: string): Promise<boolean> {
   const d = await db();
   const run = await getRun(userId);
-  if (!run || !run.giftDays || run.giftActivatedAt) return false;
+  if (!run || !run.giftDays || run.giftActivatedAt || Date.now() > GIFT_DEADLINE) return false;
   const r = await d.prepare('update "challenge_run" set "giftActivatedAt" = ? where "userId" = ? and "giftActivatedAt" is null').bind(Date.now(), userId).run();
   if ((r.meta?.changes || 0) === 0) return false;
   const now = Date.now(), add = run.giftDays * 86_400_000;

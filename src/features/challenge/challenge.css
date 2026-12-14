@@ -15,7 +15,13 @@
 @media (max-width: 760px) {
   .ch-track { grid-template-columns: repeat(7, minmax(0, 1fr)); font-size: 11px; }
   .ch-hero { flex-direction: column; align-items: stretch !important; }
-  .ch-hero > button, .ch-hero > a, .ch-hero > span { width: 100%; justify-content: center; }
+  .ch-hero > button, .ch-hero > a, .ch-hero > span { width: 100% !important; justify-content: center; box-sizing: border-box; }
+  .ch-hero > .pro-fill { display: flex; }
+  .ch-hero > .pro-fill > a, .ch-hero > .pro-fill > button { width: 100% !important; justify-content: center; }
+  .ch-hero > .ch-btns { flex-direction: column; }
+  .ch-btns > a, .ch-btns > .pro-fill { width: 100% !important; box-sizing: border-box; }
+  .ch-btns > .pro-fill { display: flex; }
+  .ch-btns > .pro-fill > a { width: 100% !important; justify-content: center; }
   .ch-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   .ch-hero-t { font-size: 26px !important; }
 }
