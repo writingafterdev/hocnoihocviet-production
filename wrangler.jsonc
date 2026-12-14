@@ -18,6 +18,12 @@
     { "binding": "CHAT", "service": "hocnoihocviet-chat" }
   ],
   "observability": { "enabled": true },
+  // An empty ChatRoom class (0 requests, 0 bytes) was left on this Worker by a first test deploy; the real one lives on hocnoihocviet-chat.
+  // Deleting it lets this Worker deploy again ("does not export class 'ChatRoom'").
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["ChatRoom"] },
+    { "tag": "v2", "deleted_classes": ["ChatRoom"] }
+  ],
   // Run the Worker near Google Cloud's Singapore region: the Gemini API refuses requests from some Cloudflare data
   // centres near Vietnam (e.g. Hong Kong: "User location is not supported"), and Singapore is close to students and D1.
   "placement": { "region": "gcp:asia-southeast1" },
