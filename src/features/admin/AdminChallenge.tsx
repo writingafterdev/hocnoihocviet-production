@@ -84,8 +84,7 @@ export function AdminChallenge() {
         </Panel>
         <Panel label="Chi phí" value={vnd(ai.usd)} chip="OpenRouter" chipTone="flat">
           <ul className="ak-list">
-            <li><span>Gemini, khoá miễn phí<div className="adm-sub">Tính trong số lượt AI, không mất tiền</div></span><span className="adm-num">0đ</span></li>
-            <li><span>OpenRouter (Muse, GLM, Haiku)<div className="adm-sub">Tiền thật, theo hoá đơn OpenRouter</div></span><span className="adm-num">{vnd(ai.usd)}</span></li>
+            <li><span>OpenRouter (Muse, GLM, Haiku)<div className="adm-sub">Theo hoá đơn OpenRouter. Lượt Gemini không có giá trong bảng này</div></span><span className="adm-num">{vnd(ai.usd)}</span></li>
             <li><span>Cloudflare<div className="adm-sub">Chưa theo dõi trong app: xem ở bảng Cloudflare</div></span><span className="adm-pill idle">—</span></li>
           </ul>
         </Panel>

@@ -4,22 +4,22 @@ import { challengeProgress } from '@/features/challenge/progress';
 import { fail, json, readJson } from '@/lib/http';
 
 /** Thử thách is open only to admins for now: everyone else gets 404, like the page. */
-async function state(userId: string, run: Awaited<ReturnType<typeof getRun>>) {
-  return json({ run, done: run ? await doneBoxes(userId, run) : [], para: run ? await paragraphChain(userId, run) : null, recap: run && run.paraDoneAt ? await deckAttempts(userId, run) : [] });
+async function state(userId: string, run: Awaited<ReturnType<typeof getRun>>, name = '') {
+  return json({ name, run, done: run ? await doneBoxes(userId, run) : [], para: run ? await paragraphChain(userId, run) : null, recap: run && run.paraDoneAt ? await deckAttempts(userId, run) : [] });
 }
 
 /** The admin's run (null before they join) and which of its boxes they finished. */
 export async function GET(request: Request) {
   const user = await getAdmin(request);
   if (!user) return notFound();
-  return state(user.id, await getRun(user.id));
+  return state(user.id, await getRun(user.id), user.name);
 }
 
 /** Joins the challenge: deals the 8 boxes and the sample once, then returns the run. */
 export async function POST(request: Request) {
   const user = await getAdmin(request);
   if (!user) return notFound();
-  return state(user.id, await startRun(user.id));
+  return state(user.id, await startRun(user.id), user.name);
 }
 
 /** { copyDone: true } | { paragraph, done? } | { threadsUrl }: the student's progress that no other table records. */
@@ -46,5 +46,5 @@ export async function PATCH(request: Request) {
   }
   if (r.body.gift === 'open') { if (!(await openGift(r.user.id))) return fail('not_ready', 409); }
   if (r.body.gift === 'activate') { if (!(await activateGift(r.user.id))) return fail('not_ready', 409); }
-  return state(r.user.id, await getRun(r.user.id));
+  return state(r.user.id, await getRun(r.user.id), r.user.name);
 }

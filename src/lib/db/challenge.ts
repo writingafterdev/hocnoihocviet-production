@@ -80,17 +80,19 @@ export async function paragraphChain(userId: string, run: ChallengeRun): Promise
 }
 
 /** The student's 8 mạch ý as they stand (the latest attempt of each box of the run) and how many mistakes their checks found, for the recap. */
-export async function deckAttempts(userId: string, run: ChallengeRun): Promise<{ statementId: string; steps: string[]; errs: number }[]> {
+export async function deckAttempts(userId: string, run: ChallengeRun): Promise<{ statementId: string; steps: string[]; errs: number; at: number; notes: { label: string; quote: string; fix: string }[] }[]> {
   if (!run.deck.length) return [];
   const marks = run.deck.map(() => '?').join(',');
   const rows = (await (await db()).prepare(`select "statementId", "steps", "errs", "createdAt" from "drill_attempt" where "userId" = ? and "createdAt" >= ? and "statementId" in (${marks}) order by "createdAt" desc`)
-    .bind(userId, run.startedAt, ...run.deck).all<{ statementId: string; steps: string; errs: string }>()).results;
-  const seen = new Set<string>(), out: { statementId: string; steps: string[]; errs: number }[] = [];
+    .bind(userId, run.startedAt, ...run.deck).all<{ statementId: string; steps: string; errs: string; createdAt: number }>()).results;
+  const seen = new Set<string>(), out: { statementId: string; steps: string[]; errs: number; at: number; notes: { label: string; quote: string; fix: string }[] }[] = [];
   const arr = (t: string): unknown[] => { try { const v = JSON.parse(t); return Array.isArray(v) ? v : []; } catch { return []; } };
   for (const r of rows) {
     if (seen.has(r.statementId)) continue;
     seen.add(r.statementId);
-    out.push({ statementId: r.statementId, steps: arr(r.steps).filter((x): x is string => typeof x === 'string'), errs: arr(r.errs).length });
+    const errs = arr(r.errs), str = (v: unknown) => (typeof v === 'string' ? v.slice(0, 160) : '');
+    const notes = errs.map((e) => { const o = (e || {}) as Record<string, unknown>; return { label: str(o.label), quote: str(o.quote), fix: str(o.fix) }; }).filter((n) => n.label);
+    out.push({ statementId: r.statementId, steps: arr(r.steps).filter((x): x is string => typeof x === 'string'), errs: errs.length, at: r.createdAt, notes });
   }
   return run.deck.map((id) => out.find((o) => o.statementId === id)).filter((x): x is NonNullable<typeof x> => !!x);
 }

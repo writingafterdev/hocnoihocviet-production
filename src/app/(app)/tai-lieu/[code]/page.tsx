@@ -6,9 +6,9 @@ import { MacroNav } from '@/features/docs/MacroNav';
 import { FlowFocus } from '@/features/docs/FlowFocus';
 import { ViToggle } from '@/features/docs/ViToggle';
 import { ProLock } from '@/features/pro/ProLock';
-import { visitorIsPro } from '@/lib/pro-server';
+import { visitorCanReadDocs } from '@/lib/pro-server';
 
-// Pro only, so each request checks who is reading.
+// Pro, or a finished Chép mẫu in the challenge, so each request checks who is reading.
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: Promise<{ code: string }> }): Promise<Metadata> {
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ code: str
 export default async function Page({ params }: { params: Promise<{ code: string }> }) {
   const m = findMacro((await params).code);
   if (!m) notFound();
-  if (!(await visitorIsPro())) return <ProLock title="Kho tài liệu của missbacxiu" text="Macro, từ vựng, bài mẫu theo từng chủ đề, có cả bản tiếng Việt. Lên Pro là mở hết cho bạn luôn." />;
+  if (!(await visitorCanReadDocs())) return <ProLock title="Kho tài liệu của missbacxiu" text="Macro, từ vựng, bài mẫu theo từng chủ đề, có cả bản tiếng Việt. Lên Pro là mở hết cho bạn luôn." />;
   return (
     <div className="md-page" style={{ maxWidth: 1320, margin: '0 auto', fontFamily: 'var(--font-sans)', color: '#171717' }}>
       <style>{MACRO_DOC_CSS}</style>
