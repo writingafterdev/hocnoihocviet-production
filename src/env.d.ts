@@ -57,6 +57,12 @@ interface CloudflareEnv {
   PAYOS_CHECKSUM_KEY?: string;
   /** Comma-separated emails that can open /admin. Unset = nobody. */
   ADMIN_EMAILS?: string;
+  /** Secret shared with the chat worker (hocnoihocviet-chat): signs the room tickets and the pushes. Unset in production = Trò chiện falls back to refreshing every few seconds. */
+  CHAT_SECRET?: string;
+  /** Optional: public wss:// address of the chat worker, when it has its own domain. */
+  CHAT_URL?: string;
+  /** Service binding to the chat worker, used to push new messages to open rooms. */
+  CHAT?: Fetcher;
   /** Optional: full URL of Model Studio's decision-model endpoint (…/compatible-mode/v1/systemone). Unset = derived from a Model Studio AI_BASE_URL. */
   DECISION_URL?: string;
 }

@@ -10,6 +10,8 @@ import { AiByEmail } from './AiByEmail';
 import { AiOrder } from './AiOrder';
 import { AiModels } from './AiModels';
 import { KIND_COLOR, KIND_NAME } from './kinds';
+import { AdminBoard } from '@/features/chat/AdminBoard';
+import { AdminChat } from '@/features/chat/AdminChat';
 import { fmt, HeatGrid, Panel, Rings, Segmented, StackedArea, TabBars, Tiles, TrackBars } from './AdminKit';
 
 const KIND_ORDER = ['essay', 'task1', 'guided', 'chain', 'fix', 'hint', 'assist', 'translate', 'vocab'];
@@ -49,7 +51,7 @@ export function AdminPage() {
   const router = useRouter();
   const [ov, setOv] = useState<Overview | null>(null);
   const [days, setDays] = useState(14);
-  const [tab, setTab] = useState<'overview' | 'challenge'>('overview');
+  const [tab, setTab] = useState<'overview' | 'challenge' | 'chat' | 'board'>('overview');
   const [state, setState] = useState<'loading' | 'ready' | 'missing' | 'error'>('loading');
   const [sp, setSp] = useState<StudentPage | null>(null);
   const [q, setQ] = useState('');
@@ -116,11 +118,11 @@ export function AdminPage() {
       <main style={{ maxWidth: 1560, margin: '0 auto', padding: '20px 32px 32px', display: 'flex', flexDirection: 'column', gap: 16 }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, marginBottom: 4 }}>
           <div>
-            <h1 style={{ margin: 0, fontSize: 30, fontWeight: 700, letterSpacing: '-0.025em' }}>{tab === 'overview' ? 'Tổng quan' : 'Thử thách'}</h1>
+            <h1 style={{ margin: 0, fontSize: 30, fontWeight: 700, letterSpacing: '-0.025em' }}>{({ overview: 'Tổng quan', challenge: 'Thử thách', chat: 'Tin nhắn', board: 'Góp ý' } as const)[tab]}</h1>
             <p style={{ margin: '4px 0 0', fontSize: 14, color: '#6E7686' }}>{dateLine(ov.generatedAt)} · cập nhật lúc <span className="adm-num">{hhmm(ov.generatedAt)}</span></p>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Segmented<'overview' | 'challenge'> label="Chọn trang" value={tab} onChange={setTab} options={[{ v: 'overview', t: 'Tổng quan' }, { v: 'challenge', t: 'Thử thách' }]} />
+            <Segmented<'overview' | 'challenge' | 'chat' | 'board'> label="Chọn trang" value={tab} onChange={setTab} options={[{ v: 'overview', t: 'Tổng quan' }, { v: 'challenge', t: 'Thử thách' }, { v: 'chat', t: 'Tin nhắn' }, { v: 'board', t: 'Góp ý' }]} />
             {tab === 'overview' && <>
               <Segmented<number> label="Khoảng thời gian" value={days} onChange={setDays} options={[{ v: 7, t: '7 ngày' }, { v: 14, t: '14 ngày' }, { v: 30, t: '30 ngày' }]} />
             <button type="button" className="adm-btn icon sm" aria-label="Tải lại số liệu" onClick={refresh}><Icon><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></Icon></button>
@@ -128,7 +130,7 @@ export function AdminPage() {
           </div>
         </div>
 
-        {tab === 'challenge' ? <AdminChallenge /> : <>
+        {tab === 'challenge' ? <AdminChallenge /> : tab === 'chat' ? <AdminChat onBoard={() => setTab('board')} /> : tab === 'board' ? <AdminBoard /> : <>
         <div className="adm-row3">
           <Panel label="Học viên" value={fmt(ov.students.total)} chip={ov.students.newThisWeek ? `+${ov.students.newThisWeek} tuần này` : undefined}>
             <Tiles items={[{ label: 'Hoạt động 7 ngày', value: fmt(ov.students.active7d), color: '#2F62C4' }, { label: 'Hôm nay', value: fmt(ov.today.activeStudents), color: '#2D881A' }]} />

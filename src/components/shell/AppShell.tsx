@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 import { usePro } from '@/lib/pro';
 import { UpgradeButton, UserMenu } from './UserMenu';
 import { attemptIdOf, useFromHistory } from '@/features/attempts/origin';
+import { useChatDot } from '@/features/chat/unread';
 
 /** One page in the menu. `match`: the paths that count as being on it. */
 interface Item { label: string; href: string; match: string[]; icon: NavIconName; soon?: boolean }
@@ -52,17 +53,18 @@ const tab = (active: boolean) => cn(
   active ? 'bg-[#F5F5F5] font-semibold text-ink' : 'bg-transparent font-medium text-[#525252] hover:bg-[#FAFAFA] hover:text-ink',
 );
 
-function TopLink({ it, path }: { it: Item; path: string }) {
+function TopLink({ it, path, dot }: { it: Item; path: string; dot?: boolean }) {
   const active = on(path, it);
   return (
     <Link href={it.href} aria-current={active ? 'page' : undefined} className={tab(active)} data-tour={'nav:' + it.href}>
       <NavIcon name={it.icon} className="hidden size-[18px] xl:inline" />{it.label}
+      {dot && <span className="size-2 shrink-0 rounded-full bg-tomato" role="img" aria-label="Có tin mới" />}
     </Link>
   );
 }
 
 /** A page inside the Writing menu (or the small-screen menu); one that is not open yet shows "Sắp có". */
-function MenuLink({ it, path, onPick }: { it: Item; path: string; onPick: () => void }) {
+function MenuLink({ it, path, onPick, dot }: { it: Item; path: string; onPick: () => void; dot?: boolean }) {
   const active = on(path, it);
   if (it.soon) return (
     <span className="flex h-9 items-center gap-2.5 rounded-[10px] px-2 font-sans text-sm font-medium text-[#A3A3A3]">
@@ -73,6 +75,7 @@ function MenuLink({ it, path, onPick }: { it: Item; path: string; onPick: () => 
     <Link href={it.href} onClick={onPick} aria-current={active ? 'page' : undefined}
       className={cn('flex h-9 items-center gap-2.5 rounded-[10px] px-2 font-sans text-sm transition-colors', active ? 'bg-[#F7F9FD] font-semibold text-[#2F62C4]' : 'font-medium text-ink hover:bg-[#FAFAFA]')}>
       <NavIcon name={it.icon} />{it.label}
+      {dot && <span className="size-2 shrink-0 rounded-full bg-tomato" role="img" aria-label="Có tin mới" />}
     </Link>
   );
 }
@@ -120,6 +123,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const history = usePopup(path);
   const historyOn = fromHistory || HISTORY.some((it) => on(path, it));
   const small = usePopup(path);
+  const chatDot = useChatDot(path.startsWith('/tro-chien'));
 
   return (
     <div className="flex h-screen flex-col bg-white">
@@ -156,7 +160,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
             )}
           </div>
-          {last.map((it) => <TopLink key={it.href} it={it} path={path} />)}
+          {last.map((it) => <TopLink key={it.href} it={it} path={path} dot={it.href === '/tro-chien' && chatDot} />)}
         </nav>
 
         <div className="col-start-3 flex items-center gap-3 justify-self-end">
@@ -183,7 +187,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   {HISTORY.map((it) => <MenuLink key={it.href} it={it} path={path} onPick={() => small.setOpen(false)} />)}
                 </div>
                 <div className="mt-1 flex flex-col gap-0.5 border-t border-[#F0F0F0] pt-1.5">
-                  {last.map((it) => <MenuLink key={it.href} it={it} path={path} onPick={() => small.setOpen(false)} />)}
+                  {last.map((it) => <MenuLink key={it.href} it={it} path={path} onPick={() => small.setOpen(false)} dot={it.href === '/tro-chien' && chatDot} />)}
                 </div>
               </div>
             )}

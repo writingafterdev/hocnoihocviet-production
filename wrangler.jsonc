@@ -13,7 +13,9 @@
       // Self-reference binding used by OpenNext's cache; must match "name" above.
       "binding": "WORKER_SELF_REFERENCE",
       "service": "hocnoihocviet"
-    }
+    },
+    // The chat worker (chat-worker/): the app tells it to push each new message to the open rooms.
+    { "binding": "CHAT", "service": "hocnoihocviet-chat" }
   ],
   "observability": { "enabled": true },
   // Run the Worker near Google Cloud's Singapore region: the Gemini API refuses requests from some Cloudflare data
