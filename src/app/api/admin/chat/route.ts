@@ -1,5 +1,5 @@
 import { getAdmin, notFound } from '@/lib/admin';
-import { addMessage, authorsOf, getMessage, peopleOf, listBoard, listInbox, MAX_LEN, removeMessage, setStatus, setTag, STATUSES, TAGS, type Status, type Tag } from '@/lib/db/chat';
+import { addMessage, authorsFor, getMessage, listBoard, listInbox, MAX_LEN, removeMessage, setStatus, setTag, STATUSES, TAGS, type Status, type Tag } from '@/lib/db/chat';
 import { fail, json, readJson } from '@/lib/http';
 import { pushToRooms } from '@/lib/chat/push';
 
@@ -8,7 +8,7 @@ export async function GET(request: Request) {
   if (!(await getAdmin(request))) return notFound();
   const board = new URL(request.url).searchParams.get('view') === 'board';
   const messages = board ? await listBoard() : await listInbox();
-  return json({ messages, authors: await authorsOf(peopleOf(messages)) });
+  return json({ messages, authors: await authorsFor(messages) });
 }
 
 /** { action: 'reply', threadId, body } · { action: 'tag', id, tag } · { action: 'status', id, status } · { action: 'delete', id }. */
@@ -21,7 +21,7 @@ export async function POST(request: Request) {
     if (!b.threadId || !body || body.length > MAX_LEN) return fail('invalid', 400);
     const msg = await addMessage({ channel: 'dm', threadId: b.threadId, userId: r.user.id, body });
     if (!msg) return fail('rate', 429);
-    const authors = await authorsOf(peopleOf([msg]));
+    const authors = await authorsFor([msg]);
     await pushToRooms(['dm-' + b.threadId, 'admin'], { type: 'msg', msg, authors });
     return json({ message: msg, authors });
   }

@@ -164,6 +164,19 @@ export function Profile() {
     setBusy(false);
     if (r && !r.error) setNaming(false);
   };
+  // The username (@name) others tag them with, shown where the email used to be.
+  const [handle, setHandle] = useState<string | null>(null);
+  const [hEdit, setHEdit] = useState(false);
+  const [hVal, setHVal] = useState('');
+  const [hErr, setHErr] = useState('');
+  useEffect(() => { fetch('/api/me/handle', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((x) => x && setHandle(x.username)).catch(() => {}); }, []);
+  const saveHandle = async () => {
+    setBusy(true); setHErr('');
+    const r = await fetch('/api/me/handle', { method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: hVal }) }).catch(() => null);
+    setBusy(false);
+    if (r?.ok) { setHandle((await r.json()).username); setHEdit(false); return; }
+    setHErr(r?.status === 409 ? 'Tên này có người dùng rồi' : r?.status === 400 ? '3–20 ký tự: chữ không dấu, số, dấu chấm hoặc gạch dưới' : 'Chưa lưu được, thử lại nhé');
+  };
   const user = (session as unknown as { user?: { name?: string; email?: string; image?: string | null } } | null)?.user;
 
   const stats = useMemo(() => {
@@ -224,7 +237,17 @@ export function Profile() {
                 <button type="button" className="pf-pen" aria-label="Đổi tên" onClick={() => { setName(user?.name || ''); setNaming(true); }}><Pen /></button>
               </div>
             )}
-            <p>{user?.email}</p>
+            {hEdit ? (
+              <form className="pf-rename pf-handle-form" onSubmit={(e) => { e.preventDefault(); saveHandle(); }}>
+                <span className="pf-at" aria-hidden="true">@</span>
+                <input autoFocus value={hVal} maxLength={20} onChange={(e) => { setHVal(e.target.value.toLowerCase().replace(/[^a-z0-9._]/g, '')); setHErr(''); }} onKeyDown={(e) => { if (e.key === 'Escape') setHEdit(false); }} aria-label="Tên người dùng" />
+                <button type="submit" className="pf-save" disabled={hVal.length < 3 || busy}>Lưu</button>
+                <button type="button" className="pf-cancel" onClick={() => setHEdit(false)}>Huỷ</button>
+              </form>
+            ) : (
+              <p className="pf-handle">{handle ? '@' + handle : ' '}{handle && <button type="button" className="pf-pen" aria-label="Đổi tên người dùng" onClick={() => { setHVal(handle); setHErr(''); setHEdit(true); }}><Pen /></button>}</p>
+            )}
+            {hErr && <p role="alert" className="pf-err">{hErr}</p>}
             {look.avatar && <button type="button" className="pf-link" onClick={() => save({ avatar: null })}>Dùng lại ảnh Google</button>}
             {failed && <p role="alert" className="pf-err">Chưa lưu được ảnh. Thử lại nhé.</p>}
           </div>

@@ -4,7 +4,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Composer, MessageList } from './MessageList';
+import { Composer } from './Composer';
+import { MessageList } from './MessageList';
+import { Pictures, useZoom } from './Rich';
 import { ChatAvatar, ChatName, clock, merge, TAG_INFO, useLive, type Authors, type LiveEvent, type Msg, type Tag } from './shared';
 import './chat.css';
 
@@ -25,6 +27,7 @@ export function AdminChat({ onBoard, full }: { onBoard: () => void; full?: boole
   const [filter, setFilter] = useState<Filter>('all');
   const [open, setOpen] = useState<string | null>(null);
   const [quote, setQuote] = useState<Msg | null>(null);
+  const [zoom, openZoom] = useZoom();
   const groupRef = useRef(group); groupRef.current = group;
 
   const loadGroup = useCallback(async () => {
@@ -58,8 +61,8 @@ export function AdminChat({ onBoard, full }: { onBoard: () => void; full?: boole
     else if (e.type === 'tag') setInbox((p) => p.map((m) => (m.id === e.id ? { ...m, tag: e.tag, status: 'new' } : m)));
   }, loadInbox);
 
-  const sendGroup = async (text: string) => {
-    const r = await fetch('/api/chat/send', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ channel: 'group', body: text, replyTo: quote?.id }) });
+  const sendGroup = async (text: string, images: string[]) => {
+    const r = await fetch('/api/chat/send', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ channel: 'group', body: text, replyTo: quote?.id, images }) });
     if (!r.ok) return false;
     const d = await r.json(); setAuthors((p) => ({ ...p, ...d.authors })); setGroup((p) => merge(p, [d.message])); setQuote(null); return true;
   };
@@ -123,7 +126,7 @@ export function AdminChat({ onBoard, full }: { onBoard: () => void; full?: boole
                     <ChatAvatar id={m.userId} a={a} />
                     <div className="ch-col">
                       <div className="ch-head"><ChatName a={a} />{m.tag && <Badge variant={TAG_INFO[m.tag].variant}>{TAG_INFO[m.tag].label}</Badge>}</div>
-                      <div className="ch-bubble">{m.body}</div>
+                      <div className="ch-msg">{m.images?.length ? <Pictures ids={m.images} onOpen={openZoom} /> : null}{m.body && <div className="ch-bubble">{m.body}</div>}</div>
                       <div className="ch-acts">
                         <span className="ch-foot">{clock(m.at)}</span>
                         {(Object.keys(TAG_INFO) as Tag[]).map((t) => (
@@ -148,6 +151,7 @@ export function AdminChat({ onBoard, full }: { onBoard: () => void; full?: boole
           </div>
         </section>
       )}
+      {zoom}
     </div>
   );
 }

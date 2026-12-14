@@ -3,7 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { AdminChat } from './AdminChat';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Composer, MessageList } from './MessageList';
+import { Composer } from './Composer';
+import { MessageList } from './MessageList';
 import { markSeen } from './unread';
 import { merge, useLive, type Authors, type LiveEvent, type Msg } from './shared';
 import './chat.css';
@@ -65,9 +66,9 @@ export function Chat() {
 
   const pick = (c: Ch) => { setCh(c); setUnread((u) => ({ ...u, [c]: 0 })); setNote(''); setReplyTo(null); };
 
-  const send = async (text: string) => {
+  const send = async (text: string, images: string[]) => {
     setNote('');
-    const r = await fetch('/api/chat/send', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ channel: ch, body: text, replyTo: replyTo?.id }) });
+    const r = await fetch('/api/chat/send', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ channel: ch, body: text, replyTo: replyTo?.id, images }) });
     if (r.ok) { const d = await r.json(); take(ch, [d.message], d.authors); setReplyTo(null); return true; }
     setNote(r.status === 429 ? 'Bạn nhắn nhanh quá, chờ một chút nha' : 'Chưa gửi được, bạn thử lại nha');
     return false;
