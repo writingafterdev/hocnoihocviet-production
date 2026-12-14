@@ -54,7 +54,8 @@ export function ChallengeShare() {
     setBusy(true); setError('');
     try {
       const r = await fetch('/api/challenge', { method: 'PATCH', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ threadsUrl: link.trim() }) });
-      if (r.status === 400) setError('Link chưa đúng dạng. Bạn dán lại link bài Threads (threads.net/…) giúp mình nha.');
+      if (r.status === 409 && (await r.clone().json().catch(() => null))?.error === 'link_used') setError('Link này đã có bạn khác gửi rồi. Bạn dán link bài Threads của chính bạn giúp mình nha.');
+      else if (r.status === 400) setError('Link chưa đúng dạng. Bạn dán lại link bài Threads (threads.net/…) giúp mình nha.');
       else if (!r.ok) setError('Chưa gửi được, bạn thử lại giúp mình nha.');
       else { setApi({ ...api, run: (await r.json()).run }); setAgain(false); setLink(''); }
     } catch { setError('Chưa gửi được, bạn thử lại giúp mình nha.'); }

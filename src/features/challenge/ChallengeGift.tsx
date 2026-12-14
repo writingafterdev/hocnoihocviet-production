@@ -22,6 +22,7 @@ export function ChallengeGift() {
   const [fx, setFx] = useState(false);
   const [conf, setConf] = useState<React.CSSProperties[]>([]);
   const [busy, setBusy] = useState(false);
+  const [shared, setShared] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [mute, setMute] = useState(false);
   useEffect(() => setMute(isMuted()), []);
@@ -53,7 +54,7 @@ export function ChallengeGift() {
     let days = 0;
     try {
       const r = await fetch('/api/challenge', { method: 'PATCH', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ gift: 'open' }) });
-      if (r.ok) { const d = await r.json(); setRun(d.run); days = d.run.giftDays || 0; }
+      if (r.ok) { const d = await r.json(); setRun(d.run); days = d.run.giftDays || 0; } else if (r.status === 409 && (await r.json().catch(() => null))?.error === 'shared') setShared(true);
     } catch { /* below */ }
     setBusy(false);
     if (!days) return;
@@ -103,6 +104,7 @@ export function ChallengeGift() {
           <img src="/illustrations/scuba-diver-opening-treasure-chest-of-opportunities.svg" alt="" style={{ height: 300, width: 'auto', animation: rolling ? 'gf-shake .22s linear infinite' : phase === 'open' && !activated ? 'gf-hop .7s ease-out' : 'none' }} />
         </div>
         {phase === 'closed' && <ProBeam><button type="button" className="cl-btn cl-primary" onClick={open} disabled={busy} style={{ ...primaryBtn, height: 56, padding: '0 36px', fontSize: 18, fontWeight: 800 }}>Mở hộp quà</button></ProBeam>}
+        {phase === 'closed' && shared && <div style={{ maxWidth: 440, fontSize: 15, fontWeight: 600, color: '#525252', lineHeight: 1.5 }}>Máy hoặc mạng này đã mở hộp quà rồi nên hộp này mình chưa mở được (｡•́︿•̀｡) Bạn nhắn mình để mình xem giúp nha.</div>}
         {phase !== 'closed' && (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
             <div style={{ fontSize: 88, lineHeight: 1, fontWeight: 900, letterSpacing: '-.04em', color: '#2853A8', minHeight: 96, display: 'flex', alignItems: 'baseline', gap: 10 }}>

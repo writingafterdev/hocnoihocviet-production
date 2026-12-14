@@ -1,6 +1,7 @@
 import { getAdmin, notFound } from '@/lib/admin';
 import { deckAttempts, doneBoxes, getRun, openGift, skipStep, markCopyDone, paragraphChain, saveParagraph, startRun, submitThreads } from '@/lib/db/challenge';
 import { challengeProgress } from '@/features/challenge/progress';
+import { deviceId, ipKey } from '@/lib/ai/quota';
 import { fail, json, readJson } from '@/lib/http';
 
 /** Thử thách is open only to admins for now: everyone else gets 404, like the page. */
@@ -33,7 +34,9 @@ export async function PATCH(request: Request) {
   if (typeof r.body.threadsUrl === 'string') {
     const url = r.body.threadsUrl.trim().slice(0, 300);
     if (!/^https:\/\/(www\.)?threads\.(net|com)\/\S+$/i.test(url)) return fail('invalid_link', 400);
-    if (!(await submitThreads(r.user.id, url))) return fail('not_ready', 409);
+    const sent = await submitThreads(r.user.id, url);
+    if (sent === 'used') return fail('link_used', 409);
+    if (sent !== 'ok') return fail('not_ready', 409);
   }
   if (typeof r.body.skipTo === 'number') {
     // Admin: pass every step before the one asked for (at most one pass per step, so it always ends).
@@ -44,6 +47,10 @@ export async function PATCH(request: Request) {
       if (P.step >= r.body.skipTo || !(await skipStep(r.user.id))) break;
     }
   }
-  if (r.body.gift === 'open') { if (!(await openGift(r.user.id))) return fail('not_ready', 409); }
+  if (r.body.gift === 'open') {
+    const got = await openGift(r.user.id, { device: await deviceId(), ip: await ipKey() });
+    if (got === 'shared') return fail('shared', 409);
+    if (!got) return fail('not_ready', 409);
+  }
   return state(r.user.id, await getRun(r.user.id), r.user.name);
 }

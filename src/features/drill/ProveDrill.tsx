@@ -259,7 +259,7 @@ export function ProveDrill() {
           <div className="tb-right tb-stack" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <button type="button" className="cl-btn" onClick={toggleSound} aria-pressed={sound} aria-label={sound ? 'Tắt âm thanh' : 'Bật âm thanh'} title={sound ? 'Tắt âm thanh' : 'Bật âm thanh'} style={{ ...toolbarBtn(false), width: 36, padding: 0, color: sound ? CL.ink7 : CL.ink4 }}>{sound ? <Volume2 size={16} strokeWidth={1.75} /> : <VolumeX size={16} strokeWidth={1.75} />}</button>
             <button type="button" className="cl-btn" onClick={() => setChat(!chat)} aria-pressed={chat} style={toolbarBtn(chat)}>Dịch</button>
-            {checked && <button type="button" className="cl-btn cl-primary" onClick={challenge ? finishChallenge : next} disabled={rolling} style={primaryBtn}>{challenge ? 'Hoàn thành' : run ? (lastOfRun ? 'Hoàn thành' : 'Mạch tiếp theo') : 'Câu tiếp'}{!challenge && <ClIcon name="right" size={13} />}</button>}
+            {(challenge ? clean : checked) && <button type="button" className="cl-btn cl-primary" onClick={challenge ? finishChallenge : next} disabled={rolling} style={primaryBtn}>{challenge ? 'Hoàn thành' : run ? (lastOfRun ? 'Hoàn thành' : 'Mạch tiếp theo') : 'Câu tiếp'}{!challenge && <ClIcon name="right" size={13} />}</button>}
           </div>
         </div>
 

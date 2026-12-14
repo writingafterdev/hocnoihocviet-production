@@ -8,7 +8,7 @@ import { proOf } from '../db/pro';
 export const today = () => vnDay(0);
 
 /** The browser's id (cookie hnhv_dev, set by DeviceTag), or null when it has none yet. */
-async function deviceId() {
+export async function deviceId() {
   try { const v = (await cookies()).get('hnhv_dev')?.value; return v && /^[a-z0-9-]{16,64}$/i.test(v) ? v : null; } catch { return null; }
 }
 
@@ -17,8 +17,8 @@ async function deviceId() {
  * its uses from the address's share, so clearing cookies or opening another account on the same connection gives no more
  * uses. The share is IP_SHARE times one account's, since a home or a school can have several real students on one address.
  */
-const IP_SHARE = 3;
-async function ipKey() {
+export const IP_SHARE = 3;
+export async function ipKey() {
   try {
     const ip = (await headers()).get('cf-connecting-ip');
     if (!ip) return null;

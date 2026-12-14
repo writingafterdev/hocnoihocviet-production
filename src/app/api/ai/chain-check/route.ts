@@ -1,6 +1,6 @@
 import { aiChainCheck, NOTE_TYPES, type NoteType, type PrevCheck } from '@/lib/ai/chain-coach';
 import { coachRoute } from '@/lib/ai/http';
-import { takeChallengeCheck } from '@/lib/db/challenge';
+import { challengeBox, passBox, takeChallengeCheck } from '@/lib/db/challenge';
 
 /** The last check's steps and notes, when the browser sends them with "Kiểm tra lại"; anything malformed is ignored. */
 function readPrev(x: unknown): PrevCheck | null {
@@ -20,7 +20,10 @@ function readPrev(x: unknown): PrevCheck | null {
 export const POST = coachRoute('chain-check', async (r) => {
   const trusted = Array.isArray(r.body.trusted) ? r.body.trusted.filter((i): i is number => Number.isInteger(i)).slice(0, 12) : [];
   const prev = readPrev(r.body.prev);
-  // A box of the student's Thử thách is on the house: its first Kiểm tra doesn't take one of the free plan's weekly mạch ý.
-  const free = !prev && (await takeChallengeCheck(r.userId, r.prompt.id, r.chain.start, r.chain.end).catch(() => false));
-  return aiChainCheck(r.userId, r.prompt, r.chain, prev, trusted, !free);
+  // A box of the student's Thử thách: its first Kiểm tra doesn't take one of the free plan's weekly mạch ý, and the box counts as done only when a check comes back clean.
+  const box = await challengeBox(r.userId, r.prompt.id, r.chain.start, r.chain.end).catch(() => null);
+  const free = !!box && !prev && (await takeChallengeCheck(r.userId).catch(() => false));
+  const out = await aiChainCheck(r.userId, r.prompt, r.chain, prev, trusted, !free);
+  if (box && out.notes.length === 0) await passBox(r.userId, box).catch(() => {});
+  return out;
 });
