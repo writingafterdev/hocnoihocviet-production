@@ -196,13 +196,13 @@ export interface PrevCheck { steps: string[]; notes: ChainNote[] }
  * taken as right: no note on them, and no jump into them (each was written to follow the step before it); only a jump
  * out of one (to a step the student wrote, or to the ending point) can still be pointed out.
  */
-export async function aiChainCheck(userId: string, prompt: Prompt, chain: ChainIn, prev?: PrevCheck | null, trusted: number[] = []): Promise<ChainCheckOut> {
+export async function aiChainCheck(userId: string, prompt: Prompt, chain: ChainIn, prev?: PrevCheck | null, trusted: number[] = [], counted = true): Promise<ChainCheckOut> {
   // A step with arrows in it ("a -> b -> c") is already several steps: split on the arrows here, before the AI reads it (it splits the other kinds of bundle).
   const orig = chain.steps.map((x) => x.trim()).filter(Boolean);
   const pre = orig.flatMap((x) => x.split(/\s*(?:→|->|=>)\s*/).map((y) => y.trim()).filter(Boolean));
   const trustedText = new Set(trusted.filter((i) => i >= 1 && i <= orig.length).map((i) => orig[i - 1]));
   const sent = { ...chain, steps: pre };
-  const { text: plain, n } = describeChain(sent);
+  const { text: plain } = describeChain(sent);
   const ok = new Set(pre.map((x, i) => (trustedText.has(x) ? i + 1 : 0)).filter((i) => i > 0));
   const text = plain + (ok.size ? '\n\nCÂU MẪU CỦA APP (học sinh chép đúng câu app gợi ý; coi là ĐÚNG, không nhận xét chúng, không báo nhảy bước VÀO chúng): vị trí ' + [...ok].join(', ') + '. Chỉ còn có thể báo nhảy bước TỪ một câu mẫu sang bước học sinh tự viết hoặc sang điểm cuối.' : '');
   // A mạch ý counts once, at its first Kiểm tra (kind chain); checking it again after edits is a fix.
@@ -214,7 +214,7 @@ export async function aiChainCheck(userId: string, prompt: Prompt, chain: ChainI
         + '\n\nNHẬN XÉT LẦN TRƯỚC\n' + JSON.stringify(prev.notes) + '\n\nCHUỖI MỚI\n' + text,
     })
     : await ask<ChainCheckOut>({
-      userId, kind: prev ? 'fix' : 'chain', task: CHECK_TASK, schema: CHECK_SCHEMA, effort: 'medium', maxTokens: 8000, modelCapMs: 30_000, budget: CHECK_BUDGET,
+      userId, kind: prev ? 'fix' : 'chain', counted, task: CHECK_TASK, schema: CHECK_SCHEMA, effort: 'medium', maxTokens: 8000, modelCapMs: 30_000, budget: CHECK_BUDGET,
       input: describePrompt(prompt) + '\n\n' + text,
     });
   // A step that held several things comes back split (full check only): taken when it is a sane list (no step lost, none empty,

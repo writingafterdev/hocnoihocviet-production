@@ -92,7 +92,9 @@ export function ProveDrill() {
   const help = useStepHelp(s?.promptId || '', { kind: s?.kind || 'impact', tone: s?.tone || null, start: s?.start || '', end: s?.end || '', stakeholder: s?.stakeholder }, steps, s?.ask || '', 2);
   useEffect(() => { if (coach.error) toast.error(coach.error); }, [coach.error]);
   // The first Kiểm tra of a mạch ý takes one of the week's new mạch ý; a recheck doesn't.
-  const chainOut = useLeft('chain') === 0 && !coach.result;
+  // A box of the Thử thách is on the house (the server counts it there), so the free plan's weekly mạch ý running out doesn't stop it.
+  const inChallenge = useSearchParams().get('c') === '1';
+  const chainOut = useLeft('chain') === 0 && !coach.result && !inChallenge;
 
   const { sound, toggleSound } = useDrillSounds(steps.length, coach.hint);
   useEffect(() => {

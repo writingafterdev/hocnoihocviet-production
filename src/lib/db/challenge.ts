@@ -2,6 +2,7 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { dealDeck, pickSample } from '@/features/challenge/deal';
 import { challengeProgress, GIFT_DEADLINE } from '@/features/challenge/progress';
+import { findStatement } from '@/content/statements';
 import { addDrillAttempt } from '@/lib/db/drill';
 
 const db = async () => (await getCloudflareContext({ async: true })).env.DB;
@@ -154,4 +155,20 @@ export async function skipStep(userId: string): Promise<boolean> {
   if (P.step === 6) return reviewThreads(userId, 'ok');
   if (P.step === 7 && !run.giftDays) return !!(await openGift(userId));
   return false;
+}
+
+/** First Kiểm tra allowed per run without taking a use of the free plan: the eight boxes, with room for a retry or two. */
+const FREE_CHECKS = 14;
+/**
+ * Whether this first Kiểm tra is one of the student's own Thử thách boxes (same prompt, same two ends as a statement in
+ * their deck) and still under the cap. When true the use is counted here, not against the weekly free allowance.
+ */
+export async function takeChallengeCheck(userId: string, promptId: string, start: string, end: string): Promise<boolean> {
+  const run = await getRun(userId);
+  if (!run) return false;
+  const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+  const inDeck = run.deck.some((id) => { const s = findStatement(id); return !!s && s.promptId === promptId && same(s.start, start) && same(s.end, end); });
+  if (!inDeck) return false;
+  const r = await (await db()).prepare('update "challenge_run" set "freeChecks" = "freeChecks" + 1 where "userId" = ? and "freeChecks" < ?').bind(userId, FREE_CHECKS).run();
+  return (r.meta?.changes || 0) > 0;
 }

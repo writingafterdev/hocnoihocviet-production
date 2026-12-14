@@ -1,5 +1,6 @@
 import { aiChainCheck, NOTE_TYPES, type NoteType, type PrevCheck } from '@/lib/ai/chain-coach';
 import { coachRoute } from '@/lib/ai/http';
+import { takeChallengeCheck } from '@/lib/db/challenge';
 
 /** The last check's steps and notes, when the browser sends them with "Kiểm tra lại"; anything malformed is ignored. */
 function readPrev(x: unknown): PrevCheck | null {
@@ -16,7 +17,10 @@ function readPrev(x: unknown): PrevCheck | null {
  * "Kiểm tra": logical jumps, and where a stakeholder trait or a detail would help, linked to positions in the chain.
  * With `prev` ("Kiểm tra lại" after an edit) it is the quick recheck of those notes only.
  */
-export const POST = coachRoute('chain-check', (r) => {
+export const POST = coachRoute('chain-check', async (r) => {
   const trusted = Array.isArray(r.body.trusted) ? r.body.trusted.filter((i): i is number => Number.isInteger(i)).slice(0, 12) : [];
-  return aiChainCheck(r.userId, r.prompt, r.chain, readPrev(r.body.prev), trusted);
+  const prev = readPrev(r.body.prev);
+  // A box of the student's Thử thách is on the house: its first Kiểm tra doesn't take one of the free plan's weekly mạch ý.
+  const free = !prev && (await takeChallengeCheck(r.userId, r.prompt.id, r.chain.start, r.chain.end).catch(() => false));
+  return aiChainCheck(r.userId, r.prompt, r.chain, prev, trusted, !free);
 });
