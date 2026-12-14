@@ -36,3 +36,38 @@ export async function pruneSessions(DB: D1Database, userId: string, keep?: strin
   if (drop.length) await DB.prepare(`delete from session where id in (${drop.map(() => '?').join(',')})`).bind(...drop).run();
   return drop.length;
 }
+
+/** What each Pro plan costs and how long it lasts. The pricing page shows the same numbers. */
+export const PLANS = {
+  month: { amount: 99_000, days: 30, tag: '1 thang' },
+  quarter: { amount: 249_000, days: 90, tag: '3 thang' },
+} as const;
+export type PlanId = keyof typeof PLANS;
+
+export async function createOrder(DB: D1Database, userId: string, plan: PlanId) {
+  // orderCode is a whole number PayOS echoes back; the clock plus three random digits keeps it unique.
+  const orderCode = Date.now() * 1000 + Math.floor(Math.random() * 1000);
+  await DB.prepare("insert into pro_order (orderCode, userId, plan, amount, status, createdAt) values (?, ?, ?, ?, 'pending', ?)").bind(orderCode, userId, plan, PLANS[plan].amount, Date.now()).run();
+  return orderCode;
+}
+
+export const getOrder = (DB: D1Database, orderCode: number) =>
+  DB.prepare('select orderCode, userId, plan, amount, status from pro_order where orderCode = ?').bind(orderCode).first<{ orderCode: number; userId: string; plan: PlanId; amount: number; status: string }>();
+
+/**
+ * Marks an order paid and adds its days. Safe to call twice (the webhook and the check on return both do): only the call
+ * that flips pending → paid adds the days. Time stacks on what is left; Pro without an end stays without an end.
+ */
+export async function settleOrder(DB: D1Database, orderCode: number, paidAmount: number) {
+  const o = await getOrder(DB, orderCode);
+  if (!o || !(o.plan in PLANS) || paidAmount < o.amount) return false;
+  const now = Date.now();
+  const flip = await DB.prepare("update pro_order set status = 'paid', paidAt = ? where orderCode = ? and status != 'paid'").bind(now, orderCode).run();
+  if (!flip.meta.changes) return true; // already counted
+  const had = await DB.prepare('select until from pro where userId = ?').bind(o.userId).first<{ until: number | null }>().catch(() => null);
+  if (had && had.until == null) return true;
+  const until = Math.max(now, had?.until || 0) + PLANS[o.plan].days * 86_400_000;
+  await DB.prepare("insert into pro (userId, since, until, source) values (?, ?, ?, 'paid') on conflict (userId) do update set until = ?3, source = 'paid'").bind(o.userId, now, until, until).run();
+  await pruneSessions(DB, o.userId).catch(() => 0);
+  return true;
+}

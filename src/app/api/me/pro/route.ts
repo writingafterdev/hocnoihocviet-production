@@ -29,8 +29,10 @@ export async function DELETE(request: Request) {
   return json({ pro: false });
 }
 
-/** The free sample: one click gives Pro with no end, until payments go live. Signs out all but one phone and one computer. */
+/** Admin only: gives the signed-in admin Pro with no end, to try it. Signs out all but one phone and one computer. */
 export async function POST(request: Request) {
+  // Payments are real now (/api/pro/checkout): the free sample stays for admins, to try Pro without paying.
+  if (!(await getAdmin(request))) return fail('forbidden', 403);
   const s = await who(request);
   if (!s) return fail('unauthorized', 401);
   const { env } = await getCloudflareContext({ async: true });

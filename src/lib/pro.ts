@@ -1,7 +1,6 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { track } from './track';
 
 /**
  * Whether the signed-in account is Pro, from the server (/api/me/pro). The last answer is kept in this browser so the
@@ -23,15 +22,6 @@ export async function refreshPro() {
   const r = await fetch('/api/me/pro', { credentials: 'same-origin' }).catch(() => null);
   const d = r && r.ok ? await r.json().catch(() => null) : null;
   if (d) set(!!d.pro);
-}
-
-/** The free sample: Pro on with one click (until payments go live). True when it worked. */
-export async function takeSample() {
-  const r = await fetch('/api/me/pro', { method: 'POST', credentials: 'same-origin' }).catch(() => null);
-  if (!r || !r.ok) return false;
-  set(true);
-  track('pro_sample');
-  return true;
 }
 
 /** Admin only: back to the free plan (the server refuses anyone else). True when it worked. */

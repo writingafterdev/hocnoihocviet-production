@@ -1,11 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { useSession } from '@/lib/auth-client';
-import { takeSample, usePro } from '@/lib/pro';
-import { markProWelcome } from './welcome';
+import { usePro } from '@/lib/pro';
 import { FREE_LIMIT, MAX_ROUNDS } from '@/lib/ai/config';
 import './pricing.css';
 
@@ -46,32 +44,30 @@ const ROWS: [string, string, string, boolean?][] = [
   ['Thiết bị', 'Các tài khoản trên một trình duyệt dùng chung lượt', '1 điện thoại và 1 máy tính'],
 ];
 
-/** Bảng giá: Free, Pro by the month and Pro for 3 months. Payments aren't live, so either Pro button turns Pro on for free. */
+/** Bảng giá: Free, Pro by the month and Pro for 3 months. A Pro button makes a PayOS payment link and sends the student to it (they come back to /pricing/xong). */
 export function Pricing() {
   const { data, isPending } = useSession();
   const pro = usePro();
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [failed, setFailed] = useState('');
   const signedIn = !!data;
-  const router = useRouter();
 
-  const take = async () => {
-    setBusy(true); setFailed(false);
-    const ok = await takeSample();
-    setBusy(false);
-    if (!ok) { setFailed(true); return; }
-    // Just went Pro: the home page welcomes them (the colours spread, then a short walk through what Pro gives).
-    markProWelcome();
-    router.push('/home');
+  const buy = async (plan: string) => {
+    setBusy(plan); setFailed('');
+    const r = await fetch('/api/pro/checkout', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan }) }).catch(() => null);
+    const d = r ? await r.json().catch(() => null) : null;
+    if (d?.url) { window.location.href = d.url; return; }
+    setBusy(null);
+    setFailed(r?.status === 503 ? 'Chưa nhận thanh toán được lúc này. Bạn quay lại sau nhé.' : 'Chưa tạo được mã thanh toán. Thử lại nhé.');
   };
-  const action = (label: string, main: boolean) => {
+  const action = (label: string, main: boolean, plan: string) => {
     if (isPending) return <span className="pr-btn mute" />;
     if (pro) return <span className="pr-btn on">Bạn đang dùng Pro</span>;
     if (!signedIn) {
-      const link = <Link href="/login?next=/pricing" className={'pr-btn' + (main ? '' : ' line')}>Đăng nhập để dùng thử</Link>;
+      const link = <Link href="/login?next=/pricing" className={'pr-btn' + (main ? '' : ' line')}>Đăng nhập để mua Pro</Link>;
       return main ? <span className="pro-fill">{link}</span> : link;
     }
-    const btn = <button type="button" className={'pr-btn' + (main ? '' : ' line')} disabled={busy} onClick={take}>{busy ? 'Đang bật…' : label}</button>;
+    const btn = <button type="button" className={'pr-btn' + (main ? '' : ' line')} disabled={!!busy} onClick={() => buy(plan)}>{busy === plan ? 'Đang mở trang thanh toán…' : label}</button>;
     return main ? <span className="pro-fill">{btn}</span> : btn;
   };
 
@@ -95,11 +91,9 @@ export function Pricing() {
             <div className="pr-card">
               <Name />
               <p className="pr-price"><b>99.000đ</b><span>/ tháng</span></p>
-              <p className="pr-line pr-free-now">Đang miễn phí cho mọi người</p>
               <p className="pr-hero">Viết mỏi tay luôn (¬‿¬)</p>
               <List items={MONTH} c="#2F62C4" />
-              {action('Dùng thử Pro miễn phí', true)}
-              {failed && <p className="pr-err">Chưa bật được Pro. Thử lại nhé.</p>}
+              {action('Mua Pro 1 tháng', true, 'month')}
             </div>
           </div>
 
@@ -108,11 +102,11 @@ export function Pricing() {
               <div className="pr-top"><Name /><span className="pr-off">Giảm 16%</span></div>
               <p className="pr-price"><b>249.000đ</b><span>/ 3 tháng</span></p>
               <p className="pr-line"><s>297.000đ</s> · chỉ <b>83.000đ</b> mỗi tháng</p>
-              <p className="pr-line pr-free-now">Đang miễn phí cho mọi người</p>
               <List items={QUARTER} c="#2F62C4" />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img className="pr-art" src={ART} alt="" />
-              {action('Chọn gói 3 tháng', false)}
+              {action('Chọn gói 3 tháng', false, 'quarter')}
+              {failed && <p className="pr-err">{failed}</p>}
             </div>
           </div>
         </section>
@@ -134,7 +128,8 @@ export function Pricing() {
         </section>
 
         <section className="pr-faq">
-          <div><h3>Bao giờ thì thu phí?</h3><p>Chưa có ngày. Trước khi thu phí, chúng mình sẽ báo cho bạn biết.</p></div>
+          <div><h3>Trả tiền thế nào?</h3><p>Quét mã QR bằng app ngân hàng nào cũng được. Tiền vào là Pro bật ngay, không cần làm gì thêm.</p></div>
+          <div><h3>Hết hạn thì sao?</h3><p>Bạn quay về gói miễn phí, bài đã viết vẫn còn đó. Mua thêm khi nào cũng được, ngày còn lại được cộng dồn.</p></div>
           <div><h3>Lượt miễn phí tính lại khi nào?</h3><p>Mạch ý và Gợi ý vào thứ Hai, chấm bài vào ngày 1 mỗi tháng, Dịch mỗi ngày.</p></div>
           <div><h3>Đăng nhập máy thứ ba thì sao?</h3><p>Máy cũ cùng loại sẽ tự đăng xuất, nên bạn luôn vào được trên máy mới nhất.</p></div>
         </section>
