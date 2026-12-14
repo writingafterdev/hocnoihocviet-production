@@ -1,5 +1,7 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
+import { AdminChat } from './AdminChat';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Composer, MessageList } from './MessageList';
 import { markSeen } from './unread';
@@ -14,10 +16,13 @@ const CH = {
 
 /** Trò chiện: the group everyone writes in, and a private channel to the admin. */
 export function Chat() {
+  const router = useRouter();
   const [ch, setCh] = useState<Ch>('group');
   const [msgs, setMsgs] = useState<Record<Ch, Msg[]>>({ group: [], dm: [] });
   const [authors, setAuthors] = useState<Authors>({});
   const [me, setMe] = useState('');
+  // null until the first answer. The admin gets their own view (the group and everything students sent them) instead of a channel to themselves.
+  const [admin, setAdmin] = useState<boolean | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [unread, setUnread] = useState<Record<Ch, number>>({ group: 0, dm: 0 });
   const [note, setNote] = useState('');
@@ -39,6 +44,7 @@ export function Chat() {
       if (!r.ok) return;
       const d = await r.json();
       setMe(d.me.id);
+      setAdmin(!!d.me.admin);
       take(c, d.messages, d.authors, after > 0);
       setLoaded(true);
     } catch { /* offline: the next refresh tries again */ }
@@ -49,9 +55,10 @@ export function Chat() {
     else if (e.type === 'del') setMsgs((p) => ({ ...p, [c]: p[c].filter((m) => m.id !== e.id) }));
   }, [take]);
 
-  useLive('group', apply('group'), () => load('group'));
-  useLive('dm', apply('dm'), () => load('dm'));
-  useEffect(() => { load('group'); load('dm'); }, [load]);
+  useLive('group', apply('group'), () => load('group'), admin !== true);
+  useLive('dm', apply('dm'), () => load('dm'), admin === false);
+  useEffect(() => { load('group'); }, [load]);
+  useEffect(() => { if (admin === false) load('dm'); }, [admin, load]);
 
   // Whatever is on screen counts as read: the menu's dot goes out and stays out.
   useEffect(() => { const l = msgs[ch]; if (l.length) markSeen(ch, l[l.length - 1].at); }, [msgs, ch]);
@@ -67,6 +74,7 @@ export function Chat() {
   };
 
   const cur = CH[ch];
+  if (admin) return <AdminChat full onBoard={() => router.push('/admin?tab=board')} />;
   return (
     <div className="ch">
       <aside className="ch-side" aria-label="Các kênh">

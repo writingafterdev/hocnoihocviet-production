@@ -16,8 +16,11 @@ export async function GET(request: Request) {
     const one = url.searchParams.get('user');
     if (one) return json({ calls: (await env.DB.prepare('select at, kind, label, model, ms, ok, usd, output from ai_trial where userId = ? order by id desc limit 30').bind(one).all()).results });
     if (url.searchParams.get('by') === 'email') {
-      const only = url.searchParams.get('scope') === 'challenge' ? 'where t.userId in (select "userId" from "challenge_run")' : '';
-      const people = (await env.DB.prepare(`select t.userId as id, u."email" as email, u."name" as name, count(*) as n, sum(t.ok) as ok, sum(t.usd) as usd, avg(t.ms) as avgMs, max(t.at) as last from ai_trial t join "user" u on u."id" = t.userId ${only} group by t.userId order by last desc limit 200`).all()).results;
+      // `days`: only the last N days (Vietnam calendar days); biggest spenders first.
+      const d = Math.min(90, Math.max(0, Number(url.searchParams.get('days')) || 0));
+      const since = d ? Date.parse(new Date(Date.now() + 7 * 3600_000 - (d - 1) * 86_400_000).toISOString().slice(0, 10) + 'T00:00:00+07:00') : 0;
+      const only = 'where t.at >= ' + since + (url.searchParams.get('scope') === 'challenge' ? ' and t.userId in (select "userId" from "challenge_run")' : '');
+      const people = (await env.DB.prepare(`select t.userId as id, u."email" as email, u."name" as name, count(*) as n, sum(t.ok) as ok, sum(t.usd) as usd, avg(t.ms) as avgMs, max(t.at) as last from ai_trial t join "user" u on u."id" = t.userId ${only} group by t.userId order by usd desc, last desc limit 200`).all()).results;
       const models = (await env.DB.prepare(`select t.userId as id, t.model as model, count(*) as n, sum(t.usd) as usd from ai_trial t ${only} group by t.userId, t.model`).all()).results;
       return json({ people, models });
     }

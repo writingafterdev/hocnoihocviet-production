@@ -49,6 +49,7 @@
 
 /* Admin: the chat inside the admin page, the inbox, the board. */
 .ch-adm { position: relative; inset: auto; height: max(560px, calc(100vh - 210px)); border: 1px solid #E5E5E5; border-radius: 18px; overflow: hidden; }
+.ch-adm.ch-full { position: absolute; inset: 0; height: auto; border: 0; border-radius: 0; }
 .ch-filters { flex-wrap: wrap; gap: 10px; padding: 14px 24px; }
 .ch-filters h1 { flex: 1 1 auto; }
 .ch-filter { height: 32px; padding: 0 12px; border: 0; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 500; background: #fff; color: #171717; box-shadow: 0 0 0 1px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.05); cursor: pointer; white-space: nowrap; }

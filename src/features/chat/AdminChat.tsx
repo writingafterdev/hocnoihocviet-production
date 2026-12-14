@@ -15,7 +15,8 @@ const FILTERS: { v: Filter; t: string }[] = [{ v: 'all', t: 'Tất cả' }, { v:
 const post = (body: object) => fetch('/api/admin/chat', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
 /** The admin's chat: the group, and one inbox with every private message students sent, each taggable as a suggestion, a bug or a thank-you. */
-export function AdminChat({ onBoard }: { onBoard: () => void }) {
+/** `full`: fills the page like the student chat (Trò chiện); otherwise a card inside the admin page. */
+export function AdminChat({ onBoard, full }: { onBoard: () => void; full?: boolean }) {
   const [view, setView] = useState<View>('inbox');
   const [group, setGroup] = useState<Msg[]>([]);
   const [inbox, setInbox] = useState<Msg[]>([]);
@@ -86,7 +87,7 @@ export function AdminChat({ onBoard }: { onBoard: () => void }) {
   const untagged = count('none');
 
   return (
-    <div className="ch ch-adm">
+    <div className={full ? 'ch ch-adm ch-full' : 'ch ch-adm'}>
       <aside className="ch-side" aria-label="Các kênh">
         <button type="button" className="ch-chan" aria-pressed={view === 'group'} onClick={() => setView('group')}>
           <span className="ch-chan-l">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/icons/chat-group.png" alt="" width={20} height={20} /><span>Nhóm Tổng</span></span>

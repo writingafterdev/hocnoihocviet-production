@@ -5,13 +5,12 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { PageHeader } from '@/components/shell/BrandHeader';
 import './admin.css';
 import { AdminChallenge } from './AdminChallenge';
+import { AdminSummary } from './AdminSummary';
 import { AiCompare } from './AiCompare';
-import { AiByEmail } from './AiByEmail';
-import { AiOrder } from './AiOrder';
 import { AiModels } from './AiModels';
 import { KIND_COLOR, KIND_NAME } from './kinds';
 import { AdminBoard } from '@/features/chat/AdminBoard';
-import { AdminChat } from '@/features/chat/AdminChat';
+import { vnd } from './money';
 import { fmt, HeatGrid, Panel, Rings, Segmented, StackedArea, TabBars, Tiles, TrackBars } from './AdminKit';
 
 const KIND_ORDER = ['essay', 'task1', 'guided', 'chain', 'fix', 'hint', 'assist', 'translate', 'vocab'];
@@ -51,7 +50,9 @@ export function AdminPage() {
   const router = useRouter();
   const [ov, setOv] = useState<Overview | null>(null);
   const [days, setDays] = useState(14);
-  const [tab, setTab] = useState<'overview' | 'challenge' | 'chat' | 'board'>('overview');
+  const [tab, setTab] = useState<'overview' | 'board' | 'challenge'>('overview');
+  // /admin?tab=board opens a tab straight away (Trò chiện links to the board).
+  useEffect(() => { const t = new URLSearchParams(window.location.search).get('tab'); if (t === 'board' || t === 'challenge') setTab(t); }, []);
   const [state, setState] = useState<'loading' | 'ready' | 'missing' | 'error'>('loading');
   const [sp, setSp] = useState<StudentPage | null>(null);
   const [q, setQ] = useState('');
@@ -108,8 +109,6 @@ export function AdminPage() {
   const errCodes = Object.entries(ov.errors.byCode).sort((a, b) => b[1] - a[1]);
   const totalPages = sp ? Math.max(1, Math.ceil(sp.total / PAGE)) : 1;
   const th = (t: string, extra?: React.CSSProperties) => <div role="columnheader" className="adm-th" style={{ padding: '12px 16px', ...extra }}>{t}</div>;
-  const USD_VND = 26_000; // the rate the cost column uses (the real bill is in dollars: hover a figure)
-  const vnd = (usd: number) => (usd > 0 ? Math.round(usd * USD_VND).toLocaleString('vi-VN') + 'đ' : '0đ');
   const COLS = 'minmax(240px, 2.2fr) minmax(150px, 1.3fr) 96px 96px 96px 130px minmax(180px, 1.4fr)';
 
   return (
@@ -118,11 +117,11 @@ export function AdminPage() {
       <main style={{ maxWidth: 1560, margin: '0 auto', padding: '20px 32px 32px', display: 'flex', flexDirection: 'column', gap: 16 }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, marginBottom: 4 }}>
           <div>
-            <h1 style={{ margin: 0, fontSize: 30, fontWeight: 700, letterSpacing: '-0.025em' }}>{({ overview: 'Tổng quan', challenge: 'Thử thách', chat: 'Tin nhắn', board: 'Góp ý' } as const)[tab]}</h1>
+            <h1 style={{ margin: 0, fontSize: 30, fontWeight: 700, letterSpacing: '-0.025em' }}>{({ overview: 'Tổng quan', board: 'Góp ý', challenge: 'Thử thách' } as const)[tab]}</h1>
             <p style={{ margin: '4px 0 0', fontSize: 14, color: '#6E7686' }}>{dateLine(ov.generatedAt)} · cập nhật lúc <span className="adm-num">{hhmm(ov.generatedAt)}</span></p>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Segmented<'overview' | 'challenge' | 'chat' | 'board'> label="Chọn trang" value={tab} onChange={setTab} options={[{ v: 'overview', t: 'Tổng quan' }, { v: 'challenge', t: 'Thử thách' }, { v: 'chat', t: 'Tin nhắn' }, { v: 'board', t: 'Góp ý' }]} />
+            <Segmented<'overview' | 'board' | 'challenge'> label="Chọn trang" value={tab} onChange={setTab} options={[{ v: 'overview', t: 'Tổng quan' }, { v: 'board', t: 'Góp ý' }, { v: 'challenge', t: 'Thử thách' }]} />
             {tab === 'overview' && <>
               <Segmented<number> label="Khoảng thời gian" value={days} onChange={setDays} options={[{ v: 7, t: '7 ngày' }, { v: 14, t: '14 ngày' }, { v: 30, t: '30 ngày' }]} />
             <button type="button" className="adm-btn icon sm" aria-label="Tải lại số liệu" onClick={refresh}><Icon><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></Icon></button>
@@ -130,7 +129,10 @@ export function AdminPage() {
           </div>
         </div>
 
-        {tab === 'challenge' ? <AdminChallenge /> : tab === 'chat' ? <AdminChat onBoard={() => setTab('board')} /> : tab === 'board' ? <AdminBoard /> : <>
+        {tab === 'challenge' ? <AdminChallenge /> : tab === 'board' ? <AdminBoard /> : <>
+        <AdminSummary days={days} />
+
+        <h2 style={{ margin: '28px 0 -4px', fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em' }}>Số liệu khác</h2>
         <div className="adm-row3">
           <Panel label="Học viên" value={fmt(ov.students.total)} chip={ov.students.newThisWeek ? `+${ov.students.newThisWeek} tuần này` : undefined}>
             <Tiles items={[{ label: 'Hoạt động 7 ngày', value: fmt(ov.students.active7d), color: '#2F62C4' }, { label: 'Hôm nay', value: fmt(ov.today.activeStudents), color: '#2D881A' }]} />
@@ -195,9 +197,7 @@ export function AdminPage() {
         </div>
 
         <AiModels />
-        <AiOrder />
         <AiCompare />
-        <AiByEmail />
 
         <EarlyAccess />
 
@@ -235,7 +235,7 @@ export function AdminPage() {
                     <div role="cell" className="adm-num" style={{ padding: '14px 16px', textAlign: 'right' }}>{s.essays}</div>
                     <div role="cell" className="adm-num" style={{ padding: '14px 16px', textAlign: 'right' }}>{s.chains}</div>
                     <div role="cell" className="adm-num" style={{ padding: '14px 16px', textAlign: 'right' }}>{s.vocab}</div>
-                    <div role="cell" className="adm-num" title={'$' + s.aiUsd.toFixed(4)} style={{ padding: '14px 16px', textAlign: 'right', color: s.aiUsd * USD_VND >= 60_000 ? '#B33A1A' : '#171717', fontWeight: s.aiUsd * USD_VND >= 60_000 ? 600 : 400 }}>{vnd(s.aiUsd)}</div>
+                    <div role="cell" className="adm-num" title={'$' + s.aiUsd.toFixed(4)} style={{ padding: '14px 16px', textAlign: 'right', color: s.aiUsd * 28_500 >= 60_000 ? '#B33A1A' : '#171717', fontWeight: s.aiUsd * 28_500 >= 60_000 ? 600 : 400 }}>{vnd(s.aiUsd)}</div>
                     <div role="cell" style={{ padding: '14px 24px 14px 16px', display: 'flex', alignItems: 'center', gap: 10 }}>
                       <div className={'adm-bar' + (s.usedToday >= (sp.limit || 5) ? ' red' : '')} style={{ flexGrow: 1 }}><i style={{ width: Math.min(100, (s.usedToday / (sp.limit || 5)) * 100) + '%' }} /></div>
                       <span className="adm-num" style={{ fontSize: 12, color: '#737373' }}>{s.usedToday}/{sp.limit || 5}</span>

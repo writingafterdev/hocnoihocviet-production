@@ -75,6 +75,11 @@
 .ak-list li { background: #fff; border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; gap: 12px; font-size: 14px; }
 .ak-list li > span:first-child { flex: 1; min-width: 0; font-weight: 500; }
 .adm-pill { border-radius: 6px; }
+.adm-row4 { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px; }
+.adm-row4 .ak-tiles { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
+.adm-row4 .ak-tile-l { white-space: normal; overflow: visible; line-height: 1.25; }
+@media (max-width: 1280px) { .adm-row4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .adm-row4 { grid-template-columns: minmax(0, 1fr); } }
 .adm-row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .adm-row2 { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
 @media (max-width: 1100px) { .adm-row3, .adm-row2 { grid-template-columns: minmax(0, 1fr); } }
