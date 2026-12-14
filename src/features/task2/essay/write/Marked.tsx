@@ -1,8 +1,7 @@
 import { useMemo, type ReactNode } from 'react';
-import type React from 'react';
 import type { ReviewItem } from '../../chainlab/types';
 import { CL } from '../../chainlab/constants';
-import { CRITERION_STYLE, markStyle } from '../../desk/scoring';
+import { markStyle } from '../../desk/scoring';
 import { shownEdit } from '../InlineFix';
 
 /** A comment from the review, with its criterion and its number in the list. */

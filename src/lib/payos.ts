@@ -16,8 +16,6 @@ async function hmac(key: string, text: string) {
 }
 const same = (a: string, b: string) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
 
-export const payosReady = async () => !!(await keys());
-
 /** A payment link for one order: the checkout page to send the student to, or null when PayOS refused or is not set up. */
 export async function createLink(o: { orderCode: number; amount: number; description: string; returnUrl: string; cancelUrl: string }) {
   const k = await keys();

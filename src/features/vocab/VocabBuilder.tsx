@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Trash2, Volume2 } from 'lucide-react';
+import { Trash2, Volume2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { PageHeader } from '@/components/shell/BrandHeader';
@@ -26,10 +26,6 @@ const VB = {
   yellow: 'var(--brand-yellow)', yellowSoft: 'var(--brand-yellow-soft)', success: 'var(--semantic-success)',
   sans: 'var(--font-sans)', label: 'var(--font-mono, var(--font-sans))',
 };
-
-function VbLabel({ children, color = VB.ink3, style }: { children: ReactNode; color?: string; style?: React.CSSProperties }) {
-  return <span style={{ fontFamily: VB.label, fontSize: 12, fontWeight: 600, color, ...style }}>{children}</span>;
-}
 
 /** Bold the phrase (or its first word's stem) inside an example sentence. */
 function Example({ text, phrase }: { text: string; phrase: string }) {
@@ -500,7 +496,6 @@ export function VocabBuilder({ skillId, topicId }: { skillId: VocabSkillId | nul
       nextLabel={making ? 'Đang tạo…' : more ? 'Đoạn tiếp · ' + (at + 2) + '/' + groups.length : 'Tạo đoạn khác'} />);
   }
 
-  const done = rows.filter((r) => count[r.it.en]).length;
   const allPicked = picked.length === rows.length && rows.length > 0;
   const focused = rows.find((r) => r.it.en === focus[key])?.it || rows[0]?.it || null;
   const n = picked.length;

@@ -157,7 +157,6 @@ export function ChallengeHome() {
   })();
   const hero = landing || { ...current, done: false };
 
-  const st = P.dots;
   return shell(
     <>
       <ChallengeTrack P={P} go={go} />

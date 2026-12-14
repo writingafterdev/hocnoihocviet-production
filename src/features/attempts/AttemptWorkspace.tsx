@@ -10,7 +10,7 @@ import { StepNav } from '../task2/chainlab/ui/StepNav';
 import type { Chain } from '../task2/chainlab/types';
 import { backLinkStyle, ClIcon } from '../task2/chainlab/ui/primitives';
 import type { CheckResult } from '../task2/coach/useCoach';
-import { BuildScreen, isReady, NEED } from '../task2/essay/BuildScreen';
+import { BuildScreen, NEED } from '../task2/essay/BuildScreen';
 import { chainsFor, directionKey, directionQuestion, stanceOf, withExtra, wordingOf, type Direction } from '../task2/essay/direction';
 import { DirectionScreen } from '../task2/essay/DirectionScreen';
 import { WriteScreen } from '../task2/essay/WriteScreen';

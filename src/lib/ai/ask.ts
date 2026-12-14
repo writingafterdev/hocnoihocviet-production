@@ -16,7 +16,7 @@ import { budgetAsk, type Budget } from './providers/glm';
 import { callMuse, museConfigured, MUSE_MODEL } from './providers/muse';
 import { streamChain, type Step } from './providers/chain';
 import { fixCjk } from './providers/cjk';
-import { callMessages, isClaude, messagesBody, messagesHeaders, messagesUrl, viaOpenRouter } from './providers/claude';
+import { callMessages, isClaude, messagesBody, viaOpenRouter } from './providers/claude';
 
 export interface Ask {
   userId: string;

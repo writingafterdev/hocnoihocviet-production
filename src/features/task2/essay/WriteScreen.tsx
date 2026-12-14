@@ -14,7 +14,7 @@ import { ClLabel, PromptText, toolbarBtn } from '../chainlab/ui/primitives';
 import { CoachGrid, SidePanel } from '../coach/CoachGrid';
 import { TranslatorChat } from '../coach/TranslatorChat';
 import { primaryBtn } from '../coach/ui';
-import { CRITERIA, CRITERION_STYLE, draftsKey, requestEssayRecap, requestEssayReview, retryEssayPart, saveEssayReview, wordCount, type EssayReview, type EssaySection, type GradeGoal } from '../desk/scoring';
+import { CRITERION_STYLE, draftsKey, requestEssayRecap, requestEssayReview, retryEssayPart, saveEssayReview, wordCount, type EssayReview, type EssaySection, type GradeGoal } from '../desk/scoring';
 import { touches } from '../desk/threads';
 import { applyEdits } from './InlineFix';
 import { GuidedHeader, GuidedWriter, useGuidedPlan } from './GuidedWriter';

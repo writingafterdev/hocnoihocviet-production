@@ -1,5 +1,5 @@
 import { getAdmin, notFound } from '@/lib/admin';
-import { activateGift, deckAttempts, doneBoxes, getRun, openGift, skipStep, markCopyDone, paragraphChain, saveParagraph, startRun, submitThreads } from '@/lib/db/challenge';
+import { deckAttempts, doneBoxes, getRun, openGift, skipStep, markCopyDone, paragraphChain, saveParagraph, startRun, submitThreads } from '@/lib/db/challenge';
 import { challengeProgress } from '@/features/challenge/progress';
 import { fail, json, readJson } from '@/lib/http';
 
@@ -45,6 +45,5 @@ export async function PATCH(request: Request) {
     }
   }
   if (r.body.gift === 'open') { if (!(await openGift(r.user.id))) return fail('not_ready', 409); }
-  if (r.body.gift === 'activate') { if (!(await activateGift(r.user.id))) return fail('not_ready', 409); }
   return state(r.user.id, await getRun(r.user.id), r.user.name);
 }

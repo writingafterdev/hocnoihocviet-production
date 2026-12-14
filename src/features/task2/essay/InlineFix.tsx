@@ -158,7 +158,6 @@ export function FixBody({ task, edit, setEdit, solved, verdict, checking, error,
   const vi = task.plan?.vi || task.vi || '';
   const tokens = model ? splitWords(model) : [];
   const states = model ? wordStates(model, edit) : [];
-  const ok = states.filter((x) => x.s === 'ok').length;
   // A sentence to cut: nothing to type, one press takes it out.
   if (task.item.cut) {
     return (

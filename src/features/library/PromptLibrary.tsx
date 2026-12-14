@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Checkbox } from '@/components/base/checkbox/checkbox';
@@ -14,7 +13,6 @@ import { RandomCard } from './RandomCard';
 import { SAMPLE_IDS } from '@/content/samples';
 import { clearFromHistory } from '../attempts/origin';
 
-const EASE = 'cubic-bezier(.16,1,.3,1)';
 const PAGE = 20;
 
 

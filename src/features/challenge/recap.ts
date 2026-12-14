@@ -91,11 +91,6 @@ function node(c: Ctx, t: string, x: number, y: number, w: number, col = '#171717
   c.font = F(600, 12); const h = measure(c, t, w - 20, 16, 3) + 14;
   rr(c, x, y, w, h, 8, '#fff', 'rgba(0,0,0,.12)'); c.fillStyle = col; c.font = F(600, 12); text(c, t, x + 10, y + 7, w - 20, 16, 3); return y + h;
 }
-function link(c: Ctx, x: number, y: number): number { c.fillStyle = '#2D881A'; c.fillRect(x + 18, y, 2, 10); return y + 10; }
-function jump(c: Ctx, x: number, y: number): number {
-  c.strokeStyle = '#D2401B'; c.lineWidth = 2; c.setLineDash([4, 3]); c.beginPath(); c.moveTo(x + 19, y); c.lineTo(x + 19, y + 26); c.stroke(); c.setLineDash([]);
-  c.fillStyle = '#D2401B'; c.font = F(700, 11); c.textBaseline = 'middle'; c.fillText('nhảy cóc', x + 29, y + 13); return y + 26;
-}
 /** A chain with steps that may be many: shrinks to what fits above `limit`, keeping both ends and folding the middle into "+ n bước nữa". Links in `marks` are red with the note beside them, the others green. */
 function chainFit(c: Ctx, start: string, steps: string[], end: string, x: number, y: number, w: number, limit: number, marks: { at: number; label: string }[] = []): number {
   const run = (keep: number, draw: boolean): number => {
@@ -126,7 +121,6 @@ function beforeNote(c: Ctx, ch: RecapChain, y: number): number {
   return end;
 }
 /** Height a drawing takes, found by drawing it off-screen first. */
-const heightOf = (c: Ctx, fn: (x: number, y: number, w: number) => number) => { c.save(); c.globalAlpha = 0; const e = fn(0, 0, 268); c.restore(); return e; };
 
 function pic(c: Ctx, img: Img, cx: number, cy: number, h: number) { if (img) c.drawImage(img, cx - (img.width / img.height) * h / 2, cy - h / 2, (img.width / img.height) * h, h); }
 function picBox(c: Ctx, img: Img, x: number, y: number, w: number, h: number, fill = '#fff') { rr(c, x, y, w, h, 12, fill); pic(c, img, x + w / 2, y + h / 2, h - 28); }

@@ -27,7 +27,6 @@ interface Overview {
 interface Student { id: string; name: string; email: string; lastActive: number | null; essays: number; chains: number; vocab: number; usedToday: number; aiUsd: number }
 interface StudentPage { total: number; limit: number; items: Student[] }
 
-const num = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const VN = 7 * 3600_000;
 const dayOf = (ms: number) => Math.floor((ms + VN) / 86_400_000);
 const hhmm = (ms: number) => new Date(ms + VN).toISOString().slice(11, 16);

@@ -410,7 +410,6 @@ export function BuildScreen({ prompt, chains, setChains, checks, setCheck, toolb
   const update = (c: Chain) => setChains((cs) => cs.map((x) => (x.id === c.id ? c : x)));
   const remove = (id: string) => setChains((cs) => cs.filter((x) => x.id !== id));
   const add = (n: number) => setChains((cs) => [...cs, newBody(prompt, prompt.questions.find((q) => q.n === n) || prompt.questions[0], cs)]);
-  const focused = chains.find((c) => c.id === focus) || null;
   const multi = prompt.questions.length > 1;
   /** Viết có hướng dẫn: one mạch ý at a time, the whole frame beside it. */
   const [at, setAt] = useState(0);

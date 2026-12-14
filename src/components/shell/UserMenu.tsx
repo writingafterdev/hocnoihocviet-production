@@ -88,7 +88,6 @@ export function UserMenu({ placement = 'down', variant = 'avatar' }: { placement
 export function UpgradeButton() {
   const { data } = useSession();
   const pro = usePro();
-  const { look } = useLook();
   if (!data || pro) return null;
   return (
     <span className="pro-fill hnhv-upgrade">
