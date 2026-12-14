@@ -64,10 +64,16 @@ export async function settleOrder(DB: D1Database, orderCode: number, paidAmount:
   const now = Date.now();
   const flip = await DB.prepare("update pro_order set status = 'paid', paidAt = ? where orderCode = ? and status != 'paid'").bind(now, orderCode).run();
   if (!flip.meta.changes) return true; // already counted
-  const had = await DB.prepare('select until from pro where userId = ?').bind(o.userId).first<{ until: number | null }>().catch(() => null);
-  if (had && had.until == null) return true;
-  const until = Math.max(now, had?.until || 0) + PLANS[o.plan].days * 86_400_000;
-  await DB.prepare("insert into pro (userId, since, until, source) values (?, ?, ?, 'paid') on conflict (userId) do update set until = ?3, source = 'paid'").bind(o.userId, now, until, until).run();
+  try {
+    const had = await DB.prepare('select until from pro where userId = ?').bind(o.userId).first<{ until: number | null }>();
+    if (had && had.until == null) return true;
+    const until = Math.max(now, had?.until || 0) + PLANS[o.plan].days * 86_400_000;
+    await DB.prepare("insert into pro (userId, since, until, source) values (?, ?, ?, 'paid') on conflict (userId) do update set until = excluded.until, source = 'paid'").bind(o.userId, now, until).run();
+  } catch (e) {
+    // The days were not added: put the order back to pending so the next check (webhook retry or the return page) tries again.
+    await DB.prepare("update pro_order set status = 'pending', paidAt = null where orderCode = ?").bind(orderCode).run().catch(() => null);
+    throw e;
+  }
   await pruneSessions(DB, o.userId).catch(() => 0);
   return true;
 }

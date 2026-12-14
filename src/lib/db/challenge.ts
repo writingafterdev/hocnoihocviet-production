@@ -123,7 +123,7 @@ export async function activateGift(userId: string): Promise<boolean> {
   const had = await d.prepare('select "until" from "pro" where "userId" = ?').bind(userId).first<{ until: number | null }>().catch(() => null);
   if (had && had.until == null) return true; // Pro without an end already
   const from = Math.max(now, had?.until || 0);
-  await d.prepare("insert into pro (userId, since, until, source) values (?, ?, ?, 'challenge') on conflict (userId) do update set until = ?3").bind(userId, now, from + add, from + add).run();
+  await d.prepare("insert into pro (userId, since, until, source) values (?, ?, ?, 'challenge') on conflict (userId) do update set until = excluded.until").bind(userId, now, from + add).run();
   return true;
 }
 
