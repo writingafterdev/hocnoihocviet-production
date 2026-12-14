@@ -81,3 +81,8 @@
 @media (prefers-reduced-motion: reduce) { .pr * { animation: none !important; } }
 /* Pro perks in the payment panel: the same blue → violet → tomato text as the Pro column. */
 .pr-pay-perks h3, .pr-pay-perks .pr-list span { background: linear-gradient(90deg, #2F62C4, #8B5CF6 55%, #D2401B); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+.pr-wait { position: fixed; inset: 0; z-index: 70; background: rgba(255, 255, 255, .88); display: flex; align-items: center; justify-content: center; }
+.pr-pay-frame { position: relative; }
+.pr-pay-load { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 0; }
+.pr-pay-frame iframe { position: relative; z-index: 1; }

@@ -119,12 +119,22 @@ export async function activateGift(userId: string): Promise<boolean> {
   if (!run || !run.giftDays || run.giftActivatedAt || Date.now() > GIFT_DEADLINE) return false;
   const r = await d.prepare('update "challenge_run" set "giftActivatedAt" = ? where "userId" = ? and "giftActivatedAt" is null').bind(Date.now(), userId).run();
   if ((r.meta?.changes || 0) === 0) return false;
-  const now = Date.now(), add = run.giftDays * 86_400_000;
-  const had = await d.prepare('select "until" from "pro" where "userId" = ?').bind(userId).first<{ until: number | null }>().catch(() => null);
-  if (had && had.until == null) return true; // Pro without an end already
-  const from = Math.max(now, had?.until || 0);
-  await d.prepare("insert into pro (userId, since, until, source) values (?, ?, ?, 'challenge') on conflict (userId) do update set until = excluded.until").bind(userId, now, from + add).run();
+  try {
+    const now = Date.now(), add = run.giftDays * 86_400_000;
+    const had = await d.prepare('select "until" from "pro" where "userId" = ?').bind(userId).first<{ until: number | null }>();
+    if (had && had.until == null) return true; // Pro without an end already
+    const from = Math.max(now, had?.until || 0);
+    await d.prepare("insert into pro (userId, since, until, source) values (?, ?, ?, 'challenge') on conflict (userId) do update set until = excluded.until").bind(userId, now, from + add).run();
+  } catch (e) {
+    await d.prepare('update "challenge_run" set "giftActivatedAt" = null where "userId" = ?').bind(userId).run().catch(() => null);
+    throw e;
+  }
   return true;
+}
+/** The gift's days the student can still claim on the pricing page, or null (no gift, already claimed, or past the deadline). */
+export async function giftOffer(userId: string): Promise<number | null> {
+  const run = await getRun(userId);
+  return run && run.giftDays && !run.giftActivatedAt && Date.now() <= GIFT_DEADLINE ? run.giftDays : null;
 }
 
 /** Admin only: passes the step the student is on (fills in what it would have saved) so every screen after it can be tried. */

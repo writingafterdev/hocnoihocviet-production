@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ProBeam } from '@/components/ui/pro-beam';
 import { primaryBtn } from '../task2/coach/ui';
+import { WaitLoader } from '@/components/ui/wait-loader';
 import { GIFT_DEADLINE, GIFT_DEADLINE_TEXT } from './progress';
 import { isMuted, setMuted, sfxConfetti, sfxLand, sfxShake, sfxTick } from './sfx';
 
@@ -21,6 +22,7 @@ export function ChallengeGift() {
   const [fx, setFx] = useState(false);
   const [conf, setConf] = useState<React.CSSProperties[]>([]);
   const [busy, setBusy] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const [mute, setMute] = useState(false);
   useEffect(() => setMute(isMuted()), []);
   const timers = useRef<number[]>([]);
@@ -69,12 +71,8 @@ export function ChallengeGift() {
     later(step, 40);
   };
 
-  const activate = async () => {
-    if (busy) return;
-    setBusy(true);
-    try { await fetch('/api/challenge', { method: 'PATCH', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ gift: 'activate' }) }); } catch { /* shown again on the hub */ }
-    location.href = '/challenge';
-  };
+  // The days are claimed on the pricing page, where the Pro card shows this gift.
+  const activate = () => { if (busy || leaving) return; setLeaving(true); router.push('/pricing'); };
 
   if (!run) return <div style={{ minHeight: '100%', background: '#fff' }} />;
   const rolling = phase === 'roll', blur = rolling ? Math.max(0, (190 - delay) / 38) : 0;
@@ -83,6 +81,7 @@ export function ChallengeGift() {
     <div className="gf-bg" style={{ minHeight: '100%', flex: 1, position: 'relative', overflow: 'hidden', display: 'flex', flexDirection: 'column', justifyContent: 'center', backgroundColor: '#EAF0FB',
       backgroundImage: 'radial-gradient(60% 90% at 12% 25%,rgba(76,127,224,.55) 0%,transparent 70%),radial-gradient(50% 80% at 88% 20%,rgba(229,83,42,.42) 0%,transparent 70%),radial-gradient(45% 75% at 70% 95%,rgba(242,176,51,.5) 0%,transparent 70%),radial-gradient(55% 85% at 25% 95%,rgba(47,143,36,.4) 0%,transparent 70%)',
       backgroundSize: '170% 170%', animation: 'gf-drift 9s ease-in-out infinite alternate' }}>
+      {leaving && <div style={{ position: 'fixed', inset: 0, zIndex: 50, background: 'rgba(255,255,255,.88)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><WaitLoader label="Đang mở bảng giá" /></div>}
       <style>{`@keyframes gf-drift{0%{background-position:0% 30%}100%{background-position:100% 70%}}
 @media (prefers-reduced-motion:reduce){.gf-bg{animation:none!important}}
 @keyframes gf-shake{0%,100%{transform:translate(0,0) rotate(0)}20%{transform:translate(-5px,2px) rotate(-3deg)}40%{transform:translate(5px,-2px) rotate(3deg)}60%{transform:translate(-4px,-2px) rotate(-2deg)}80%{transform:translate(4px,2px) rotate(2deg)}}

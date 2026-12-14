@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
+import { WaitLoader } from '@/components/ui/wait-loader';
 import { refreshPro } from '@/lib/pro';
 import { markProWelcome } from './welcome';
 import './pricing.css';
@@ -38,10 +39,7 @@ function Inner() {
           <p><Link href="/pricing">Về bảng giá</Link></p>
         </>
       ) : (
-        <>
-          <h1>Đang xác nhận thanh toán…</h1>
-          <p>Chờ mình một chút xíu nha (๑˃ᴗ˂)ﻭ</p>
-        </>
+        <WaitLoader label="Đang xác nhận thanh toán" />
       )}
     </div></div>
   );

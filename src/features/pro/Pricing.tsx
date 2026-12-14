@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useSession } from '@/lib/auth-client';
+import { WaitLoader } from '@/components/ui/wait-loader';
 import { refreshPro, usePro } from '@/lib/pro';
 import { markProWelcome } from './welcome';
 import { FREE_LIMIT, MAX_ROUNDS } from '@/lib/ai/config';
@@ -62,6 +63,7 @@ export function Pricing() {
   const signedIn = !!data;
   const router = useRouter();
   const [paid, setPaid] = useState(false);
+  const [gift, setGift] = useState<number | null>(null);
   const [pay, setPay] = useState<{ url: string; order: number; plan: string; bank?: Bank } | null>(null);
 
   const buy = async (plan: string) => {
@@ -72,6 +74,18 @@ export function Pricing() {
     if (d?.url) { setPay({ url: d.url, order: d.order, plan, bank: d.bank }); return; }
     setFailed(r?.status === 503 ? 'Chưa nhận thanh toán được lúc này. Bạn quay lại sau nhé.' : 'Chưa tạo được mã thanh toán. Thử lại nhé.');
   };
+  // The Thử thách gift: free days waiting for this student replace the month card's price.
+  useEffect(() => {
+    if (!signedIn) return;
+    fetch('/api/pro/offer', { credentials: 'same-origin' }).then((r) => r.json()).then((d) => setGift(d?.days || null)).catch(() => {});
+  }, [signedIn]);
+  const claim = async () => {
+    setBusy('gift'); setFailed('');
+    const r = await fetch('/api/pro/offer', { method: 'POST', credentials: 'same-origin' }).catch(() => null);
+    if (r && r.ok) { await refreshPro(); markProWelcome(); router.push('/home'); return; }
+    setBusy(null); setFailed('Chưa nhận được quà. Thử lại nhé.');
+  };
+
   // If PayOS sends the bank's answer back into the embedded frame, take the whole window to the confirmation page.
   useEffect(() => {
     if (window.top === window) return;
@@ -111,6 +125,7 @@ export function Pricing() {
   const action = (label: string, main: boolean, plan: string) => {
     if (isPending) return <span className="pr-btn mute" />;
     if (pro) return <span className="pr-btn on">Bạn đang dùng Pro</span>;
+    if (gift && plan === 'month') return <span className="pro-fill"><button type="button" className="pr-btn" disabled={!!busy} onClick={claim}>{busy === 'gift' ? 'Đang nhận…' : `Nhận ${gift} ngày Pro miễn phí`}</button></span>;
     if (!signedIn) {
       const link = <Link href="/login?next=/pricing" className={'pr-btn' + (main ? '' : ' line')}>Đăng nhập để mua Pro</Link>;
       return main ? <span className="pro-fill">{link}</span> : link;
@@ -121,6 +136,7 @@ export function Pricing() {
 
   return (
     <div className="pr">
+      {busy && !pay && <div className="pr-wait"><WaitLoader label={busy === 'gift' ? 'Đang nhận quà' : 'Đang mở trang thanh toán'} /></div>}
       {pay && (
         <div className="pr-pay" role="dialog" aria-label="Thanh toán Pro">
           <div className="pr-pay-box">
@@ -130,8 +146,9 @@ export function Pricing() {
             </div>
             {paid && <p className="pr-pay-note">Nhận được tiền rồi, mình bật Pro cho bạn nè (๑˃ᴗ˂)ﻭ</p>}
             <p className="pr-pay-plan">{pay.plan === 'quarter' ? 'Gói 3 tháng · 249.000đ' : 'Gói 1 tháng · 99.000đ'}</p>
-            <div className="pr-pay-grid">
-              <div id="payos-embed" className="pr-pay-frame" />
+            {paid && <WaitLoader fill={false} label="Đang bật Pro" />}
+            <div className="pr-pay-grid" style={paid ? { display: 'none' } : undefined}>
+              <div id="payos-embed" className="pr-pay-frame"><div className="pr-pay-load"><WaitLoader fill={false} label="Đang mở mã QR" /></div></div>
               <div className="pr-pay-side">
             {pay.bank && (
               <div className="pr-pay-bank">
@@ -173,7 +190,10 @@ export function Pricing() {
           <div className="pr-ring">
             <div className="pr-card">
               <Name />
-              <p className="pr-price"><b>99.000đ</b><span>/ tháng</span></p>
+              {gift && !pro ? <>
+                <p className="pr-price"><b>{gift} ngày</b><span>miễn phí</span></p>
+                <p className="pr-line pr-free-now">Quà từ Thử thách, nhận trước 31/1 nha (๑˃ᴗ˂)ﻭ</p>
+              </> : <p className="pr-price"><b>99.000đ</b><span>/ tháng</span></p>}
               <p className="pr-hero">Viết mỏi tay luôn (¬‿¬)</p>
               <List items={MONTH} c="#2F62C4" />
               {action('Mua Pro 1 tháng', true, 'month')}
