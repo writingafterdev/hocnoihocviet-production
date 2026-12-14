@@ -19,5 +19,5 @@ export async function POST(request: Request) {
     await env.DB.prepare("delete from pro_order where orderCode = ? and status = 'pending'").bind(orderCode).run();
     return fail('unavailable', 503);
   }
-  return json({ url: link.checkoutUrl });
+  return json({ url: link.checkoutUrl, order: orderCode });
 }

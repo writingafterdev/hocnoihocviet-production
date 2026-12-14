@@ -1,9 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, type ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useSession } from '@/lib/auth-client';
-import { usePro } from '@/lib/pro';
+import { refreshPro, usePro } from '@/lib/pro';
+import { markProWelcome } from './welcome';
 import { FREE_LIMIT, MAX_ROUNDS } from '@/lib/ai/config';
 import './pricing.css';
 
@@ -44,22 +46,54 @@ const ROWS: [string, string, string, boolean?][] = [
   ['Thiết bị', 'Các tài khoản trên một trình duyệt dùng chung lượt', '1 điện thoại và 1 máy tính'],
 ];
 
-/** Bảng giá: Free, Pro by the month and Pro for 3 months. A Pro button makes a PayOS payment link and sends the student to it (they come back to /pricing/xong). */
+/** Bảng giá: Free, Pro by the month and Pro for 3 months. A Pro button makes a PayOS payment link and opens PayOS's checkout inside a panel on this page; paid → home as Pro (/pricing/xong is the fallback if the bank redirects). */
 export function Pricing() {
   const { data, isPending } = useSession();
   const pro = usePro();
   const [busy, setBusy] = useState<string | null>(null);
   const [failed, setFailed] = useState('');
   const signedIn = !!data;
+  const router = useRouter();
+  const [paid, setPaid] = useState(false);
+  const [pay, setPay] = useState<{ url: string; order: number; plan: string } | null>(null);
 
   const buy = async (plan: string) => {
     setBusy(plan); setFailed('');
     const r = await fetch('/api/pro/checkout', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan }) }).catch(() => null);
     const d = r ? await r.json().catch(() => null) : null;
-    if (d?.url) { window.location.href = d.url; return; }
     setBusy(null);
+    if (d?.url) { setPay({ url: d.url, order: d.order, plan }); return; }
     setFailed(r?.status === 503 ? 'Chưa nhận thanh toán được lúc này. Bạn quay lại sau nhé.' : 'Chưa tạo được mã thanh toán. Thử lại nhé.');
   };
+  // The embedded PayOS checkout: its script comes from PayOS's CDN, and it draws the QR inside #payos-embed.
+  useEffect(() => {
+    if (!pay) return;
+    let off = false, exit: (() => void) | null = null;
+    const done = async () => {
+      for (let i = 0; i < 20 && !off; i++) {
+        const r = await fetch('/api/pro/order', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order: pay.order }) }).catch(() => null);
+        const d = r && r.ok ? await r.json().catch(() => null) : null;
+        if (d?.status === 'paid') { await refreshPro(); markProWelcome(); router.push('/home'); return; }
+        await new Promise((ok) => setTimeout(ok, 2000));
+      }
+    };
+    const start = () => {
+      type Checkout = { usePayOS: (c: Record<string, unknown>) => { open: () => void; exit: () => void } };
+      const w = (window as unknown as { PayOSCheckout?: Checkout }).PayOSCheckout;
+      if (off || !w) return;
+      const c = w.usePayOS({ RETURN_URL: window.location.href, ELEMENT_ID: '#payos-embed', CHECKOUT_URL: pay.url, embedded: true, onSuccess: () => { setPaid(true); done(); }, onCancel: () => setPay(null), onExit: () => setPay(null) });
+      exit = c.exit; c.open();
+    };
+    const SRC = 'https://cdn.payos.vn/payos-checkout/v1/stable/payos-initialize.js';
+    if ((window as unknown as { PayOSCheckout?: unknown }).PayOSCheckout) start();
+    else {
+      const el = document.createElement('script');
+      el.src = SRC; el.onload = start; el.onerror = () => setPay(null);
+      document.head.appendChild(el);
+    }
+    return () => { off = true; try { exit?.(); } catch { /* already closed */ } };
+  }, [pay, router]);
+
   const action = (label: string, main: boolean, plan: string) => {
     if (isPending) return <span className="pr-btn mute" />;
     if (pro) return <span className="pr-btn on">Bạn đang dùng Pro</span>;
@@ -73,6 +107,18 @@ export function Pricing() {
 
   return (
     <div className="pr">
+      {pay && (
+        <div className="pr-pay" role="dialog" aria-label="Thanh toán Pro">
+          <div className="pr-pay-box">
+            <div className="pr-pay-top">
+              <h2>{pay.plan === 'quarter' ? 'Pro 3 tháng · 249.000đ' : 'Pro 1 tháng · 99.000đ'}</h2>
+              <button type="button" className="pr-pay-x" onClick={() => setPay(null)} aria-label="Đóng">Đóng</button>
+            </div>
+            <p className="pr-pay-note">{paid ? 'Nhận được tiền rồi, mình bật Pro cho bạn nè (๑˃ᴗ˂)ﻭ' : 'Mở app ngân hàng, quét mã là xong. Tiền vào là Pro bật ngay.'}</p>
+            <div id="payos-embed" className="pr-pay-frame" />
+          </div>
+        </div>
+      )}
       <div className="pr-in">
         <section className="pr-head">
           <h1>Luyện viết khôngggggg giớiiiii hạnnnnn</h1>

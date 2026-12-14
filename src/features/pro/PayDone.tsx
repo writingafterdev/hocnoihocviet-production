@@ -14,6 +14,8 @@ function Inner() {
   const [late, setLate] = useState(false);
 
   useEffect(() => {
+    // PayOS may load this page inside the embedded checkout: take the whole window instead.
+    if (window.top && window.top !== window) { window.top.location.href = window.location.href; return; }
     let stop = false;
     (async () => {
       for (let i = 0; i < 20 && !stop; i++) {
