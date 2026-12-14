@@ -58,7 +58,7 @@ function TopLink({ it, path, dot }: { it: Item; path: string; dot?: boolean }) {
   return (
     <Link href={it.href} aria-current={active ? 'page' : undefined} className={tab(active)} data-tour={'nav:' + it.href}>
       <NavIcon name={it.icon} className="hidden size-[18px] xl:inline" />{it.label}
-      {dot && <span className="size-2 shrink-0 rounded-full bg-tomato" role="img" aria-label="Có tin mới" />}
+      {dot && <span className="size-2 shrink-0 rounded-full bg-tomato" role="img" aria-label={it.href === '/challenge' ? 'Có thử thách mới' : 'Có tin mới'} />}
     </Link>
   );
 }
@@ -75,7 +75,7 @@ function MenuLink({ it, path, onPick, dot }: { it: Item; path: string; onPick: (
     <Link href={it.href} onClick={onPick} aria-current={active ? 'page' : undefined}
       className={cn('flex h-9 items-center gap-2.5 rounded-[10px] px-2 font-sans text-sm transition-colors', active ? 'bg-[#F7F9FD] font-semibold text-[#2F62C4]' : 'font-medium text-ink hover:bg-[#FAFAFA]')}>
       <NavIcon name={it.icon} />{it.label}
-      {dot && <span className="size-2 shrink-0 rounded-full bg-tomato" role="img" aria-label="Có tin mới" />}
+      {dot && <span className="size-2 shrink-0 rounded-full bg-tomato" role="img" aria-label={it.href === '/challenge' ? 'Có thử thách mới' : 'Có tin mới'} />}
     </Link>
   );
 }
@@ -112,8 +112,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [task1, setTask1] = useState(false);
   const [admin, setAdmin] = useState(false);
   const [waiting, setWaiting] = useState(0);
+  /** A challenge the student has not joined yet: the Thử thách tab shows a dot. */
+  const [openChallenge, setOpenChallenge] = useState(false);
   useEffect(() => { fetch('/api/admin/me', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && d.admin) { setAdmin(true); setWaiting(d.waiting || 0); } }, () => {}); }, []);
-  const last = admin ? [waiting ? { ...CHALLENGE, label: 'Thử thách · ' + waiting + ' chờ duyệt' } : CHALLENGE, ...LAST] : LAST;
+  useEffect(() => { if (admin) fetch('/api/challenge', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && !d.run && d.open !== false) setOpenChallenge(true); }, () => {}); }, [admin, path]);
+  const last = LAST;
+  // Thử thách sits right after Trang chủ.
+  const challenge = waiting ? { ...CHALLENGE, label: 'Thử thách · ' + waiting + ' chờ duyệt' } : CHALLENGE;
+  const before = admin ? [BEFORE[0], challenge, ...BEFORE.slice(1)] : BEFORE;
+  const dotOf = (it: Item) => (it.href === '/challenge' && openChallenge) || (it.href === '/tro-chien' && chatDot);
   useEffect(() => { fetch('/api/task1/access', { credentials: 'same-origin' }).then((r) => setTask1(r.ok), () => {}); }, []);
   const groups = writing(task1);
   // An essay opened from Lịch sử keeps Lịch sử lit (and not Writing).
@@ -131,7 +138,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Link href="/home" aria-label="hocnoihocviet · Trang chủ" className="flex items-center justify-self-start"><Logo /></Link>
 
         <nav aria-label="Chính" className="hidden items-center gap-1 lg:flex">
-          {BEFORE.map((it) => <TopLink key={it.href} it={it} path={path} />)}
+          {before.map((it) => <TopLink key={it.href} it={it} path={path} dot={dotOf(it)} />)}
           <div ref={write.ref} className="relative">
             <button type="button" onClick={() => write.setOpen(!write.open)} aria-haspopup="true" aria-expanded={write.open}
               className={cn(tab(writingOn || write.open), 'cursor-pointer border-none pr-2.5')}>
@@ -160,7 +167,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
             )}
           </div>
-          {last.map((it) => <TopLink key={it.href} it={it} path={path} dot={it.href === '/tro-chien' && chatDot} />)}
+          {last.map((it) => <TopLink key={it.href} it={it} path={path} dot={dotOf(it)} />)}
         </nav>
 
         <div className="col-start-3 flex items-center gap-3 justify-self-end">
@@ -172,7 +179,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </button>
             {small.open && (
               <div className="t-modal absolute right-0 top-11 flex w-[280px] flex-col gap-0.5 rounded-xl border border-line bg-white p-2 shadow-[0_1px_2px_rgba(0,0,0,.05),0_12px_32px_rgba(20,20,19,.10)]">
-                {BEFORE.map((it) => <MenuLink key={it.href} it={it} path={path} onPick={() => small.setOpen(false)} />)}
+                {before.map((it) => <MenuLink key={it.href} it={it} path={path} onPick={() => small.setOpen(false)} dot={dotOf(it)} />)}
                 {groups.map((g) => (
                   <div key={g.label} className="flex flex-col gap-0.5 border-t border-[#F0F0F0] pt-1.5 mt-1">
                     <span className="px-2 pb-1 font-sans text-xs font-semibold text-[#737373]">Writing · {g.label}</span>
@@ -187,7 +194,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   {HISTORY.map((it) => <MenuLink key={it.href} it={it} path={path} onPick={() => small.setOpen(false)} />)}
                 </div>
                 <div className="mt-1 flex flex-col gap-0.5 border-t border-[#F0F0F0] pt-1.5">
-                  {last.map((it) => <MenuLink key={it.href} it={it} path={path} onPick={() => small.setOpen(false)} dot={it.href === '/tro-chien' && chatDot} />)}
+                  {last.map((it) => <MenuLink key={it.href} it={it} path={path} onPick={() => small.setOpen(false)} dot={dotOf(it)} />)}
                 </div>
               </div>
             )}

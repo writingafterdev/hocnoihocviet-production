@@ -25,3 +25,13 @@
   .ch-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   .ch-hero-t { font-size: 26px !important; }
 }
+
+/* Before joining: the whole screen, top bar included, is soft, slowly moving colour (as on the pricing page); the content sits straight on it. */
+div.h-screen:has(.cl-bg) { background: linear-gradient(120deg, #DCE7F7 0%, #FFE3EC 28%, #FFF0CC 52%, #E3F3DD 76%, #DCE7F7 100%); background-size: 300% 300%; animation: cl-bg-drift 16s ease-in-out infinite; }
+div.h-screen:has(.cl-bg) > header { background: rgba(255,255,255,.25); backdrop-filter: blur(6px); border-color: rgba(0,0,0,.05); }
+.cl-bg { min-height: 100%; display: flex; flex-direction: column; }
+.cl-bg > div { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+@keyframes cl-bg-drift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+.cl-h1 { background: linear-gradient(90deg, #2F62C4, #8B5CF6 55%, #D2401B); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.cl-join { display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 24px 0 56px; text-align: center; }
+@media (prefers-reduced-motion: reduce) { div.h-screen:has(.cl-bg) { animation: none; } }

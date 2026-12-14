@@ -7,7 +7,7 @@ export interface RunState {
 }
 export type Dot = 'done' | 'cur' | 'lock';
 export interface Progress {
-  /** 1 first 4 boxes · 2 Chép mẫu · 3 last 4 boxes · 4 Viết đoạn · 5 share · 6 link waiting for review · 7 approved (gift). */
+  /** 1 first 4 boxes (any four) · 2 Chép mẫu · 3 the other 4 boxes · 4 Viết đoạn · 5 share · 6 link waiting for review · 7 approved (gift). */
   step: 1 | 2 | 3 | 4 | 5 | 6 | 7;
   firstDone: number; secondDone: number; copyDone: boolean;
   /** How far the green line runs, in columns of the 7 on the track (1 = Chép mẫu, 3 = the last 4 boxes, 6 = the gift). */
@@ -16,8 +16,10 @@ export interface Progress {
 }
 
 export function challengeProgress(run: RunState, done: ReadonlySet<string>): Progress {
-  const firstDone = run.deck.slice(0, 4).filter((id) => done.has(id)).length;
-  const secondDone = run.deck.slice(4).filter((id) => done.has(id)).length;
+  // The eight boxes are picked in any order: the first four finished are "the first four", the rest "the last four".
+  const total = run.deck.filter((id) => done.has(id)).length;
+  const firstDone = Math.min(4, total);
+  const secondDone = Math.max(0, total - 4);
   const copyDone = !!run.copyDoneAt;
   const step: Progress['step'] = firstDone < 4 ? 1 : !copyDone ? 2 : secondDone < 4 ? 3 : !run.paraDoneAt ? 4
     : run.threadsStatus === 'ok' ? 7 : run.threadsStatus === 'wait' ? 6 : 5;

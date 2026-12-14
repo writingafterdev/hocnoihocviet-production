@@ -12,7 +12,7 @@ import { challengeProgress, type RunState } from './progress';
 import './challenge.css';
 
 /** The run as /api/challenge sends it. */
-interface Api { run: RunState | null; done: string[] }
+interface Api { run: RunState | null; done: string[]; open?: boolean }
 
 const PALETTE: [string, string][] = [['#D2401B', '#fff'], ['#FFC73C', '#2B2100'], ['#2D881A', '#fff'], ['#FFA0C1', '#3A0F22'], ['#2F62C4', '#fff'], ['#FFC73C', '#2B2100'], ['#D2401B', '#fff'], ['#FFA0C1', '#3A0F22']];
 const KAO: Record<string, string> = { box1: '(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧', box2: '(๑˃ᴗ˂)ﻭ', copy: 'φ(．．)ノ', write: '✎ (•̀ᴗ•́ )', share: '٩(◕‿◕｡)۶', wait: '(｡•́︿•̀｡)', gift: '(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧' };
@@ -93,32 +93,45 @@ export function ChallengeHome() {
   if (state === 'loading') return <div style={{ minHeight: '100%', background: '#fff', padding: 40, fontFamily: 'var(--font-sans)', color: '#737373', fontSize: 14 }}>Đang tải…</div>;
   if (state === 'error' || !api) return <div role="alert" style={{ minHeight: '100%', background: '#fff', padding: 40, fontFamily: 'var(--font-sans)', color: '#B33A1A', fontSize: 14 }}>Chưa tải được thử thách. Bạn tải lại trang giúp mình nhé.</div>;
 
-  const shell = (children: React.ReactNode) => (
-    <div style={{ minHeight: '100%', background: '#fff', fontFamily: 'var(--font-sans)', color: '#171717' }}>
+  const shell = (children: React.ReactNode, join = false) => (
+    <div className={join ? 'cl-bg' : undefined} style={{ minHeight: '100%', background: join ? 'transparent' : '#fff', fontFamily: 'var(--font-sans)', color: '#171717' }}>
       <div style={{ width: '100%', maxWidth: 1120, margin: '0 auto', padding: '32px', display: 'flex', flexDirection: 'column', gap: 24 }}>
-        <h1 style={{ margin: 0, fontSize: 28, lineHeight: 1.15, fontWeight: 800, letterSpacing: '-0.02em' }}>Thử thách 4 ngày, 8 mạch ý</h1>
+        {!join && <h1 style={{ margin: 0, fontSize: 28, lineHeight: 1.15, fontWeight: 800, letterSpacing: '-0.02em' }}>Thử thách 4 ngày, 8 mạch ý</h1>}
         {children}
       </div>
     </div>
   );
 
-  if (!run || !P) {
-    return shell(
-      <div style={{ border: '1px solid rgba(0,0,0,.1)', borderRadius: 16, padding: '28px 28px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 24, flexWrap: 'wrap' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 20, flex: '1 1 380px' }}>
+  if (!run && api.open === false) {
+    return (
+      <div style={{ minHeight: '100%', background: '#fff', fontFamily: 'var(--font-sans)', color: '#171717', display: 'grid', placeItems: 'center', padding: 32 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 22, textAlign: 'center' }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/illustrations/man-coming-up-with-innovative-idea.svg" alt="" draggable={false} style={{ height: 120, width: 'auto', flexShrink: 0 }} />
-          <div style={{ fontSize: 18, lineHeight: 1.5, fontWeight: 600 }}>Tám hộp quà bí mật đang chờ bạn. Mỗi hộp là một mạch ý để chứng minh; mỗi người nhận một bộ khác nhau.</div>
+          <img src="/illustrations/relaxing-on-a-sofa-and-checking-phone.svg" alt="" draggable={false} style={{ height: 150, width: 'auto' }} />
+          <div style={{ maxWidth: 520, fontSize: 20, lineHeight: 1.5, fontWeight: 600 }}>Hiện chưa có thử thách nào đang mở, bạn nghỉ một chút nha <span style={{ color: '#77A1DD', whiteSpace: 'nowrap' }}>{KAO.wait}</span></div>
         </div>
-        <ProBeam><button type="button" className="cl-btn cl-primary" disabled={joining} onClick={async () => { setJoining(true); await load('POST'); setJoining(false); }} style={heroBtn}>Tham gia thử thách</button></ProBeam>
-      </div>,
+      </div>
     );
   }
 
-  const tileMode = (i: number): 'done' | 'closed' | 'locked' => (doneSet.has(deck[i]?.id) ? 'done' : i >= 4 && !P.copyDone ? 'locked' : 'closed');
-  const half = P.step === 1 ? deck.slice(0, 4) : deck.slice(4);
-  const openedNext = P.step === 1 || P.step === 3 ? half.find((s) => opened.includes(s.id) && !doneSet.has(s.id)) : undefined;
-  const nextClosed = P.step === 1 || P.step === 3 ? half.find((s) => !opened.includes(s.id) && !doneSet.has(s.id)) : undefined;
+  if (!run || !P) {
+    return shell(
+      <div className="cl-join">
+        <h1 className="cl-h1" style={{ margin: 0, fontSize: 32, lineHeight: 1.15, fontWeight: 800, letterSpacing: '-0.02em' }}>Thử thách 4 ngày, 8 mạch ý</h1>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/illustrations/man-coming-up-with-innovative-idea.svg" alt="" draggable={false} style={{ height: 140, width: 'auto' }} />
+        <div style={{ maxWidth: 520, fontSize: 20, lineHeight: 1.5, fontWeight: 600 }}>Một thử thách, cùng với 2 món quà <span style={{ whiteSpace: 'nowrap' }}>b-b-b-bí</span> <span style={{ whiteSpace: 'nowrap' }}>m-m-m-mật</span> dành riêng cho bạn nè <span style={{ color: '#77A1DD', whiteSpace: 'nowrap' }}>{KAO.box1}</span></div>
+        <ProBeam><button type="button" className="cl-btn cl-primary" disabled={joining} onClick={async () => { setJoining(true); await load('POST'); setJoining(false); }} style={heroBtn}>Tham gia thử thách</button></ProBeam>
+      </div>,
+      true,
+    );
+  }
+
+  // Any box can be opened, but one at a time: a box that is open and not finished keeps the others shut.
+  const active = deck.find((x) => opened.includes(x.id) && !doneSet.has(x.id));
+  const tileMode = (i: number): 'done' | 'closed' | 'locked' => (doneSet.has(deck[i]?.id) ? 'done' : active && active.id !== deck[i]?.id ? 'locked' : 'closed');
+  const openedNext = active;
+  const nextClosed = deck.find((x) => !opened.includes(x.id) && !doneSet.has(x.id));
   const left = P.step === 1 ? 4 - P.firstDone : 4 - P.secondDone;
 
   const ghostBtn = { ...heroBtn, background: '#fff', backgroundImage: 'none', color: '#171717', border: '1px solid rgba(0,0,0,.12)' } as const;
@@ -127,7 +140,7 @@ export function ChallengeHome() {
       ? <Link className="cl-btn cl-primary" href={'/prove?s=' + encodeURIComponent(openedNext.id) + '&c=1'} style={heroBtn}>Làm hộp đã mở</Link>
       : <button type="button" className="cl-btn cl-primary" onClick={() => nextClosed && flip(nextClosed.id)} style={heroBtn}>Mở một hộp</button>;
     switch (P.step) {
-      case 1: return { n: 1, text: P.firstDone === 0 ? 'Mở 4 hộp đầu tiên' : 'Mở thêm ' + left + ' hộp nữa', kao: KAO.box1, btn: <ProBeam>{boxBtn}</ProBeam> };
+      case 1: return { n: 1, text: P.firstDone === 0 ? 'Mở 4 hộp bạn thích' : 'Mở thêm ' + left + ' hộp nữa', kao: KAO.box1, btn: <ProBeam>{boxBtn}</ProBeam> };
       case 2: return { n: 2, text: 'Chép một bài mẫu', kao: KAO.copy, btn: <ProBeam><Link className="cl-btn cl-primary" href="/challenge/copy" style={heroBtn}>Chép mẫu</Link></ProBeam> };
       case 3: return { n: 3, text: P.secondDone === 0 ? 'Mở 4 hộp còn lại' : 'Mở thêm ' + left + ' hộp nữa', kao: KAO.box2, btn: <ProBeam>{boxBtn}</ProBeam> };
       case 4: return { n: 4, text: 'Viết một đoạn', kao: KAO.write, btn: <ProBeam><Link className="cl-btn cl-primary" href="/challenge/write" style={heroBtn}>Viết đoạn</Link></ProBeam> };

@@ -173,10 +173,11 @@ export async function skipStep(userId: string): Promise<boolean> {
   const run = await getRun(userId);
   if (!run) return false;
   const P = challengeProgress(run, new Set(await doneBoxes(userId, run)));
-  const half = P.step === 1 ? run.deck.slice(0, 4) : P.step === 3 ? run.deck.slice(4) : [];
+  const doneNow = new Set(await doneBoxes(userId, run));
+  const left = run.deck.filter((x) => !doneNow.has(x));
+  const half = P.step === 1 ? left.slice(0, 4 - P.firstDone) : P.step === 3 ? left : [];
   if (half.length) {
-    const done = new Set(await doneBoxes(userId, run));
-    for (const id of half.filter((x) => !done.has(x))) { await addDrillAttempt(userId, id, ['(bỏ qua)'], []); await passBox(userId, id); }
+    for (const id of half) { await addDrillAttempt(userId, id, ['(bỏ qua)'], []); await passBox(userId, id); }
     return true;
   }
   if (P.step === 2) { await markCopyDone(userId); return true; }

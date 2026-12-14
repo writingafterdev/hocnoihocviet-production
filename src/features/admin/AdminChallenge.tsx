@@ -28,6 +28,11 @@ export function AdminChallenge() {
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [q, setQ] = useState('');
+  const [switching, setSwitching] = useState(false);
+  const setOpen = async (open: boolean) => {
+    setSwitching(true);
+    try { const r = await fetch('/api/admin/challenge', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ open }) }); if (r.ok) setData((d) => (d ? ({ ...d, open } as ChallengeOverview) : d)); } finally { setSwitching(false); }
+  };
   const load = useCallback(async () => {
     try { const r = await fetch('/api/admin/challenge', { credentials: 'same-origin' }); if (!r.ok) return setError(true); setData(await r.json()); setError(false); } catch { setError(true); }
   }, []);
@@ -60,8 +65,13 @@ export function AdminChallenge() {
     { label: 'Nộp link Threads', value: t.threads, text: fmt(t.threads) + ' · ' + pct(t.threads), color: 'rgba(232,112,154,.25)' },
   ];
 
+  const isOpen = (data as ChallengeOverview & { open?: boolean }).open !== false;
   return (
     <>
+      <div className="adm-card" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px 16px', padding: '16px 24px', borderRadius: 18 }}>
+        <h2 className="adm-h2" style={{ flexGrow: 1 }}>{isOpen ? 'Thử thách đang mở' : 'Thử thách đang đóng'}<div className="adm-sub" style={{ fontWeight: 400 }}>{isOpen ? 'Bạn nào chưa tham gia vẫn vào được.' : 'Bạn nào chưa tham gia sẽ thấy trang "chưa có thử thách". Ai đã tham gia vẫn làm tiếp được.'}</div></h2>
+        <button type="button" className="adm-btn" disabled={switching} onClick={() => setOpen(!isOpen)}>{isOpen ? 'Đóng thử thách' : 'Mở thử thách'}</button>
+      </div>
       <div className="adm-row3">
         <Panel label="Đăng ký tham gia" value={fmt(t.joined)} chip={today ? `+${today} hôm nay` : undefined}>
           <Tiles items={[{ label: 'Đã mở hộp đầu tiên', value: fmt(t.opened), color: '#2F62C4' }, { label: 'Xong 4/8', value: fmt(t.half), color: '#2D881A' }]} />

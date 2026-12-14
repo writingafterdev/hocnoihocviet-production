@@ -3,10 +3,11 @@ import { deckAttempts, doneBoxes, getRun, openGift, skipStep, markCopyDone, para
 import { challengeProgress } from '@/features/challenge/progress';
 import { deviceId, ipKey } from '@/lib/ai/quota';
 import { fail, json, readJson } from '@/lib/http';
+import { challengeOpen } from '@/lib/db/settings';
 
 /** Thử thách is open only to admins for now: everyone else gets 404, like the page. */
 async function state(userId: string, run: Awaited<ReturnType<typeof getRun>>, name = '') {
-  return json({ name, run, done: run ? await doneBoxes(userId, run) : [], para: run ? await paragraphChain(userId, run) : null, recap: run && run.paraDoneAt ? await deckAttempts(userId, run) : [] });
+  return json({ name, open: await challengeOpen(), run, done: run ? await doneBoxes(userId, run) : [], para: run ? await paragraphChain(userId, run) : null, recap: run && run.paraDoneAt ? await deckAttempts(userId, run) : [] });
 }
 
 /** The admin's run (null before they join) and which of its boxes they finished. */
