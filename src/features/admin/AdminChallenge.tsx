@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { ChallengeOverview, ChallengePerson } from '@/lib/db/challenge-admin';
 import { fmt, Panel, TabBars, Tiles, TrackBars } from './AdminKit';
+import { AiByEmail } from './AiByEmail';
+import { AiOrder } from './AiOrder';
 import { KIND_COLOR, KIND_NAME } from './kinds';
 
 const USD_VND = 26_000; // the rate the student table uses too
@@ -159,6 +161,8 @@ export function AdminChallenge() {
           </div>
         </div>
       </section>
+    <AiByEmail scope="challenge" />
+      <AiOrder />
     </>
   );
 }

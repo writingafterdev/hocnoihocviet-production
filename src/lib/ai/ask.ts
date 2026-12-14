@@ -14,6 +14,7 @@ import { systemText } from './system';
 import { callGemini, ESSAY_GRADE_MODELS, geminiKeys, GeminiError, GRADE_MODELS, LITE_GRADE_MODELS, logKindUse } from './providers/gemini';
 import { budgetAsk, type Budget } from './providers/glm';
 import { callMuse, museConfigured, MUSE_MODEL } from './providers/muse';
+import { recordTrial } from './providers/cost';
 import { streamChain, type Step } from './providers/chain';
 import { fixCjk } from './providers/cjk';
 import { callMessages, isClaude, messagesBody, viaOpenRouter } from './providers/claude';
@@ -97,6 +98,7 @@ export async function ask<T = string>({ userId, kind, task, input, schema, effor
         catch (err) { throw err instanceof GeminiError ? new AiError(err.code, err.message) : err; }
         console.log('ai_call', kind, r.model, (Date.now() - started) + 'ms', 'in=' + r.input, 'out=' + r.output, r.stop);
         await logKindUse(e, kind, r.model);
+        await recordTrial(DB, { userId, kind, model: r.model, ms: Date.now() - started, ok: true, status: String(r.stop || ''), usd: 0, input: r.input, cached: 0, output: r.output, stop: String(r.stop || '') });
         r.text = await fixCjk(e, kind, r.text);
         await (quota ? quota.record({ input: r.input, output: r.output }) : recordTokens(DB, userId, kind, { input: r.input, output: r.output })).catch(() => {});
         const bad = (why: string) => { console.error('ai_bad_output', kind, r.model, why, r.stop, JSON.stringify(r.text.slice(0, 300))); return new AiError('bad_output', why); };
@@ -116,8 +118,9 @@ export async function ask<T = string>({ userId, kind, task, input, schema, effor
     // 2. Calls marked `budget`: the cheap route (GLM), then 3. the paid route (Claude through ANTHROPIC_API_KEY / AI_BASE_URL).
     if (budget && e.AI_HINT_API_KEY) {
       const b = typeof budget === 'object' ? budget : {};
+      const glmAt = Date.now();
       const out = await budgetAsk<T>(e, kind, { system: systemText(task, schema, grounded, b.rules ? '\n\n' + b.rules : ''), input, schema, effort, maxTokens, check: b.check }, (u) => recordTokens(DB, userId, kind, u).catch(() => {}));
-      if (out !== undefined) { await logKindUse(e, kind, 'glm'); return out; }
+      if (out !== undefined) { await logKindUse(e, kind, 'glm'); await recordTrial(DB, { userId, kind, model: 'glm', ms: Date.now() - glmAt, ok: true, status: '', usd: 0, input: 0, cached: 0, output: 0, stop: '' }); return out; }
     }
     if (!paid) throw new AiError('upstream', 'no_paid_route');
     const model = e.AI_MODEL || MODEL;
@@ -127,6 +130,7 @@ export async function ask<T = string>({ userId, kind, task, input, schema, effor
     // CPU than parsing hundreds of stream events (Workers Free allows 10 ms of CPU per request; waiting is free).
     const msg = await callMessages(e, kind, model, messagesBody(model, viaOpenRouter(e), { task, input, schema, effort, maxTokens, grounded }));
     await logKindUse(e, kind, 'paid');
+    await recordTrial(DB, { userId, kind, model, ms: Date.now() - started, ok: true, status: String(msg.stop_reason || ''), usd: 0, input: msg.usage.input_tokens || 0, cached: 0, output: msg.usage.output_tokens || 0, stop: String(msg.stop_reason || '') });
     console.log('ai_call', kind, model, (Date.now() - started) + 'ms', 'in=' + (msg.usage.input_tokens || 0), 'out=' + (msg.usage.output_tokens || 0), msg.stop_reason);
     const used = { input: (msg.usage.input_tokens || 0) + (msg.usage.cache_read_input_tokens || 0) + (msg.usage.cache_creation_input_tokens || 0), output: msg.usage.output_tokens || 0 };
     await (quota ? quota.record(used) : recordTokens(DB, userId, kind, used)).catch(() => {});

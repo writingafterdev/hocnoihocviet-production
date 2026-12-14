@@ -6,6 +6,7 @@ import { PageHeader } from '@/components/shell/BrandHeader';
 import './admin.css';
 import { AdminChallenge } from './AdminChallenge';
 import { AiCompare } from './AiCompare';
+import { AiByEmail } from './AiByEmail';
 import { AiOrder } from './AiOrder';
 import { AiModels } from './AiModels';
 import { KIND_COLOR, KIND_NAME } from './kinds';
@@ -194,6 +195,7 @@ export function AdminPage() {
         <AiModels />
         <AiOrder />
         <AiCompare />
+        <AiByEmail />
 
         <EarlyAccess />
 
