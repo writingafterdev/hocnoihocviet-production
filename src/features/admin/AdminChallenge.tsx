@@ -30,9 +30,11 @@ export function AdminChallenge() {
     try { const r = await fetch('/api/admin/challenge', { credentials: 'same-origin' }); if (!r.ok) return setError(true); setData(await r.json()); setError(false); } catch { setError(true); }
   }, []);
   useEffect(() => { load(); }, [load]);
-  const review = async (id: string, status: 'ok' | 'bad' | 'wait') => {
+  const [rejecting, setRejecting] = useState<string | null>(null);
+  const [reason, setReason] = useState('');
+  const review = async (id: string, status: 'ok' | 'bad' | 'wait', why = '') => {
     setBusy(id);
-    try { await fetch('/api/admin/challenge', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ userId: id, status }) }); await load(); } finally { setBusy(null); }
+    try { await fetch('/api/admin/challenge', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ userId: id, status, reason: why }) }); setRejecting(null); setReason(''); await load(); } finally { setBusy(null); }
   };
 
   if (error) return <p role="alert" style={{ fontSize: 14, color: '#B33A1A' }}>Chưa tải được số liệu thử thách. Bạn tải lại trang giúp mình nhé.</p>;
@@ -109,9 +111,15 @@ export function AdminChallenge() {
                     <div role="cell" style={{ padding: '14px 16px' }}><span className={'adm-pill ' + tone}>{text}</span></div>
                     <div role="cell" style={{ padding: '14px 24px 14px 16px', display: 'flex', gap: 8 }}>
                       {p.threads === 'wait'
-                        ? <><button type="button" className="adm-btn sm" aria-pressed="true" disabled={busy === p.id} onClick={() => review(p.id, 'ok')}>Duyệt</button><button type="button" className="adm-btn sm" disabled={busy === p.id} onClick={() => review(p.id, 'bad')}>Từ chối</button></>
+                        ? <><button type="button" className="adm-btn sm" aria-pressed="true" disabled={busy === p.id} onClick={() => review(p.id, 'ok')}>Duyệt</button><button type="button" className="adm-btn sm" disabled={busy === p.id} onClick={() => { setRejecting(rejecting === p.id ? null : p.id); setReason(''); }}>Từ chối</button></>
                         : <button type="button" className="adm-btn sm" disabled={busy === p.id} onClick={() => review(p.id, 'wait')}>Đổi lại</button>}
                     </div>
+                    {rejecting === p.id && (
+                      <div className="co-rise" style={{ gridColumn: '1 / -1', padding: '0 24px 16px', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                        <input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} placeholder="Lý do không duyệt (học viên sẽ thấy)" aria-label="Lý do không duyệt" style={{ flex: '1 1 280px', height: 36, padding: '0 12px', border: '1px solid #D4D4D4', borderRadius: 8, fontSize: 14, fontFamily: 'inherit' }} />
+                        <button type="button" className="adm-btn sm" aria-pressed="true" disabled={busy === p.id} onClick={() => review(p.id, 'bad', reason)}>Gửi lý do</button>
+                      </div>
+                    )}
                   </div>
                 );
               })}

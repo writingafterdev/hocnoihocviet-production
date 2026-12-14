@@ -117,13 +117,15 @@ export interface GuidedWritingProps {
   saveKey?: string;
   /** Copy only this paragraph (its index): the ones before it are shown in full from the start, the ones after stay hidden. */
   onlyParagraph?: number;
+  /** Thử thách: copying through the end of this paragraph (0 = intro, 1 = first body) is enough to pass: `onFinish` fires then, and the student may carry on to the end. */
+  passAfter?: number;
 }
 
 /**
  * Chép mẫu: rebuild a sample essay one sentence at a time from the Vietnamese meaning,
  * the first letter of every word and the tool chip. Wrong words turn red; no score.
  */
-export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel = 'Thư viện đề', label = 'Chép mẫu', textLabel = 'Bài mẫu', onNext, nextLabel, onFinish, saveKey, taskLabel = 'Writing Task 2', onlyParagraph }: GuidedWritingProps) {
+export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel = 'Thư viện đề', label = 'Chép mẫu', textLabel = 'Bài mẫu', onNext, nextLabel, onFinish, saveKey, taskLabel = 'Writing Task 2', onlyParagraph, passAfter }: GuidedWritingProps) {
   const flat = useMemo(() => sample.paragraphs.flatMap((p, pi) => p.map((s, si) => ({ ...s, pi, si }))), [sample]);
   const start = onlyParagraph == null ? 0 : Math.max(0, flat.findIndex((x) => x.pi === onlyParagraph));
   const end = onlyParagraph == null ? flat.length : start + (sample.paragraphs[onlyParagraph]?.length || 0);
@@ -139,6 +141,8 @@ export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel =
   const pendingTyped = useRef<string | null>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
   const done = cur >= end;
+  const passAt = passAfter == null ? -1 : (() => { const k = flat.findIndex((x) => x.pi > passAfter); return k < 0 ? flat.length : k; })();
+  const passed = passAt >= 0 && cur >= passAt;
   const storeKey = saveKey ? 'hnhv:chepmau:' + saveKey : '';
   const sig = flat.length + ':' + (flat[0]?.en || '');
   const seg = flat[cur];
@@ -181,7 +185,7 @@ export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel =
       setSaved(cur > start || !!typed);
     } catch { setSaved(false); }
   }, [storeKey, loaded, sig, cur, shown, typed, done]);
-  useEffect(() => { if (done && onFinish) onFinish(); }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if ((done || passed) && onFinish) onFinish(); }, [done, passed]); // eslint-disable-line react-hooks/exhaustive-deps
   // Where the sentence-by-sentence writing is left: started, halfway, finished (Chép mẫu and the Từ vựng paragraphs).
   const kind = saveKey ? 'copy' : 'vocab';
   useEffect(() => {
@@ -316,6 +320,7 @@ export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel =
                     </span>
                   </div>
                 ))}
+                {passed && !done && <p style={{ margin: '8px 0 0', fontFamily: CL.sans, fontSize: 13, color: '#2D881A' }}>Bạn đã chép đủ mở bài và thân bài 1 rồi, chép tiếp cả bài cũng được nha (๑˃ᴗ˂)ﻭ</p>}
                 {cur + 1 >= end && <p style={{ margin: '8px 0 0', fontFamily: CL.sans, fontSize: 13, color: CL.ink4 }}>{onlyParagraph != null ? 'Đây là câu cuối của đoạn.' : 'Đây là câu cuối của bài.'}</p>}
               </section>
             </Fragment>

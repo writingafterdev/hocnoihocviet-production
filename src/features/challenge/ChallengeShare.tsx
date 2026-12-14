@@ -89,7 +89,7 @@ export function ChallengeShare() {
             <h2 style={{ margin: 0, fontSize: 28, fontWeight: 900, letterSpacing: '-.03em', color: '#171717' }}>Khoe chút xíu lên Threads nha (๑˃ᴗ˂)ﻭ</h2>
             {form && <>
               <p style={{ margin: 0, fontSize: 15, lineHeight: 1.6, color: '#525252' }}>Tải ảnh về rồi đăng lên Threads, nhớ tag <b style={{ color: '#2F62C4' }}>@hocnoihocviet</b> nha. Xong dán link bài vào đây, mình mở hộp quà cho bạn liền :D</p>
-              {status === 'bad' && <p role="alert" style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: '#B33A1A' }}>Mình chưa thấy bài đăng ở link này. Bạn kiểm tra lại link rồi gửi lại giúp mình nha.</p>}
+              {status === 'bad' && <p role="alert" style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: '#B33A1A' }}>{api.run!.threadsReason ? 'Mình chưa duyệt link này: ' + api.run!.threadsReason + ' Bạn sửa rồi gửi lại giúp mình nha.' : 'Mình chưa thấy bài đăng ở link này. Bạn kiểm tra lại link rồi gửi lại giúp mình nha.'}</p>}
               <input value={link} onChange={(e) => setLink(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') send(); }} placeholder="https://www.threads.net/@bạn/post/…" aria-label="Link bài Threads"
                 style={{ height: 44, borderRadius: 10, border: '1px solid #77A1DD', boxShadow: '0 0 0 3px #EEF3FC', outline: 'none', padding: '0 14px', fontFamily: CL.sans, fontSize: 15 }} />
               {error && <span role="alert" style={{ fontSize: 13, color: '#B33A1A' }}>{error}</span>}

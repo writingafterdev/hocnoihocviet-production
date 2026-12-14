@@ -6,8 +6,7 @@ import { WorkspaceHeader } from '@/components/shell/BrandHeader';
 import type { GuidedSample } from '../task2/guided/data';
 import { GuidedWriting } from '../task2/guided/GuidedWriting';
 
-/** Step 2: Chép mẫu, one paragraph only: the second body, with the intro and first body already on the left. */
-export const COPY_PARAGRAPH = 2;
+/** Step 2: Chép mẫu from the top of the sample: the intro and the first body are enough to pass (so the student has the context), the rest of the essay is optional. */
 
 export function ChallengeCopy({ sample }: { sample: GuidedSample & { source: string } }) {
   const router = useRouter();
@@ -30,7 +29,7 @@ export function ChallengeCopy({ sample }: { sample: GuidedSample & { source: str
     <div style={{ height: '100%', background: '#fff', display: 'flex', flexDirection: 'column' }}>
       <WorkspaceHeader />
       <div style={{ flex: 1, minHeight: 0 }}>
-        <GuidedWriting sample={sample} saveKey={'ch-' + sample.id} onlyParagraph={COPY_PARAGRAPH} textLabel="Bài mẫu" onBack={() => router.push('/challenge')} backLabel="Thử thách"
+        <GuidedWriting sample={sample} saveKey={'ch2-' + sample.id} passAfter={1} textLabel="Bài mẫu" onBack={() => router.push('/challenge')} backLabel="Thử thách"
           onFinish={finish} onNext={() => router.push('/challenge')} nextLabel="Về thử thách" />
       </div>
     </div>

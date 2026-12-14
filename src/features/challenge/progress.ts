@@ -2,7 +2,7 @@
 export interface RunState {
   startedAt: number; deck: string[]; sampleId: string;
   copyDoneAt: number | null; paragraph: string | null; paraDoneAt: number | null;
-  threadsUrl: string | null; threadsStatus: 'wait' | 'ok' | 'bad' | null;
+  threadsUrl: string | null; threadsStatus: 'wait' | 'ok' | 'bad' | null; threadsReason?: string | null;
   giftDays?: number | null; giftActivatedAt?: number | null;
 }
 export type Dot = 'done' | 'cur' | 'lock';

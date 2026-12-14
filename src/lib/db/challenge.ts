@@ -12,11 +12,11 @@ export interface ChallengeRun {
   startedAt: number; deck: string[]; sampleId: string;
   copyDoneAt: number | null; paragraph: string | null; paraDoneAt: number | null;
   threadsUrl: string | null; threadsStatus: 'wait' | 'ok' | 'bad' | null; threadsAt: number | null; reviewedAt: number | null;
-  passed: string[]; paraReviewed: string | null;
+  passed: string[]; paraReviewed: string | null; threadsReason: string | null;
   giftDays: number | null; giftOpenedAt: number | null; giftActivatedAt: number | null;
 }
 type Row = Omit<ChallengeRun, 'deck' | 'passed'> & { deck: string; passed: string };
-const COLS = '"startedAt", "deck", "sampleId", "copyDoneAt", "paragraph", "paraDoneAt", "threadsUrl", "threadsStatus", "threadsAt", "reviewedAt", "passed", "paraReviewed", "giftDays", "giftOpenedAt", "giftActivatedAt"';
+const COLS = '"startedAt", "deck", "sampleId", "copyDoneAt", "paragraph", "paraDoneAt", "threadsUrl", "threadsStatus", "threadsAt", "reviewedAt", "passed", "paraReviewed", "threadsReason", "giftDays", "giftOpenedAt", "giftActivatedAt"';
 const parseDeck = (s: string): string[] => { try { const d = JSON.parse(s); return Array.isArray(d) ? d.filter((x) => typeof x === 'string') : []; } catch { return []; } };
 
 export async function getRun(userId: string): Promise<ChallengeRun | null> {
@@ -81,9 +81,9 @@ export async function submitThreads(userId: string, url: string): Promise<'ok' |
 }
 
 /** Admin: approve or turn down a Threads link (or put it back to waiting). Returns false when there is no such run. */
-export async function reviewThreads(userId: string, status: 'ok' | 'bad' | 'wait'): Promise<boolean> {
-  const r = await (await db()).prepare('update "challenge_run" set "threadsStatus" = ?, "reviewedAt" = ? where "userId" = ? and "threadsUrl" is not null')
-    .bind(status, status === 'wait' ? null : Date.now(), userId).run();
+export async function reviewThreads(userId: string, status: 'ok' | 'bad' | 'wait', reason = ''): Promise<boolean> {
+  const r = await (await db()).prepare('update "challenge_run" set "threadsStatus" = ?, "reviewedAt" = ?, "threadsReason" = ? where "userId" = ? and "threadsUrl" is not null')
+    .bind(status, status === 'wait' ? null : Date.now(), status === 'bad' ? reason.trim().slice(0, 500) || null : null, userId).run();
   return (r.meta?.changes || 0) > 0;
 }
 
