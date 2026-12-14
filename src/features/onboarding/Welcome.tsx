@@ -36,6 +36,9 @@ export function Welcome() {
   const [band, setBand] = useState<number | null>(null);
   const [hard, setHard] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  const [handle, setHandle] = useState<string | null>(null);
+  const [handleErr, setHandleErr] = useState('');
+  const first = useRef<string | null>(null);
   const file = useRef<HTMLInputElement>(null);
   /** Whether this visit began as a new account: finishing the band step already counts as "has a band", so remember how we came in. */
   const arrived = useRef<boolean | null>(null);
@@ -45,13 +48,22 @@ export function Welcome() {
   useEffect(() => { if (arrived.current === false) router.replace('/home'); }, [ob.known, router]);
   const shown = name ?? (data?.user.name || '');
   useEffect(() => { if (ob.known && ob.hard.length && !hard.length) setHard(ob.hard); }, [ob.known]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { fetch('/api/me/handle', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((x) => { if (x?.username) { first.current = x.username; setHandle((h) => h ?? x.username); } }).catch(() => {}); }, []);
   if (!data) return null;
 
   const idx = STEPS.indexOf(step);
   const go = (s: Step) => { track('onboarding_step', { step: s }); setStep(s); };
   const saveName = async () => {
     const n = shown.trim().slice(0, 60);
+    setBusy(true); setHandleErr('');
+    const u = (handle ?? '').trim();
+    if (u && u !== first.current) {
+      const r = await fetch('/api/me/handle', { method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: u }) }).catch(() => null);
+      if (!r?.ok) { setBusy(false); setHandleErr(r?.status === 409 ? 'Tên này có người dùng rồi' : r?.status === 400 ? '3–20 ký tự: chữ không dấu, số, dấu chấm hoặc gạch dưới' : 'Chưa lưu được, thử lại nhé'); return; }
+      first.current = u;
+    }
     if (n && n !== data.user.name) await authClient.updateUser({ name: n }).catch(() => null);
+    setBusy(false);
     go('band');
   };
   const saveBand = async () => { if (band == null) return; setBusy(true); await saveGoal(band); setBusy(false); go('hard'); };
@@ -84,8 +96,9 @@ export function Welcome() {
             {step === 'name' && (
               <form className="flex flex-1 flex-col gap-5" onSubmit={(e) => { e.preventDefault(); saveName(); }}>
                 <Input autoFocus aria-label="Tên của bạn" value={shown} maxLength={60} onChange={setName} />
+                <Input aria-label="Tên người dùng" leadingAddon="@" value={handle ?? ''} maxLength={20} isInvalid={!!handleErr} errorMessage={handleErr} onChange={(v) => { setHandle(v.toLowerCase().replace(/[^a-z0-9._]/g, '')); setHandleErr(''); }} />
                 <div className="mt-auto flex flex-col items-center gap-3">
-                  <Button type="submit" className="w-full" disabled={!shown.trim()}>Tiếp tục</Button>
+                  <Button type="submit" className="w-full" disabled={!shown.trim() || (handle ?? '').length < 3 || busy}>Tiếp tục</Button>
                   {back('avatar')}
                 </div>
               </form>
