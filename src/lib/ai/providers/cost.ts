@@ -16,3 +16,24 @@ export async function recordCost(DB: D1Database | undefined, userId: string, kin
       .bind(userId, costMonth(), kind, c.usd, c.input, c.cached, c.output).run();
   } catch { ready = null; }
 }
+
+/**
+ * One line per OpenRouter call (Muse...), to compare models: how long it took, what it cost, how many tokens, whether it answered.
+ * Created on first use; best effort, never breaks a call. Read by the admin's "So sánh model".
+ */
+const TRIAL_TABLE = 'create table if not exists ai_trial (id integer primary key autoincrement, at integer not null, userId text not null, kind text not null, model text not null, ms integer not null, ok integer not null, status text not null default \'\', usd real not null default 0, input integer not null default 0, cached integer not null default 0, output integer not null default 0, stop text not null default \'\', label text not null default \'\', ref text not null default \'\', provider text not null default \'\')';
+let trialReady: Promise<unknown> | null = null;
+// `label` is which part of the work it was (scores, flow, lr, gra, unify...), `ref` the grading's ticket: together they say which model wrote which part of one review.
+export const ensureTrialTable = (DB: D1Database) => (trialReady = trialReady || (async () => {
+  await DB.prepare(TRIAL_TABLE).run();
+  for (const col of ['label', 'ref', 'provider']) await DB.prepare(`alter table ai_trial add column ${col} text not null default ''`).run().catch(() => {});
+})().catch((err) => { trialReady = null; throw err; }));
+export interface Trial { userId: string; kind: string; model: string; ms: number; ok: boolean; status: string; usd: number; input: number; cached: number; output: number; stop: string; label?: string; ref?: string; provider?: string }
+export async function recordTrial(DB: D1Database | undefined, t: Trial) {
+  try {
+    if (!DB || !t.userId) return;
+    await ensureTrialTable(DB);
+    await DB.prepare('insert into ai_trial (at, userId, kind, model, ms, ok, status, usd, input, cached, output, stop, label, ref, provider) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(Date.now(), t.userId, t.kind, t.model, Math.round(t.ms), t.ok ? 1 : 0, t.status, t.usd, t.input, t.cached, t.output, t.stop, t.label || '', t.ref || '', t.provider || '').run();
+  } catch { trialReady = null; }
+}

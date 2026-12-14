@@ -42,6 +42,9 @@ export interface Ask {
   lite?: boolean;
   /** Admin only: answer on Muse (providers/muse.ts), with the Gemini route below as the fallback. Ignored when the Muse key isn't set. */
   muse?: boolean;
+  /** For the model log (ai_trial): which part of the work this call is, and the grading's ticket, so one review can be traced to the model that wrote each part. */
+  label?: string;
+  ref?: string;
   /** false = don't take a use from the allowance: the caller already did, via `startTicket` (one essay = several calls). */
   counted?: boolean;
   /**
@@ -177,12 +180,12 @@ export async function warmCache({ kind, task, input, effort = 'medium', grounded
  * replies, which must stream: without bytes for about 100 s the provider's gateway drops the request (524).
  * The allowance is taken by the caller (ticket). Token counts aren't recorded: the Worker never reads the reply.
  */
-export async function askStream({ userId, kind, task, input, schema, effort = 'medium', maxTokens = 16000, grounded = true, tail, lite, muse }: Omit<Ask, 'userId' | 'counted'> & { userId?: string }): Promise<Response> {
+export async function askStream({ userId, kind, task, input, schema, effort = 'medium', maxTokens = 16000, grounded = true, tail, lite, muse, label, ref }: Omit<Ask, 'userId' | 'counted'> & { userId?: string }): Promise<Response> {
   const e = await env();
   const system = systemText(task, schema, grounded, tail);
   const steps: Step[] = [];
   // Muse gets one more try when it fails (a Muse call is cheap); there is no Haiku after it (it cost about 7 times a Muse call).
-  const askMuse = () => callMuse(e, { system, input, maxTokens, timeoutMs: 200_000, track: userId ? { userId, kind } : undefined });
+  const askMuse = () => callMuse(e, { system, input, maxTokens, timeoutMs: 200_000, track: userId ? { userId, kind, label, ref } : undefined });
   const museStep: Step = { name: MUSE_MODEL, run: async () => ({ ...(await askMuse().catch((err) => { console.warn('ai_muse_retry', kind, err instanceof Error ? err.message : err); return askMuse(); })), model: MUSE_MODEL }) };
   // Grading goes to Muse alone for everyone (Gemini's comments were too weak, 12/2026). Without the Muse key the old route stays.
   const museKey = museConfigured(e);

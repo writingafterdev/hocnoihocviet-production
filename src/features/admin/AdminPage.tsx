@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { PageHeader } from '@/components/shell/BrandHeader';
 import './admin.css';
 import { AdminChallenge } from './AdminChallenge';
+import { AiCompare } from './AiCompare';
 import { AiModels } from './AiModels';
 import { KIND_COLOR, KIND_NAME } from './kinds';
 import { fmt, HeatGrid, Panel, Rings, Segmented, StackedArea, TabBars, Tiles, TrackBars } from './AdminKit';
@@ -190,6 +191,7 @@ export function AdminPage() {
         </div>
 
         <AiModels />
+        <AiCompare />
 
         <EarlyAccess />
 
