@@ -28,3 +28,5 @@
 .cd-foot { position: relative; z-index: 3; width: 100%; max-width: 1000px; margin: auto auto 0; padding-top: 96px; padding: 0 24px 20px; text-align: center; opacity: .85; }
 .cd-foot nav { margin-top: 6px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; font-size: 12px; }
 .cd-foot nav a { color: #9AA1AE; text-decoration: none; }
+
+.cd-foot nav a.cd-login { color: #2F62C4; font-size: 14px; font-weight: 600; }
