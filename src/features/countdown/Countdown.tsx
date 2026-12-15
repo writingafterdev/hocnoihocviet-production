@@ -62,7 +62,7 @@ export function Countdown() {
 
       <footer className="cd-foot">
         <BusinessInfo style={{ fontSize: 12, lineHeight: 1.6, color: '#9AA1AE' }} />
-        <nav aria-label="Pháp lý"><Link href="/terms">Điều khoản sử dụng</Link><Link href="/refund">Thanh toán và hoàn trả</Link><Link href="/privacy">Quyền riêng tư</Link></nav>
+        <nav aria-label="Pháp lý"><Link href="/terms">Điều khoản sử dụng</Link><Link href="/refund">Thanh toán, giao nhận và hoàn trả</Link><Link href="/privacy">Quyền riêng tư</Link></nav>
       </footer>
     </div>
   );

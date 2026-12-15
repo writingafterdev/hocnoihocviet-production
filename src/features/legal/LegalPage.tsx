@@ -10,7 +10,7 @@ type Lang = 'vi' | 'en';
 const PAGES = [
   { href: '/privacy', vi: 'Quyền riêng tư', en: 'Privacy', ill: '/illustrations/guard-with-shield-and-key-protecting-private-information.svg' },
   { href: '/terms', vi: 'Điều khoản', en: 'Terms', ill: '/illustrations/hands-signing-documents.svg' },
-  { href: '/refund', vi: 'Thanh toán và hoàn trả', en: 'Payment and refunds', ill: '/illustrations/online-banking-via-mobile-app.svg' },
+  { href: '/refund', vi: 'Thanh toán, giao nhận và hoàn trả', en: 'Payment, delivery and refunds', ill: '/illustrations/online-banking-via-mobile-app.svg' },
 ] as const;
 
 /** A public page (no sign-in) showing one policy, in Vietnamese or English: a header panel, a contents list that stays

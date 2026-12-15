@@ -218,7 +218,7 @@ export function Pricing() {
 
         <label className="pr-agree" htmlFor="pr-agree">
           <input id="pr-agree" type="checkbox" checked={agreed} onChange={(e) => { setAgreed(e.target.checked); if (e.target.checked) setFailed(''); }} />
-          <span>Mình đồng ý với <Link href="/terms" target="_blank">Điều khoản sử dụng</Link>, <Link href="/refund" target="_blank">Chính sách thanh toán và hoàn trả</Link> và <Link href="/privacy" target="_blank">Chính sách quyền riêng tư</Link>.</span>
+          <span>Mình đồng ý với <Link href="/terms" target="_blank">Điều khoản sử dụng</Link>, <Link href="/refund" target="_blank">Chính sách thanh toán, giao nhận và hoàn trả</Link> và <Link href="/privacy" target="_blank">Chính sách quyền riêng tư</Link>.</span>
         </label>
 
         <section className="pr-cmp">

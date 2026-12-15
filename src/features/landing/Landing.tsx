@@ -277,7 +277,7 @@ function End() {
           </div>
           <nav aria-label="Task 2"><b>Task 2</b><Link href="/prove">Phát triển ý</Link><Link href="/writing">Luyện viết</Link><Link href="/copy">Chép mẫu</Link></nav>
           <nav aria-label="Học thêm"><b>Học thêm</b><Link href="/tai-lieu">Tài liệu</Link><Link href="/task1">Task 1</Link><Link href="/vocab">Từ vựng</Link><Link href="/tro-chien">Trò chiện</Link></nav>
-          <nav aria-label="Pháp lý"><b>Pháp lý</b><Link href="/privacy">Quyền riêng tư</Link><Link href="/terms">Điều khoản</Link><Link href="/refund">Thanh toán và hoàn trả</Link></nav>
+          <nav aria-label="Pháp lý"><b>Pháp lý</b><Link href="/privacy">Quyền riêng tư</Link><Link href="/terms">Điều khoản</Link><Link href="/refund">Thanh toán, giao nhận và hoàn trả</Link></nav>
         </div>
         <div style={{ marginTop: 48, paddingTop: 20, borderTop: '1px solid #E7EAF0', fontSize: 14, color: '#5B6170' }}>
           <BusinessInfo />
