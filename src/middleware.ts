@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { launched } from '@/lib/launch';
 
 /** Open before launch: sign-in (for accounts that already exist), the legal pages, the countdown itself, and the API (which checks the session on every request). */
-const OPEN = ['/login', '/privacy', '/terms', '/sap-mo', '/api/'];
+const OPEN = ['/login', '/privacy', '/terms', '/refund', '/sap-mo', '/api/'];
 
 /**
  * Before launch (lib/launch), anyone without a session sees the countdown in place of the page they asked for. Only

@@ -2,6 +2,8 @@
 
 import { useEffect, useState, type CSSProperties } from 'react';
 import { LAUNCH_AT } from '@/lib/launch';
+import Link from 'next/link';
+import { BusinessInfo } from '@/features/legal/BusinessInfo';
 import './countdown.css';
 
 const IL = '/illustrations/';
@@ -41,7 +43,7 @@ export function Countdown() {
       <div className="cd-tiles" aria-hidden="true">
         <div className="cd-tile" style={{ ['--d' as string]: '7.5s', left: 110, top: 330 } as CSSProperties}><div style={tile('#FFF7E1', '#FBE7AE', -8, 160, 26, '0 24px 40px -24px rgba(120,90,10,.45)')}><img src={IL + 'man-coming-up-with-innovative-idea.svg'} alt="" style={{ width: 136 }} /></div></div>
         <div className="cd-tile" style={{ ['--d' as string]: '6.8s', right: 120, top: 150 } as CSSProperties}><div style={tile('#EEF3FC', '#D3E0F5', 8, 150, 26, '0 24px 40px -24px rgba(47,98,196,.45)')}><img src={IL + 'person-typing-essay-on-laptop-digital-writing-or-blogging.svg'} alt="" style={{ width: 126 }} /></div></div>
-        <div className="cd-tile" style={{ ['--d' as string]: '8.2s', right: 190, top: 600 } as CSSProperties}><div style={tile('#FFF0F5', '#FBD6E3', -10, 136, 24, '0 24px 40px -24px rgba(180,60,100,.4)')}><img src={IL + 'people-flying-on-a-rocket-and-reaching-stars.svg'} alt="" style={{ width: 114 }} /></div></div>
+        <div className="cd-tile" style={{ ['--d' as string]: '8.2s', right: 70, top: 390 } as CSSProperties}><div style={tile('#FFF0F5', '#FBD6E3', -10, 136, 24, '0 24px 40px -24px rgba(180,60,100,.4)')}><img src={IL + 'people-flying-on-a-rocket-and-reaching-stars.svg'} alt="" style={{ width: 114 }} /></div></div>
       </div>
 
       <main className="cd-main">
@@ -57,6 +59,11 @@ export function Countdown() {
           </div>
         </div>
       </main>
+
+      <footer className="cd-foot">
+        <BusinessInfo style={{ fontSize: 12, lineHeight: 1.6, color: '#9AA1AE' }} />
+        <nav aria-label="Pháp lý"><Link href="/terms">Điều khoản sử dụng</Link><Link href="/refund">Thanh toán và hoàn trả</Link><Link href="/privacy">Quyền riêng tư</Link></nav>
+      </footer>
     </div>
   );
 }
