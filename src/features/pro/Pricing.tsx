@@ -60,6 +60,7 @@ export function Pricing() {
   const pro = usePro();
   const [busy, setBusy] = useState<string | null>(null);
   const [failed, setFailed] = useState('');
+  const [agreed, setAgreed] = useState(false);
   const signedIn = !!data;
   const router = useRouter();
   const [paid, setPaid] = useState(false);
@@ -67,6 +68,7 @@ export function Pricing() {
   const [pay, setPay] = useState<{ url: string; order: number; plan: string; bank?: Bank } | null>(null);
 
   const buy = async (plan: string) => {
+    if (!agreed) { setFailed('Bạn tick ô đồng ý ở dưới trước nhé.'); return; }
     setBusy(plan); setFailed('');
     const r = await fetch('/api/pro/checkout', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan }) }).catch(() => null);
     const d = r ? await r.json().catch(() => null) : null;
@@ -213,6 +215,11 @@ export function Pricing() {
             </div>
           </div>
         </section>
+
+        <label className="pr-agree" htmlFor="pr-agree">
+          <input id="pr-agree" type="checkbox" checked={agreed} onChange={(e) => { setAgreed(e.target.checked); if (e.target.checked) setFailed(''); }} />
+          <span>Mình đồng ý với <Link href="/terms" target="_blank">Điều khoản sử dụng</Link>, <Link href="/refund" target="_blank">Chính sách thanh toán và hoàn trả</Link> và <Link href="/privacy" target="_blank">Chính sách quyền riêng tư</Link>.</span>
+        </label>
 
         <section className="pr-cmp">
           <h2>So sánh hai gói</h2>

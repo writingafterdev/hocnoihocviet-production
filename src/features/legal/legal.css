@@ -49,3 +49,5 @@
   .lg-contact { flex-wrap: wrap; }
   .lg-contact img { display: none; }
 }
+
+.lg-biz { width: calc(100% - 64px); max-width: 1200px; margin: 24px auto 0; box-sizing: border-box; padding: 24px 22px 0; border-top: 1px solid var(--lg-line); }

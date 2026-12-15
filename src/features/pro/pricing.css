@@ -86,3 +86,7 @@
 .pr-pay-frame { position: relative; }
 .pr-pay-load { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 0; }
 .pr-pay-frame iframe { position: relative; z-index: 1; }
+
+.pr-agree { display: flex; align-items: flex-start; justify-content: center; gap: 10px; margin: 20px auto 0; max-width: 640px; font-size: 14px; line-height: 1.5; color: #525252; cursor: pointer; }
+.pr-agree input { margin-top: 3px; width: 16px; height: 16px; flex: none; accent-color: #2F62C4; cursor: pointer; }
+.pr-agree a { text-decoration: underline; }

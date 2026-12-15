@@ -3,17 +3,19 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { CONTACT_EMAIL, type LegalDoc } from '@/content/legal';
+import { BusinessInfo } from './BusinessInfo';
 import './legal.css';
 
 type Lang = 'vi' | 'en';
 const PAGES = [
   { href: '/privacy', vi: 'Quyền riêng tư', en: 'Privacy', ill: '/illustrations/guard-with-shield-and-key-protecting-private-information.svg' },
   { href: '/terms', vi: 'Điều khoản', en: 'Terms', ill: '/illustrations/hands-signing-documents.svg' },
+  { href: '/refund', vi: 'Thanh toán và hoàn trả', en: 'Payment and refunds', ill: '/illustrations/online-banking-via-mobile-app.svg' },
 ] as const;
 
 /** A public page (no sign-in) showing one policy, in Vietnamese or English: a header panel, a contents list that stays
  *  beside the text, numbered sections and a contact card. */
-export function LegalPage({ doc, page }: { doc: LegalDoc; page: '/privacy' | '/terms' }) {
+export function LegalPage({ doc, page }: { doc: LegalDoc; page: '/privacy' | '/terms' | '/refund' }) {
   const [lang, setLang] = useState<Lang>('vi');
   const [vi, en] = doc.title.split(' · ');
   const here = PAGES.find((p) => p.href === page)!;
@@ -63,6 +65,7 @@ export function LegalPage({ doc, page }: { doc: LegalDoc; page: '/privacy' | '/t
           </div>
         </article>
       </div>
+      <footer className="lg-biz"><BusinessInfo /></footer>
     </main>
   );
 }
