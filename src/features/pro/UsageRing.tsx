@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useMeters, type Meters } from './allowance';
+import { loadAllowance, useMeters, type Meters } from './allowance';
 
 /**
  * The usage ring in the header, for free accounts: one small ring with the total used. Click it and the card folds open with three bars:
@@ -31,6 +31,8 @@ function tighter(w: { day: number; week: number }, at: Meters['resets'], preferW
 export function UsageRing() {
   const m = useMeters();
   const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const reload = async () => { setLoading(true); await loadAllowance(); setLoading(false); };
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -82,8 +84,12 @@ export function UsageRing() {
         <div style={{ minHeight: 0, overflow: 'hidden', borderRadius: 10 }}>
           <div style={{ padding: '14px 16px 16px', borderRadius: 10, border: '1px solid #E5E5E5', background: '#fff', display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
-                <span style={{ ...label, flex: 1 }}>Tổng</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, height: 24 }}>
+                <span style={label}>Tổng</span>
+                <button type="button" onClick={reload} disabled={loading} aria-label="Tải lại hạn mức" tabIndex={open ? 0 : -1} className="cl-rv" style={{ width: 24, height: 24, padding: 0, border: 'none', background: 'none', borderRadius: 6, color: '#737373', cursor: loading ? 'default' : 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ opacity: loading ? 0.45 : 1 }}><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></svg>
+                </button>
+                <span style={{ flex: 1 }} />
                 <span style={pct}>{total}%</span>
               </div>
               <div style={track}>
