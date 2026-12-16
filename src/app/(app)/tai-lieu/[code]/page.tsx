@@ -20,7 +20,8 @@ export async function generateMetadata({ params }: { params: Promise<{ code: str
 export default async function Page({ params }: { params: Promise<{ code: string }> }) {
   const m = findMacro((await params).code);
   if (!m) notFound();
-  if (!(await visitorCanReadDocs())) return <ProLock title="Kho tài liệu của missbacxiu" text="Macro, từ vựng, bài mẫu theo từng chủ đề, có cả bản tiếng Việt. Lên Pro là mở hết cho bạn luôn." />;
+  // A is free for everyone; B and C are for Pro, people who bought the document and finishers of Chép mẫu.
+  const open = m.section === 'A' || (await visitorCanReadDocs());
   return (
     <div className="md-page" style={{ maxWidth: 1320, margin: '0 auto', fontFamily: 'var(--font-sans)', color: '#171717' }}>
       <style>{MACRO_DOC_CSS}</style>
@@ -39,7 +40,9 @@ export default async function Page({ params }: { params: Promise<{ code: string 
         <div style={{ paddingTop: 12 }}><MacroNav m={m} /></div>
       </details>
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 48 }}>
-        <div style={{ flex: 1, minWidth: 0 }}><MacroChart m={m} /></div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          {open ? <MacroChart m={m} /> : <ProLock title="Macro B và C đang khoá" text="Tiếc quá, trước đó bạn chưa mua tài liệu nên macro B và C đang khoá rồi (｡•́︿•̀｡) Lên Pro là mở hết cho bạn luôn nhế nhế nhế." />}
+        </div>
         <aside className="md-nav cl-scroll" style={{ width: 260, flexShrink: 0, position: 'sticky', top: 24, maxHeight: 'calc(100vh - 48px)', overflowY: 'auto' }}>
           <MacroNav m={m} />
         </aside>

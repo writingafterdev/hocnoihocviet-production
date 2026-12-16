@@ -4,7 +4,7 @@ import { HCard } from '@/components/ui/h-card';
 
 export const metadata: Metadata = { title: 'Tài liệu · hocnoihocviet' };
 
-/** Tài liệu opens on a landing with one card per set of documents (for now missbacxiu's macros, which open at A1; the page there is Pro only). */
+/** Tài liệu opens on a landing with one card per set of documents (for now missbacxiu's macros, which open at A1; A is free, B and C are for Pro and the people who bought the document). */
 export default function Page() {
   return (
     <div style={{ maxWidth: 1560, margin: '0 auto', padding: '24px 32px 24px', fontFamily: 'var(--font-sans)', color: '#171717' }}>
