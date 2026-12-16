@@ -2,7 +2,7 @@ import { MIN_ESSAY_WORDS } from '@/lib/ai/config';
 import { aiErrorResponse } from '@/lib/ai/errors';
 import { askStream, warmCache } from '@/lib/ai/ask';
 import { claimTicket, ownsTicket, refundTicket, startTicket } from '@/lib/ai/quota';
-import { essayCall, essayFingerprint, essayWarm, type Goal, type Recon, type SectionIn, type UnifyThread } from '@/lib/ai/essay-review';
+import { essayCall, essayFingerprint, essayWarm, type Advice, type Goal, type Recon, type SectionIn, type UnifyThread } from '@/lib/ai/essay-review';
 import { getCachedReview, putCachedReview } from '@/lib/db/review-cache';
 import { readAiRequest } from '@/lib/ai/http';
 import { json } from '@/lib/http';
@@ -43,14 +43,25 @@ function goalOf(target: unknown, prev: unknown): Goal {
 
 /**
  * "Nộp bài" (and each Viết lại), in parts: part "start" takes one use of the allowance and returns a ticket (a Viết lại
- * sends the last grading's ticket as `prevTicket`, and its first rounds are free); then "scores", "flow", "lr" and "gra"
- * are sent in parallel with that ticket, each claimable once. Each part returns the AI's raw event stream; the browser
+ * sends the last grading's ticket as `prevTicket`, and its first rounds are free); then "scores" is sent, and once it lands "flow", "lr" and "gra"
+ * are sent in parallel with that ticket (each with the score card's advice for its criteria), each claimable once. Each part returns the AI's raw event stream; the browser
  * assembles the review.
  *
  * The same essay always gets the same review: "start" first looks the essay up by its fingerprint and, when it was graded
  * before, returns that review (`cached`) without taking a use; once the browser has a complete review it sends it back as
  * part "save" (with the grading's ticket) to be kept under that fingerprint.
  */
+/** The score card's advice for the comment calls, cut to size: only the four criteria, text only. */
+function adviceOf(raw: unknown): Advice | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const out: Advice = {};
+  for (const c of ['tr', 'cc', 'lr', 'gra'] as const) {
+    const a = (raw as Record<string, { gap?: unknown; next?: unknown; why?: unknown } | undefined>)[c];
+    if (a && typeof a === 'object') out[c] = { gap: typeof a.gap === 'string' ? a.gap.trim().slice(0, 700) : '', next: typeof a.next === 'string' ? a.next.trim().slice(0, 700) : '', why: typeof a.why === 'string' ? a.why.trim().slice(0, 700) : '' };
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
 export async function POST(request: Request) {
   const r = await readAiRequest<{ promptId: string; chains: Chain[]; stance: string; sections: SectionIn[]; part?: string; ticket?: string; prevTicket?: string; target?: number; prev?: unknown; fixed?: unknown; review?: unknown; recon?: unknown; threads?: unknown }>(request);
   if (r instanceof Response) return r;
@@ -89,7 +100,7 @@ export async function POST(request: Request) {
       // Grading goes to Muse for everyone when its key is set (Gemini answers if Muse can't).
       console.log('ai_part', part);
       const muse = true;
-      return await askStream({ userId: r.userId, label: part, ref: typeof ticket === 'string' ? ticket.slice(0, 64) : '', ...essayCall(part, r.prompt, sections, chains, st, goal, part === 'unify' ? (r.body.threads as UnifyThread[]) : undefined, part === 'reconcile' ? clipRecon(r.body.recon as Recon) : undefined), muse });
+      return await askStream({ userId: r.userId, label: part, ref: typeof ticket === 'string' ? ticket.slice(0, 64) : '', ...essayCall(part, r.prompt, sections, chains, st, goal, part === 'unify' ? (r.body.threads as UnifyThread[]) : undefined, part === 'reconcile' ? clipRecon(r.body.recon as Recon) : undefined, adviceOf((r.body as { advice?: unknown }).advice)), muse });
     } catch (err) {
       // Without scores there is no review: give the use back. (A stream that breaks later can't be seen here.)
       if (part === 'scores') await refundTicket(r.userId, ticket).catch(() => {});

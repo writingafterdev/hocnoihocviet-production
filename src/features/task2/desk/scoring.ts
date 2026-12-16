@@ -215,6 +215,9 @@ const PARTS: [string, string[]][] = [['flow', ['tr', 'cc']], ['lr', ['lr']], ['g
 const split = (crits: string[], out: Record<string, unknown>, sections: SectionIn[], chains: Chain[]): Record<string, ReviewItem[]> =>
   'paragraphs' in out ? toFlowItems(out as never, sections, chains)
     : Object.fromEntries(crits.map((c) => [c, toItems(c, { comments: ((out.comments as { criterion?: string }[]) || []).filter((x) => x?.criterion === c) as never }, sections, chains)]));
+/** The score card's advice for some criteria: why the band was given (why), what is still missing for the next band (gap) and the step to take (next). */
+const adviceOfScores = (criteria: Record<string, { gap?: string; next?: string; why?: string }> | undefined, crits: string[]) =>
+  Object.fromEntries(crits.filter((c) => criteria?.[c] && (criteria[c].gap || criteria[c].next || criteria[c].why)).map((c) => [c, { gap: criteria![c].gap || '', next: criteria![c].next || '', why: criteria![c].why || '' }]));
 /** The keys a part's reply must have before it counts as complete. */
 const needs = (part: string) => (part === 'scores' ? ['criteria', 'summary'] : part === 'flow' ? ['paragraphs'] : part === 'unify' ? ['threads'] : part === 'reconcile' ? ['drops'] : ['comments']);
 
@@ -257,25 +260,23 @@ export async function requestEssayReview(spec: PromptSpec, sections: EssaySectio
     // The comments are put together by sentence once every part has landed, so until then all four are still on their way.
     onPart({ ...head, key: draftsKey(drafts), source: 'ai', groups: CRITERIA.map(([id, title]) => ({ id, title, items: [] })), loading: CRITERIA.map(([id]) => id) });
   };
-  const [scored, ...parts] = await Promise.allSettled([
-    (goal.resume ? Promise.resolve(goal.resume) : call('scores').then((out) => {
-      const h = toScores(out, body.sections.map((s) => s.id));
-      head = h;
-      // The target is reached: the comments are not needed now (the card offers them), so the other requests stop.
-      if (h.scores.band >= goal.target) stop.abort();
-      emit();
-      return head;
-    })),
-    ...PARTS.map(([part, crits]) => call(part, undefined, stop.signal).then((out) => { if (part === 'flow') flowWrong = (out.position as { wrong?: boolean } | undefined)?.wrong === true; return split(crits, out, body.sections, body.chains); }).then(
+  // The scores come first: what they say it takes to reach the next band goes to the comment calls, so the comments lead to it
+  // (run side by side, the card could ask for something no comment mentioned). A grading already at the target stops here.
+  const scoredValue = goal.resume ? (goal.resume as unknown as ReturnType<typeof toScores>) : toScores(await call('scores'), body.sections.map((s) => s.id));
+  head = scoredValue;
+  if (!goal.resume && scoredValue.scores.band >= goal.target) {
+    const early: EssayReview = { ...scoredValue, key: draftsKey(drafts), source: 'ai', groups: CRITERIA.map(([id, title]) => ({ id, title, items: [] })), target: goal.target, ticket, rounds, capped, maxRounds, partial: true, sections: gradedSections(sections, drafts) };
+    return early;
+  }
+  emit();
+  const adviceFor = (crits: string[]) => ({ advice: adviceOfScores(scoredValue.criteria, crits) });
+  const parts = await Promise.allSettled(
+    PARTS.map(([part, crits]) => call(part, adviceFor(crits), stop.signal).then((out) => { if (part === 'flow') flowWrong = (out.position as { wrong?: boolean } | undefined)?.wrong === true; return split(crits, out, body.sections, body.chains); }).then(
       (r) => { Object.assign(got, r); emit(); return r; },
       (e) => { crits.forEach((c) => { got[c] = []; }); emit(); throw e; },
     )),
-  ]);
-  if (scored.status === 'rejected') throw scored.reason;
-  if (!goal.resume && scored.value.scores.band >= goal.target) {
-    const early: EssayReview = { ...scored.value, key: draftsKey(drafts), source: 'ai', groups: CRITERIA.map(([id, title]) => ({ id, title, items: [] })), target: goal.target, ticket, rounds, capped, maxRounds, partial: true, sections: gradedSections(sections, drafts) };
-    return early;
-  }
+  );
+  const scored = { value: scoredValue };
   const byCrit: Record<string, ReviewItem[]> = {};
   PARTS.forEach(([, crits], k) => { const r = parts[k]; if (r.status === 'fulfilled') Object.assign(byCrit, r.value); });
   const failed = PARTS.filter((_, k) => parts[k].status === 'rejected').flatMap(([, crits]) => crits);
@@ -330,7 +331,7 @@ export async function requestEssayRecap(promptText: string, notes: { crit: strin
  */
 export async function retryEssayPart(review: EssayReview, spec: PromptSpec, sections: EssaySection[], drafts: Record<string, string>, chains: Chain[], stance: string, part: string): Promise<Record<string, ReviewItem[]>> {
   const body = reviewBody(spec, sections, drafts, chains, stance, review.target || TARGET_DEFAULT);
-  const { text, stop } = await postAiStream('essay-review', { ...body, part, ticket: review.ticket });
+  const { text, stop } = await postAiStream('essay-review', { ...body, part, ticket: review.ticket, advice: adviceOfScores(review.criteria as never, part === 'flow' ? ['tr', 'cc'] : [part]) });
   let out: Record<string, unknown>;
   try { out = parseReply<Record<string, unknown>>(text, stop, needs(part)); } catch { throw new AiRequestError('bad_output'); }
   const crits = part === 'flow' ? ['tr', 'cc'] : [part];

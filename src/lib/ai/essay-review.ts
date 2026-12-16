@@ -226,7 +226,19 @@ const essayInput = (prompt: Prompt, sections: SectionIn[], chains: Chain[], stan
  * straight to the browser, which parses the reply (features/task2/desk/essay-parse.ts). "tr" and "cc" alone are kept for
  * retrying reviews made before "flow".
  */
-export function essayCall(part: string, prompt: Prompt, sections: SectionIn[], chains: Chain[], stance: string, goal: Goal, threads?: UnifyThread[], recon?: Recon) {
+/** What the scores said it takes to reach the next band, per criterion (the "gap" and the "next" step the student reads on the score card). */
+export type Advice = Partial<Record<'tr' | 'cc' | 'lr' | 'gra', { gap: string; next: string; why?: string }>>;
+const ADVICE_NAMES: Record<string, string> = { tr: 'TR (Task Response)', cc: 'CC (Coherence and Cohesion)', lr: 'LR (Lexical Resource)', gra: 'GRA (Grammar)' };
+/** The advice that applies to one comment call: "flow" covers TR and CC, "lr" and "gra" their own criterion. Added after the shared essay text, so the cached start of the input stays the same. */
+function adviceText(part: string, advice?: Advice) {
+  if (!advice) return '';
+  const crits = part === 'flow' ? ['tr', 'cc'] : [part];
+  const lines = crits.flatMap((c) => { const a = advice[c as 'tr']; return a && (a.gap || a.next || a.why) ? [`- ${ADVICE_NAMES[c]}: ${a.why ? 'Vì sao được điểm này: ' + a.why + ' ' : ''}${a.gap ? 'Còn thiếu để lên band: ' + a.gap : ''}${a.next ? ' Việc nên làm: ' + a.next : ''}`] : []; });
+  if (!lines.length) return '';
+  return '\n\nLỜI KHUYÊN LÊN BAND (lần chấm điểm vừa xong đã viết ra, gồm vì sao bài được điểm đó và điều còn thiếu; học sinh đọc nó ở thẻ điểm):\n' + lines.join('\n') + '\nCác nhận xét lần này phải dẫn học sinh tới đúng những điều trên (cả điểm yếu nêu ở phần vì sao được điểm này lẫn điều còn thiếu): với mỗi điều có chỗ cụ thể trong bài, có ít nhất một nhận xét đặt vào câu hoặc đoạn đó, để sửa hết các nhận xét là làm được lời khuyên. Đừng chép lại lời khuyên, và vẫn nêu các lỗi khác như bình thường.';
+}
+
+export function essayCall(part: string, prompt: Prompt, sections: SectionIn[], chains: Chain[], stance: string, goal: Goal, threads?: UnifyThread[], recon?: Recon, advice?: Advice) {
   const input = essayInput(prompt, sections, chains, stance, goal);
   if (part === 'reconcile') return { kind: 'essay' as const, effort: 'medium' as const, task: TASK, tail: ONLY_RECONCILE, schema: RECONCILE_SCHEMA, input: input + '\n\nLỜI KHUYÊN CÁC LẦN TRƯỚC (JSON):\n' + JSON.stringify(recon?.history || []) + '\n\nNHẬN XÉT LẦN NÀY (JSON):\n' + JSON.stringify(recon?.now || []), grounded: false };
   if (part === 'unify') return { kind: 'essay' as const, effort: 'medium' as const, task: TASK, tail: ONLY_UNIFY, schema: UNIFY_SCHEMA, input: input + '\n\nTHREADS:\n' + JSON.stringify(threads || []), grounded: false };
@@ -235,9 +247,9 @@ export function essayCall(part: string, prompt: Prompt, sections: SectionIn[], c
     const free = !chains.length;
     return { kind: 'essay' as const, effort: 'high' as const, task: TASK, tail: ONLY_SCORES + (free ? ONLY_SCORES_FREE : ''), schema: free ? FREE_SCORE_SCHEMA : SCORE_SCHEMA, input, grounded: false };
   }
-  if (part === 'flow') return { kind: 'essay' as const, effort: 'high' as const, task: TASK, tail: ONLY_FLOW, schema: FLOW_SCHEMA, input, grounded: false };
+  if (part === 'flow') return { kind: 'essay' as const, effort: 'high' as const, task: TASK, tail: ONLY_FLOW, schema: FLOW_SCHEMA, input: input + adviceText(part, advice), grounded: false };
   const name = CRITERIA.find(([id]) => id === part)[1];
-  return { kind: 'essay' as const, effort: 'high' as const, task: TASK, tail: ONLY_COMMENTS(part, name), schema: COMMENTS_SCHEMA([part]), input, grounded: false, lite: true };
+  return { kind: 'essay' as const, effort: 'high' as const, task: TASK, tail: ONLY_COMMENTS(part, name), schema: COMMENTS_SCHEMA([part]), input: input + adviceText(part, advice), grounded: false, lite: true };
 }
 
 /** "reconcile": on a Viết lại, drops the new comments that contradict advice the student already followed (or repeat it). */
