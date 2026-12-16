@@ -124,7 +124,7 @@ export function ModePickerDialog({ text, last, onClose, onStart, sketches, capGu
                 <ProLink />
               </div>
             </div>
-          ) : <ModeOption selected={mode === 'guided'} onClick={() => setMode('guided')} title={MODE_LABEL.guided} sketch={sketches?.guided || SketchGuided} pro note={guidedLeft != null ? <>Tháng này bạn còn <b style={{ color: '#171717' }}>{guidedLeft}</b> bài nha</> : null} />}
+          ) : <ModeOption selected={mode === 'guided'} onClick={() => setMode('guided')} title={MODE_LABEL.guided} sketch={sketches?.guided || SketchGuided} pro />}
         </div>
         <button type="button" className="cl-primary" disabled={starting} onClick={() => { setStarting(true); rememberMode(mode); onStart(mode); }} style={{ width: '100%', height: 46, borderRadius: 10, border: 'none', color: '#fff', fontFamily: 'var(--font-sans)', fontSize: 13, fontWeight: 600, cursor: 'pointer', opacity: starting ? 0.6 : 1 }}>{last ? 'Bắt đầu bài mới' : 'Bắt đầu làm bài'}</button>
         {last && (
