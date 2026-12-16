@@ -32,6 +32,8 @@ const contentKey = (a: Attempt) => JSON.stringify([a.chains, a.checks, a.directi
 const essayOpen = (a: Attempt) => modeOf(a) === 'free' || !!a.essay.mode || !!a.essay.guided || !!a.essay.review || Object.values(a.essay.drafts).some((t) => t.trim());
 
 const SAVE_LABEL: Record<SaveState, string> = { saved: 'Đã lưu', saving: 'Đang lưu…', failed: 'Chưa lưu được · thử lại' };
+/** What a failed save says when the server answered: the status code, so a report of "it won't save" says why (413 too long, 404 not this account's, 5xx the server). */
+const failLabel = (code: string) => (code ? 'Chưa lưu được (' + code + ') · thử lại' : SAVE_LABEL.failed);
 
 /** One attempt. Viết có hướng dẫn: ① Dựng mạch at /write/[id]/chains, ② Viết bài at /essay. Tự viết: only /essay. Autosaves. */
 export function AttemptWorkspace({ attemptId }: { attemptId: string }) {
@@ -43,6 +45,7 @@ export function AttemptWorkspace({ attemptId }: { attemptId: string }) {
   const [attempt, setAttempt] = useState<Attempt | null>(null);
   const [status, setStatus] = useState<Status>('loading');
   const [save, setSave] = useState<SaveState>('saved');
+  const [saveCode, setSaveCode] = useState('');
   const savedKey = useRef<string | null>(null);
   const latest = useRef<Attempt | null>(null);
   latest.current = attempt;
@@ -67,7 +70,7 @@ export function AttemptWorkspace({ attemptId }: { attemptId: string }) {
     setSave('saving');
     attemptStore.save(a).then(
       () => { savedKey.current = key; if (latest.current && contentKey(latest.current) === key) setSave('saved'); },
-      (e) => { if (e instanceof SignedOutError) toLogin(); else setSave('failed'); },
+      (e) => { if (e instanceof SignedOutError) toLogin(); else { setSaveCode(/save_failed_(\d+)/.exec(String((e as Error)?.message))?.[1] || ''); setSave('failed'); } },
     );
   };
 
@@ -168,7 +171,7 @@ export function AttemptWorkspace({ attemptId }: { attemptId: string }) {
       <WorkspaceHeader status={guest.on ? (
         <Link href={'/login?next=' + encodeURIComponent(base + '/' + view)} className="cl-link" style={{ fontFamily: 'var(--font-sans)', fontSize: 12, fontWeight: 500, color: '#2F62C4' }}>Đăng nhập để lưu bài</Link>
       ) : (
-        <button type="button" className="cl-btn" disabled={save !== 'failed'} onClick={() => persist(attempt)} aria-live="polite" style={{ fontFamily: 'var(--font-sans)', fontSize: 12, fontWeight: 500, color: save === 'failed' ? '#B33A1A' : '#A3A3A3', cursor: save === 'failed' ? 'pointer' : 'default' }}>{SAVE_LABEL[save === 'failed' ? 'failed' : contentKey(attempt) !== savedKey.current ? 'saving' : 'saved']}</button>
+        <button type="button" className="cl-btn" disabled={save !== 'failed'} onClick={() => persist(attempt)} aria-live="polite" style={{ fontFamily: 'var(--font-sans)', fontSize: 12, fontWeight: 500, color: save === 'failed' ? '#B33A1A' : '#A3A3A3', cursor: save === 'failed' ? 'pointer' : 'default' }}>{save === 'failed' ? failLabel(saveCode) : SAVE_LABEL[contentKey(attempt) !== savedKey.current ? 'saving' : 'saved']}</button>
       )} />
       <div style={{ flex: 1, minHeight: 0 }}>
         {view === 'direction' && !free && directionQuestion(prompt) ? (
