@@ -133,6 +133,8 @@ export function AdminPage() {
         {tab === 'challenge' ? <AdminChallenge /> : tab === 'buyers' ? <AdminBuyers /> : tab === 'board' ? <AdminBoard /> : <>
         <AdminSummary days={days} />
 
+        <AiCompare />
+
         <h2 style={{ margin: '28px 0 -4px', fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em' }}>Số liệu khác</h2>
         <div className="adm-row3">
           <Panel label="Học viên" value={fmt(ov.students.total)} chip={ov.students.newThisWeek ? `+${ov.students.newThisWeek} tuần này` : undefined}>
@@ -198,7 +200,6 @@ export function AdminPage() {
         </div>
 
         <AiModels />
-        <AiCompare />
 
         <EarlyAccess />
 
