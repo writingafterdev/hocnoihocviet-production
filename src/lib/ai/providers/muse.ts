@@ -1,10 +1,10 @@
 /**
- * Muse Spark 1.3 Contributor (low effort: about 22% cheaper than medium over 10 essays, 9 of 10 got the same band, 12/2026) through OpenRouter, for Task 2 grading: first for an admin, after Gemini for everyone
+ * Muse Ember 1.1 (12/2026; it replaced Muse Spark 1.3 Contributor, which Meta stopped serving: model_not_found on every key) at low effort (about 22% cheaper than medium over 10 essays, 9 of 10 got the same band, measured on Spark) through OpenRouter, for Task 2 grading: first for an admin, after Gemini for everyone
  * else (see askStream). The key is the Cloudflare secret OPENROUTER_MUSE_KEY. A call takes 50-70 s.
  */
 import { recordCost, recordTrial } from './cost';
 
-export const MUSE_MODEL = 'meta/muse-spark-1.3-contributor';
+export const MUSE_MODEL = 'meta/muse-ember-1.1';
 
 export const museConfigured = (e: CloudflareEnv) => !!e.OPENROUTER_MUSE_KEY;
 

@@ -249,7 +249,7 @@ const KIND_NAME: Record<string, string> = {
   hint: 'Gợi ý', translate: 'Dịch', vocab: 'Từ vựng', assist: 'Trợ giúp',
 };
 
-const MUSE = 'meta/muse-spark-1.3-contributor';
+const MUSE = 'meta/muse-ember-1.1';
 
 /** "Ai trả lời việc gì": for the last 7 days, how many calls of each kind each model (or the cheap / paid route) answered. Counting starts from when this was added. */
 function ByKind({ rows, models }: { rows: { kind: string; model: string; n: number }[]; models: string[] }) {
