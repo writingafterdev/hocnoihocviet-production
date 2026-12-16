@@ -14,7 +14,7 @@ export const MAX_IMAGES = 4;
 export interface Quote { id: string; userId: string; body: string }
 export interface Msg { id: string; channel: 'group' | 'dm'; threadId: string | null; userId: string; body: string; at: number; tag: Tag | null; status: Status; replyTo?: string | null; reply?: Quote | null; images?: string[] | null }
 /** What the page needs to draw someone: name, Pro, the cloud colour, whether a picture exists. Never the email. */
-export interface Author { name: string; username: string; pro: boolean; cloud: string | null; pic: boolean; admin: boolean }
+export interface Author { name: string; username: string; pro: boolean; buyer: boolean; cloud: string | null; pic: boolean; admin: boolean }
 
 const db = async () => (await getCloudflareContext({ async: true })).env.DB;
 const COLS = 'id, channel, threadId, userId, body, at, tag, status, replyTo, images';
@@ -45,10 +45,10 @@ export async function authorsOf(ids: string[]): Promise<Record<string, Author>> 
   const handles = await ensureHandles(uniq);
   const admins = (env.ADMIN_EMAILS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
   const { results } = await env.DB.prepare(
-    `select u.id, u.name, u.email, u.image, l.avatar, l.cloud, p.until as proUntil, p.userId as proId
+    `select u.id, u.name, u.email, u.image, l.avatar, l.cloud, p.until as proUntil, p.userId as proId, (select 1 from buyer b where b.email = lower(u.email)) as isBuyer
      from "user" u left join profile_look l on l.userId = u.id left join pro p on p.userId = u.id
      where u.id in (${uniq.map(() => '?').join(',')})`,
-  ).bind(...uniq).all<{ id: string; name: string; email: string; image: string | null; avatar: string | null; cloud: string | null; proUntil: number | null; proId: string | null }>();
+  ).bind(...uniq).all<{ id: string; name: string; email: string; image: string | null; avatar: string | null; cloud: string | null; proUntil: number | null; proId: string | null; isBuyer: number | null }>();
   const out: Record<string, Author> = {};
   for (const r of results) {
     const admin = admins.includes((r.email || '').toLowerCase());
@@ -56,6 +56,7 @@ export async function authorsOf(ids: string[]): Promise<Record<string, Author>> 
       name: admin ? 'Admin' : r.name,
       username: handles[r.id] || '',
       pro: admin || (!!r.proId && (r.proUntil == null || r.proUntil > Date.now())),
+      buyer: !!r.isBuyer,
       cloud: r.cloud,
       pic: !!r.avatar || (!r.cloud && !!r.image),
       admin,

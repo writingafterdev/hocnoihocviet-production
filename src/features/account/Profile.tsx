@@ -4,7 +4,7 @@ import { SavedRecaps } from './SavedRecaps';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { authClient, useSession } from '@/lib/auth-client';
-import { usePro } from '@/lib/pro';
+import { useBuyer, usePro } from '@/lib/pro';
 import { VerifiedBadge } from '@/components/ui/verified-badge';
 import { useGoal } from '@/features/goal/useGoal';
 import { attemptStore } from '@/features/attempts/store';
@@ -140,6 +140,7 @@ function Recent({ d }: { d: Data | null }) {
 export function Profile() {
   const { data: session, isPending } = useSession();
   const pro = usePro();
+  const buyer = useBuyer();
   const d = useProfileData();
   const [picking, setPicking] = useState(false);
   const pickRef = useRef<HTMLDivElement>(null);
@@ -231,9 +232,12 @@ export function Profile() {
             ) : (
               <div className="pf-nameline">
                 <h1>{user?.name || ' '}</h1>
-                {pro && (look.badge === 'verified'
-                  ? <button type="button" className="pf-badge" title="Đổi sang huy hiệu PRO" aria-label="Huy hiệu đã xác minh. Bấm để đổi sang PRO" onClick={() => save({ badge: null })}><VerifiedBadge decorative tone="pro" size={24} /></button>
-                  : <button type="button" className="pf-badge" title="Đổi sang dấu tích xanh" aria-label="Huy hiệu PRO. Bấm để đổi sang dấu tích xanh" onClick={() => save({ badge: 'verified' })}><span className="pf-pro">PRO</span></button>)}
+                {(pro || buyer) && (look.badge === 'verified'
+                  ? <button type="button" className="pf-badge" title={`Đổi sang huy hiệu ${pro ? 'PRO' : 'MACRO'}`} aria-label={`Huy hiệu đã xác minh. Bấm để đổi sang ${pro ? 'PRO' : 'MACRO'}`} onClick={() => save({ badge: null })}><VerifiedBadge decorative tone={pro ? 'pro' : 'buyer'} size={24} /></button>
+                  : <button type="button" className="pf-badge" title="Đổi sang dấu tích xanh" aria-label={`Huy hiệu ${pro && buyer ? 'PRO và MACRO' : pro ? 'PRO' : 'MACRO'}. Bấm để đổi sang dấu tích xanh`} onClick={() => save({ badge: 'verified' })}>
+                      {pro && <span className="pf-pro">PRO</span>}
+                      {buyer && <span className="lab-buy" style={{ marginLeft: pro ? 4 : 0 }}>MACRO</span>}
+                    </button>)}
                 <button type="button" className="pf-pen" aria-label="Đổi tên" onClick={() => { setName(user?.name || ''); setNaming(true); }}><Pen /></button>
               </div>
             )}

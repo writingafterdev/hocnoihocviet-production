@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { signOut, useSession } from '@/lib/auth-client';
-import { dropPro, usePro } from '@/lib/pro';
+import { dropPro, grantPro, setBuyer, useBuyer, usePro } from '@/lib/pro';
 import { ProBeam } from '@/components/ui/pro-beam';
 
 
@@ -17,6 +17,7 @@ export function UserMenu({ placement = 'down', variant = 'avatar' }: { placement
   const [open, setOpen] = useState(false);
   const [admin, setAdmin] = useState(false);
   const pro = usePro();
+  const buyer = useBuyer();
   const { look } = useLook();
   const ref = useRef<HTMLDivElement>(null);
   const signedIn = !!data;
@@ -70,13 +71,15 @@ export function UserMenu({ placement = 'down', variant = 'avatar' }: { placement
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: 'var(--font-sans)', fontSize: 13.5, fontWeight: 600, color: '#171717' }}>
               <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user.name}</span>
               {pro && <span style={{ flexShrink: 0, borderRadius: 6, padding: '1px 6px', fontSize: 10.5, fontWeight: 700, letterSpacing: '0.04em', color: '#fff', background: 'linear-gradient(135deg, #2F62C4, #8B5CF6 55%, #FF5C33)' }}>PRO</span>}
+              {buyer && <span className="lab-buy" style={{ flexShrink: 0 }}>MACRO</span>}
             </div>
             <div style={{ fontFamily: 'var(--font-sans)', fontSize: 12, color: '#737373', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user.email}</div>
           </div>
           <Link role="menuitem" href="/account" onClick={() => setOpen(false)} className="cl-rv" style={item}>Trang cá nhân</Link>
           <Link role="menuitem" href="/settings" onClick={() => setOpen(false)} className="cl-rv" style={item}>Cài đặt</Link>
           {admin && <Link role="menuitem" href="/admin" onClick={() => setOpen(false)} className="cl-rv" style={item}>Quản trị</Link>}
-          {admin && pro && <button role="menuitem" type="button" className="cl-rv" style={item} onClick={async () => { await dropPro(); setOpen(false); }}>Hạ xuống gói thường</button>}
+          {admin && <button role="menuitem" type="button" className="cl-rv" style={item} onClick={async () => { if (pro) await dropPro(); else await grantPro(); setOpen(false); }}>{pro ? 'Hạ xuống gói thường' : 'Bật Pro (để thử)'}</button>}
+          {admin && <button role="menuitem" type="button" className="cl-rv" style={item} onClick={async () => { await setBuyer(!buyer); setOpen(false); }}>{buyer ? 'Tắt nhãn MACRO' : 'Bật nhãn MACRO (để thử)'}</button>}
           <button role="menuitem" type="button" className="cl-rv" style={item} onClick={() => signOut({ fetchOptions: { onSuccess: () => { router.push('/'); router.refresh(); } } })}>Đăng xuất</button>
         </div>
       )}

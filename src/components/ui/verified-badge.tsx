@@ -17,7 +17,7 @@ const componentThemeClassName =
 
 export type VerifiedBadgeVariant = "shimmer" | "static";
 export type VerifiedBadgeSize = "sm" | "md" | "lg";
-export type VerifiedBadgeTone = "brand" | "gold" | "neutral" | "pro";
+export type VerifiedBadgeTone = "brand" | "gold" | "neutral" | "pro" | "buyer";
 
 const verifiedBadgeSizePixels = {
   sm: 18,
@@ -30,6 +30,7 @@ const verifiedBadgeToneClassNames = {
   gold: "text-[var(--verified-badge-gold)]",
   neutral: "text-[var(--verified-badge-neutral)]",
   pro: "text-[#5B63D6]",
+  buyer: "text-[#2D881A]",
 } as const satisfies Record<VerifiedBadgeTone, string>;
 
 export function resolveVerifiedBadgePixelSize(
@@ -110,17 +111,17 @@ const scallopMaskStyle: CSSProperties = {
 };
 
 /** The "pro" tone fills the shape with the same blue → violet → tomato gradient as the PRO label, with a soft light edge, so it reads as one family. */
-const ScallopShape = ({ className, pro }: { className?: string; pro?: boolean }) => {
+const ScallopShape = ({ className, pro, buyer }: { className?: string; pro?: boolean; buyer?: boolean }) => {
   const id = useId();
   return (
     <svg aria-hidden="true" className={className} viewBox="0 0 22 22">
-      {pro ? (
+      {pro || buyer ? (
         <>
           <defs>
             <linearGradient id={id} x1="2" y1="2" x2="20" y2="20" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stopColor="#2F62C4" />
-              <stop offset="0.55" stopColor="#8B5CF6" />
-              <stop offset="1" stopColor="#FF5C33" />
+              <stop offset="0" stopColor={buyer ? "#2D881A" : "#2F62C4"} />
+              <stop offset="0.55" stopColor={buyer ? "#6BBF4E" : "#8B5CF6"} />
+              <stop offset="1" stopColor={buyer ? "#FFA0C1" : "#FF5C33"} />
             </linearGradient>
           </defs>
           <path d={SCALLOP_PATH} fill={`url(#${id})`} />
@@ -205,7 +206,7 @@ const VerifiedBadge = forwardRef<HTMLSpanElement, VerifiedBadgeProps>(
         {...props}
         {...a11yProps}
       >
-        <ScallopShape className="absolute inset-0 h-full w-full" pro={tone === "pro"} />
+        <ScallopShape className="absolute inset-0 h-full w-full" pro={tone === "pro"} buyer={tone === "buyer"} />
         {showShimmer ? <ScallopShimmer /> : null}
 
         <svg

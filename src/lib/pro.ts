@@ -8,6 +8,7 @@ import { useSyncExternalStore } from 'react';
  */
 const KEY = 'hnhv-pro-v2';
 let state: boolean | null = null;
+let buyerState = false;
 let asked = false;
 const subs = new Set<() => void>();
 const emit = () => subs.forEach((f) => f());
@@ -21,7 +22,7 @@ const set = (on: boolean) => {
 export async function refreshPro() {
   const r = await fetch('/api/me/pro', { credentials: 'same-origin' }).catch(() => null);
   const d = r && r.ok ? await r.json().catch(() => null) : null;
-  if (d) set(!!d.pro);
+  if (d) { buyerState = !!d.buyer; set(!!d.pro); }
 }
 
 /** Admin only: Pro with no end and no payment (the server refuses anyone else). True when it worked. */
@@ -29,6 +30,15 @@ export async function grantPro() {
   const r = await fetch('/api/me/pro', { method: 'POST', credentials: 'same-origin' }).catch(() => null);
   if (!r || !r.ok) return false;
   set(true);
+  return true;
+}
+
+/** Admin only: the admin's own account on or off the buyer list (the MACRO look). True when it worked. */
+export async function setBuyer(on: boolean) {
+  const r = await fetch('/api/me/pro', { method: 'PUT', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ buyer: on }) }).catch(() => null);
+  if (!r || !r.ok) return false;
+  buyerState = on;
+  emit();
   return true;
 }
 
@@ -52,3 +62,6 @@ const read = () => {
 
 /** Whether the visitor is Pro. False on the server and the first paint, then the stored answer, then the server's. */
 export const usePro = () => useSyncExternalStore(subscribe, read, () => false);
+
+/** Whether the visitor bought the macro document (the `buyer` table): the green ring and the MACRO label. Answered with the Pro check. */
+export const useBuyer = () => useSyncExternalStore(subscribe, () => buyerState, () => false);

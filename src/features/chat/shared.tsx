@@ -8,7 +8,7 @@ export type Tag = 'idea' | 'bug' | 'thanks';
 export type Status = 'new' | 'review' | 'doing' | 'done';
 export interface Quote { id: string; userId: string; body: string }
 export interface Msg { id: string; channel: 'group' | 'dm'; threadId: string | null; userId: string; body: string; at: number; tag: Tag | null; status: Status; replyTo?: string | null; reply?: Quote | null; images?: string[] | null }
-export interface Author { name: string; username: string; pro: boolean; cloud: string | null; pic: boolean; admin: boolean }
+export interface Author { name: string; username: string; pro: boolean; buyer: boolean; cloud: string | null; pic: boolean; admin: boolean }
 export type Authors = Record<string, Author>;
 export type LiveEvent = { type: 'msg'; msg: Msg; authors: Authors } | { type: 'del'; id: string } | { type: 'tag'; id: string; tag: Tag | null };
 
@@ -76,11 +76,12 @@ function GoldTick({ px }: { px: number }) {
 export function ChatAvatar({ id, a, px = 32, hide = false }: { id: string; a?: Author; px?: number; hide?: boolean }) {
   const admin = !!a?.admin;
   const pro = !!a?.pro && !admin;
+  const buyer = !!a?.buyer && !admin;
   const slot = px + 8;
   return (
     <span aria-hidden="true" className="ch-av" style={{ width: slot, height: slot, flex: `0 0 ${slot}px`, visibility: hide ? 'hidden' : undefined }}>
-      <span className={pro ? 'pro-ring' : admin ? 'ch-admin-ring' : undefined} style={{ display: 'inline-flex', ['--pro-r' as string]: '50%', padding: pro || admin ? 2 : 0 }}>
-        <span className={pro ? 'pro-ring-in' : undefined} style={{ display: 'inline-flex', padding: pro || admin ? 2 : 0, borderRadius: '50%', background: admin ? '#fff' : undefined }}>
+      <span className={pro ? 'pro-ring' : buyer ? 'by-ring' : admin ? 'ch-admin-ring' : undefined} style={{ display: 'inline-flex', ['--pro-r' as string]: '50%', padding: pro || buyer || admin ? 2 : 0 }}>
+        <span className={pro ? 'pro-ring-in' : buyer ? 'by-in' : undefined} style={{ display: 'inline-flex', padding: pro || buyer || admin ? 2 : 0, borderRadius: '50%', background: admin ? '#fff' : undefined }}>
           <span className="ch-av-pic" style={{ width: px, height: px }}>
             {a?.pic
               // eslint-disable-next-line @next/next/no-img-element
@@ -89,7 +90,11 @@ export function ChatAvatar({ id, a, px = 32, hide = false }: { id: string; a?: A
           </span>
         </span>
       </span>
-      {pro && <span className="ch-av-badge" style={{ width: px >= 32 ? 16 : 12, height: px >= 32 ? 16 : 12 }}><VerifiedBadge decorative tone="pro" variant="static" size={px >= 32 ? 16 : 12} /></span>}
+      {(pro || buyer) && (
+        <span className="ch-av-badge">
+          <VerifiedBadge decorative tone={pro ? 'pro' : 'buyer'} variant="shimmer" size={px >= 32 ? 16 : 12} />
+        </span>
+      )}
       {admin && <span className="ch-av-badge" style={{ width: px >= 32 ? 14 : 11, height: px >= 32 ? 14 : 11, right: -2, bottom: -2 }}><GoldTick px={px >= 32 ? 14 : 11} /></span>}
     </span>
   );
@@ -101,6 +106,7 @@ export function ChatName({ a }: { a?: Author }) {
     <span className="ch-name">
       <span>{a?.name ?? 'Học viên'}</span>
       {a?.pro && !a.admin && <span className="ch-pro">PRO</span>}
+      {a?.buyer && !a.admin && <span className="lab-buy">MACRO</span>}
       {a?.admin && <span className="ch-admin"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" /><path d="M9 12l2 2 4-4" /></svg><span>Admin</span></span>}
     </span>
   );
