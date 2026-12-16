@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useSession } from '@/lib/auth-client';
 import { WaitLoader } from '@/components/ui/wait-loader';
-import { refreshPro, usePro } from '@/lib/pro';
+import { grantPro, refreshPro, usePro } from '@/lib/pro';
 import { markProWelcome } from './welcome';
 import { FREE_ROUNDS, MAX_ROUNDS } from '@/lib/ai/config';
 import './pricing.css';
@@ -77,6 +77,17 @@ export function Pricing() {
     if (!signedIn) return;
     fetch('/api/pro/offer', { credentials: 'same-origin' }).then((r) => r.json()).then((d) => setGift(d?.days || null)).catch(() => {});
   }, [signedIn]);
+  // An admin can take Pro without paying (the server checks it again).
+  const [admin, setAdmin] = useState(false);
+  useEffect(() => {
+    if (!signedIn) return;
+    fetch('/api/admin/me', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((d) => setAdmin(!!d?.admin)).catch(() => {});
+  }, [signedIn]);
+  const adminPro = async () => {
+    setBusy('admin'); setFailed('');
+    if (await grantPro()) { markProWelcome(); router.push('/home'); return; }
+    setBusy(null); setFailed('Chưa nâng cấp được. Thử lại nhé.');
+  };
   const claim = async () => {
     setBusy('gift'); setFailed('');
     const r = await fetch('/api/pro/offer', { method: 'POST', credentials: 'same-origin' }).catch(() => null);
@@ -195,6 +206,7 @@ export function Pricing() {
               <p className="pr-hero">Viết mỏi tay luôn (¬‿¬)</p>
               <List items={MONTH} c="#2F62C4" />
               {action('Mua Pro 1 tháng', true, 'month')}
+              {admin && !pro && <button type="button" className="pr-btn line" style={{ marginTop: 10 }} disabled={!!busy} onClick={adminPro}>{busy === 'admin' ? 'Đang nâng cấp…' : 'Admin: lên Pro, không cần trả tiền'}</button>}
             </div>
           </div>
 

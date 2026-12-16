@@ -24,6 +24,14 @@ export async function refreshPro() {
   if (d) set(!!d.pro);
 }
 
+/** Admin only: Pro with no end and no payment (the server refuses anyone else). True when it worked. */
+export async function grantPro() {
+  const r = await fetch('/api/me/pro', { method: 'POST', credentials: 'same-origin' }).catch(() => null);
+  if (!r || !r.ok) return false;
+  set(true);
+  return true;
+}
+
 /** Admin only: back to the free plan (the server refuses anyone else). True when it worked. */
 export async function dropPro() {
   const r = await fetch('/api/me/pro', { method: 'DELETE', credentials: 'same-origin' }).catch(() => null);
