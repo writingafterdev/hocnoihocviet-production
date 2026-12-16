@@ -1,6 +1,6 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { getAdmin, maskEmail, notFound } from '@/lib/admin';
-import { FREE_LIMIT, vnDay } from '@/lib/ai/config';
+import { POOL_LIMIT, vnDay } from '@/lib/ai/config';
 import { studentsPage } from '@/lib/db/admin';
 import { json } from '@/lib/http';
 
@@ -19,7 +19,7 @@ export async function GET(request: Request) {
   const { total, results } = await studentsPage(env.DB, { q, filter, limit, offset, now, today, week });
 
   return json({
-    total: total?.n || 0, limit: FREE_LIMIT.essay.n,
+    total: total?.n || 0, limit: POOL_LIMIT.day,
     items: results.map((r) => ({
       id: r.id, name: r.name || '(chưa đặt tên)', email: maskEmail(r.email), joined: r.createdAt,
       lastActive: Math.max(r.lastAttempt || 0, r.lastSession ? Date.parse(r.lastSession) || 0 : 0) || null,

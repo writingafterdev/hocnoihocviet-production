@@ -2,7 +2,7 @@ import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { CATEGORIES_TASK2, PROMPTS } from '@/content/prompts';
 import { SAMPLE_IDS } from '@/content/samples';
 import { getAdmin, notFound } from '@/lib/admin';
-import { FREE_LIMIT, KINDS, MODEL, vnDay } from '@/lib/ai/config';
+import { KINDS, MODEL, MONEY_LIMIT, POOL_LIMIT, isGrading, isPoolKind, periodStart, vnDay } from '@/lib/ai/config';
 import { geminiKeys, geminiModels } from '@/lib/ai/providers/gemini';
 import { overviewRows } from '@/lib/db/admin';
 import { json } from '@/lib/http';
@@ -26,14 +26,23 @@ export async function GET(request: Request) {
     return { day, total: KINDS.reduce((s, k) => s + (d[k] || 0), 0), ...Object.fromEntries(KINDS.map((k) => [k, d[k] || 0])) };
   });
 
-  // Today per feature: uses, tokens, and how many students reached the day's limit.
+  // Today per feature: uses, tokens, and how many of the students who used it are stopped by their meter: a free helper's shared
+  // pool (POOL_LIMIT a day), or for grading the money budget (MONEY_LIMIT, what Muse charged this week; 0 before migration 0036).
+  const poolToday = new Map<string, number>();
+  todayRows.results.forEach((r) => { if (isPoolKind(r.kind)) poolToday.set(r.userId, (poolToday.get(r.userId) || 0) + r.count); });
+  const overMoney = new Set<string>();
+  try {
+    const { results } = await DB.prepare('select userId, sum(usd) usd from ai_spend where day >= ? group by userId').bind(periodStart('week')).all<{ userId: string; usd: number }>();
+    results.forEach((r) => { if (r.usd >= MONEY_LIMIT.free.week) overMoney.add(r.userId); });
+  } catch { /* the table arrives with migration 0036 */ }
   const features = KINDS.map((kind) => {
     const rows = todayRows.results.filter((r) => r.kind === kind);
+    const stopped = (userId: string) => (isGrading(kind) ? overMoney.has(userId) : (poolToday.get(userId) || 0) >= POOL_LIMIT.day);
     return {
-      kind, limit: FREE_LIMIT[kind].n,
+      kind, limit: isGrading(kind) ? 0 : POOL_LIMIT.day,
       uses: rows.reduce((s, r) => s + r.count, 0),
       students: rows.length,
-      atLimit: rows.filter((r) => r.count >= FREE_LIMIT[kind].n).length,
+      atLimit: rows.filter((r) => stopped(r.userId)).length,
       tokensIn: rows.reduce((s, r) => s + r.inputTokens, 0),
       tokensOut: rows.reduce((s, r) => s + r.outputTokens, 0),
     };

@@ -1,6 +1,6 @@
 import { costMonth, ensureCostTable } from '@/lib/ai/providers/cost';
 /** The admin page's queries (overview numbers, the students list). Admin routes only. */
-import { FREE_LIMIT, type AiKind } from '@/lib/ai/config';
+import { POOL_KINDS, POOL_LIMIT, type AiKind } from '@/lib/ai/config';
 
 /** Every number on the admin overview, in one round of parallel queries. */
 export function overviewRows(DB: D1Database, { now, from, week, today }: { now: number; from: string; week: string; today: string }) {
@@ -23,6 +23,7 @@ export interface StudentRow { id: string; name: string; email: string; createdAt
 /** One page of students with their activity; `filter` is all | active | limit | idle. */
 export async function studentsPage(DB: D1Database, { q, filter, limit, offset, now, today, week }: { q: string; filter: string | null; limit: number; offset: number; now: number; today: string; week: string }) {
   // One row per student; the filters work on those columns.
+  const POOL_IN = POOL_KINDS.map((k) => `'${k}'`).join(',');
   const base = `select * from (
     select u.id, u.name, u.email, u.createdAt,
       (select max(updatedAt) from attempt a where a.userId = u.id) as lastAttempt,
@@ -30,12 +31,12 @@ export async function studentsPage(DB: D1Database, { q, filter, limit, offset, n
       (select coalesce(sum(count), 0) from ai_usage x where x.userId = u.id and x.kind = 'essay') as essays,
       (select coalesce(sum(count), 0) from ai_usage x where x.userId = u.id and x.kind = 'chain') as chains,
       (select count(*) from vocab_custom v where v.userId = u.id) as vocab,
-      (select coalesce(sum(count), 0) from ai_usage x where x.userId = u.id and x.kind = 'essay' and x.day = ?1) as usedToday,
+      (select coalesce(sum(count), 0) from ai_usage x where x.userId = u.id and x.kind in (${POOL_IN}) and x.day = ?1) as usedToday,
       (select coalesce(sum(count), 0) from ai_usage x where x.userId = u.id and x.day >= ?2) as usedWeek,
       (select coalesce(sum(usd), 0) from ai_cost c where c.userId = u.id and c.month = ?7) as aiUsd
     from "user" u where (u.name like ?3 escape '\\' or u.email like ?3 escape '\\')
   ) where ${filter === 'active' ? '(usedWeek > 0 or coalesce(lastAttempt, 0) > ?4)' : filter === 'limit' ? 'usedToday >= ?4' : filter === 'idle' ? 'essays + chains = 0 and usedWeek = 0' : '?4 is not null'}`;
-  const arg4 = filter === 'active' ? now - 7 * 86_400_000 : filter === 'limit' ? FREE_LIMIT.essay.n : 0;
+  const arg4 = filter === 'active' ? now - 7 * 86_400_000 : filter === 'limit' ? POOL_LIMIT.day : 0;
   const like = '%' + q + '%';
   await ensureCostTable(DB);
   const month = costMonth();

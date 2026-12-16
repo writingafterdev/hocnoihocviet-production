@@ -1,7 +1,7 @@
 /** AI allowances (ai_usage, one row per day and kind, summed over each kind's period) and tickets for requests sent in parts (ai_ticket). */
 import { AiError } from './errors';
 import { cookies, headers } from 'next/headers';
-import { FREE_LIMIT, FREE_ROUNDS, MAX_ROUNDS, MONEY_LIMIT, POOL_KINDS, POOL_LIMIT, UNLIMITED, freeLimits, isGrading, isPoolKind, isUnlimitedUser, noLimits, periodStart, vnDay, type AiKind, type Period, type Usage } from './config';
+import { FREE_LIMIT, FREE_ROUNDS, MAX_ROUNDS, MONEY_LIMIT, POOL_KINDS, BUYER_POOL_LIMIT, POOL_LIMIT, UNLIMITED, freeLimits, isGrading, isPoolKind, isUnlimitedUser, noLimits, periodStart, vnDay, type AiKind, type Period, type Usage } from './config';
 import { configured, env } from './env';
 import { proOf } from '../db/pro';
 
@@ -31,19 +31,22 @@ export async function ipKey() {
  * This user's limits and whether they are free (allowance shared per browser). No limits in local development
  * (next dev, unless HNHV_TEST_LIMITS), for ADMIN_EMAILS, unlimited accounts and Pro. A failed lookup counts as free.
  */
-async function plan(userId: string): Promise<{ limits: Record<AiKind, number>; free: boolean; pro: boolean; since?: number; sessions?: number }> {
-  if (process.env.NODE_ENV === 'development' && !process.env.HNHV_TEST_LIMITS) return { limits: noLimits(), free: false, pro: false };
+async function plan(userId: string): Promise<{ limits: Record<AiKind, number>; free: boolean; pro: boolean; buyer: boolean; pool: { day: number; week: number }; since?: number; sessions?: number }> {
+  const base = { buyer: false, pool: POOL_LIMIT };
+  if (process.env.NODE_ENV === 'development' && !process.env.HNHV_TEST_LIMITS) return { limits: noLimits(), free: false, pro: false, ...base };
   try {
     const e = await env();
     const pro = await proOf(e.DB, userId);
-    if (pro) return { limits: noLimits(), free: false, pro: true, since: pro.since, sessions: pro.until != null && pro.until - pro.since > PRO_LONG_MS ? PRO_SESSIONS_LONG : PRO_SESSIONS };
+    if (pro) return { limits: noLimits(), free: false, pro: true, ...base, since: pro.since, sessions: pro.until != null && pro.until - pro.since > PRO_LONG_MS ? PRO_SESSIONS_LONG : PRO_SESSIONS };
     const u = await e.DB.prepare('select email from "user" where id = ?').bind(userId).first<{ email: string }>();
     const admins = (e.ADMIN_EMAILS || '').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
     // With HNHV_TEST_LIMITS in local development even the admin counts as free (so the owner can see the limits on their own account).
     const testing = process.env.NODE_ENV === 'development';
-    if (!testing && (isUnlimitedUser(userId) || (u && admins.includes(u.email.toLowerCase())))) return { limits: noLimits(), free: false, pro: false };
-    return { limits: freeLimits(), free: true, pro: false };
-  } catch { return { limits: freeLimits(), free: true, pro: false }; }
+    if (!testing && (isUnlimitedUser(userId) || (u && admins.includes(u.email.toLowerCase())))) return { limits: noLimits(), free: false, pro: false, ...base };
+    // Someone who bought the macro document (their email is in the admin's list) gets a bigger pool; grading stays the same.
+    const buyer = !!u && !!(await e.DB.prepare('select 1 x from buyer where email = ?').bind(u.email.toLowerCase()).first().catch(() => null));
+    return { limits: freeLimits(), free: true, pro: false, buyer, pool: buyer ? BUYER_POOL_LIMIT : POOL_LIMIT };
+  } catch { return { limits: freeLimits(), free: true, pro: false, ...base }; }
 }
 
 /** One essay's Viết lại rounds are capped per session; a Pro account also gets a number of sessions per prompt (a 3-month plan more than a 1-month one). */
@@ -90,7 +93,7 @@ async function spentOf(DB: D1Database, userId: string) {
 export async function reserve(userId: string, kind: AiKind) {
   const { DB } = await env();
   const day = today();
-  const { free, pro } = await plan(userId);
+  const { free, pool: lim } = await plan(userId);
   const pooled = free && !isGrading(kind) && isPoolKind(kind);
   // Only a FREE account's grading is stopped by money; Pro has no limit at all.
   if (free && isGrading(kind)) {
@@ -108,7 +111,7 @@ export async function reserve(userId: string, kind: AiKind) {
   const weekFrom = periodStart('week');
   const device = await deviceId();
   if (device) {
-    const d = await takePool(DB, 'device_usage', device, day, kind, weekFrom, POOL_LIMIT.day, POOL_LIMIT.week);
+    const d = await takePool(DB, 'device_usage', device, day, kind, weekFrom, lim.day, lim.week);
     const now = Date.now();
     await DB.prepare('insert into device_seen (device, userId, firstSeen, lastSeen) values (?, ?, ?, ?) on conflict (device, userId) do update set lastSeen = excluded.lastSeen').bind(device, userId, now, now).run().catch(() => {});
     if (!d.meta.changes) throw new AiError('limit', kind);
@@ -118,11 +121,11 @@ export async function reserve(userId: string, kind: AiKind) {
   // The connection's share: taken after the browser's, given back if anything after it refuses.
   const ip = await ipKey();
   if (ip) {
-    const d = await takePool(DB, 'device_usage', ip, day, kind, weekFrom, POOL_LIMIT.day * IP_SHARE, POOL_LIMIT.week * IP_SHARE);
+    const d = await takePool(DB, 'device_usage', ip, day, kind, weekFrom, lim.day * IP_SHARE, lim.week * IP_SHARE);
     if (!d.meta.changes) { await unDevice(); throw new AiError('limit', kind); }
   }
   const unIp = () => undo(ip);
-  const res = await takePool(DB, 'ai_usage', userId, day, kind, weekFrom, POOL_LIMIT.day, POOL_LIMIT.week);
+  const res = await takePool(DB, 'ai_usage', userId, day, kind, weekFrom, lim.day, lim.week);
   if (!res.meta.changes) { await unDevice(); await unIp(); throw new AiError('limit', kind); }
   return {
     refund: async () => { await DB.prepare('update ai_usage set count = count - 1 where userId = ? and day = ? and kind = ? and count > 0').bind(userId, day, kind).run(); await unDevice(); await unIp(); },
@@ -150,7 +153,7 @@ const pct = (used: number, limit: number) => Math.min(100, Math.max(0, Math.roun
  */
 export async function remaining(userId: string): Promise<{ left: Record<AiKind, number>; per: Record<AiKind, Period>; pro: boolean; meters: { pool: { day: number; week: number } | null; money: { day: number; week: number } | null; resets: { day: number; week: number } } }> {
   const { DB } = await env();
-  const { limits, free, pro } = await plan(userId);
+  const { limits, free, pro, pool: lim } = await plan(userId);
   const kinds = Object.keys(FREE_LIMIT) as AiKind[];
   const left = { ...limits };
   const per = Object.fromEntries(kinds.map((k) => [k, FREE_LIMIT[k].per])) as Record<AiKind, Period>;
@@ -167,8 +170,8 @@ export async function remaining(userId: string): Promise<{ left: Record<AiKind, 
     let used = await usedOf('ai_usage', userId);
     const device = await deviceId();
     if (device) { const o = await usedOf('device_usage', device).catch(() => ({ day: 0, week: 0 })); used = { day: Math.max(used.day, o.day), week: Math.max(used.week, o.week) }; }
-    pool = { day: pct(used.day, POOL_LIMIT.day), week: pct(used.week, POOL_LIMIT.week) };
-    const poolLeft = Math.max(0, Math.min(POOL_LIMIT.day - used.day, POOL_LIMIT.week - used.week));
+    pool = { day: pct(used.day, lim.day), week: pct(used.week, lim.week) };
+    const poolLeft = Math.max(0, Math.min(lim.day - used.day, lim.week - used.week));
     for (const k of kinds) if (isPoolKind(k)) { left[k] = poolLeft; per[k] = 'day'; }
   }
   if (free) {

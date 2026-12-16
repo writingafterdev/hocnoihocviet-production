@@ -33,6 +33,8 @@ export type Period = 'day' | 'week' | 'month';
 export const POOL_KINDS = ['chain', 'hint', 'fix', 'translate', 'vocab', 'assist', 'guided'] as const satisfies readonly (keyof typeof FREE_LIMIT)[];
 export const GRADING_KINDS = ['essay', 'task1'] as const satisfies readonly (keyof typeof FREE_LIMIT)[];
 export const POOL_LIMIT = { day: 20, week: 100 };
+/** The same pool for someone who bought the macro document (the `buyer` table, migration 0037): a bit more room, since they are testing the app for us. Grading is the same for them as for everyone. */
+export const BUYER_POOL_LIMIT = { day: 45, week: 250 };
 /**
  * What a FREE account may spend on Muse each week, grading and Viết lại alike, as the point where no NEW run may start: 300đ (0.0115$).
  * A run starts while the spent total is under it and is allowed to finish even if it ends over (a run costs about 115đ, 175đ with a
