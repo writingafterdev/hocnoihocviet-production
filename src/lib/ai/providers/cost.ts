@@ -12,6 +12,8 @@ export async function recordCost(DB: D1Database | undefined, userId: string, kin
   try {
     if (!DB || !userId || !(c.usd > 0)) return;
     await ensureCostTable(DB);
+    const day = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
+    await DB.prepare('insert into ai_spend (userId, day, usd) values (?1, ?2, ?3) on conflict (userId, day) do update set usd = usd + ?3').bind(userId, day, c.usd).run().catch(() => {});
     await DB.prepare('insert into ai_cost (userId, month, kind, calls, usd, input, cached, output) values (?1, ?2, ?3, 1, ?4, ?5, ?6, ?7) on conflict (userId, month, kind) do update set calls = calls + 1, usd = usd + ?4, input = input + ?5, cached = cached + ?6, output = output + ?7')
       .bind(userId, costMonth(), kind, c.usd, c.input, c.cached, c.output).run();
   } catch { ready = null; }

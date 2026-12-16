@@ -7,7 +7,7 @@ import { useSession } from '@/lib/auth-client';
 import { WaitLoader } from '@/components/ui/wait-loader';
 import { refreshPro, usePro } from '@/lib/pro';
 import { markProWelcome } from './welcome';
-import { FREE_LIMIT, MAX_ROUNDS } from '@/lib/ai/config';
+import { FREE_ROUNDS, MAX_ROUNDS } from '@/lib/ai/config';
 import './pricing.css';
 
 const WORDMARK = '/assets/brand/wordmark.svg';
@@ -18,11 +18,9 @@ const List = ({ items, c }: { items: ReactNode[]; c: string }) => <ul className=
 const Name = () => <h2 className="pr-name">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={WORDMARK} alt="hocnoihocviet" /><span className="pr-badge">PRO</span></h2>;
 
 const FREE = [
-  <><b>{FREE_LIMIT.chain.n} mạch ý</b> mới mỗi tuần</>,
-  <><b>{FREE_LIMIT.hint.n} lượt Gợi ý</b> mỗi tuần</>,
-  <><b>{FREE_LIMIT.essay.n} bài Task 2</b> và <b>{FREE_LIMIT.task1.n} bài Task 1</b> được chấm mỗi tháng</>,
-  <><b>{FREE_LIMIT.guided.n} bài Viết có hướng dẫn</b> mỗi tháng</>,
-  <>Dịch <b>{FREE_LIMIT.translate.n} lượt</b> mỗi ngày</>,
+  <><b>Hỗ trợ viết</b> (Phát triển ý, Gợi ý, Sửa câu, Dịch) trong hạn mức mỗi ngày và mỗi tuần</>,
+  <><b>Chấm bài</b> Task 2 và Task 1 trong hạn mức mỗi tuần, mỗi bài <b>Viết lại {FREE_ROUNDS} lần</b></>,
+  <><b>Viết có hướng dẫn</b> trong hạn mức hỗ trợ viết</>,
 ];
 const MONTH = [
   <><b>Không giới hạn</b> phát triển ý, Gợi ý và Dịch</>,
@@ -37,12 +35,10 @@ const QUARTER = [
   <>Tiết kiệm <b>nhì</b>, sau gói miễn phí :&apos;)</>,
 ];
 const ROWS: [string, string, string, boolean?][] = [
-  ['Phát triển ý', `${FREE_LIMIT.chain.n} mạch mỗi tuần`, 'Không giới hạn'],
-  ['Gợi ý', `${FREE_LIMIT.hint.n} mỗi tuần`, 'Không giới hạn'],
-  ['Chấm Task 2', `${FREE_LIMIT.essay.n} mỗi tháng`, 'Không giới hạn'],
-  ['Chấm Task 1', `${FREE_LIMIT.task1.n} mỗi tháng`, 'Không giới hạn'],
-  ['Viết có hướng dẫn', `${FREE_LIMIT.guided.n} bài mỗi tháng`, 'Không giới hạn'],
-  ['Dịch', `${FREE_LIMIT.translate.n} mỗi ngày`, 'Không giới hạn'],
+  ['Hỗ trợ viết', 'Có hạn mức mỗi ngày và mỗi tuần', 'Không giới hạn'],
+  ['Chấm Task 2 và Task 1', 'Có hạn mức mỗi tuần', 'Không giới hạn'],
+  ['Viết lại mỗi bài', `${FREE_ROUNDS} lần`, `${MAX_ROUNDS} lần`],
+  ['Viết có hướng dẫn', 'Trong hạn mức hỗ trợ viết', 'Không giới hạn'],
   ['Tài liệu bí mật...', 'Không có', 'Toàn bộ', true],
   ['Thiết bị', 'Các tài khoản trên một trình duyệt dùng chung lượt', '1 điện thoại và 1 máy tính'],
 ];

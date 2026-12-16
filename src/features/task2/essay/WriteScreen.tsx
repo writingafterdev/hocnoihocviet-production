@@ -86,8 +86,8 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
   // A first Nộp bài needs a grading left this month (a Viết lại doesn't count).
   const out = useLeft('essay') === 0 && !review;
   /** The session's Viết lại rounds are used up (accounts with a cap only): the button greys out. */
-  const roundsOut = !!review?.capped && (review.rounds ?? 0) >= MAX_ROUNDS;
-  const roundsMsg = 'Bạn đã dùng hết ' + MAX_ROUNDS + ' lần Viết lại của bài này rồi nha.';
+  const roundsOut = !!review?.capped && (review.rounds ?? 0) >= (review.maxRounds ?? MAX_ROUNDS);
+  const roundsMsg = 'Bạn đã dùng hết ' + (review?.maxRounds ?? MAX_ROUNDS) + ' lần Viết lại của bài này rồi nha.';
   /** While grading: the review so far (scores first, then each criterion's comments as they land). Never saved. */
   const [live, setLive] = useState<EssayReview | null>(null);
   const [error, setError] = useState('');

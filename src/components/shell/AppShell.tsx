@@ -8,6 +8,7 @@ import { NavIcon, type NavIconName } from '@/components/brand/NavIcon';
 import { cn } from '@/lib/utils';
 import { usePro } from '@/lib/pro';
 import { UpgradeButton, UserMenu } from './UserMenu';
+import { UsageRing } from '@/features/pro/UsageRing';
 import { attemptIdOf, useFromHistory } from '@/features/attempts/origin';
 import { useChatDot } from '@/features/chat/unread';
 
@@ -200,6 +201,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             )}
           </div>
           <UpgradeButton />
+          <UsageRing />
           <UserMenu />
         </div>
       </header>

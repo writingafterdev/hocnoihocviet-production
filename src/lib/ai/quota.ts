@@ -1,7 +1,7 @@
 /** AI allowances (ai_usage, one row per day and kind, summed over each kind's period) and tickets for requests sent in parts (ai_ticket). */
 import { AiError } from './errors';
 import { cookies, headers } from 'next/headers';
-import { FREE_LIMIT, MAX_ROUNDS, freeLimits, isUnlimitedUser, noLimits, periodStart, vnDay, type AiKind, type Period, type Usage } from './config';
+import { FREE_LIMIT, FREE_ROUNDS, MAX_ROUNDS, MONEY_LIMIT, POOL_KINDS, POOL_LIMIT, UNLIMITED, freeLimits, isGrading, isPoolKind, isUnlimitedUser, noLimits, periodStart, vnDay, type AiKind, type Period, type Usage } from './config';
 import { configured, env } from './env';
 import { proOf } from '../db/pro';
 
@@ -39,7 +39,9 @@ async function plan(userId: string): Promise<{ limits: Record<AiKind, number>; f
     if (pro) return { limits: noLimits(), free: false, pro: true, since: pro.since, sessions: pro.until != null && pro.until - pro.since > PRO_LONG_MS ? PRO_SESSIONS_LONG : PRO_SESSIONS };
     const u = await e.DB.prepare('select email from "user" where id = ?').bind(userId).first<{ email: string }>();
     const admins = (e.ADMIN_EMAILS || '').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
-    if (isUnlimitedUser(userId) || (u && admins.includes(u.email.toLowerCase()))) return { limits: noLimits(), free: false, pro: false };
+    // With HNHV_TEST_LIMITS in local development even the admin counts as free (so the owner can see the limits on their own account).
+    const testing = process.env.NODE_ENV === 'development';
+    if (!testing && (isUnlimitedUser(userId) || (u && admins.includes(u.email.toLowerCase())))) return { limits: noLimits(), free: false, pro: false };
     return { limits: freeLimits(), free: true, pro: false };
   } catch { return { limits: freeLimits(), free: true, pro: false }; }
 }
@@ -58,32 +60,69 @@ const take = (DB: D1Database, table: 'ai_usage' | 'device_usage', who: string, d
     on conflict (${col}, day, kind) do update set count = count + 1`).bind(who, day, kind, from, limit).run();
 };
 
+const POOL_IN = POOL_KINDS.map((k) => `'${k}'`).join(',');
+/** Like `take`, for the shared pool: adds one only while the day's total AND the week's total over every pool kind are under their limits. */
+const takePool = (DB: D1Database, table: 'ai_usage' | 'device_usage', who: string, day: string, kind: AiKind, weekFrom: string, dayLimit: number, weekLimit: number) => {
+  const col = table === 'ai_usage' ? 'userId' : 'device';
+  return DB.prepare(`insert into ${table} (${col}, day, kind, count) select ?1, ?2, ?3, 1
+    where (select coalesce(sum(count), 0) from ${table} where ${col} = ?1 and day = ?2 and kind in (${POOL_IN})) < ?4
+      and (select coalesce(sum(count), 0) from ${table} where ${col} = ?1 and day >= ?5 and kind in (${POOL_IN})) < ?6
+    on conflict (${col}, day, kind) do update set count = count + 1`).bind(who, day, kind, dayLimit, weekFrom, weekLimit).run();
+};
+
+/** What Muse has charged this account today and this week, in dollars (0 when the table is not there yet). */
+async function spentOf(DB: D1Database, userId: string) {
+  try {
+    const { results } = await DB.prepare('select day, usd from ai_spend where userId = ? and day >= ?').bind(userId, periodStart('week')).all<{ day: string; usd: number }>();
+    const t = today();
+    return { day: results.filter((r) => r.day === t).reduce((a, r) => a + r.usd, 0), week: results.reduce((a, r) => a + r.usd, 0) };
+  } catch { return { day: 0, week: 0 }; }
+}
+
 /**
- * Takes one use from this period's allowance, or throws AiError('limit'). A free account also takes one from its
- * browser's share (the same size as one account's), so more accounts on one browser don't add up to more uses.
+ * Takes one use, or throws AiError('limit', kind). Two meters (see config.ts):
+ *  - a FREE account's jobs on free models take one request from the shared pool (a day and a week), counted for the account, its
+ *    browser and its connection, so more accounts on one browser don't add up to more requests;
+ *  - a FREE account's grading is stopped by the money meter instead: no request limit, but once what Muse charged today or this
+ *    week reaches the budget, the next one is refused. A Pro account has no limit at all.
  * Returns a refund for failed calls.
  */
 export async function reserve(userId: string, kind: AiKind) {
   const { DB } = await env();
-  const day = today(), from = periodStart(FREE_LIMIT[kind].per);
-  const { limits, free } = await plan(userId);
-  const device = free ? await deviceId() : null;
+  const day = today();
+  const { free, pro } = await plan(userId);
+  const pooled = free && !isGrading(kind) && isPoolKind(kind);
+  // Only a FREE account's grading is stopped by money; Pro has no limit at all.
+  if (free && isGrading(kind)) {
+    const spent = await spentOf(DB, userId);
+    if (spent.day >= MONEY_LIMIT.free.day || spent.week >= MONEY_LIMIT.free.week) throw new AiError('limit', kind);
+  }
+  if (!pooled) {
+    const res = await take(DB, 'ai_usage', userId, day, kind, periodStart('month'), UNLIMITED);
+    if (!res.meta.changes) throw new AiError('limit', kind);
+    return {
+      refund: async () => { await DB.prepare('update ai_usage set count = count - 1 where userId = ? and day = ? and kind = ? and count > 0').bind(userId, day, kind).run(); },
+      record: (u: Usage) => recordTokens(DB, userId, kind, u, day),
+    };
+  }
+  const weekFrom = periodStart('week');
+  const device = await deviceId();
   if (device) {
-    const d = await take(DB, 'device_usage', device, day, kind, from, limits[kind]);
+    const d = await takePool(DB, 'device_usage', device, day, kind, weekFrom, POOL_LIMIT.day, POOL_LIMIT.week);
     const now = Date.now();
     await DB.prepare('insert into device_seen (device, userId, firstSeen, lastSeen) values (?, ?, ?, ?) on conflict (device, userId) do update set lastSeen = excluded.lastSeen').bind(device, userId, now, now).run().catch(() => {});
     if (!d.meta.changes) throw new AiError('limit', kind);
   }
   const undo = (who: string | null) => (who ? DB.prepare('update device_usage set count = count - 1 where device = ? and day = ? and kind = ? and count > 0').bind(who, day, kind).run() : Promise.resolve());
   const unDevice = () => undo(device);
-  // The connection's share (a free account only): taken after the browser's, given back if anything after it refuses.
-  const ip = free ? await ipKey() : null;
+  // The connection's share: taken after the browser's, given back if anything after it refuses.
+  const ip = await ipKey();
   if (ip) {
-    const d = await take(DB, 'device_usage', ip, day, kind, from, limits[kind] * IP_SHARE);
+    const d = await takePool(DB, 'device_usage', ip, day, kind, weekFrom, POOL_LIMIT.day * IP_SHARE, POOL_LIMIT.week * IP_SHARE);
     if (!d.meta.changes) { await unDevice(); throw new AiError('limit', kind); }
   }
   const unIp = () => undo(ip);
-  const res = await take(DB, 'ai_usage', userId, day, kind, from, limits[kind]);
+  const res = await takePool(DB, 'ai_usage', userId, day, kind, weekFrom, POOL_LIMIT.day, POOL_LIMIT.week);
   if (!res.meta.changes) { await unDevice(); await unIp(); throw new AiError('limit', kind); }
   return {
     refund: async () => { await DB.prepare('update ai_usage set count = count - 1 where userId = ? and day = ? and kind = ? and count > 0').bind(userId, day, kind).run(); await unDevice(); await unIp(); },
@@ -95,29 +134,51 @@ export function recordTokens(DB: D1Database, userId: string, kind: AiKind, u: Us
   return DB.prepare('update ai_usage set inputTokens = inputTokens + ?, outputTokens = outputTokens + ? where userId = ? and day = ? and kind = ?').bind(u.input, u.output, userId, day, kind).run();
 }
 
-/** How many uses are left in each kind's period (for a free account, the smaller of its own and its browser's), and whether the user is Pro. */
-export async function remaining(userId: string): Promise<{ left: Record<AiKind, number>; per: Record<AiKind, Period>; pro: boolean }> {
+/** The next Vietnam midnight and the next Vietnam Monday midnight, as timestamps (when the day's and the week's meters start again). */
+function resetTimes() {
+  const d = new Date(Date.now() + 7 * 3600_000);
+  const y = d.getUTCFullYear(), m = d.getUTCMonth(), n = d.getUTCDate(), dow = (d.getUTCDay() + 6) % 7;
+  return { day: Date.UTC(y, m, n + 1) - 7 * 3600_000, week: Date.UTC(y, m, n + 7 - dow) - 7 * 3600_000 };
+}
+
+const pct = (used: number, limit: number) => Math.min(100, Math.max(0, Math.round((used / limit) * 100)));
+
+/**
+ * The two meters as percentages (never requests or dollars) with when each starts again, and `left` per kind for the notes that
+ * still say "còn N lượt" (the pool's requests for a pool kind; for grading, the money left divided by what a grading costs, about 0.004$).
+ * `pool` and `money` are null for accounts with no limit (Pro, admin).
+ */
+export async function remaining(userId: string): Promise<{ left: Record<AiKind, number>; per: Record<AiKind, Period>; pro: boolean; meters: { pool: { day: number; week: number } | null; money: { day: number; week: number } | null; resets: { day: number; week: number } } }> {
   const { DB } = await env();
   const { limits, free, pro } = await plan(userId);
   const kinds = Object.keys(FREE_LIMIT) as AiKind[];
   const left = { ...limits };
   const per = Object.fromEntries(kinds.map((k) => [k, FREE_LIMIT[k].per])) as Record<AiKind, Period>;
-  const from = periodStart('month') < periodStart('week') ? periodStart('month') : periodStart('week');
-  const used = async (table: 'ai_usage' | 'device_usage', who: string) => {
+  const resets = resetTimes();
+  let pool: { day: number; week: number } | null = null;
+  let money: { day: number; week: number } | null = null;
+  const t = today(), weekFrom = periodStart('week');
+  const usedOf = async (table: 'ai_usage' | 'device_usage', who: string) => {
     const col = table === 'ai_usage' ? 'userId' : 'device';
-    const { results } = await DB.prepare(`select kind, day, count from ${table} where ${col} = ? and day >= ?`).bind(who, from).all<{ kind: AiKind; day: string; count: number }>();
-    const sum = {} as Record<string, number>;
-    for (const r of results) if (r.kind in limits && r.day >= periodStart(per[r.kind])) sum[r.kind] = (sum[r.kind] || 0) + r.count;
-    return sum;
+    const { results } = await DB.prepare(`select day, sum(count) n from ${table} where ${col} = ? and day >= ? and kind in (${POOL_IN}) group by day`).bind(who, weekFrom).all<{ day: string; n: number }>();
+    return { day: results.filter((r) => r.day === t).reduce((a, r) => a + r.n, 0), week: results.reduce((a, r) => a + r.n, 0) };
   };
-  const mine = await used('ai_usage', userId);
-  kinds.forEach((k) => { left[k] = Math.max(0, limits[k] - (mine[k] || 0)); });
-  const device = free ? await deviceId() : null;
-  if (device) {
-    const theirs = await used('device_usage', device).catch(() => ({} as Record<string, number>));
-    kinds.forEach((k) => { left[k] = Math.min(left[k], Math.max(0, limits[k] - (theirs[k] || 0))); });
+  if (free) {
+    let used = await usedOf('ai_usage', userId);
+    const device = await deviceId();
+    if (device) { const o = await usedOf('device_usage', device).catch(() => ({ day: 0, week: 0 })); used = { day: Math.max(used.day, o.day), week: Math.max(used.week, o.week) }; }
+    pool = { day: pct(used.day, POOL_LIMIT.day), week: pct(used.week, POOL_LIMIT.week) };
+    const poolLeft = Math.max(0, Math.min(POOL_LIMIT.day - used.day, POOL_LIMIT.week - used.week));
+    for (const k of kinds) if (isPoolKind(k)) { left[k] = poolLeft; per[k] = 'day'; }
   }
-  return { left, per, pro };
+  if (free) {
+    const b = MONEY_LIMIT.free;
+    const spent = await spentOf(DB, userId);
+    money = { day: pct(spent.day, b.day), week: pct(spent.week, b.week) };
+    const rest = Math.min(b.day - spent.day, b.week - spent.week);
+    for (const k of kinds) if (isGrading(k)) left[k] = rest > 0 ? Math.max(1, Math.ceil(rest / 0.0044)) : 0;
+  }
+  return { left, per, pro, meters: { pool, money, resets } };
 }
 
 const TICKET_MS = 15 * 60_000;
@@ -147,7 +208,12 @@ export async function startTicket(userId: string, kind: AiKind, prev?: string, p
     if (row) {
       const root = /\|root:([^;]+);/.exec(row.used)?.[1] || row.id;
       const round = Number(/\|round:(\d+);/.exec(row.used)?.[1] || 0) + 1;
-      if (capped && round > MAX_ROUNDS) throw new AiError('limit', 'rounds');
+      if (capped && round > (pl.free ? FREE_ROUNDS : MAX_ROUNDS)) throw new AiError('limit', 'rounds');
+      // A free account's Viết lại is paid for out of the same money budget as its Nộp bài.
+      if (pl.free) {
+        const spent = await spentOf(DB, userId);
+        if (spent.day >= MONEY_LIMIT.free.day || spent.week >= MONEY_LIMIT.free.week) throw new AiError('limit', kind);
+      }
       rounds = round;
       tags = '|root:' + root + ';|round:' + round + ';|free;' + (pid ? '|p:' + pid + ';' : '');
     }
@@ -167,7 +233,7 @@ export async function startTicket(userId: string, kind: AiKind, prev?: string, p
     DB.prepare('delete from ai_ticket where created < ?').bind(Date.now() - TICKET_KEEP_MS),
     DB.prepare('insert into ai_ticket (id, userId, day, kind, created, used) values (?, ?, ?, ?, ?, ?)').bind(id, userId, today(), kind, Date.now(), tags),
   ]);
-  return { id, rounds, capped };
+  return { id, rounds, capped, max: pl.free ? FREE_ROUNDS : MAX_ROUNDS };
 }
 
 /**

@@ -22,6 +22,26 @@ export const FREE_LIMIT = {
   assist: { n: 60, per: 'day' },
 } as const satisfies Record<string, { n: number; per: Period }>;
 export type Period = 'day' | 'week' | 'month';
+
+/**
+ * Two meters, shown to students only as percentages (never as requests or money):
+ *  - POOL: the jobs that run on free models (Gemini, OpenCode) are counted in requests and are shared by every kind in POOL_KINDS.
+ *    A FREE account gets POOL_LIMIT requests a day and a week; the number is the same for everyone, not a slice of what the models can
+ *    serve, so new sign-ups don't shrink it. Paid accounts have no request limit.
+ *  - MONEY: what Muse (OpenRouter) charged for a FREE student's grading, in dollars. Pro has no limit.
+ */
+export const POOL_KINDS = ['chain', 'hint', 'fix', 'translate', 'vocab', 'assist', 'guided'] as const satisfies readonly (keyof typeof FREE_LIMIT)[];
+export const GRADING_KINDS = ['essay', 'task1'] as const satisfies readonly (keyof typeof FREE_LIMIT)[];
+export const POOL_LIMIT = { day: 20, week: 100 };
+/**
+ * What a FREE account may spend on Muse each week, grading and Viết lại alike, as the point where no NEW run may start: 300đ (0.0115$).
+ * A run starts while the spent total is under it and is allowed to finish even if it ends over (a run costs about 115đ, 175đ with a
+ * cold cache), so a week ends between about 345đ and 475đ. The meter's 100% is this point, so the bar never shows room that can't be used.
+ * The day can't use more than the week.
+ */
+export const MONEY_LIMIT = { free: { day: 0.0115, week: 0.0115 } };
+export const isGrading = (k: string) => (GRADING_KINDS as readonly string[]).includes(k);
+export const isPoolKind = (k: string) => (POOL_KINDS as readonly string[]).includes(k);
 export type AiKind = keyof typeof FREE_LIMIT;
 export const KINDS = Object.keys(FREE_LIMIT) as AiKind[];
 
@@ -57,6 +77,8 @@ export const vnDay = (ago = 0) => new Date(Date.now() + 7 * 3600_000 - ago * 86_
 
 /** Viết lại rounds one essay gets after its Nộp bài (one session). */
 export const MAX_ROUNDS = 10;
+/** The same for a FREE account: its Nộp bài and this many Viết lại are one grading session (each round costs real money, see MONEY_LIMIT). */
+export const FREE_ROUNDS = 2;
 
 /** A Task 2 essay shorter than this is not graded (the grading is not worth its cost); IELTS asks for 250. */
 export const MIN_ESSAY_WORDS = 250;

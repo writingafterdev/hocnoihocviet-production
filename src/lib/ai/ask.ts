@@ -9,14 +9,14 @@ import { parseReply } from './json';
 import { FREE_MS, MODEL, TIMEOUT_MS, type AiKind } from './config';
 import { AiError } from './errors';
 import { configured, env } from './env';
-import { recordTokens, reserve } from './quota';
+import { isFreeAccount, recordTokens, reserve } from './quota';
 import { systemText } from './system';
 import { callGemini, ESSAY_GRADE_MODELS, geminiKeys, GeminiError, GRADE_MODELS, LITE_GRADE_MODELS, logKindUse } from './providers/gemini';
 import { budgetAsk, type Budget } from './providers/glm';
 import { callMuse, museConfigured, MUSE_MODEL } from './providers/muse';
 import { recordTrial } from './providers/cost';
 import { streamChain, type Step } from './providers/chain';
-import { fixCjk } from './providers/cjk';
+import { CJK, fixCjk } from './providers/cjk';
 import { callMessages, isClaude, messagesBody, viaOpenRouter } from './providers/claude';
 
 export interface Ask {
@@ -64,6 +64,50 @@ export interface Ask {
 }
 
 /**
+ * The route for a FREE account's jobs other than grading: Gemini alone (its models and keys rotate inside callGemini), asked again and again until one
+ * answers or the kind's time limit is up. (OpenCode's free models answer only inside OpenCode, other clients get 403.) Never OpenRouter (Muse, GLM) or Claude, which are for paid accounts. A reply with
+ * Chinese, Japanese or Korean characters in it is not repaired (that would take a paid model): it is thrown away and the
+ * loop asks again, as it does for a reply that can't be read.
+ */
+type Route = { name: string; run: (leftMs: number) => Promise<{ text: string; stop: string; model: string; input: number; output: number }> };
+export function freeRoutes(e: CloudflareEnv, kind: AiKind, o: { system: string; input: string; maxTokens: number; effort: 'low' | 'medium' | 'high'; noLite?: boolean | 'last'; modelCapMs?: number; only?: readonly string[] }): Route[] {
+  const routes: Route[] = [];
+  if (geminiKeys(e).length) routes.push({ name: 'gemini', run: async (left) => {
+    try { return await callGemini(e, { system: o.system, input: o.input, maxTokens: o.maxTokens, timeoutMs: Math.min(left, TIMEOUT_MS[kind]), effort: o.effort, noLite: o.noLite, modelCapMs: o.modelCapMs, only: o.only as never }); }
+    catch (err) { throw err instanceof GeminiError ? new AiError(err.code, err.message) : err; }
+  } });
+  return routes;
+}
+
+async function askFree<T>(e: CloudflareEnv, userId: string, quota: { record: (u: { input: number; output: number }) => Promise<unknown> } | null, kind: AiKind, o: { task: string; input: string; schema?: Record<string, unknown>; grounded: boolean; effort: 'low' | 'medium' | 'high'; maxTokens: number; noLite?: boolean | 'last'; modelCapMs?: number }): Promise<T> {
+  const system = systemText(o.task, o.schema, o.grounded);
+  const routes = freeRoutes(e, kind, { system, input: o.input, maxTokens: o.maxTokens, effort: o.effort, noLite: o.noLite, modelCapMs: o.modelCapMs });
+  if (!routes.length) throw new AiError('not_configured');
+  const deadline = Date.now() + TIMEOUT_MS[kind];
+  let lastErr: unknown;
+  for (let i = 0; Date.now() < deadline - 4000; i++) {
+    const route = routes[i % routes.length];
+    if (i > 0 && i % routes.length === 0) await new Promise((ok) => setTimeout(ok, 800));
+    const started = Date.now();
+    try {
+      const r = await route.run(deadline - Date.now());
+      if (CJK.test(r.text)) throw new AiError('bad_output', 'cjk');
+      let out: T;
+      if (!o.schema) { if (r.stop === 'max_tokens') throw new AiError('bad_output', 'max_tokens'); out = r.text.trim() as T; }
+      else out = parseReply<T>(r.text, r.stop, (o.schema.required as string[]) || []);
+      console.log('ai_call', kind, 'free', r.model, (Date.now() - started) + 'ms', 'in=' + r.input, 'out=' + r.output, 'try=' + (i + 1));
+      await logKindUse(e, kind, r.model).catch(() => {});
+      await (quota ? quota.record({ input: r.input, output: r.output }) : recordTokens(e.DB, userId, kind, { input: r.input, output: r.output })).catch(() => {});
+      return out;
+    } catch (err) {
+      lastErr = err;
+      console.warn('ai_free_retry', kind, route.name, 'try=' + (i + 1), err instanceof Error ? err.message : err);
+    }
+  }
+  throw lastErr instanceof AiError ? lastErr : new AiError('upstream');
+}
+
+/**
  * One Claude call grounded in the book. With `schema`, returns the parsed JSON; otherwise the text.
  * Counts against the student's daily allowance (refunded if the call fails).
  */
@@ -73,10 +117,18 @@ export async function ask<T = string>({ userId, kind, task, input, schema, effor
   const quota = counted ? await reserve(userId, kind) : null;
   const { DB } = e;
   try {
+    // Grading (Task 1 here, Task 2 in askStream) is answered by Muse for everyone: its cost, not a count of requests, is what limits it.
+    // Every other job: a free account never leaves Gemini and OpenCode's free models (loops until one answers, counted in requests);
+    // a paid one is answered by Muse first (below).
+    const grading = kind === 'essay' || kind === 'task1';
+    const free = !grading && await isFreeAccount(userId);
+    if (free) return await askFree<T>(e, userId, quota, kind, { task, input, schema, grounded, effort, maxTokens, noLite, modelCapMs });
     // Muse is the fallback for the small jobs (Gợi ý, Kiểm tra, Dịch, Sửa câu...) when Gemini can't answer: the GLM and Claude routes come after it.
     // Essay and Task 1 grading have their own routes. Every Muse call logs an ai_cost line.
+    let museTried = false;
     const viaMuse = async (): Promise<{ v: T } | undefined> => {
-      if (!museConfigured(e) || kind === 'essay' || kind === 'task1') return undefined;
+      if (!museConfigured(e) || museTried) return undefined;
+      museTried = true;
       try {
         // Thinking is mandatory on Muse; 'low' for the small jobs ('minimal' sometimes spent every token thinking and returned nothing).
         const r = await callMuse(e, { system: systemText(task, schema, grounded), input, maxTokens, timeoutMs: 60_000, effort: 'low', track: { userId, kind } });
@@ -87,6 +139,9 @@ export async function ask<T = string>({ userId, kind, task, input, schema, effor
         return { v: parseReply<T>(r.text, r.stop, (schema.required as string[]) || []) };
       } catch (err) { console.warn('ai_muse_fallback_skip', kind, err instanceof Error ? err.message : err); return undefined; }
     };
+    // Paid accounts, and Task 1 grading for everyone: Muse (OpenRouter) first; Gemini and the rest below only if it can't answer.
+    const museFirst = await viaMuse();
+    if (museFirst) return museFirst.v;
     // 1. Gemini (Google AI Studio, free tier), rotating through models and keys as each one's allowance runs out. With a
     //    paid key set too, it gets FREE_MS and then the call goes on below; without one, it has the whole time limit.
     const paid = !!e.ANTHROPIC_API_KEY;

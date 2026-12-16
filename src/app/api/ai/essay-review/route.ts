@@ -77,7 +77,7 @@ export async function POST(request: Request) {
       const t = await startTicket(r.userId, 'essay', typeof prevTicket === 'string' ? prevTicket.slice(0, 64) : undefined, r.prompt.id);
       // Write the shared prompt + essay to the cache (about a second) before the browser sends the parts at once.
       await warmCache(essayWarm(r.prompt, sections, chains, st, goal));
-      return json({ ticket: t.id, rounds: t.rounds, capped: t.capped });
+      return json({ ticket: t.id, rounds: t.rounds, capped: t.capped, max: t.max });
     }
     if (!PARTS.includes(part) || typeof ticket !== 'string') return json({ error: 'invalid' }, 400);
     if (part === 'unify' && !validThreads(r.body.threads)) return json({ error: 'invalid' }, 400);
@@ -86,9 +86,9 @@ export async function POST(request: Request) {
     // The reply is streamed to the browser as it is written (a long reply must stream, or the provider's
     // gateway drops it after about 100 s); the browser parses it.
     try {
-      // An admin's grading goes to Muse when its key is set (Gemini answers if Muse can't).
+      // Grading goes to Muse for everyone when its key is set (Gemini answers if Muse can't).
       console.log('ai_part', part);
-      const muse = !!(await getAdmin(request).catch(() => null));
+      const muse = true;
       return await askStream({ userId: r.userId, label: part, ref: typeof ticket === 'string' ? ticket.slice(0, 64) : '', ...essayCall(part, r.prompt, sections, chains, st, goal, part === 'unify' ? (r.body.threads as UnifyThread[]) : undefined, part === 'reconcile' ? clipRecon(r.body.recon as Recon) : undefined), muse });
     } catch (err) {
       // Without scores there is no review: give the use back. (A stream that breaks later can't be seen here.)
