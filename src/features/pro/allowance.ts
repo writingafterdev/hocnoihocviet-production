@@ -25,12 +25,13 @@ export async function loadAllowance() {
   if (!d || !d.left) return;
   const free = !(d.pro || Object.values(d.left as Record<string, number>).some((n) => n >= UNLIMITED / 2));
   left = free ? d.left : null;
-  meters = free && d.meters && (d.meters.pool || d.meters.money) ? d.meters : null;
+  // The ring shows for free accounts and for admins (whose limits are off but who still see what students see); never for Pro.
+  meters = !d.pro && d.meters && (d.meters.pool || d.meters.money) ? d.meters : null;
   emit();
 }
 
 /** After a counted use: loads the allowance again, for free accounts only (nothing to show otherwise). */
-export function refreshAllowance() { if (left) loadAllowance(); }
+export function refreshAllowance() { if (left || meters) loadAllowance(); }
 
 /** A call came back "limit": that allowance is used up (whatever the last load said). */
 export function markOut(kind: string) {

@@ -149,7 +149,7 @@ const pct = (used: number, limit: number) => Math.min(100, Math.max(0, Math.roun
 /**
  * The two meters as percentages (never requests or dollars) with when each starts again, and `left` per kind for the notes that
  * still say "còn N lượt" (the pool's requests for a pool kind; for grading, the money left divided by what a grading costs, about 0.004$).
- * `pool` and `money` are null for accounts with no limit (Pro, admin).
+ * `pool` and `money` are null for Pro. An admin (no limit) still gets them, counted like a free account's, so the ring shows what students see; `left` stays unlimited.
  */
 export async function remaining(userId: string): Promise<{ left: Record<AiKind, number>; per: Record<AiKind, Period>; pro: boolean; meters: { pool: { day: number; week: number } | null; money: { day: number; week: number } | null; resets: { day: number; week: number } } }> {
   const { DB } = await env();
@@ -166,20 +166,21 @@ export async function remaining(userId: string): Promise<{ left: Record<AiKind, 
     const { results } = await DB.prepare(`select day, sum(count) n from ${table} where ${col} = ? and day >= ? and kind in (${POOL_IN}) group by day`).bind(who, weekFrom).all<{ day: string; n: number }>();
     return { day: results.filter((r) => r.day === t).reduce((a, r) => a + r.n, 0), week: results.reduce((a, r) => a + r.n, 0) };
   };
-  if (free) {
+  const shown = free || !pro;
+  if (shown) {
     let used = await usedOf('ai_usage', userId);
     const device = await deviceId();
     if (device) { const o = await usedOf('device_usage', device).catch(() => ({ day: 0, week: 0 })); used = { day: Math.max(used.day, o.day), week: Math.max(used.week, o.week) }; }
     pool = { day: pct(used.day, lim.day), week: pct(used.week, lim.week) };
     const poolLeft = Math.max(0, Math.min(lim.day - used.day, lim.week - used.week));
-    for (const k of kinds) if (isPoolKind(k)) { left[k] = poolLeft; per[k] = 'day'; }
+    if (free) for (const k of kinds) if (isPoolKind(k)) { left[k] = poolLeft; per[k] = 'day'; }
   }
-  if (free) {
+  if (shown) {
     const b = MONEY_LIMIT.free;
     const spent = await spentOf(DB, userId);
     money = { day: pct(spent.day, b.day), week: pct(spent.week, b.week) };
     const rest = Math.min(b.day - spent.day, b.week - spent.week);
-    for (const k of kinds) if (isGrading(k)) left[k] = rest > 0 ? Math.max(1, Math.ceil(rest / 0.0044)) : 0;
+    if (free) for (const k of kinds) if (isGrading(k)) left[k] = rest > 0 ? Math.max(1, Math.ceil(rest / 0.0044)) : 0;
   }
   return { left, per, pro, meters: { pool, money, resets } };
 }
