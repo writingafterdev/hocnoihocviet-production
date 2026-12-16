@@ -26,7 +26,10 @@ export async function createLink(o: { orderCode: number; amount: number; descrip
     headers: { 'Content-Type': 'application/json', 'x-client-id': k.id, 'x-api-key': k.api },
     body: JSON.stringify({ ...o, signature }),
   }).catch(() => null);
-  const d = r && r.ok ? await r.json().catch(() => null) as { code?: string; data?: { checkoutUrl?: string; paymentLinkId?: string; bin?: string; accountNumber?: string; accountName?: string; description?: string } } | null : null;
+  const raw = r ? await r.json().catch(() => null) as { code?: string; desc?: string; data?: { checkoutUrl?: string; paymentLinkId?: string; bin?: string; accountNumber?: string; accountName?: string; description?: string } } | null : null;
+  const d = r && r.ok ? raw : null;
+  // Why PayOS said no (its status, code and its own words; no keys), so a failed payment can be traced.
+  if (!(d?.code === '00' && d.data?.checkoutUrl)) console.warn('payos_link_failed', r ? r.status : 'network', raw?.code, raw?.desc);
   return d?.code === '00' && d.data?.checkoutUrl ? { checkoutUrl: d.data.checkoutUrl, paymentLinkId: d.data.paymentLinkId || '', bin: d.data.bin || '', accountNumber: d.data.accountNumber || '', accountName: d.data.accountName || '', description: d.data.description || o.description } : null;
 }
 
