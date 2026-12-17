@@ -15,6 +15,7 @@ import { bandOf } from '@/features/task2/grading/scoring';
 import { Avatar, AvatarPicker } from './Avatar';
 import { shrink, useLook } from './look';
 import './profile.css';
+import { LoginLink } from '@/features/auth/LoginLink';
 
 const DAY = 86400000;
 const WEEKS = 26;
@@ -187,7 +188,7 @@ export function Profile() {
   }, [d]);
 
   if (!isPending && !session) {
-    return <div className="pf"><p className="pf-out">Bạn cần đăng nhập để xem trang cá nhân. <Link href="/login?next=/account">Đăng nhập</Link></p></div>;
+    return <div className="pf"><p className="pf-out">Bạn cần đăng nhập để xem trang cá nhân. <LoginLink next="/account">Đăng nhập</LoginLink></p></div>;
   }
 
   const pick = (kind: 'avatar' | 'cover') => async (e: React.ChangeEvent<HTMLInputElement>) => {

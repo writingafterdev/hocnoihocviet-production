@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 import { signOut, useSession } from '@/lib/auth-client';
 import { dropPro, grantPro, setBuyer, useBuyer, usePro } from '@/lib/pro/plan';
 import { ProBeam } from '@/components/ui/pro-beam';
+import { LoginLink } from '@/features/auth/LoginLink';
 
 
 /** Avatar (Google photo, or the cloud) with "Trang cá nhân", "Cài đặt" and "Đăng xuất". Shows a login link when signed out. */
@@ -39,7 +40,7 @@ export function UserMenu({ placement = 'down', variant = 'avatar' }: { placement
 
   // The avatar: a 28px picture in its ring, 36px in all, the height of the header's other controls.
   if (isPending) return <span style={{ width: 36, height: 36 }} />;
-  if (!data) return <Link href="/login" style={{ fontFamily: 'var(--font-sans)', fontSize: 13.5, fontWeight: 600, color: '#171717' }}>Đăng nhập</Link>;
+  if (!data) return <LoginLink style={{ fontFamily: 'var(--font-sans)', fontSize: 13.5, fontWeight: 600, color: '#171717' }}>Đăng nhập</LoginLink>;
 
   // Cast: better-auth's inferred type collapses with strictNullChecks off.
   const user = (data as unknown as { user: unknown }).user as { name: string; email: string; image?: string | null };

@@ -19,6 +19,7 @@ import { guest } from '../guest/guest';
 import { attemptStore, modeOf, SignedOutError, type Attempt, type EssayState } from './store';
 import { trackOnce } from '@/lib/track';
 import { useFromHistory } from './origin';
+import { LoginLink } from '@/features/auth/LoginLink';
 
 type Status = 'loading' | 'ready' | 'missing' | 'error';
 type SaveState = 'saved' | 'saving' | 'failed';
@@ -169,7 +170,7 @@ export function AttemptWorkspace({ attemptId }: { attemptId: string }) {
   return (
     <div style={{ height: '100%', background: '#fff', display: 'flex', flexDirection: 'column' }}>
       <WorkspaceHeader status={guest.on ? (
-        <Link href={'/login?next=' + encodeURIComponent(base + '/' + view)} className="cl-link" style={{ fontFamily: 'var(--font-sans)', fontSize: 12, fontWeight: 500, color: '#2F62C4' }}>Đăng nhập để lưu bài</Link>
+        <LoginLink next={base + '/' + view} className="cl-link" style={{ fontFamily: 'var(--font-sans)', fontSize: 12, fontWeight: 500, color: '#2F62C4' }}>Đăng nhập để lưu bài</LoginLink>
       ) : (
         <button type="button" className="cl-btn" disabled={save !== 'failed'} onClick={() => persist(attempt)} aria-live="polite" style={{ fontFamily: 'var(--font-sans)', fontSize: 12, fontWeight: 500, color: save === 'failed' ? '#B33A1A' : '#A3A3A3', cursor: save === 'failed' ? 'pointer' : 'default' }}>{save === 'failed' ? failLabel(saveCode) : SAVE_LABEL[contentKey(attempt) !== savedKey.current ? 'saving' : 'saved']}</button>
       )} />

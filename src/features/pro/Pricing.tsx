@@ -9,6 +9,7 @@ import { grantPro, refreshPro, usePro } from '@/lib/pro/plan';
 import { markProWelcome } from './welcome';
 import { FREE_ROUNDS, MAX_ROUNDS } from '@/lib/ai/config';
 import './pricing.css';
+import { LoginLink } from '@/features/auth/LoginLink';
 
 const WORDMARK = '/assets/brand/wordmark.svg';
 const ART = '/illustrations/person-reaching-for-star-on-podium-using-books-achievement-through-education-personal-growth-and-learning-motivation.svg';
@@ -115,7 +116,7 @@ export function Pricing() {
     if (pro) return <span className="pr-btn on">Bạn đang dùng Pro</span>;
     if (gift && plan === 'month') return <span className="pro-fill"><button type="button" className="pr-btn" disabled={!!busy} onClick={claim}>{busy === 'gift' ? 'Đang nhận…' : `Nhận ${gift} ngày Pro miễn phí`}</button></span>;
     if (!signedIn) {
-      const link = <Link href="/login?next=/pricing" className={'pr-btn' + (main ? '' : ' line')}>Đăng nhập để mua Pro</Link>;
+      const link = <LoginLink next="/pricing" className={'pr-btn' + (main ? '' : ' line')}>Đăng nhập để mua Pro</LoginLink>;
       return main ? <span className="pro-fill">{link}</span> : link;
     }
     const btn = <button type="button" className={'pr-btn' + (main ? '' : ' line')} disabled={!!busy} onClick={() => buy(plan)}>{busy === plan ? 'Đang mở trang thanh toán…' : label}</button>;

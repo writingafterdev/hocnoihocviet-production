@@ -8,6 +8,7 @@ import { saveGoal, useGoal } from '@/features/goal/useGoal';
 import { shrink, useLook } from './look';
 import { Avatar, AvatarPicker } from './Avatar';
 import './settings.css';
+import { LoginLink } from '@/features/auth/LoginLink';
 
 type User = { name: string; email: string; image?: string | null };
 type Sess = { id: string; token: string; userAgent?: string | null; ipAddress?: string | null; createdAt: string | Date; updatedAt: string | Date };
@@ -171,7 +172,7 @@ export function Settings() {
   const d = data as unknown as { user?: User; session?: { id: string } } | null;
   if (isPending) return <div className="st"><h1>Cài đặt</h1></div>;
   if (!d?.user) return (
-    <div className="st"><h1>Cài đặt</h1><p className="st-note">Bạn cần đăng nhập để xem cài đặt. <Link href="/login?next=/settings">Đăng nhập</Link></p></div>
+    <div className="st"><h1>Cài đặt</h1><p className="st-note">Bạn cần đăng nhập để xem cài đặt. <LoginLink next="/settings">Đăng nhập</LoginLink></p></div>
   );
   return (
     <div className="st">

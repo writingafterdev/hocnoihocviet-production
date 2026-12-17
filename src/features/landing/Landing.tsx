@@ -5,6 +5,7 @@ import type { CSSProperties } from 'react';
 import { NavIcon, type NavIconName } from '@/components/brand/NavIcon';
 import { TryIt } from './TryIt';
 import './landing.css';
+import { LoginLink } from '@/features/auth/LoginLink';
 
 /** The public landing page at "/". Built from the approved canvas; the "Bắt đầu" buttons go to /login (which sends signed-in visitors on to /home). */
 
@@ -37,7 +38,7 @@ const APP_NAV: [string, string, NavIconName][] = [
 
 function StartButton({ size }: { size: 'nav' | 'hero' | 'end' }) {
   const s: CSSProperties = size === 'nav' ? { height: 40, padding: '0 18px', fontSize: 15 } : size === 'hero' ? { height: 48, padding: '0 24px', fontSize: 16 } : { height: 52, padding: '0 28px', fontSize: 17 };
-  return <span className="pro-fill"><Link href="/login" className="ld-cta" style={s}>{size === 'nav' ? 'Bắt đầu' : <>Bắt đầu viết<Arrow /></>}</Link></span>;
+  return <span className="pro-fill"><LoginLink next="/home" className="ld-cta" style={s}>{size === 'nav' ? 'Bắt đầu' : <>Bắt đầu viết<Arrow /></>}</LoginLink></span>;
 }
 
 function Hero() {
@@ -51,7 +52,7 @@ function Hero() {
           {APP_NAV.map(([label, href, icon]) => <Link key={href} href={href}><NavIcon name={icon} className="ld-nav-ic" />{label}</Link>)}
         </nav>
         <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
-          <Link href="/login" style={{ color: '#171717', fontSize: 15, fontWeight: 500 }}>Đăng nhập</Link>
+          <LoginLink next="/home" style={{ color: '#171717', fontSize: 15, fontWeight: 500 }}>Đăng nhập</LoginLink>
           <StartButton size="nav" />
         </div>
       </header>

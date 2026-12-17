@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { toast } from '@/components/ui/toast';
 import { guest, onGuestBlocked, startGuest } from './guest';
+import { openLogin } from '@/features/auth/login-store';
 
 /** Turns guest mode on for visitors without a session (decided on the server), and shows the sign-in note when they reach a feature that needs an account. */
 export function GuestGate({ on, children }: { on: boolean; children: React.ReactNode }) {
@@ -15,7 +16,7 @@ export function GuestGate({ on, children }: { on: boolean; children: React.React
     return onGuestBlocked(() => {
       if (Date.now() - last.current < 4000) return;
       last.current = Date.now();
-      toast('Phần này cần tài khoản nè', { description: 'Đăng nhập để dùng AI và lưu bài của bạn.', action: { label: 'Đăng nhập', onClick: () => { location.href = '/login?next=' + encodeURIComponent(location.pathname); } } });
+      toast('Phần này cần tài khoản nè', { description: 'Đăng nhập để dùng AI và lưu bài của bạn.', action: { label: 'Đăng nhập', onClick: () => openLogin(location.pathname) } });
     });
   }, [on]);
   return <>{children}</>;

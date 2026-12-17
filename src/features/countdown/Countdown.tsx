@@ -5,6 +5,7 @@ import { LAUNCH_AT } from '@/lib/launch';
 import Link from 'next/link';
 import { BusinessInfo } from '@/features/legal/BusinessInfo';
 import './countdown.css';
+import { LoginLink } from '@/features/auth/LoginLink';
 
 const IL = '/illustrations/';
 const two = (n: number) => String(n).padStart(2, '0');
@@ -62,7 +63,7 @@ export function Countdown() {
 
       <footer className="cd-foot">
         <BusinessInfo style={{ fontSize: 12, lineHeight: 1.6, color: '#9AA1AE' }} />
-        <nav aria-label="Pháp lý"><Link href="/login" className="cd-login">Đăng nhập</Link><Link href="/terms">Điều khoản sử dụng</Link><Link href="/refund">Thanh toán, giao nhận và hoàn trả</Link><Link href="/privacy">Quyền riêng tư</Link></nav>
+        <nav aria-label="Pháp lý"><LoginLink next="/home" className="cd-login">Đăng nhập</LoginLink><Link href="/terms">Điều khoản sử dụng</Link><Link href="/refund">Thanh toán, giao nhận và hoàn trả</Link><Link href="/privacy">Quyền riêng tư</Link></nav>
       </footer>
     </div>
   );

@@ -4,9 +4,8 @@ import type { ReactNode } from "react";
 import { cx } from "@/utils/cx";
 
 /**
- * The sign-in card: a title, one "Continue with Google" button, and whatever the page adds under it (a notice, a dev-only
- * button). Nothing else: the site signs in through Google only. With `media` it becomes a split card with artwork on the
- * right, which drops away below `md` so a tall image never pushes the button off a phone screen.
+ * The sign-in card: a drawing, a title, one "Continue with Google" button, and whatever is added under it (the consent tick,
+ * a notice, a dev-only button). Nothing else: the site signs in through Google only.
  */
 export interface AuthCardProps {
   title: ReactNode;
@@ -15,8 +14,8 @@ export interface AuthCardProps {
   /** The button was pressed and Google is opening: disabled, with a spinner. */
   busy?: boolean;
   onGoogle: () => void;
-  /** Artwork for the right half. */
-  media?: ReactNode;
+  /** A drawing standing above the title. */
+  art?: string;
   /** Notices or dev-only buttons under the Google button. */
   children?: ReactNode;
   /** Small print under the card, outside its border. */
@@ -35,9 +34,10 @@ function GoogleMark() {
   );
 }
 
-export function AuthCard({ title, label, busy = false, onGoogle, media, children, footnote, className }: AuthCardProps) {
+export function AuthCard({ title, label, busy = false, onGoogle, art, children, footnote, className }: AuthCardProps) {
   const body = (
     <>
+      {art && <img src={art} alt="" className="mb-3 size-24 object-contain" style={{ mixBlendMode: "multiply" }} />}
       <h1 className="text-title-2-medium text-text-primary">{title}</h1>
       <button
         type="button"
@@ -59,17 +59,7 @@ export function AuthCard({ title, label, busy = false, onGoogle, media, children
     </>
   );
 
-  const card = media ? (
-    <div
-      className={cx(
-        "grid w-full max-w-[880px] overflow-hidden rounded-3xl border border-border-button-default bg-background-primary-default shadow-xs md:grid-cols-2 dark:bg-background-secondary-default",
-        className,
-      )}
-    >
-      <div className="flex flex-col justify-center p-6 sm:p-8">{body}</div>
-      <div className="relative hidden bg-background-secondary-default md:block">{media}</div>
-    </div>
-  ) : (
+  const card = (
     <div
       className={cx(
         "flex w-full max-w-[400px] flex-col rounded-3xl border border-border-button-default bg-background-primary-default p-6 shadow-xs sm:p-8 dark:bg-background-secondary-default",
