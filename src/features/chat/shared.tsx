@@ -7,7 +7,7 @@ import { VerifiedBadge } from '@/components/ui/verified-badge';
 export type Tag = 'idea' | 'bug' | 'thanks';
 export type Status = 'new' | 'review' | 'doing' | 'done';
 export interface Quote { id: string; userId: string; body: string }
-export interface Msg { id: string; channel: 'group' | 'dm'; threadId: string | null; userId: string; body: string; at: number; tag: Tag | null; status: Status; replyTo?: string | null; reply?: Quote | null; images?: string[] | null }
+export interface Msg { id: string; channel: 'group' | 'dm'; threadId: string | null; userId: string; body: string; at: number; tag: Tag | null; status: Status; replyTo?: string | null; reply?: Quote | null; images?: string[] | null ; /** Only on this screen: a message on its way ('sending') or one that did not go ('failed', with `error`). */ pending?: 'sending' | 'failed'; error?: string }
 export interface Author { name: string; username: string; pro: boolean; buyer: boolean; cloud: string | null; pic: boolean; admin: boolean }
 export type Authors = Record<string, Author>;
 export type LiveEvent = { type: 'msg'; msg: Msg; authors: Authors } | { type: 'del'; id: string } | { type: 'tag'; id: string; tag: Tag | null };

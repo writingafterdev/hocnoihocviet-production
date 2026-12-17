@@ -29,7 +29,7 @@ interface Pic { key: string; preview: string; id?: string; failed?: boolean; pct
  * The box at the bottom: a card with room to grow, pictures (button, paste or drop) shown as little tiles,
  * Enter sends and Shift+Enter starts a new line.
  */
-export function Composer({ placeholder, onSend, disabled, replying, onCancelReply }: { placeholder: string; onSend: (text: string, images: string[]) => Promise<boolean>; disabled?: boolean; replying?: { name: string; body: string } | null; onCancelReply?: () => void }) {
+export function Composer({ placeholder, onSend, disabled, replying, onCancelReply }: { placeholder: string; onSend: (text: string, images: string[]) => Promise<boolean> | void; disabled?: boolean; replying?: { name: string; body: string } | null; onCancelReply?: () => void }) {
   const area = useRef<HTMLTextAreaElement>(null);
   const file = useRef<HTMLInputElement>(null);
   const busy = useRef(false);
@@ -73,7 +73,10 @@ export function Composer({ placeholder, onSend, disabled, replying, onCancelRepl
     const images = pics.filter((p) => p.id).map((p) => p.id as string);
     if (!sendable || busy.current || (!body && !images.length)) return;
     busy.current = true;
-    if (await onSend(body, images)) { setText(''); pics.forEach((p) => URL.revokeObjectURL(p.preview)); setPics([]); setNote(''); }
+    // A box that answers at once (the chat) is emptied now, like a messaging app; one that waits for the server (replies) is emptied when it says yes.
+    const done = onSend(body, images);
+    const clear = () => { setText(''); pics.forEach((p) => URL.revokeObjectURL(p.preview)); setPics([]); setNote(''); };
+    if (done === undefined) clear(); else if (await done) clear();
     busy.current = false;
     area.current?.focus();
   };

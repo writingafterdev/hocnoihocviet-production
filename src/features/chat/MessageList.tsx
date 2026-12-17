@@ -7,7 +7,7 @@ import { Pictures, useZoom } from './Rich';
 import { ChatAvatar, ChatName, clock, type Authors, type Msg } from './shared';
 
 /** Messages in groups: the name above the first of someone's run, the picture beside the last, the time under it. Mine on the right in blue. Sticks to the bottom as new ones come. */
-export function MessageList({ messages, authors, meId, onDelete, onReply, empty }: { messages: Msg[]; authors: Authors; meId: string; onDelete?: (id: string) => void; onReply?: (m: Msg) => void; empty?: React.ReactNode }) {
+export function MessageList({ messages, authors, meId, onDelete, onReply, onRetry, onDiscard, loading, empty }: { messages: Msg[]; authors: Authors; meId: string; onDelete?: (id: string) => void; onReply?: (m: Msg) => void; onRetry?: (id: string) => void; onDiscard?: (id: string) => void; loading?: boolean; empty?: React.ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const [zoom, openZoom] = useZoom();
   const stick = useRef(true);
@@ -30,6 +30,7 @@ export function MessageList({ messages, authors, meId, onDelete, onReply, empty 
 
   return (
     <div ref={box} className="ch-list">
+      {loading && !messages.length && <Skeleton />}
       {!messages.length && empty}
       {runs.map((run) => {
         const mine = run[0].userId === meId, a = authors[run[0].userId];
@@ -38,7 +39,7 @@ export function MessageList({ messages, authors, meId, onDelete, onReply, empty 
             {run.map((m, i) => {
               const first = i === 0, last = i === run.length - 1;
               return (
-                <div key={m.id} className={'ch-row' + (mine ? ' mine' : '') + (first ? ' first' : '')}>
+                <div key={m.id} className={'ch-row' + (mine ? ' mine' : '') + (first ? ' first' : '') + (m.pending ? ' ' + m.pending : '')}>
                   {!mine && <ChatAvatar id={m.userId} a={a} hide={!last} />}
                   <div className="ch-col">
                     {first && !mine && <div className="ch-head"><ChatName a={a} /></div>}
@@ -53,10 +54,17 @@ export function MessageList({ messages, authors, meId, onDelete, onReply, empty 
                         {m.images?.length ? <Pictures ids={m.images} onOpen={openZoom} /> : null}
                         {m.body && <div className="ch-bubble">{m.body}</div>}
                       </div>
-                      {onReply && <Button type="button" variant="ghost" size="icon-xs" className="ch-act" aria-label="Trả lời tin nhắn này" title="Trả lời" onClick={() => onReply(m)}><CornerUpLeft /></Button>}
-                      {onDelete && <Button type="button" variant="ghost" size="icon-xs" className="ch-act" aria-label="Xoá tin nhắn" title="Xoá tin nhắn" onClick={() => onDelete(m.id)}><X /></Button>}
+                      {onReply && !m.pending && <Button type="button" variant="ghost" size="icon-xs" className="ch-act" aria-label="Trả lời tin nhắn này" title="Trả lời" onClick={() => onReply(m)}><CornerUpLeft /></Button>}
+                      {onDelete && !m.pending && <Button type="button" variant="ghost" size="icon-xs" className="ch-act" aria-label="Xoá tin nhắn" title="Xoá tin nhắn" onClick={() => onDelete(m.id)}><X /></Button>}
                     </div>
-                    {last && <div className="ch-foot">{clock(m.at)}</div>}
+                    {m.pending === 'failed' ? (
+                      <div className="ch-foot ch-fail" role="alert">
+                        <span>{m.error}</span>
+                        <button type="button" onClick={() => onRetry?.(m.id)}>Gửi lại</button>
+                        <button type="button" onClick={() => onDiscard?.(m.id)}>Bỏ</button>
+                      </div>
+                    ) : m.pending ? <div className="ch-foot ch-sending">Đang gửi<i aria-hidden="true" /></div>
+                      : last && <div className="ch-foot">{clock(m.at)}</div>}
                   </div>
                 </div>
               );
@@ -65,6 +73,16 @@ export function MessageList({ messages, authors, meId, onDelete, onReply, empty 
         );
       })}
       {zoom}
+    </div>
+  );
+}
+
+/** Grey bubbles while the first messages come, so the page does not look empty. */
+function Skeleton() {
+  const rows: [boolean, number][] = [[false, 58], [false, 36], [true, 44], [false, 70], [true, 30]];
+  return (
+    <div className="ch-skel" aria-hidden="true">
+      {rows.map(([mine, w], i) => <div key={i} className={'ch-skel-row' + (mine ? ' mine' : '')}>{!mine && <span className="ch-skel-av" />}<span className="ch-skel-b" style={{ width: w + '%', maxWidth: 360 }} /></div>)}
     </div>
   );
 }

@@ -138,3 +138,25 @@
 .ch-prog { position: absolute; inset: 0; border-radius: 14px; background: rgba(255,255,255,.55); display: flex; align-items: flex-start; justify-content: flex-end; padding: 4px 6px; }
 .ch-prog::before { content: ''; position: absolute; inset: 0; border-radius: 14px; padding: 3px; background: conic-gradient(#2F62C4 var(--p), rgba(47,98,196,.18) 0); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
 .ch-prog b { position: relative; font-size: 11px; font-weight: 600; color: #171717; font-variant-numeric: tabular-nums; }
+
+/* A message on its way: it shows at once, a little faded, then settles. One that did not go says so and can be sent again. */
+.ch-row.sending, .ch-row.failed { animation: ch-in .18s ease-out; }
+@keyframes ch-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.ch-row.sending .ch-bubble { opacity: .65; }
+.ch-row.sending .ch-pics { opacity: .65; }
+.ch-row.failed .ch-bubble { background: #FBE9E4; color: #D2401B; box-shadow: inset 0 0 0 1px #F2B8A8; }
+.ch-sending { color: #A3A3A3; }
+.ch-sending i { display: inline-block; width: 14px; text-align: left; }
+.ch-sending i::after { content: ''; animation: ch-dots 1.2s steps(4, end) infinite; }
+@keyframes ch-dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75%, 100% { content: '...'; } }
+.ch-fail { display: flex; align-items: center; gap: 8px; color: #D2401B; }
+.ch-fail button { padding: 0; border: 0; background: none; font: inherit; font-weight: 500; color: #2F62C4; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.ch-fail button:last-child { color: #737373; }
+.ch-skel { display: flex; flex-direction: column; gap: 10px; padding-top: 14px; }
+.ch-skel-row { display: flex; align-items: flex-end; gap: 6px; }
+.ch-skel-row.mine { justify-content: flex-end; }
+.ch-skel-av { flex: none; width: 32px; height: 32px; border-radius: 50%; background: #F0F0F0; }
+.ch-skel-b { display: block; height: 36px; border-radius: 14px; background: linear-gradient(90deg, #F2F2F2 25%, #FAFAFA 50%, #F2F2F2 75%); background-size: 200% 100%; animation: ch-sheen 1.4s linear infinite; }
+.ch-skel-row.mine .ch-skel-b { background: linear-gradient(90deg, #E4ECFA 25%, #F1F5FD 50%, #E4ECFA 75%); background-size: 200% 100%; animation: ch-sheen 1.4s linear infinite; }
+@keyframes ch-sheen { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .ch-row.sending, .ch-row.failed, .ch-skel-b, .ch-sending i::after { animation: none; } .ch-sending i::after { content: '…'; } }

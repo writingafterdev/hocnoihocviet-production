@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Composer } from './Composer';
+import { useOutbox } from './outbox';
 import { MessageList } from './MessageList';
 import { Pictures, useZoom } from './Rich';
 import { ChatAvatar, ChatName, clock, merge, TAG_INFO, useLive, type Authors, type LiveEvent, type Msg, type Tag } from './shared';
@@ -61,11 +62,8 @@ export function AdminChat({ onBoard, full }: { onBoard: () => void; full?: boole
     else if (e.type === 'tag') setInbox((p) => p.map((m) => (m.id === e.id ? { ...m, tag: e.tag, status: 'new' } : m)));
   }, loadInbox);
 
-  const sendGroup = async (text: string, images: string[]) => {
-    const r = await fetch('/api/chat/send', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ channel: 'group', body: text, replyTo: quote?.id, images }) });
-    if (!r.ok) return false;
-    const d = await r.json(); setAuthors((p) => ({ ...p, ...d.authors })); setGroup((p) => merge(p, [d.message])); setQuote(null); return true;
-  };
+  const box = useOutbox(me, (m, au) => { setAuthors((p) => ({ ...p, ...au })); setGroup((p) => merge(p, [m])); });
+  const sendGroup = (text: string, images: string[]) => { box.send('group', text, images, quote); setQuote(null); };
   const removeGroup = async (id: string) => { setGroup((p) => p.filter((m) => m.id !== id)); await post({ action: 'delete', id }); };
 
   const tag = async (m: Msg, t: Tag) => {
@@ -104,7 +102,7 @@ export function AdminChat({ onBoard, full }: { onBoard: () => void; full?: boole
       {view === 'group' ? (
         <section className="ch-main" aria-label="Nhóm Tổng">
           <div className="ch-top"><h1>Nhóm Tổng</h1></div>
-          <MessageList messages={group} authors={authors} meId={me} onDelete={removeGroup} onReply={setQuote} />
+          <MessageList messages={[...group, ...box.waiting('group', group)]} authors={authors} meId={me} onDelete={removeGroup} onReply={setQuote} onRetry={box.retry} onDiscard={box.drop} />
           <Composer placeholder="Nhắn cho cả nhóm…" onSend={sendGroup} replying={quote && { name: quote.userId === me ? 'Bạn' : authors[quote.userId]?.name ?? 'bạn', body: quote.body }} onCancelReply={() => setQuote(null)} />
         </section>
       ) : (

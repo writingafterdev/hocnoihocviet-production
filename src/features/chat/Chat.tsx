@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Composer } from './Composer';
 import { MessageList } from './MessageList';
 import { markSeen } from './unread';
+import { useOutbox } from './outbox';
 import { merge, useLive, type Authors, type LiveEvent, type Msg } from './shared';
 import './chat.css';
 
@@ -66,13 +67,8 @@ export function Chat() {
 
   const pick = (c: Ch) => { setCh(c); setUnread((u) => ({ ...u, [c]: 0 })); setNote(''); setReplyTo(null); };
 
-  const send = async (text: string, images: string[]) => {
-    setNote('');
-    const r = await fetch('/api/chat/send', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ channel: ch, body: text, replyTo: replyTo?.id, images }) });
-    if (r.ok) { const d = await r.json(); take(ch, [d.message], d.authors); setReplyTo(null); return true; }
-    setNote(r.status === 429 ? 'Bạn nhắn nhanh quá, chờ một chút nha' : 'Chưa gửi được, bạn thử lại nha');
-    return false;
-  };
+  const box = useOutbox(me, (m, a) => take(m.channel, [m], a));
+  const send = (text: string, images: string[]) => { setNote(''); box.send(ch, text, images, replyTo); setReplyTo(null); };
 
   const cur = CH[ch];
   if (admin) return <AdminChat full onBoard={() => router.push('/admin?tab=board')} />;
@@ -92,7 +88,7 @@ export function Chat() {
           <img src={cur.hero} alt="" />
           <h1>{cur.title}</h1>
         </div>
-        <MessageList messages={msgs[ch]} authors={authors} meId={me} onReply={setReplyTo} empty={loaded ? <p className="ch-empty">{cur.empty}</p> : null} />
+        <MessageList messages={[...msgs[ch], ...box.waiting(ch, msgs[ch])]} authors={authors} meId={me} onReply={setReplyTo} onRetry={box.retry} onDiscard={box.drop} loading={!loaded} empty={loaded ? <p className="ch-empty">{cur.empty}</p> : null} />
         {note && <p className="ch-note" role="status">{note}</p>}
         <Composer placeholder={cur.placeholder} onSend={send} replying={replyTo && { name: replyTo.userId === me ? 'Bạn' : authors[replyTo.userId]?.name ?? 'bạn', body: replyTo.body }} onCancelReply={() => setReplyTo(null)} />
       </section>
