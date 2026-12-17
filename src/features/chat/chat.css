@@ -160,3 +160,6 @@
 .ch-skel-row.mine .ch-skel-b { background: linear-gradient(90deg, #E4ECFA 25%, #F1F5FD 50%, #E4ECFA 75%); background-size: 200% 100%; animation: ch-sheen 1.4s linear infinite; }
 @keyframes ch-sheen { to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .ch-row.sending, .ch-row.failed, .ch-skel-b, .ch-sending i::after { animation: none; } .ch-sending i::after { content: '…'; } }
+
+/* The admins' room in the channel list: a lock where the other channels have a picture. */
+.ch-chan-i { flex: none; width: 20px; height: 20px; padding: 2px; box-sizing: border-box; color: #2F62C4; }

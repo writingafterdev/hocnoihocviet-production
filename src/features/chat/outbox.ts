@@ -3,7 +3,7 @@
 import { useCallback, useRef, useState } from 'react';
 import type { Authors, Msg, Quote } from './shared';
 
-interface Out { id: string; channel: 'group' | 'dm'; body: string; images: string[]; replyTo?: string; quote?: Quote | null; at: number; state: 'sending' | 'failed'; error?: string }
+interface Out { id: string; channel: 'group' | 'dm' | 'staff'; body: string; images: string[]; replyTo?: string; quote?: Quote | null; at: number; state: 'sending' | 'failed'; error?: string }
 
 /**
  * Messages on their way. A message shows in the list the moment it is sent (a little faded, "Đang gửi…") and turns into the
@@ -30,7 +30,7 @@ export function useOutbox(me: string, onSent: (m: Msg, a: Authors) => void) {
     setOut((l) => l.map((x) => (x.id === o.id ? { ...x, state: 'failed', error: err } : x)));
   }, []);
 
-  const send = useCallback((channel: 'group' | 'dm', body: string, images: string[], reply?: Msg | null) => {
+  const send = useCallback((channel: 'group' | 'dm' | 'staff', body: string, images: string[], reply?: Msg | null) => {
     const o: Out = { id: 'tmp-' + crypto.randomUUID(), channel, body, images, replyTo: reply?.id, quote: reply ? { id: reply.id, userId: reply.userId, body: reply.body } : null, at: Date.now(), state: 'sending' };
     setOut((l) => [...l, o]);
     run(o);
@@ -40,7 +40,7 @@ export function useOutbox(me: string, onSent: (m: Msg, a: Authors) => void) {
   const drop = useCallback((id: string) => setOut((l) => l.filter((x) => x.id !== id)), []);
 
   /** The waiting ones of this channel as messages, for the end of the list. */
-  const waiting = useCallback((channel: 'group' | 'dm', real: Msg[]): Msg[] =>
+  const waiting = useCallback((channel: 'group' | 'dm' | 'staff', real: Msg[]): Msg[] =>
     out.filter((o) => o.channel === channel && !real.some((m) => m.userId === me && m.body === o.body && m.at >= o.at - 60_000 && (m.images?.length ?? 0) === o.images.length))
       .map((o) => ({ id: o.id, channel: o.channel, threadId: null, userId: me, body: o.body, at: o.at, tag: null, status: 'new' as const, replyTo: o.replyTo ?? null, reply: o.quote ?? null, images: o.images.length ? o.images : null, pending: o.state, error: o.error })), [out, me]);
 

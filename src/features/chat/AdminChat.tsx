@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Lock } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,7 +12,7 @@ import { Pictures, useZoom } from './Rich';
 import { ChatAvatar, ChatName, clock, merge, TAG_INFO, useLive, type Authors, type LiveEvent, type Msg, type Tag } from './shared';
 import './chat.css';
 
-type View = 'group' | 'inbox';
+type View = 'group' | 'inbox' | 'staff';
 type Filter = 'all' | 'none' | Tag;
 const FILTERS: { v: Filter; t: string }[] = [{ v: 'all', t: 'Tất cả' }, { v: 'none', t: 'Chưa gắn thẻ' }, { v: 'idea', t: 'Góp ý' }, { v: 'bug', t: 'Lỗi' }, { v: 'thanks', t: 'Cảm ơn' }];
 
@@ -23,6 +24,7 @@ export function AdminChat({ onBoard, full }: { onBoard: () => void; full?: boole
   const [view, setView] = useState<View>('inbox');
   const [group, setGroup] = useState<Msg[]>([]);
   const [inbox, setInbox] = useState<Msg[]>([]);
+  const [staff, setStaff] = useState<Msg[]>([]);
   const [authors, setAuthors] = useState<Authors>({});
   const [me, setMe] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
@@ -30,6 +32,7 @@ export function AdminChat({ onBoard, full }: { onBoard: () => void; full?: boole
   const [quote, setQuote] = useState<Msg | null>(null);
   const [zoom, openZoom] = useZoom();
   const groupRef = useRef(group); groupRef.current = group;
+  const staffRef = useRef(staff); staffRef.current = staff;
 
   const loadGroup = useCallback(async () => {
     const after = groupRef.current.length ? groupRef.current[groupRef.current.length - 1].at : 0;
@@ -38,6 +41,15 @@ export function AdminChat({ onBoard, full }: { onBoard: () => void; full?: boole
       if (!r.ok) return;
       const d = await r.json();
       setMe(d.me.id); setAuthors((p) => ({ ...p, ...d.authors })); setGroup((p) => merge(p, d.messages));
+    } catch { /* next refresh */ }
+  }, []);
+  const loadStaff = useCallback(async () => {
+    const after = staffRef.current.length ? staffRef.current[staffRef.current.length - 1].at : 0;
+    try {
+      const r = await fetch(`/api/chat/messages?channel=staff&after=${after}`, { credentials: 'same-origin', cache: 'no-store' });
+      if (!r.ok) return;
+      const d = await r.json();
+      setMe(d.me.id); setAuthors((p) => ({ ...p, ...d.authors })); setStaff((p) => merge(p, d.messages));
     } catch { /* next refresh */ }
   }, []);
   const loadInbox = useCallback(async () => {
@@ -50,21 +62,27 @@ export function AdminChat({ onBoard, full }: { onBoard: () => void; full?: boole
     } catch { /* next refresh */ }
   }, []);
 
-  useEffect(() => { loadGroup(); loadInbox(); }, [loadGroup, loadInbox]);
+  useEffect(() => { loadGroup(); loadInbox(); loadStaff(); }, [loadGroup, loadInbox, loadStaff]);
 
   useLive('group', (e: LiveEvent) => {
     if (e.type === 'msg' && e.msg.channel === 'group') { setAuthors((p) => ({ ...p, ...e.authors })); setGroup((p) => merge(p, [e.msg])); }
     else if (e.type === 'del') setGroup((p) => p.filter((m) => m.id !== e.id));
   }, loadGroup);
+  useLive('staff', (e: LiveEvent) => {
+    if (e.type === 'msg' && e.msg.channel === 'staff') { setAuthors((p) => ({ ...p, ...e.authors })); setStaff((p) => merge(p, [e.msg])); }
+    else if (e.type === 'del') setStaff((p) => p.filter((m) => m.id !== e.id));
+  }, loadStaff);
   useLive('admin', (e: LiveEvent) => {
     if (e.type === 'msg' && e.msg.channel === 'dm') { setAuthors((p) => ({ ...p, ...e.authors })); setInbox((p) => merge(p, [e.msg])); }
     else if (e.type === 'del') setInbox((p) => p.filter((m) => m.id !== e.id));
     else if (e.type === 'tag') setInbox((p) => p.map((m) => (m.id === e.id ? { ...m, tag: e.tag, status: 'new' } : m)));
   }, loadInbox);
 
-  const box = useOutbox(me, (m, au) => { setAuthors((p) => ({ ...p, ...au })); setGroup((p) => merge(p, [m])); });
+  const box = useOutbox(me, (m, au) => { setAuthors((p) => ({ ...p, ...au })); (m.channel === 'staff' ? setStaff : setGroup)((p) => merge(p, [m])); });
   const sendGroup = (text: string, images: string[]) => { box.send('group', text, images, quote); setQuote(null); };
+  const sendStaff = (text: string, images: string[]) => { box.send('staff', text, images, quote); setQuote(null); };
   const removeGroup = async (id: string) => { setGroup((p) => p.filter((m) => m.id !== id)); await post({ action: 'delete', id }); };
+  const removeStaff = async (id: string) => { setStaff((p) => p.filter((m) => m.id !== id)); await post({ action: 'delete', id }); };
 
   const tag = async (m: Msg, t: Tag) => {
     const next = m.tag === t ? null : t;
@@ -90,8 +108,11 @@ export function AdminChat({ onBoard, full }: { onBoard: () => void; full?: boole
   return (
     <div className={full ? 'ch ch-adm ch-full' : 'ch ch-adm'}>
       <aside className="ch-side" aria-label="Các kênh">
-        <button type="button" className="ch-chan" aria-pressed={view === 'group'} onClick={() => setView('group')}>
+        <button type="button" className="ch-chan" aria-pressed={view === 'group'} onClick={() => { setView('group'); setQuote(null); }}>
           <span className="ch-chan-l">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/icons/chat-group.png" alt="" width={20} height={20} /><span>Nhóm Tổng</span></span>
+        </button>
+        <button type="button" className="ch-chan" aria-pressed={view === 'staff'} onClick={() => { setView('staff'); setQuote(null); }}>
+          <span className="ch-chan-l"><Lock className="ch-chan-i" aria-hidden="true" /><span>Kênh admin</span></span>
         </button>
         <button type="button" className="ch-chan" aria-pressed={view === 'inbox'} onClick={() => setView('inbox')}>
           <span className="ch-chan-l">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/icons/chat-admin.png" alt="" width={20} height={20} /><span>Tất cả tin nhắn</span></span>
@@ -99,7 +120,17 @@ export function AdminChat({ onBoard, full }: { onBoard: () => void; full?: boole
         </button>
       </aside>
 
-      {view === 'group' ? (
+      {view === 'staff' ? (
+        <section className="ch-main" aria-label="Kênh admin">
+          <div className="ch-top">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/illustrations/guard-with-shield-and-key-protecting-private-information.svg" alt="" />
+            <h1>Kênh admin</h1>
+          </div>
+          <MessageList messages={[...staff, ...box.waiting('staff', staff)]} authors={authors} meId={me} onDelete={removeStaff} onReply={setQuote} onRetry={box.retry} onDiscard={box.drop} />
+          <Composer placeholder="Nhắn trong kênh admin…" onSend={sendStaff} replying={quote && { name: quote.userId === me ? 'Bạn' : authors[quote.userId]?.name ?? 'bạn', body: quote.body }} onCancelReply={() => setQuote(null)} />
+        </section>
+      ) : view === 'group' ? (
         <section className="ch-main" aria-label="Nhóm Tổng">
           <div className="ch-top"><h1>Nhóm Tổng</h1></div>
           <MessageList messages={[...group, ...box.waiting('group', group)]} authors={authors} meId={me} onDelete={removeGroup} onReply={setQuote} onRetry={box.retry} onDiscard={box.drop} />

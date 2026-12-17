@@ -27,7 +27,9 @@ export async function POST(request: Request) {
   }
   const msg = b.id ? await getMessage(b.id) : null;
   if (!msg) return fail('not_found', 404);
-  const rooms = msg.channel === 'group' ? ['group', 'admin'] : ['admin', 'dm-' + msg.threadId];
+  // The admins' own room is nobody else's business: no tags, no board, and only its own room hears about it.
+  const rooms = msg.channel === 'staff' ? ['staff'] : msg.channel === 'group' ? ['group', 'admin'] : ['admin', 'dm-' + msg.threadId];
+  if (msg.channel === 'staff' && b.action !== 'delete') return fail('invalid', 400);
   if (b.action === 'tag') {
     const tag = b.tag == null ? null : (TAGS as string[]).includes(b.tag) ? (b.tag as Tag) : undefined;
     if (tag === undefined) return fail('invalid', 400);

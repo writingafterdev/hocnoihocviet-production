@@ -4,7 +4,7 @@ import { getUser } from '@/lib/auth';
 
 /**
  * A picture sent in Trò chiện. Signed-in people only. One in the group opens for anyone signed in; one in a private
- * message only for that student and the admin; one not sent yet only for whoever uploaded it.
+ * message only for that student and the admin; one in the admins' room only for the admins (and whoever sent it); one not sent yet only for whoever uploaded it.
  */
 export async function GET(request: Request, ctx: { params: Promise<{ id: string }> }) {
   const user = await getUser(request);

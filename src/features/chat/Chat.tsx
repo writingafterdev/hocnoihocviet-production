@@ -67,7 +67,7 @@ export function Chat() {
 
   const pick = (c: Ch) => { setCh(c); setUnread((u) => ({ ...u, [c]: 0 })); setNote(''); setReplyTo(null); };
 
-  const box = useOutbox(me, (m, a) => take(m.channel, [m], a));
+  const box = useOutbox(me, (m, a) => { if (m.channel !== 'staff') take(m.channel, [m], a); });
   const send = (text: string, images: string[]) => { setNote(''); box.send(ch, text, images, replyTo); setReplyTo(null); };
 
   const cur = CH[ch];

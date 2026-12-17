@@ -1,7 +1,7 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { ensureHandles } from './handle';
 
-/** Trò chiện on the server (migration 0032): the group, the private messages to the admin, and the tags the admin gives them. */
+/** Trò chiện on the server (migration 0032): the group, the private messages to the admin, the tags the admin gives them, and the admins' own room ('staff': only admins ever see it). */
 
 export type Tag = 'idea' | 'bug' | 'thanks';
 export type Status = 'new' | 'review' | 'doing' | 'done';
@@ -12,7 +12,7 @@ export const MAX_IMAGES = 4;
 
 /** The message a reply answers, cut short. */
 export interface Quote { id: string; userId: string; body: string }
-export interface Msg { id: string; channel: 'group' | 'dm'; threadId: string | null; userId: string; body: string; at: number; tag: Tag | null; status: Status; replyTo?: string | null; reply?: Quote | null; images?: string[] | null }
+export interface Msg { id: string; channel: 'group' | 'dm' | 'staff'; threadId: string | null; userId: string; body: string; at: number; tag: Tag | null; status: Status; replyTo?: string | null; reply?: Quote | null; images?: string[] | null }
 /** What the page needs to draw someone: name, Pro, the cloud colour, whether a picture exists. Never the email. */
 export interface Author { name: string; username: string; pro: boolean; buyer: boolean; cloud: string | null; pic: boolean; admin: boolean }
 
@@ -77,6 +77,15 @@ export async function listGroup(after = 0, limit = 60) {
   return withQuotes(results.map(unpack));
 }
 
+/** The admins' room, oldest first (admin only: the routes check before calling this). */
+export async function listStaff(after = 0, limit = 60) {
+  const d = await db();
+  const { results } = after
+    ? await d.prepare(`select ${COLS} from chat_message where channel = 'staff' and deletedAt is null and at > ? order by at asc limit 100`).bind(after).all<Msg>()
+    : await d.prepare(`select ${COLS} from (select ${COLS} from chat_message where channel = 'staff' and deletedAt is null order by at desc limit ?) order by at asc`).bind(limit).all<Msg>();
+  return withQuotes(results.map(unpack));
+}
+
 /** One student's private thread with the admin. */
 export async function listThread(threadId: string, after = 0, limit = 80) {
   const d = await db();
@@ -101,7 +110,7 @@ export async function listBoard() {
 }
 
 /** Saves a message; null when the sender wrote another one less than a second ago. */
-export async function addMessage(m: { channel: 'group' | 'dm'; threadId: string | null; userId: string; body: string; replyTo?: string | null; images?: string[] }): Promise<Msg | null> {
+export async function addMessage(m: { channel: 'group' | 'dm' | 'staff'; threadId: string | null; userId: string; body: string; replyTo?: string | null; images?: string[] }): Promise<Msg | null> {
   const d = await db();
   const now = Date.now();
   const last = await d.prepare('select max(at) as at from chat_message where userId = ?').bind(m.userId).first<{ at: number | null }>();
