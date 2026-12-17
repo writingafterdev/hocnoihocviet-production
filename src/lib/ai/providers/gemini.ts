@@ -233,42 +233,6 @@ export async function callGemini(e: CloudflareEnv, { system, input, maxTokens, t
   throw new GeminiError(last.endsWith(':timeout') ? 'timeout' : 'upstream', 'all_models_failed:' + last);
 }
 
-/**
- * A long call (essay grading) as the event stream the browser already reads (Anthropic's format): the response starts
- * at once and sends a keep-alive comment every 15 s while Gemini works, then the whole reply as one text delta.
- */
-export function streamGemini(e: CloudflareEnv, args: { system: string; input: string; maxTokens: number; timeoutMs: number; effort?: Effort; quality?: boolean; noLite?: boolean | 'last'; only?: string[]; kind?: string }, fallback?: () => Promise<{ text: string; stop: string }>): Response {
-  const enc = new TextEncoder();
-  const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
-  const w = writable.getWriter();
-  const send = (ev: unknown) => w.write(enc.encode('data: ' + JSON.stringify(ev) + '\n\n'));
-  const ping = setInterval(() => { w.write(enc.encode(': ping\n\n')).catch(() => {}); }, 15_000);
-  (async () => {
-    try {
-      let r: { text: string; stop: string };
-      try {
-        const g = await callGemini(e, args);
-        console.log('ai_stream', 'gemini', g.model, 'in=' + g.input, 'out=' + g.output);
-        await logKindUse(e, args.kind, g.model);
-        r = g;
-      } catch (err) {
-        if (!fallback) throw err;
-        console.warn('ai_free_fallback', 'stream', err instanceof Error ? err.message : err);
-        r = await fallback();
-        await logKindUse(e, args.kind, 'paid');
-      }
-      await send({ type: 'content_block_delta', delta: { type: 'text_delta', text: r.text } });
-      await send({ type: 'message_delta', delta: { stop_reason: r.stop } });
-    } catch (err) {
-      console.error('ai_stream_failed', 'gemini', err instanceof Error ? err.message : err);
-      await send({ type: 'error' }).catch(() => {});
-    } finally {
-      clearInterval(ping);
-      await w.close().catch(() => {});
-    }
-  })();
-  return new Response(readable, { headers: { 'content-type': 'text/event-stream', 'cache-control': 'no-store' } });
-}
 
 /**
  * Admin "Kiểm tra từng mô hình": one tiny request per model with the first key (thinking level low, like most features), to see which ids work and which are used

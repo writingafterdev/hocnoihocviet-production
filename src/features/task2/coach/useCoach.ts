@@ -171,14 +171,4 @@ export const NOTE_STYLE: Record<ChainNote['type'], { label: string; bg: string; 
 };
 
 export interface BankPhrase { en: string; vi: string }
-const bankCache = new Map<string, BankPhrase[]>();
 
-/** English phrases for a whole chain, asked only when the student presses the suggestion (once per start/end pair, then cached). */
-export async function askVocabBank(promptId: string, chain: ChainIn): Promise<BankPhrase[]> {
-  const key = promptId + '|' + chain.kind + '|' + chain.start + '|' + chain.end;
-  const cached = bankCache.get(key);
-  if (cached) return cached;
-  const r = await postAi<{ phrases: BankPhrase[] }>('vocab-bank', { promptId, chain: { ...chain, steps: [] } });
-  bankCache.set(key, r.phrases);
-  return r.phrases;
-}

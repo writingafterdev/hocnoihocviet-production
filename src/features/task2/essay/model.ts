@@ -6,7 +6,6 @@
  * the end the prompt suggests, and the end the student writes (`mine`).
  */
 import type { Prompt } from '@/content/prompts';
-import type { Statement } from '@/content/statements';
 import type { ChainIn } from '@/lib/ai/chain-coach';
 import type { Chain, Question, Shape, Tone } from '../chainlab/types';
 import { newId } from '../../attempts/store';
@@ -67,20 +66,6 @@ export function initialBodies(p: Prompt): Chain[] {
   return out;
 }
 
-/** The drill's chain, carried over as body paragraph 1 (built, with the student's middle). */
-export function bodyFromStatement(p: Prompt, s: Statement, middle: string[]): Chain[] {
-  const want: Shape[] = s.kind === 'cause' ? ['cause'] : s.kind === 'solution' ? ['solution'] : ['verdict', 'effect', 'problem', 'planproblem'];
-  const q = p.questions.find((x) => want.includes(x.shape)) || p.questions[0];
-  const first: Chain = {
-    id: newId('b'), q: q.n, title: '', tone: s.tone || (q.shape === 'verdict' ? 'benefit' : null), area: '', split: null, findings: [],
-    steps: [s.start, ...middle.filter((x) => x.trim()), s.end], mine: mineOf(kindOfShape(q.shape)), built: true,
-  };
-  // The other questions keep a blank chain each; a one-question prompt gets a second one (the other side).
-  const rest = initialBodies(p).filter((c) => c.q !== first.q || p.questions.length === 1).slice(0, p.questions.length === 1 ? 1 : undefined);
-  if (p.questions.length === 1 && rest[0] && rest[0].tone === first.tone && first.tone) rest[0] = { ...rest[0], tone: first.tone === 'cost' ? 'benefit' : 'cost' };
-  // Body paragraphs follow the prompt's questions (causes before solutions).
-  return [first, ...rest].sort((a, b) => (a.q || 1) - (b.q || 1));
-}
 
 /** The chain as the coach reads it. */
 export function chainIn(p: Prompt, c: Chain): ChainIn {

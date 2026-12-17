@@ -81,5 +81,3 @@ export function TrialTrack({ P, go }: { P: TrialProgress; go?: (step: number) =>
   );
 }
 
-/** Where each step of "Dùng thử cùng mình" lives. */
-export const TRIAL_PAGES = ['/challenge', '/challenge/copy', '/challenge/write', '/challenge/feedback'];

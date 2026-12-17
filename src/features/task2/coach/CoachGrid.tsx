@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 /**
  * Main column + right column. The right column slides open and shut like the old writing screens: the grid
@@ -23,9 +23,3 @@ export function SidePanel({ on, grow = 1, top = false, children }: { on: boolean
   return <div className={'co-stack' + (on ? '' : ' off')} style={{ flex: grow + ' 1 0px', marginTop: top ? 14 : 0 }}>{children}</div>;
 }
 
-/** The last non-null value, so a panel keeps its content while it slides shut. */
-export function useLast<T>(value: T | null | undefined): T | null {
-  const ref = useRef<T | null>(null);
-  if (value != null) ref.current = value;
-  return value ?? ref.current;
-}

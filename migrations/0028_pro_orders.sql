@@ -1,4 +1,4 @@
--- Pro bought through PayOS: one row per payment link. status: 'pending' → 'paid' (set once, by the webhook or the check on return).
+-- Pro bought by bank transfer: one row per order. status: 'pending' → 'paid' (set once, by the payment webhook).
 create table if not exists pro_order (
   orderCode integer primary key,
   userId text not null references "user"(id) on delete cascade,

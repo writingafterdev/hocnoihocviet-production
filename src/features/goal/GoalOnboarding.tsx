@@ -1,7 +1,6 @@
 'use client';
 
 import { GOAL_BANDS } from './bands';
-import { saveGoal, useGoal } from './useGoal';
 
 /** The bands as choices: four tiles in a row, the chosen one outlined in blue. */
 export function GoalChoices({ value, onChange }: { value: number | null; onChange: (b: number) => void }) {
@@ -18,8 +17,3 @@ export function GoalChoices({ value, onChange }: { value: number | null; onChang
   );
 }
 
-/** "Mục tiêu" in Tài khoản: the same choices, saved as soon as one is picked. */
-export function GoalSetting() {
-  const { band, target } = useGoal();
-  return <GoalChoices value={band ?? target} onChange={(b) => { saveGoal(b); }} />;
-}

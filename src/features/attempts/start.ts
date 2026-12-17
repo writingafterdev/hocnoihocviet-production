@@ -1,7 +1,6 @@
 import type { Prompt } from '@/content/prompts';
-import type { Statement } from '@/content/statements';
 import { directionQuestion } from '../task2/essay/direction';
-import { bodyFromStatement, initialBodies } from '../task2/essay/model';
+import { initialBodies } from '../task2/essay/model';
 import { attemptStore, createAttempt, modeOf, type Attempt, type WritingMode } from './store';
 
 /**
@@ -28,12 +27,6 @@ export const attemptHref = (a: Attempt) => {
   return '/write/' + a.id + (open ? '/essay' : a.chains.length ? '/chains' : '/direction');
 };
 
-/** "Viết cả bài cho đề này": a new attempt whose first body paragraph is the chain from "Phát triển ý". */
-export async function startFromStatement(prompt: Prompt, s: Statement, middle: string[]): Promise<string> {
-  const attempt = createAttempt(prompt.id, bodyFromStatement(prompt, s, middle));
-  await attemptStore.save(attempt);
-  return '/write/' + attempt.id + '/chains';
-}
 
 /** Save a copy of the assessed sample essay as a new attempt; returns its ② Viết bài URL. */
 export async function startSampleAttempt(): Promise<string> {

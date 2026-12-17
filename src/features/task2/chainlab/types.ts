@@ -98,12 +98,6 @@ export interface Chain {
   role?: { id: string; tag: string; text: string; /** Added with "Thêm mạch ý": the student can retitle, switch and move it. */ extra?: boolean; /** What the box asks, in the prompt's words (benefit / drawback). */ ph?: string; /** The question in the first step, in the prompt's words. */ q?: string; /** Phản bác · Có cách tốt hơn: the first-step question (the cost of the way now) and the later ones (a way that avoids it). */ cq?: string; aq?: string; alt?: { id: string; tag: string; text: string } };
 }
 
-export interface Lens {
-  kind: string;
-  q: string;
-  ph?: string;
-}
-
 /** One item of feedback in a review panel (chain review or essay review). */
 export interface ReviewItem {
   key: string;
@@ -153,18 +147,3 @@ export interface ReviewGroup {
   items: ReviewItem[];
 }
 
-export interface RopeUnit {
-  key: string;
-  label: string;
-  kind: 'unit' | 'finding';
-  chainId: string;
-  ref: { type: 'chain' } | { type: 'branch'; k: number } | { type: 'finding'; id: string };
-  side: Side;
-  tone: Tone;
-  title: string;
-  findings?: Finding[];
-  sub?: string;
-  text?: string;
-  chainName?: string;
-  lens?: string;
-}

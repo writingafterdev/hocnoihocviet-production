@@ -56,13 +56,10 @@ export function Login({ dev = false }: { dev?: boolean }) {
       <Link href="/home" className="inline-flex min-h-10 items-center gap-1 self-start text-[13.5px] text-ink-soft hover:text-ink">← Trang chủ</Link>
       <div className="my-auto flex w-full justify-center">
       <AuthCard
-        disableForm
-        providers={['google']}
-        providerLabel={() => (googling ? 'Đang mở Google…' : 'Tiếp tục với Google')}
-        providerBusy={googling ? 'google' : null}
-        onProvider={() => { if (!busy) google(); }}
+        label={googling ? 'Đang mở Google…' : 'Tiếp tục với Google'}
+        busy={googling}
+        onGoogle={() => { if (!busy) google(); }}
         title="Đăng nhập"
-        description=""
         media={<AuthMedia />}
         footnote={<span className="mt-1 inline-flex max-w-[520px] cursor-pointer items-start gap-2 text-left"><input id="agree" type="checkbox" checked={agreed} onChange={(e) => { setAgreed(e.target.checked); if (e.target.checked && failure === 'agree') setFailure(null); }} className="mt-[3px] size-4 shrink-0 cursor-pointer accent-[#2F62C4]" /><label htmlFor="agree" className="cursor-pointer">Mình đồng ý với <Link href="/terms" className="underline">Điều khoản</Link> và <Link href="/privacy" className="underline">Chính sách quyền riêng tư</Link>, trong đó có việc bài viết được gửi ra nước ngoài cho các dịch vụ AI xử lý (bài viết có thể được dùng để huấn luyện AI), và mình từ 16 tuổi trở lên hoặc đã có cha mẹ đồng ý.</label></span>}
       >

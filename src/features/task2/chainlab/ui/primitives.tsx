@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { CL, CL_KIND_STYLE } from '../constants';
+import { CL } from '../constants';
 import { keyTerms } from '../../essay/key-terms';
 
 const ICON_PATHS: Record<string, ReactNode> = {
@@ -54,11 +54,6 @@ export function PromptText({ text, reqs, style }: { text: string; reqs?: string[
   );
 }
 
-/** Lens chip (With/Without, Scope, Khả thi…). */
-export function ClTag({ kind }: { kind: string }) {
-  const s = CL_KIND_STYLE[kind] || CL_KIND_STYLE['Khả thi'];
-  return <span style={{ borderRadius: 6, padding: '2px 8px', background: s.bg, color: s.fg, fontFamily: CL.sans, fontSize: 12, fontWeight: 500, whiteSpace: 'nowrap' }}>{kind}</span>;
-}
 
 /** Shared uppercase button style for workspace toolbars. */
 export const toolbarBtn = (on: boolean): CSSProperties => ({

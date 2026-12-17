@@ -66,7 +66,6 @@ export interface DocMacro {
   parts: DocPart[];
 }
 
-export const MBX_SOURCE: string = data.source;
 export const MBX_MACROS = data.macros as DocMacro[];
 
 export interface IndexedPrompt extends DocPrompt {
@@ -114,12 +113,3 @@ export function mbxPrompts(): IndexedPrompt[] {
 
 export const findMbxPrompt = (id: string): IndexedPrompt | null => mbxPrompts().find((p) => p.id === id) ?? null;
 
-/** Her notes for the row a prompt sits in (every cell but the prompts), as plain text for the AI, cut to `max` characters. */
-export function mbxRowText(p: IndexedPrompt, max = 3000): string {
-  const t = MBX_MACROS.flatMap((m) => m.parts).flatMap((pt) => pt.blocks).find((b): b is DocTable => b.kind === 'table' && b.id === p.table);
-  if (!t) return '';
-  const row = t.rows[p.row];
-  const cells = row.map((c, ci) => (c.span === 'up' && ci === 0 ? ideaCell(t.rows, p.row) : c));
-  const out = cells.flatMap((c, ci) => (c && !c.span || ci === 0) && c?.lines?.length ? [t.head[ci] + ':\n' + c.lines.map((l) => '- ' + l.t).join('\n')] : []).join('\n\n');
-  return out.length > max ? out.slice(0, max) + '…' : out;
-}

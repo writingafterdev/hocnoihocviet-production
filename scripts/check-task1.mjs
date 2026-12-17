@@ -19,7 +19,6 @@ const V = (id) => ({ k: 'val', id }), G = (id) => ({ k: 'group', id }), T = (id)
 const expect = (pid, row, ok, label) => {
   const pr = E.findTask1Prompt(pid), j = E.judge(pr, row);
   if (j.ok !== ok) { fails++; console.log('FAIL', pid, label || JSON.stringify(row.map((e) => e.id)), '→', j.text); }
-  else if (ok) E.sentenceOf(pr, row, false); // must not throw
 };
 
 for (const pr of E.TASK1_PROMPTS) {

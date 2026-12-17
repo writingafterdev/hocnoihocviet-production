@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 /**
  * Press-and-move dragging with pointer events: past a few pixels the item lifts and follows the cursor (the caller draws
@@ -41,23 +41,3 @@ export function usePointerDrag<P>(opts: { onMove?: (p: P, x: number, y: number) 
   return { drag, start, swallowClick };
 }
 
-/** Where an element sits inside `root` (which must be positioned), ignoring transforms, so it can be measured mid-slide. */
-function posIn(el: HTMLElement, root: HTMLElement) {
-  let x = 0, y = 0, n: HTMLElement | null = el;
-  while (n && n !== root) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent as HTMLElement | null; }
-  return { x, y };
-}
-
-/** Elements marked `data-flip="<key>"` inside `root` slide from their old place to the new one whenever `active` is on. */
-export function useFlip(root: React.RefObject<HTMLElement | null>, active: boolean) {
-  const last = useRef(new Map<string, { x: number; y: number }>());
-  useLayoutEffect(() => {
-    const box = root.current; if (!box) return;
-    const next = new Map<string, { x: number; y: number }>();
-    box.querySelectorAll<HTMLElement>('[data-flip]').forEach((el) => {
-      const k = el.dataset.flip!, p = posIn(el, box), was = last.current.get(k); next.set(k, p);
-      if (active && was && (was.x !== p.x || was.y !== p.y)) el.animate([{ transform: `translate(${was.x - p.x}px, ${was.y - p.y}px)` }, { transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)' });
-    });
-    last.current = next;
-  });
-}

@@ -59,7 +59,6 @@ export function fmt(v: number | null | undefined): string {
   if (a >= 1e4) return String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   return String(Math.round(v * 100) / 100).replace('.', ',');
 }
-function enNum(v) { return Math.abs(v) >= 1000 ? String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') : String(Math.round(v * 100) / 100); }
 export function uv(p: T1Part, v: number | null): string { return fmt(v) + p.unit; }
 function where(p, ai) { return p.axis.labels[ai] ? ' (' + p.axis.labels[ai] + ')' : ''; }
 function axisWord(p) { return p.axis.name || 'cột'; }
@@ -481,11 +480,6 @@ function judgeChain(pr: T1Prompt, p: T1Part, row: Row): Verdict {
   return { ok: true, text: texts.join(' → rồi ') + '. Cả ' + stages.length + ' chặng đều đúng.' };
 }
 
-/** Gợi ý, from the top down for each part: true for all, then who stands out, then one split, then single facts. Each is also a key feature. */
-/** A key feature the student already has: one of their findings uses the same comparison on the same items (a whole-chart feature: on the whole chart). */
-export function hintFound(pr: T1Prompt, h: Hint, found: Row[]): boolean {
-  return found.some(function (r) { return r.some(function (e) { return e.k === 'tip' && e.id === h.feat.tip; }) && h.feat.items.every(function (n) { return rowItems(pr, r).indexOf(n) >= 0; }) && (h.feat.items.length > 0 || r.some(function (e) { return e.k === 'group' && e.id.indexOf('>') < 0; })); });
-}
 
 export function hintsOf(pr: T1Prompt): Hint[] {
   var out: Hint[] = [];
@@ -586,170 +580,5 @@ export function kindOf(row: Row): string {
   if (TWO.indexOf(tip) >= 0) return 'two';
   return 'pair';
 }
-export function rowItems(pr: T1Prompt, row: Row): string[] {
-  var out: string[] = [];
-  row.forEach(function (e) {
-    if (e.k === 'val') { var c = cellById(pr, e.id); if (out.indexOf(c.name) < 0) out.push(c.name); }
-    if (e.k === 'group' && groupType(e.id) === 'item') { var nme = groupLabel(pr, e.id); if (out.indexOf(nme) < 0) out.push(nme); }
-  });
-  return out;
-}
-var KIND_TEXT = { trend: 'các thay đổi', rank: 'thứ hạng: cao nhất, thấp nhất', share: 'tỉ lệ của từng phần', two: 'hai mục đặt cạnh nhau', pair: 'so sánh các mục với nhau' };
-export function reasonOf(pr: T1Prompt, rows: Row[]): { warn: boolean; text: string } | null {
-  if (!rows.length) return null;
-  var parts = []; rows.forEach(function (r) { var x = partOfRow(r); if (parts.indexOf(x) < 0) parts.push(x); });
-  if (parts.length > 1) return { warn: true, text: 'Đoạn này trộn ' + parts.length + ' biểu đồ / bảng. Với đề hỗn hợp, thường mỗi phần một đoạn.' };
-  var kinds = []; rows.forEach(function (r) { var k = kindOf(r); if (kinds.indexOf(k) < 0) kinds.push(k); });
-  var lists = rows.map(function (r) { return rowItems(pr, r); }), all = []; lists.forEach(function (l) { l.forEach(function (x) { if (all.indexOf(x) < 0) all.push(x); }); });
-  var shared = all.filter(function (x) { return lists.filter(function (l) { return l.indexOf(x) >= 0; }).length > 1; });
-  if (lists.some(function (l) { return !l.length; }) && !shared.length) shared = ['cả biểu đồ'];
-  if (rows.length === 1) return { warn: false, text: 'Một ý: ' + KIND_TEXT[kinds[0]] + '.' };
-  if (kinds.length === 1) return { warn: false, text: 'Cùng một kiểu: ' + KIND_TEXT[kinds[0]] + (all.length ? ' (' + all.join(', ') + ')' : '') + '.' };
-  if (shared.length) return { warn: false, text: 'Cùng nói về ' + shared.join(', ') + ', từ nhiều phía.' };
-  return { warn: true, text: 'Đoạn này kể hai chuyện không dính nhau (' + lists.map(function (l) { return l.join(', ') || 'cả biểu đồ'; }).join(' / ') + '). Thử tách ra, hoặc tìm điểm chung.' };
-}
 
-export function rowKey(row: Row): string {
-  var r = row.map(function (e) { return e.k + ':' + e.id; });
-  var ti = r.indexOf('tip:thấp hơn');
-  if (ti >= 0) { var l = r.slice(0, ti), rr = r.slice(ti + 1); r = rr.concat(['tip:cao hơn']).concat(l); }
-  return r.join('|');
-}
-/** Tổng quan takes only the big picture: a group, without its numbers. */
-export function bigPicture(row: Row): boolean { return row.some(function (e) { return e.k === 'group'; }) && !row.some(function (e) { return e.k === 'val'; }); }
 
-/* ③ Viết có hướng dẫn: one sentence per finding, from templates (the real build asks the AI once per plan). */
-var ADV = { 'mạnh': ['sharply', 'mạnh'], 'nhẹ': ['slightly', 'nhẹ'], 'đều': ['steadily', 'đều'] };
-export function sentenceOf(pr: T1Prompt, row: Row, overview: boolean): Sentence {
-  row = expandRow(row);
-  var pid = partOfRow(row), p = partById(pr, pid), A = p.axis;
-  var ex = row.map(function (e) { return e.k === 'tip' && e.id === 'trừ'; }).indexOf(true), main = ex >= 0 ? row.slice(0, ex) : row, after = ex >= 0 ? row.slice(ex + 1) : [];
-  var tip = (main.filter(function (e) { return e.k === 'tip' && MODS.indexOf(e.id) < 0; })[0] || {}).id, mod = (main.filter(function (e) { return e.k === 'tip' && MODS.indexOf(e.id) >= 0; })[0] || {}).id;
-  var vals = main.filter(function (e) { return e.k === 'val'; }).map(function (e) { return cellById(pr, e.id); });
-  var groups = main.filter(function (e) { return e.k === 'group'; }).map(function (e) { return e.id; });
-  var at = function (ai) { var l = A.en ? A.en[ai] : A.labels[ai]; return l && A.labels.length > 1 ? (A.prep ? A.prep + ' ' : 'for ') + l : ''; };
-  var lab = function (ai) { return A.en ? A.en[ai] : A.labels[ai]; };
-  var num = function (v) { return enNum(v) + p.unitEn; };
-  var gname = function (g) { return groupType(g) === 'part' ? 'all of the figures' : groupLabel(pr, g); };
-  var subj = groups.length ? gname(groups[0]) : vals.length ? vals[0].name : '';
-  var exc = after.map(function (e) { return e.k === 'group' ? groupLabel(pr, e.id) : cellById(pr, e.id).col; }).join(' and ');
-  var excEn = exc ? ', except ' + (A.prep === 'in' ? 'in ' : 'for ') + exc : '', excVi = exc ? ', trừ ' + exc : '';
-  var parentEn = p.parent ? ' of ' + itemOf(partById(pr, p.parent.part), p.parent.item).name.toLowerCase() : '';
-  var s = { en: '', vi: '', frame: '', note: '', vocab: [] };
-  var up = tip === 'tăng', adv = mod ? ADV[mod] : null;
-  var span = function () {
-    if (vals.length === 2) { var a = vals[0].ai < vals[1].ai ? vals[0] : vals[1], b = a === vals[0] ? vals[1] : vals[0]; return { a: a.ai, b: b.ai, va: a.v, vb: b.v, item: a.item }; }
-    var it0 = groups.length && groupType(groups[0]) === 'item' ? groupVal(groups[0]) : p.items[0].id, so = spanOf(p, it0); return { a: so.a, b: so.b, va: p.data[it0][so.a], vb: p.data[it0][so.b], item: it0 };
-  };
-  if (!overview && row.some(function (e) { return e.k === 'tip' && e.id === 'rồi'; })) return chainSentence(pr, p, row);
-  if (overview) {
-    if (tip === 'tăng' || tip === 'giảm') { s.en = 'Overall, ' + subj + ' ' + (up ? 'rose' : 'fell') + ' over the period.'; s.frame = 'Overall, [S] [V2] over the period.'; s.vocab = [up ? 'rose' : 'fell', 'over the period']; s.vi = 'Nhìn chung, ' + subj + ' ' + tip + ' trong cả giai đoạn.'; }
-    else if (RANK.indexOf(tip) >= 0) { s.en = subj + ' had the ' + (tip === 'cao nhất' ? 'highest' : 'lowest') + ' figures ' + (A.labels.length > 1 ? 'throughout' : 'of all') + excEn + '.'; s.frame = '[S] had the [adj-est] figures throughout.'; s.vocab = [tip === 'cao nhất' ? 'the highest figures' : 'the lowest figures', 'throughout']; s.vi = subj + ' luôn ' + tip + excVi + '.'; }
-    else if (PAIR.indexOf(tip) >= 0 && groups.length === 2) { s.en = 'Overall, ' + gname(groups[0]) + ' was ' + (tip === 'thấp hơn' ? 'lower' : tip === 'cao hơn' ? 'higher' : 'similar') + (tip === 'cao hơn' || tip === 'thấp hơn' ? ' than ' : ' to ') + gname(groups[1]) + excEn + '.'; s.frame = 'Overall, [S] was [adj-er] than [O], except [mốc].'; s.vocab = ['was higher than', 'except']; s.vi = 'Nhìn chung, ' + gname(groups[0]) + ' ' + tip + ' ' + gname(groups[1]) + excVi + '.'; }
-    else if (tip === 'vượt qua') { var it2 = rowItems(pr, row); s.en = it2[0] + ' overtook ' + it2[1] + ' during the period.'; s.frame = '[S] overtook [O] during the period.'; s.vocab = ['overtook', 'during the period']; s.vi = it2[0] + ' vượt ' + it2[1] + ' trong giai đoạn này.'; }
-    else if (tip === 'cùng xu hướng') { var it4 = rowItems(pr, row); s.en = it4[0] + ' followed a similar pattern to ' + it4[1] + '.'; s.frame = '[S] followed a similar pattern to [O].'; s.vocab = ['a similar pattern']; s.vi = it4[0] + ' đi cùng xu hướng với ' + it4[1] + '.'; }
-    else if (tip === 'ngược chiều') { var it3 = rowItems(pr, row); s.en = it3[0] + ' followed the opposite pattern to ' + it3[1] + '.'; s.frame = '[S] followed the opposite pattern to [O].'; s.vocab = ['the opposite pattern']; s.vi = it3[0] + ' đi ngược chiều với ' + it3[1] + '.'; }
-    else { s.en = 'Overall, ' + subj + ' stood out.'; s.frame = 'Overall, [S] stood out.'; s.vocab = ['stood out']; s.vi = 'Nhìn chung, ' + subj + ' nổi bật nhất.'; }
-    s.note = 'Tổng quan: nói điều lớn nhất, không có số.';
-    return s;
-  }
-  if (tip === 'tăng' || tip === 'giảm') {
-    if (groups.length && groupType(groups[0]) === 'part') { s.en = 'All of the figures ' + (up ? 'rose' : 'fell') + ' between ' + lab(0) + ' and ' + lab(A.labels.length - 1) + '.'; s.frame = 'All of the figures [V2] between [mốc] and [mốc].'; s.vocab = [up ? 'rose' : 'fell']; s.vi = 'Tất cả đều ' + tip + ' từ ' + A.labels[0] + ' đến ' + A.labels[A.labels.length - 1] + '.'; }
-    else { var sp = span(), nm = itemOf(p, sp.item).name, verb = (up ? 'rose' : 'fell') + (adv ? ' ' + adv[0] : ''); s.en = nm + ' ' + verb + ' from ' + num(sp.va) + ' ' + at(sp.a) + ' to ' + num(sp.vb) + ' ' + at(sp.b) + '.'; s.frame = '[S] [V2]' + (adv ? ' [adv]' : '') + ' from [số] ' + (A.prep || 'in') + ' [mốc] to [số] ' + (A.prep || 'in') + ' [mốc].'; s.vocab = [verb]; s.vi = nm + ' ' + tip + (adv ? ' ' + adv[1] : '') + ' từ ' + uv(p, sp.va) + ' (' + A.labels[sp.a] + ') ' + (up ? 'lên ' : 'xuống ') + uv(p, sp.vb) + ' (' + A.labels[sp.b] + ').'; s.note = 'from … to …: mức trước và mức sau khi thay đổi.'; }
-  } else if (tip === 'ổn định' || tip === 'chững lại') { var sp2 = span(), nm2 = itemOf(p, sp2.item).name; s.en = nm2 + ' ' + (tip === 'ổn định' ? 'remained stable' : 'levelled off') + ' at around ' + num(sp2.va) + ' between ' + lab(sp2.a) + ' and ' + lab(sp2.b) + '.'; s.frame = '[S] ' + (tip === 'ổn định' ? 'remained stable' : 'levelled off') + ' at around [số] between [mốc] and [mốc].'; s.vocab = [tip === 'ổn định' ? 'remained stable' : 'levelled off', 'at around']; s.vi = nm2 + ' ' + tip + ' quanh ' + uv(p, sp2.va) + '.'; }
-  else if (['dao động', 'đảo chiều', 'phục hồi'].indexOf(tip) >= 0) {
-    var sp3 = span(), nm3 = itemOf(p, sp3.item).name, seg = p.data[sp3.item].slice(sp3.a, sp3.b + 1), mn = Math.min.apply(null, seg), mx = Math.max.apply(null, seg);
-    if (tip === 'dao động') { s.en = nm3 + ' fluctuated between ' + num(mn) + ' and ' + num(mx) + ' from ' + lab(sp3.a) + ' to ' + lab(sp3.b) + '.'; s.frame = '[S] fluctuated between [số] and [số] from [mốc] to [mốc].'; s.vocab = ['fluctuated between']; s.vi = nm3 + ' lên xuống trong khoảng ' + uv(p, mn) + ' đến ' + uv(p, mx) + '.'; }
-    else { var lo = sp3.a + seg.indexOf(mn); s.en = nm3 + ' dropped to ' + num(mn) + ' ' + at(lo) + ' before recovering to ' + num(sp3.vb) + ' ' + at(sp3.b) + '.'; s.frame = '[S] dropped to [số] in [mốc] before [V-ing] to [số] in [mốc].'; s.vocab = ['dropped to', 'before recovering']; s.vi = nm3 + ' giảm xuống ' + uv(p, mn) + ' (' + A.labels[lo] + ') rồi tăng lại lên ' + uv(p, sp3.vb) + ' (' + A.labels[sp3.b] + ').'; }
-  } else if (POINT.indexOf(tip) >= 0) { var c = vals[0]; s.en = c.name + (tip === 'đạt đỉnh' ? ' peaked at ' : ' fell to a low of ') + num(c.v) + ' ' + at(c.ai) + '.'; s.frame = '[S] ' + (tip === 'đạt đỉnh' ? 'peaked at' : 'fell to a low of') + ' [số] ' + (A.prep || 'in') + ' [mốc].'; s.vocab = [tip === 'đạt đỉnh' ? 'peaked at' : 'fell to a low of']; s.vi = c.name + ' ' + tip + ' ở ' + uv(p, c.v) + where(p, c.ai) + '.'; }
-  else if (SHARE.indexOf(tip) >= 0) { var c2 = vals[0], phr = { 'gần như toàn bộ': 'made up the vast majority' + parentEn + ', at ', 'hai phần ba': 'made up about two thirds' + parentEn + ', at ', 'một phần năm': 'made up about a fifth' + parentEn + ', at ', 'phần nhỏ nhất': 'made up the smallest proportion' + parentEn + ', at ', 'chiếm': 'accounted for ', 'phần lớn': 'made up the majority' + parentEn + ', at ', 'gần một nửa': 'accounted for almost half' + parentEn + ', at ', 'một phần ba': 'made up about a third' + parentEn + ', at ', 'một phần tư': 'made up about a quarter' + parentEn + ', at ' }[tip]; s.en = c2.name + ' ' + phr + num(c2.v) + (tip === 'chiếm' ? parentEn : '') + (at(c2.ai) ? ' ' + at(c2.ai) : '') + '.'; s.frame = '[S] ' + phr.trim() + ' [số]' + (at(c2.ai) ? ' in [mốc]' : '') + '.'; s.vocab = [phr.split(',')[0].trim()]; s.vi = c2.name + ' chiếm ' + uv(p, c2.v) + (p.parent ? ' của ' + itemOf(partById(pr, p.parent.part), p.parent.item).name.toLowerCase() : '') + where(p, c2.ai) + '.'; s.note = p.parent ? 'Nói rõ đây là phần của ' + itemOf(partById(pr, p.parent.part), p.parent.item).name.toLowerCase() + ', không phải của tất cả.' : ''; }
-  else if (RANK.indexOf(tip) >= 0) {
-    var adj = tip === 'cao nhất' ? 'highest' : 'lowest';
-    if (vals.length) { s.en = vals[0].name + ' was the ' + adj + (at(vals[0].ai) ? ' ' + vals.map(function (x) { return at(x.ai); }).join(' and ') : '') + ', at ' + vals.map(function (x) { return num(x.v); }).join(' and ') + '.'; s.frame = '[S] was the ' + adj + (at(vals[0].ai) ? ' in [mốc]' : '') + ', at [số].'; s.vi = vals[0].name + ' ' + tip + ' ở ' + vals.map(function (x) { return (x.col || '') + ' (' + uv(p, x.v) + ')'; }).join(' và ') + '.'; }
-    else { s.en = subj + ' was the ' + adj + ' in every ' + (A.name === 'năm' ? 'year' : A.name === 'tháng' ? 'month' : 'category') + excEn + '.'; s.frame = '[S] was the ' + adj + ' in every [N], except [mốc].'; s.vi = subj + ' ' + tip + ' ở mọi ' + axisWord(p) + excVi + '.'; }
-    s.vocab = ['the ' + adj];
-  } else if (RATIO.indexOf(tip) >= 0) {
-    var spR = span(), nmR = itemOf(p, spR.item).name, vR = { 'gấp đôi': 'doubled', 'gấp ba': 'tripled', 'giảm một nửa': 'halved' }[tip];
-    s.en = nmR + ' ' + vR + ', ' + (tip === 'giảm một nửa' ? 'falling' : 'rising') + ' from ' + num(spR.va) + ' ' + at(spR.a) + ' to ' + num(spR.vb) + ' ' + at(spR.b) + '.'; s.frame = '[S] ' + vR + ', [V-ing] from [số] in [mốc] to [số] in [mốc].'; s.vocab = [vR]; s.vi = nmR + ' ' + tip + ', từ ' + uv(p, spR.va) + ' (' + A.labels[spR.a] + ') ' + (tip === 'giảm một nửa' ? 'xuống ' : 'lên ') + uv(p, spR.vb) + ' (' + A.labels[spR.b] + ').';
-  } else if (SECOND.indexOf(tip) >= 0) {
-    var adj2 = tip === 'cao thứ hai' ? 'second highest' : 'second lowest';
-    if (vals.length) { s.en = vals[0].name + ' was the ' + adj2 + (at(vals[0].ai) ? ' ' + at(vals[0].ai) : '') + ', at ' + num(vals[0].v) + '.'; s.frame = '[S] was the ' + adj2 + ' in [mốc], at [số].'; s.vi = vals[0].name + ' ' + tip + ', ' + uv(p, vals[0].v) + where(p, vals[0].ai) + '.'; }
-    else { s.en = subj + ' was the ' + adj2 + ' throughout.'; s.frame = '[S] was the ' + adj2 + ' throughout.'; s.vi = subj + ' luôn ' + tip + '.'; }
-    s.vocab = ['the ' + adj2];
-  } else if (BAND.indexOf(tip) >= 0) {
-    var adjB = tip === 'nhóm cao nhất' ? 'highest' : 'lowest', nmB = vals.length ? vals[0].name : subj, what = p.derived ? ' growth rates' : '';
-    s.en = nmB + ' had one of the ' + adjB + what + (vals.length ? ', at ' + num(vals[0].v) + (at(vals[0].ai) ? ' ' + at(vals[0].ai) : '') : '') + '.'; s.frame = '[S] had one of the ' + adjB + what + ', at [số].'; s.vocab = ['one of the ' + adjB]; s.vi = nmB + ' nằm trong nhóm ' + (adjB === 'highest' ? 'cao' : 'thấp') + ' nhất' + (vals.length ? ', ' + uv(p, vals[0].v) : '') + '.'; s.note = 'one of the + so sánh nhất + danh từ số nhiều.';
-  } else if (PAIR.indexOf(tip) >= 0) {
-    if (vals.length === 2) {
-      var a = vals[0], b = vals[1], diffCol = a.ai !== b.ai && A.labels.length > 1, ph = function (x) { return x.name + (diffCol ? ' ' + at(x.ai) : ''); }, ctx = !diffCol && a.col ? ' ' + at(a.ai) : '';
-      if (tip === 'cao hơn' || tip === 'thấp hơn') { s.en = 'At ' + num(a.v) + ', ' + ph(a) + ' was ' + (tip === 'cao hơn' ? 'higher' : 'lower') + ' than ' + ph(b) + ctx + ', at ' + num(b.v) + '.'; s.frame = 'At [số], [S] was [adj-er] than [O] in [mốc], at [số].'; s.vocab = [tip === 'cao hơn' ? 'was higher than' : 'was lower than']; }
-      else if (tip === 'gấp … lần') { s.en = ph(a) + ' (' + num(a.v) + ') was about ' + enNum(Math.round(a.v / b.v * 2) / 2) + ' times as high as ' + ph(b) + ctx + ' (' + num(b.v) + ').'; s.frame = '[S] ([số]) was about [n] times as high as [O] ([số]).'; s.vocab = ['times as high as']; }
-      else if (tip === 'một nửa') { s.en = 'At ' + num(a.v) + ', ' + ph(a) + ' was about half the figure for ' + ph(b) + ctx + ' (' + num(b.v) + ').'; s.frame = 'At [số], [S] was about half the figure for [O] ([số]).'; s.vocab = ['half the figure for']; }
-      else if (tip === 'chênh lệch') { s.en = 'There was a gap of ' + enNum(Math.round(Math.abs(a.v - b.v) * 100) / 100) + p.unitEn + ' between ' + ph(a) + ' and ' + ph(b) + ctx + '.'; s.frame = 'There was a gap of [số] between [S] and [O].'; s.vocab = ['a gap of']; }
-      else { s.en = ph(a) + ' and ' + ph(b) + ' were ' + (tip === 'bằng nhau' ? 'the same' : 'almost the same') + ctx + ', at ' + num(a.v) + (a.v === b.v ? '' : ' and ' + num(b.v)) + '.'; s.frame = '[S] and [O] were ' + (tip === 'bằng nhau' ? 'the same' : 'almost the same') + ' in [mốc], at [số].'; s.vocab = [tip === 'bằng nhau' ? 'were the same' : 'almost the same']; }
-      s.vi = (tip === 'bằng nhau' || tip === 'gần bằng') ? a.name + (diffCol ? where(p, a.ai) : '') + ' và ' + b.name + (diffCol ? where(p, b.ai) : '') + ' ' + tip + ', ' + uv(p, a.v) + (a.v === b.v ? '' : ' và ' + uv(p, b.v)) + (!diffCol && a.col ? where(p, a.ai) : '') + '.' : a.name + (diffCol ? where(p, a.ai) : '') + ' ' + uv(p, a.v) + ' ' + tip + ' ' + b.name + (diffCol ? where(p, b.ai) : '') + ' ' + uv(p, b.v) + (!diffCol && a.col ? where(p, a.ai) : '') + '.';
-    } else { s.en = gname(groups[0]) + ' was ' + (tip === 'thấp hơn' ? 'lower' : 'higher') + ' than ' + gname(groups[1]) + ' in every case' + excEn + '.'; s.frame = '[S] was [adj-er] than [O] in every case, except [mốc].'; s.vocab = ['in every case', 'except']; s.vi = gname(groups[0]) + ' ' + tip + ' ' + gname(groups[1]) + ' ở mọi chỗ' + excVi + '.'; }
-  } else if (TWO.indexOf(tip) >= 0) {
-    var its = rowItems(pr, row);
-    if (tip === 'vượt qua') { s.en = its[0] + ' overtook ' + its[1] + (vals.length ? ', reaching ' + num(vals[vals.length - 1].v) + ' ' + at(vals[vals.length - 1].ai) : ' during the period') + '.'; s.frame = '[S] overtook [O], reaching [số] in [mốc].'; s.vocab = ['overtook']; s.vi = its[0] + ' vượt ' + its[1] + '.'; }
-    else if (tip === 'cùng xu hướng') { s.en = its[0] + ' followed a similar pattern to ' + its[1] + '.'; s.frame = '[S] followed a similar pattern to [O].'; s.vocab = ['a similar pattern']; s.vi = its[0] + ' đi cùng xu hướng với ' + its[1] + '.'; }
-    else if (tip === 'ngược chiều') { s.en = its[0] + ' moved in the opposite direction to ' + its[1] + ' for most of the period.'; s.frame = '[S] moved in the opposite direction to [O] for most of the period.'; s.vocab = ['the opposite direction']; s.vi = its[0] + ' đi ngược chiều với ' + its[1] + ' trong phần lớn thời gian.'; }
-    else { s.en = 'The gap between ' + its[0] + ' and ' + its[1] + ' ' + (tip === 'nới rộng' ? 'widened' : 'narrowed') + ' over the period.'; s.frame = 'The gap between [S] and [O] [V2] over the period.'; s.vocab = [tip === 'nới rộng' ? 'widened' : 'narrowed', 'the gap between']; s.vi = 'Khoảng cách giữa ' + its[0] + ' và ' + its[1] + ' ' + tip + '.'; }
-  } else if (tip === 'giảm nhiều nhất') {
-    var spD = span(), nmD = itemOf(p, spD.item).name; s.en = nmD + ' saw the largest decrease, from ' + num(spD.va) + ' to ' + num(spD.vb) + '.'; s.frame = '[S] saw the largest decrease, from [số] to [số].'; s.vocab = ['the largest decrease']; s.vi = nmD + ' giảm nhiều nhất, từ ' + uv(p, spD.va) + ' xuống ' + uv(p, spD.vb) + '.';
-  } else if (tip === 'tăng nhiều nhất') {
-    if (p.derived) { var c3 = vals[0] || { name: subj, v: 0 }; s.en = c3.name + ' saw the highest growth rate, at ' + num(c3.v) + '.'; s.frame = '[S] saw the highest growth rate, at [số].'; s.vocab = ['the highest growth rate']; s.vi = c3.name + ' tăng nhanh nhất, ' + uv(p, c3.v) + '.'; }
-    else { var sp4 = span(), nm4 = itemOf(p, sp4.item).name; s.en = nm4 + ' saw the largest increase, from ' + num(sp4.va) + ' to ' + num(sp4.vb) + '.'; s.frame = '[S] saw the largest increase, from [số] to [số].'; s.vocab = ['the largest increase']; s.vi = nm4 + ' tăng nhiều nhất, từ ' + uv(p, sp4.va) + ' lên ' + uv(p, sp4.vb) + '.'; }
-  }
-  if (!s.en) { s.en = subj + ' is worth mentioning.'; s.frame = '[S] is worth mentioning.'; s.vi = subj + '.'; }
-  s.en = s.en.charAt(0).toUpperCase() + s.en.slice(1);
-  return s;
-}
-
-var ING = { 'tăng': ['rising', 'rose', 'lên'], 'giảm': ['falling', 'fell', 'xuống'], 'ổn định': ['remaining stable at around', 'remained stable at around', 'quanh'], 'chững lại': ['levelling off at', 'levelled off at', 'quanh'], 'dao động': ['fluctuating to', 'fluctuated to', 'tới'], 'phục hồi': ['recovering to', 'recovered to', 'lên'], 'đảo chiều': ['changing direction to', 'changed direction to', 'tới'], 'đạt đỉnh': ['peaking at', 'peaked at', 'ở'], 'chạm đáy': ['hitting a low of', 'hit a low of', 'ở'] };
-function chainSentence(pr: T1Prompt, p: T1Part, row: Row): Sentence {
-  var A = p.axis, lab = function (ai) { return A.en ? A.en[ai] : A.labels[ai]; }, num = function (v) { return enNum(v) + p.unitEn; };
-  var stages = stagesOf(row), en = '', fr = '', vi = '', vocab = [], prev = null, name = '';
-  stages.forEach(function (st, i) {
-    var actorId = cellById(pr, row.filter(function (e) { return e.k === 'val'; })[0].id).item;
-    var all = st.filter(function (e) { return e.k === 'val'; }).map(function (e) { return cellById(pr, e.id); });
-    var cells = all.filter(function (c) { return c.item === actorId; });
-    var objs = []; st.forEach(function (e) { var x = e.k === 'val' ? cellById(pr, e.id).item : e.k === 'group' ? groupVal(e.id) : null; if (x && x !== actorId && objs.indexOf(x) < 0) objs.push(itemOf(p, x).name); });
-    var tip = (st.filter(function (e) { return e.k === 'tip' && MODS.indexOf(e.id) < 0; })[0] || {}).id, mod = (st.filter(function (e) { return e.k === 'tip' && MODS.indexOf(e.id) >= 0; })[0] || {}).id;
-    var w = ING[tip] || ['changing to', 'changed to', 'tới'], adv = mod ? ADV[mod] : null, end = cells[cells.length - 1], point = POINT.indexOf(tip) >= 0 || tip === 'ổn định' || tip === 'chững lại';
-    name = end.name;
-    var verbPast = w[1] + (adv ? ' ' + adv[0] : ''), verbIng = w[0] + (adv ? ' ' + adv[0] : '');
-    if (tip === 'vượt qua') {
-      var on = objs.join(' and ');
-      if (i === 0) { en = cells[0].name + ' overtook ' + on + ' in ' + lab(end.ai) + ', reaching ' + num(end.v); fr = '[S] overtook [O] in [mốc], reaching [số]'; vi = cells[0].name + ' vượt ' + objs.join(' và ') + ' (' + A.labels[end.ai] + ', ' + uv(p, end.v) + ')'; vocab.push('overtook'); }
-      else { var jn = i === 1 ? ', before ' : ' and then '; en += jn + 'overtaking ' + on + ' in ' + lab(end.ai) + ', at ' + num(end.v); fr += jn + '[V-ing] [O] in [mốc], at [số]'; vi += ', rồi vượt ' + objs.join(' và ') + ' (' + A.labels[end.ai] + ', ' + uv(p, end.v) + ')'; vocab.push((i === 1 ? 'before' : 'and then') + ' overtaking'); }
-      name = cells[0].name; prev = end; return;
-    }
-    if (i === 0) {
-      var a = cells[0];
-      if (point && cells.length >= 2 && POINT.indexOf(tip) < 0) { en = name + ' ' + verbPast + ' ' + num(a.v) + ' between ' + lab(a.ai) + ' and ' + lab(end.ai); fr = '[S] ' + verbPast + ' [số] between [mốc] and [mốc]'; }
-      else if (point) { en = name + ' ' + verbPast + ' ' + num(end.v) + ' in ' + lab(end.ai); fr = '[S] ' + verbPast + ' [số] in [mốc]'; }
-      else { en = name + ' ' + verbPast.replace(/ to$/, '') + ' from ' + num(a.v) + ' in ' + lab(a.ai) + ' to ' + num(end.v) + ' in ' + lab(end.ai); fr = '[S] [V2]' + (adv ? ' [adv]' : '') + ' from [số] in [mốc] to [số] in [mốc]'; }
-      vi = name + ' ' + tip + (adv ? ' ' + adv[1] : '') + (point ? ' ở ' : ' từ ' + uv(p, a.v) + ' (' + A.labels[a.ai] + ') ' + w[2] + ' ') + uv(p, end.v) + ' (' + A.labels[end.ai] + ')';
-      vocab.push(verbPast.replace(/ (to|at|of|at around)$/, ''));
-    } else {
-      var join = i === 1 ? ', before ' : ' and then ';
-      var phrase = verbIng + (/( to| at| of| around)$/.test(w[0]) ? ' ' : ' to ');
-      en += join + phrase + num(end.v) + ' in ' + lab(end.ai);
-      fr += join + '[V-ing]' + (adv ? ' [adv]' : '') + (point ? ' at' : ' to') + ' [số] in [mốc]';
-      vi += ', rồi ' + tip + (adv ? ' ' + adv[1] : '') + ' ' + (point ? 'ở ' : w[2] + ' ') + uv(p, end.v) + ' (' + A.labels[end.ai] + ')';
-      vocab.push(i === 1 ? 'before ' + verbIng.replace(/ (to|at|of|at around)$/, '') : 'and then ' + verbIng.replace(/ (to|at|of|at around)$/, ''));
-    }
-    prev = end;
-  });
-  return { en: en.charAt(0).toUpperCase() + en.slice(1) + '.', frame: fr + '.', vi: vi + '.', vocab: vocab.slice(0, 3), note: 'before + V-ing, and then + V-ing: kể tiếp các chặng trong một câu.' };
-}
-
-/* Key features for grading: the first hints, found again in a written paragraph by names + the right kind of word. */
-var KIND_WORDS = { 'tăng': /(rose|rise|increas|grew|grow|climb|went up|higher)/i, 'giảm': /(fell|fall|decreas|declin|drop|went down|less|lower)/i, 'cao nhất': /(highest|most|largest|biggest|top|main|greatest)/i, 'nhóm thấp nhất': /(one of the lowest|among the lowest|lowest)/i, 'nhóm cao nhất': /(one of the highest|among the highest|highest)/i, 'thấp nhất': /(lowest|least|smallest|fewest)/i, 'cao hơn': /(higher|more|greater|exceed|than)/i, 'vượt qua': /(overt|surpass|exceed)/i, 'ngược chiều': /(opposite|contrast|whereas|while)/i, 'phần lớn': /(majority|most|over half|more than half|\d{2}%)/i, 'gần một nửa': /(half|\d{2}%)/i, 'đạt đỉnh': /(peak|highest|high of)/i, 'tăng nhiều nhất': /(largest increase|highest growth|fastest|most rapid|biggest rise|largest rise|\d{3}%)/i };
-export function featureFound(f: Feature, text: string): boolean {
-  var t = text || '';
-  if (f.all && !/(all|every|each|both|three|four|five|seven)/i.test(t)) return false;
-  var names = f.items.slice(0, 2).every(function (n) { var w = n.toLowerCase().split(/[\s-]+/)[0]; return t.toLowerCase().indexOf(w) >= 0; });
-  return names && (KIND_WORDS[f.tip] || /./).test(t);
-}

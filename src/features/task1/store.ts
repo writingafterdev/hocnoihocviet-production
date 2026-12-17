@@ -2,7 +2,6 @@
  * Task 1 attempts: one student's work on one chart prompt — the choices in ① Tổng quan, ② Mục chính and ③ Đi từng mục,
  * the paragraphs in ④ Chia đoạn, and the essay (Viết bài). Saved per signed-in user in D1 through /api/task1/attempts, apart from Task 2 attempts.
  */
-import type { GuidedSentence } from '@/lib/ai/guided-essay';
 import { newId, SignedOutError, type EssayState } from '../attempts/store';
 import type { Row } from './engine';
 import { EMPTY_CHOOSE, type ChooseState } from './choose';
@@ -85,8 +84,6 @@ export function normalizeTask1(a: Task1Attempt): Task1Attempt {
   return mode === a.mode && essay === a.essay && step === a.step && choose === a.choose ? a : { ...a, mode, essay, step, choose };
 }
 
-/** The guided round's sentences live in essay.guided.plan, typed for GuidedWriter. */
-export type Task1Sentence = GuidedSentence;
 
 async function call<T>(url: string, init?: RequestInit): Promise<T | null> {
   const res = await fetch(url, { ...init, headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin' });

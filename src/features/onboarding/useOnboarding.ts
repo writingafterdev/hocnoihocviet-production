@@ -22,7 +22,6 @@ function load() {
 
 const put = (body: object) => fetch('/api/me/onboarding', { method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => {});
 
-export const saveHard = (hard: string[]) => { emit({ hard }); return put({ hard }); };
 /** The questions are finished: the tour is next. */
 export const finishQuestions = (hard: string[]) => { emit({ needs: false, tour: true, hard }); return put({ hard, done: true }); };
 export const finishTour = () => { emit({ tour: false }); return put({ tourDone: true }); };

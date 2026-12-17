@@ -47,8 +47,6 @@ export const SECTION_COLOR: Record<Section, { bg: string; fg: string }> = {
 const raw = (s: Section, list: unknown) => (list as Omit<Macro, 'section'>[]).map((m) => ({ ...m, section: s }) as Macro);
 export const MACROS: Macro[] = [...raw('A', A), ...raw('B', B), ...raw('C', C)];
 export const findMacro = (code: string) => MACROS.find((m) => m.code === code) || null;
-/** The macro after this one (A1 → A2 … A19 → B1 …), or null after the last. */
-export const nextMacro = (code: string) => { const k = MACROS.findIndex((m) => m.code === code); return k >= 0 ? MACROS[k + 1] || null : null; };
 
 /**
  * The practice statements for her macros come from the "statements _ macros" sheet (statements.ts), in groups with the
