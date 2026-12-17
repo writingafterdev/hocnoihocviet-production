@@ -1,5 +1,6 @@
 'use client';
 
+import { BoughtNote } from '@/features/pro/BoughtNote';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { findStatement, type Statement } from '@/content/statements';
@@ -95,6 +96,7 @@ export function ChallengeHome() {
         <img src="/illustrations/man-coming-up-with-innovative-idea.svg" alt="" draggable={false} style={{ height: 140, width: 'auto' }} />
         <div style={{ maxWidth: 520, fontSize: 20, lineHeight: 1.5, fontWeight: 600 }}>{api.trial ? <>Yayyy, bạn đã mua tài liệu từ trước rùi nên mình mở hết cho bạn luôn nha. Thử giúp tụi mình vài tính năng rồi góp ý, xong có quà cảm ơn bạn nè <span style={{ color: '#77A1DD', whiteSpace: 'nowrap' }}>{KAO.box1}</span></> : <>Một thử thách, cùng với 2 món quà <span style={{ whiteSpace: 'nowrap' }}>b-b-b-bí</span> <span style={{ whiteSpace: 'nowrap' }}>m-m-m-mật</span> dành riêng cho bạn nè <span style={{ color: '#77A1DD', whiteSpace: 'nowrap' }}>{KAO.box1}</span></>}</div>
         <ProBeam always={!!api.trial}><button type="button" className="cl-btn cl-primary" disabled={joining} onClick={async () => { setJoining(true); await load('POST'); setJoining(false); }} style={heroBtn}>{api.trial ? 'Bắt đầu dùng thử' : 'Tham gia thử thách'}</button></ProBeam>
+        {!api.trial && <BoughtNote route />}
       </div>,
       true,
     );

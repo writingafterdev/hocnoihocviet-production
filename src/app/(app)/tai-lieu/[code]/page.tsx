@@ -41,7 +41,7 @@ export default async function Page({ params }: { params: Promise<{ code: string 
       </details>
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 48 }}>
         <div style={{ flex: 1, minWidth: 0 }}>
-          {open ? <MacroChart m={m} /> : <ProLock title="Macro B và C đang khoá" text="Tiếc quá, trước đó bạn chưa mua tài liệu nên macro B và C đang khoá rồi (｡•́︿•̀｡) Mua tài liệu hoặc lên Pro bằng gói trả phí là mở nha. Pro tặng từ thử thách thì chưa mở phần này." />}
+          {open ? <MacroChart m={m} /> : <ProLock bought title="Macro B và C đang khoá" text="Tiếc quá, trước đó bạn chưa mua tài liệu nên macro B và C đang khoá rồi (｡•́︿•̀｡) Mua tài liệu hoặc lên Pro bằng gói trả phí là mở nha. Pro tặng từ thử thách thì chưa mở phần này." />}
         </div>
         <aside className="md-nav cl-scroll" style={{ width: 260, flexShrink: 0, position: 'sticky', top: 24, maxHeight: 'calc(100vh - 48px)', overflowY: 'auto' }}>
           <MacroNav m={m} />
