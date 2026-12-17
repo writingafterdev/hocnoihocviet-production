@@ -59,15 +59,17 @@ export function ChallengeTrack({ P, go }: { P: Progress; go?: (key: TrackKey) =>
 
 export const TRIAL_STEP_NAMES = ['Làm 1 hộp', 'Chép mẫu', 'Viết một đoạn', 'Góp ý'];
 /** The progress line of "Dùng thử cùng mình": four steps and the gift. `go` (admin only) passes the steps before the one clicked. */
-export function TrialTrack({ P, go }: { P: TrialProgress; go?: (step: number) => void }) {
+export function TrialTrack({ P, go, visit }: { P: TrialProgress; go?: (step: number) => void; visit?: (step: number) => void }) {
   const st = P.dots;
+  /** A step reached (done, or the one in progress) opens its page for anyone (`visit`); the admin's `go` passes the steps before one not reached yet. */
+  const act = (n: number) => (st[n - 1] !== 'lock' && visit ? () => visit(n) : go ? () => go(n) : undefined);
   return (
     <div style={{ position: 'relative' }}>
       <div style={{ position: 'absolute', left: 'calc(100%/10)', right: 'calc(100%/10)', top: 27, height: 3, background: '#DCE7F7', borderRadius: 2 }} />
       <div className="ch-fill" style={{ position: 'absolute', left: 'calc(100%/10)', top: 27, height: 3, background: '#2D881A', borderRadius: 2, width: `calc(100% * ${P.p} / 5)`, maxWidth: 'calc(100% - 100%/5)' }} />
       <div className="ch-track" style={{ position: 'relative', display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))' }}>
         {st.map((state, i) => (
-          <div key={i} role={go ? 'button' : undefined} tabIndex={go ? 0 : undefined} onClick={go && (() => go(i + 1))} onKeyDown={go && ((e) => { if (e.key === 'Enter') go(i + 1); })} style={{ cursor: go ? 'pointer' : 'default', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, textAlign: 'center' }}>
+          <div key={i} role={act(i + 1) ? 'button' : undefined} tabIndex={act(i + 1) ? 0 : undefined} title={st[i] !== 'lock' && visit ? 'Mở bước này' : undefined} onClick={act(i + 1)} onKeyDown={act(i + 1) && ((e) => { if (e.key === 'Enter') act(i + 1)!(); })} style={{ cursor: act(i + 1) ? 'pointer' : 'default', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, textAlign: 'center' }}>
             <div style={{ height: 56, display: 'flex', alignItems: 'center' }}><Dot state={state} n={i + 1} /></div>
             <div style={{ fontSize: 13, fontWeight: state === 'lock' ? 700 : 800, lineHeight: 1.3, color: state === 'lock' ? '#A3A3A3' : '#171717' }}>{TRIAL_STEP_NAMES[i]}</div>
             {i === 0 && P.step === 1 && <div style={{ fontSize: 13, fontWeight: 800, color: '#2F62C4' }}>{P.boxesDone}/1</div>}
@@ -78,3 +80,6 @@ export function TrialTrack({ P, go }: { P: TrialProgress; go?: (step: number) =>
     </div>
   );
 }
+
+/** Where each step of "Dùng thử cùng mình" lives. */
+export const TRIAL_PAGES = ['/challenge', '/challenge/copy', '/challenge/write', '/challenge/feedback'];

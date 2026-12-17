@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ProBeam } from '@/components/ui/pro-beam';
-import { Dot, TrialTrack } from './ChallengeTrack';
+import { Dot, TRIAL_PAGES, TrialTrack } from './ChallengeTrack';
 import { heroBtn } from './ChallengeBits';
 import { feedbackEnough, answerEnough as enough, trialProgress, type RunState } from './progress';
 import './challenge.css';
@@ -59,7 +59,7 @@ export function ChallengeFeedback() {
     <div style={{ minHeight: '100%', background: '#fff', fontFamily: 'var(--font-sans)', color: '#171717' }}>
       <div style={{ width: '100%', maxWidth: 1120, margin: '0 auto', padding: '32px', display: 'flex', flexDirection: 'column', gap: 24 }}>
         <h1 style={{ margin: 0, fontSize: 28, lineHeight: 1.15, fontWeight: 800, letterSpacing: '-0.02em' }}>Dùng thử cùng mình</h1>
-        <TrialTrack P={P} />
+        <TrialTrack P={P} visit={(n) => router.push(TRIAL_PAGES[n - 1])} />
         <div style={{ border: '1px solid rgba(0,0,0,.1)', borderRadius: 16, padding: '20px 28px', display: 'flex', alignItems: 'center', gap: 18 }}>
           <Dot state={sent ? 'done' : 'cur'} n={4} size={44} />
           <div style={{ fontSize: 28, lineHeight: 1.15, fontWeight: 900, letterSpacing: '-.03em' }}>Góp ý giúp tụi mình, cuối đường có bất ngờ nha <span style={{ fontSize: 22, fontWeight: 700, letterSpacing: 0, color: '#77A1DD', whiteSpace: 'nowrap' }}>(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧</span></div>
