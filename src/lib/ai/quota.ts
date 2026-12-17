@@ -4,6 +4,8 @@ import { cookies, headers } from 'next/headers';
 import { FREE_LIMIT, FREE_ROUNDS, MAX_ROUNDS, MONEY_LIMIT, POOL_KINDS, BUYER_POOL_LIMIT, POOL_LIMIT, UNLIMITED, freeLimits, isGrading, isPoolKind, isUnlimitedUser, noLimits, periodStart, vnDay, type AiKind, type Period, type Usage } from './config';
 import { configured, env } from './env';
 import { proOf } from '../db/pro';
+import { aiPaused } from '../db/settings';
+import { isExempt } from './scope';
 
 export const today = () => vnDay(0);
 
@@ -93,7 +95,11 @@ async function spentOf(DB: D1Database, userId: string) {
 export async function reserve(userId: string, kind: AiKind) {
   const { DB } = await env();
   const day = today();
-  const { free, pool: lim } = await plan(userId);
+  // Inside Thử thách / Dùng thử (checked by the route): nothing is taken, for anyone; the tokens are still recorded for the cost.
+  if (isExempt()) return { refund: async () => {}, record: (u: Usage) => recordTokens(DB, userId, kind, u, day) };
+  const { free, buyer, pool: lim } = await plan(userId);
+  // The pause: outside the challenge a free account that did not buy the document has no AI at all (buyers keep their limits, Pro and the admin are untouched).
+  if (free && !buyer && (await aiPaused().catch(() => false))) throw new AiError('limit', kind);
   const pooled = free && !isGrading(kind) && isPoolKind(kind);
   // Only a FREE account's grading is stopped by money; Pro has no limit at all.
   if (free && isGrading(kind)) {
@@ -205,6 +211,7 @@ export async function startTicket(userId: string, kind: AiKind, prev?: string, p
   let tags = '';
   let rounds = 0;
   const pl = await plan(userId);
+  if (pl.free && !pl.buyer && !isExempt() && (await aiPaused().catch(() => false))) throw new AiError('limit', kind);
   const capped = pl.free || pl.pro;
   const pid = (promptId || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 60);
   if (prev) {

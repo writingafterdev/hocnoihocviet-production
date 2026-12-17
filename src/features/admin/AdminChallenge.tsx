@@ -33,6 +33,12 @@ export function AdminChallenge() {
     setSwitching(true);
     try { const r = await fetch('/api/admin/challenge', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ open }) }); if (r.ok) setData((d) => (d ? ({ ...d, open } as ChallengeOverview) : d)); } finally { setSwitching(false); }
   };
+  const [pausing, setPausing] = useState(false);
+  const setPause = async (aiPause: boolean) => {
+    setPausing(true);
+    try { const r = await fetch('/api/admin/challenge', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ aiPause }) }); if (r.ok) setData((d) => (d ? ({ ...d, aiPause } as ChallengeOverview) : d)); } catch { /* stays as it was */ }
+    setPausing(false);
+  };
   const load = useCallback(async () => {
     try { const r = await fetch('/api/admin/challenge', { credentials: 'same-origin' }); if (!r.ok) return setError(true); setData(await r.json()); setError(false); } catch { setError(true); }
   }, []);
@@ -66,11 +72,16 @@ export function AdminChallenge() {
   ];
 
   const isOpen = (data as ChallengeOverview & { open?: boolean }).open !== false;
+  const aiPause = !!(data as ChallengeOverview & { aiPause?: boolean }).aiPause;
   return (
     <>
       <div className="adm-card" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px 16px', padding: '16px 24px', borderRadius: 18 }}>
         <h2 className="adm-h2" style={{ flexGrow: 1 }}>{isOpen ? 'Thử thách đang mở' : 'Thử thách đang đóng'}<div className="adm-sub" style={{ fontWeight: 400 }}>{isOpen ? 'Bạn nào chưa tham gia vẫn vào được.' : 'Bạn nào chưa tham gia sẽ thấy trang "chưa có thử thách". Ai đã tham gia vẫn làm tiếp được.'}</div></h2>
         <button type="button" className="adm-btn" disabled={switching} onClick={() => setOpen(!isOpen)}>{isOpen ? 'Đóng thử thách' : 'Mở thử thách'}</button>
+      </div>
+      <div className="adm-card" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px 16px', padding: '16px 24px', borderRadius: 18 }}>
+        <h2 className="adm-h2" style={{ flexGrow: 1 }}>{aiPause ? 'AI đang nghỉ ngoài thử thách' : 'AI đang chạy bình thường'}<div className="adm-sub" style={{ fontWeight: 400 }}>{aiPause ? 'Tài khoản miễn phí chưa mua tài liệu không dùng được AI ngoài thử thách. Người mua vẫn dùng trong giới hạn của họ, Pro và admin không bị ảnh hưởng. Trong thử thách thì AI không tính lượt cho ai.' : 'Bật lên để chặn AI ngoài thử thách với tài khoản miễn phí chưa mua tài liệu. Chỉ bật khi thử thách đã mở cho mọi người.'}</div></h2>
+        <button type="button" className="adm-btn" disabled={pausing} onClick={() => setPause(!aiPause)}>{aiPause ? 'Cho AI chạy lại' : 'Cho AI nghỉ'}</button>
       </div>
       <div className="adm-row2">
         <Panel label="Dùng thử cùng mình (người mua tài liệu)" value={fmt(data.trial.joined)} chip="đã vào">

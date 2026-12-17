@@ -45,3 +45,23 @@ export function Tile({ i, s, mode, open, onFlip }: { i: number; s: Statement; mo
   );
 }
 
+
+/** The steps after the boxes, as cards under them: where to go for Chép mẫu, Viết một đoạn and Góp ý. */
+export const STEP_CARDS = [
+  { title: 'Chép mẫu', button: 'Chép mẫu', href: '/challenge/copy', accent: '#2F62C4' },
+  { title: 'Viết một đoạn', button: 'Viết đoạn', href: '/challenge/write', accent: '#2F62C4' },
+  { title: 'Góp ý', button: 'Góp ý', href: '/challenge/feedback', accent: '#2F62C4' },
+];
+
+export function StepCard({ card, state }: { card: (typeof STEP_CARDS)[number]; state: 'done' | 'cur' | 'lock' }) {
+  const lock = state === 'lock', done = state === 'done';
+  return (
+    <div style={{ height: 150, borderRadius: 12, padding: '14px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', background: '#fff', border: lock ? '1px solid rgba(0,0,0,.08)' : done ? '1px solid rgba(0,0,0,.1)' : '2px solid ' + card.accent }}>
+      {done ? <span style={{ display: 'inline-flex', width: 26, height: 26, borderRadius: '50%', background: '#2D881A', alignItems: 'center', justifyContent: 'center' }}><Tick /></span> : <span style={{ height: 26 }} />}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div style={{ fontSize: 14, fontWeight: 800, lineHeight: 1.3, color: lock ? '#A3A3A3' : '#171717' }}>{card.title}</div>
+        {!lock && <Link className={'cl-btn' + (done ? '' : ' cl-primary')} href={card.href} style={done ? { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', height: 36, borderRadius: 9, fontSize: 13, fontWeight: 800, border: '1px solid rgba(0,0,0,.12)', background: '#fff', color: '#171717', fontFamily: 'var(--font-sans)' } : { ...primaryBtn, width: '100%', height: 36, borderRadius: 9, fontSize: 13, fontWeight: 800 }}>{done ? 'Mở lại' : card.button}</Link>}
+      </div>
+    </div>
+  );
+}

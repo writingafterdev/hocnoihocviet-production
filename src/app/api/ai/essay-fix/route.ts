@@ -1,5 +1,6 @@
 import { aiFixCheck, type PlanTask } from '@/lib/ai/essay-fix';
 import { readAiRequest } from '@/lib/ai/http';
+import { inChallenge } from '@/lib/ai/in-challenge';
 import { aiReply, fail } from '@/lib/http';
 import type { Chain } from '@/features/task2/chainlab/types';
 
@@ -14,12 +15,12 @@ export async function POST(request: Request) {
   const r = await readAiRequest<{ promptId: string; chains: Chain[]; stance: string; action: string } & Record<string, unknown>>(request);
   if (r instanceof Response) return r;
   const b = r.body;
-  return aiReply('essay-fix/' + String(b.action), r.userId, () => {
+  return aiReply('essay-fix/' + String(b.action), r.userId, () => inChallenge(r.userId, r.prompt.id, () => {
     if (b.action === 'check') {
       if (!validTask(b.task) || !text(b.before, 8000) || !text(b.after, 8000)) return fail('invalid', 400);
       const chain = b.chains.find((c) => c.id === (b.task as PlanTask).sectionId) || null;
       return aiFixCheck(r.userId, r.prompt, chain, b.task, b.before as string, b.after as string);
     }
     return fail('invalid', 400);
-  });
+  }));
 }

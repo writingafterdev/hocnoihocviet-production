@@ -1,12 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { findStatement, type Statement } from '@/content/statements';
 import { ProBeam } from '@/components/ui/pro-beam';
 import { MACROS } from '@/content/macros';
 import { Dot, TrialTrack } from './ChallengeTrack';
+import { StepCard, STEP_CARDS } from './ChallengeBits';
 import { heroBtn, KAO, Tile } from './ChallengeBits';
 import { trialProgress, type RunState } from './progress';
 import './challenge.css';
@@ -17,9 +17,6 @@ import './challenge.css';
  * "Tiếp tục dùng thử".
  */
 export function TrialHome({ run, done, admin, go }: { run: RunState; done: string[]; admin: boolean; go: (step: number) => void }) {
-  const router = useRouter();
-  /** Back to a finished step: Chép mẫu and Viết một đoạn have their own pages, the boxes are right here. */
-  const visit = (step: number) => { if (step === 2) router.push('/challenge/copy'); else if (step === 3) router.push('/challenge/write'); else if (step === 1) window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const [opened, setOpened] = useState<string[]>([]);
   const [notice, setNotice] = useState(false);
   const key = 'ch-open-' + run.startedAt, seen = 'ch-trial-hi-' + run.startedAt;
@@ -71,7 +68,7 @@ export function TrialHome({ run, done, admin, go }: { run: RunState; done: strin
     <div style={{ minHeight: '100%', background: '#fff', fontFamily: 'var(--font-sans)', color: '#171717' }}>
       <div style={{ width: '100%', maxWidth: 1120, margin: '0 auto', padding: '32px', display: 'flex', flexDirection: 'column', gap: 24 }}>
         <h1 style={{ margin: 0, fontSize: 28, lineHeight: 1.15, fontWeight: 800, letterSpacing: '-0.02em' }}>Dùng thử cùng mình</h1>
-        <TrialTrack P={P} go={admin ? go : undefined} visit={visit} />
+        <TrialTrack P={P} go={admin ? go : undefined} />
         <div className="ch-hero" style={{ border: '1px solid rgba(0,0,0,.1)', borderRadius: 16, padding: '24px 28px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 24, minHeight: 102 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
             <Dot state="cur" n={hero.n} size={44} />
@@ -85,6 +82,12 @@ export function TrialHome({ run, done, admin, go }: { run: RunState; done: strin
         <div className="ch-tiles" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 12 }}>
           {deck.map((s, i) => <Tile key={s.id} i={i} s={s} mode={tileMode(i)} open={opened.includes(s.id)} onFlip={() => flip(s.id)} />)}
         </div>
+        {/* Chép mẫu, Viết một đoạn and Góp ý stay here (like the boxes) until the feedback is sent, each with its own button. */}
+        {P.step < 5 && (
+          <div className="ch-tiles" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 12 }}>
+            {STEP_CARDS.map((c, k) => <StepCard key={c.href} card={c} state={P.dots[k + 1]} />)}
+          </div>
+        )}
       </div>
     </div>
   );

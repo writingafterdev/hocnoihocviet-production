@@ -12,5 +12,8 @@ export async function setSetting(key: string, value: string) {
   await (await db()).prepare('insert into app_setting (key, value) values (?, ?) on conflict (key) do update set value = excluded.value').bind(key, value).run();
 }
 
+/** Whether AI is paused outside Thử thách for accounts that are free and did not buy the document (off until the admin turns it on). */
+export async function aiPaused() { return (await getSetting('ai_pause')) === '1'; }
+
 /** Whether the challenge is open to join (on unless the admin turned it off). */
 export async function challengeOpen() { return (await getSetting('challenge_open')) !== '0'; }

@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ code: str
 export default async function Page({ params }: { params: Promise<{ code: string }> }) {
   const m = findMacro((await params).code);
   if (!m) notFound();
-  // A is free for everyone; B and C are for Pro, people who bought the document and finishers of Chép mẫu.
+  // A is free for everyone; B and C are only for people who bought the document (Pro does not open them).
   const open = m.section === 'A' || (await visitorCanReadDocs());
   return (
     <div className="md-page" style={{ maxWidth: 1320, margin: '0 auto', fontFamily: 'var(--font-sans)', color: '#171717' }}>
@@ -41,7 +41,7 @@ export default async function Page({ params }: { params: Promise<{ code: string 
       </details>
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 48 }}>
         <div style={{ flex: 1, minWidth: 0 }}>
-          {open ? <MacroChart m={m} /> : <ProLock title="Macro B và C đang khoá" text="Tiếc quá, trước đó bạn chưa mua tài liệu nên macro B và C đang khoá rồi (｡•́︿•̀｡) Lên Pro là mở hết cho bạn luôn nhế nhế nhế." />}
+          {open ? <MacroChart m={m} /> : <ProLock noPro title="Macro B và C đang khoá" text="Tiếc quá, trước đó bạn chưa mua tài liệu nên macro B và C đang khoá rồi (｡•́︿•̀｡) Chỉ người đã mua tài liệu mới xem được phần này nha." />}
         </div>
         <aside className="md-nav cl-scroll" style={{ width: 260, flexShrink: 0, position: 'sticky', top: 24, maxHeight: 'calc(100vh - 48px)', overflowY: 'auto' }}>
           <MacroNav m={m} />

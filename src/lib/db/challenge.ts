@@ -235,6 +235,19 @@ async function skipTrialStep(userId: string, run: ChallengeRun): Promise<boolean
   return false;
 }
 
+/** The most AI calls a run gets that take nothing from the allowance. */
+const AI_USES = 150;
+/**
+ * Whether an AI call on this prompt belongs to the student's own Thử thách / Dùng thử (the prompt of one of their boxes), so it takes nothing
+ * from the allowance. Counted on the run, up to a cap, so a prompt of the deck can't be used to farm free AI.
+ */
+export async function challengeAiScope(userId: string, promptId: string): Promise<boolean> {
+  const run = await getRun(userId);
+  if (!run || !run.deck.some((id) => findStatement(id)?.promptId === promptId)) return false;
+  const r = await (await db()).prepare('update "challenge_run" set "aiUses" = "aiUses" + 1 where "userId" = ? and "aiUses" < ?').bind(userId, AI_USES).run();
+  return (r.meta?.changes || 0) > 0;
+}
+
 /** First Kiểm tra allowed per run without taking a use of the free plan: the eight boxes, with room for a retry or two. */
 const FREE_CHECKS = 14;
 /** Which box of the student's Thử thách this is (same prompt, same two ends as a statement in their deck), or null. */

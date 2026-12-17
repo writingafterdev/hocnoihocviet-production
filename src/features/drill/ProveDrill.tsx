@@ -21,6 +21,7 @@ import { TranslatorChat } from '../task2/coach/TranslatorChat';
 import { checkedSteps, noteKey, place, useCoach } from '../task2/coach/useCoach';
 import { DrillParagraph, type ParagraphDraft } from './DrillParagraph';
 import { kindChip } from './kind';
+import { useDrillAccess } from './access';
 import { EMPTY_VIEW, StatementLibrary, type LibraryView } from './StatementLibrary';
 import { useStepHelp } from './StepHelp';
 import { primaryBtn } from '../task2/coach/ui';
@@ -210,12 +211,16 @@ export function ProveDrill() {
   const wanted = params.get('s');
   // Opened from Thử thách (/prove?s=<id>&c=1): the library's shortcuts go, "Hoàn thành" returns to the challenge.
   const challenge = params.get('c') === '1';
+  const access = useDrillAccess();
   const finishChallenge = async () => { if (!clean && s) await saveAttempt(s.id, steps.map((x) => x.trim()).filter(Boolean), []); router.push('/challenge'); };
   const wantedMacro = params.get('m');
   const opened = useRef<string | null>(null);
   useEffect(() => {
     const target = wanted ? findDrillStatement(wanted) : null;
     if (!target || opened.current === target.id) return;
+    // A link to a chain the account may not practise (outside Thử thách) is ignored; the library shows what is open.
+    const mac = (target as { macro?: string }).macro;
+    if (!challenge && (mac ? !access.macro(mac) : !access.own)) return;
     opened.current = target.id;
     // One of her macro's chains reopens inside its run (at its place); any other statement opens with the rest of the library.
     const macro = (target as { macro?: string }).macro;

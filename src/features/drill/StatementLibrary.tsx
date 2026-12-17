@@ -1,9 +1,11 @@
 'use client';
 
+import Link from 'next/link';
 import { Checkbox } from '@/components/base/checkbox/checkbox';
 import { Pagination } from '@/components/base/pagination/pagination';
 import { chainsOfMacro, findGroup, MACRO_GROUPS, SECTION_LABEL, type MacroGroup, type Section } from '@/content/macros';
 import { findPrompt, TOPIC_ILLUSTRATION, TOPICS_TASK2, type Topic } from '@/content/prompts';
+import { useDrillAccess } from './access';
 import { sentenceParts, STATEMENTS, type Statement, type StatementKind } from '@/content/statements';
 import { Filter } from '../library/PromptLibrary';
 import { RandomCard } from '../library/RandomCard';
@@ -29,18 +31,18 @@ const filterText: React.CSSProperties = { fontFamily: 'var(--font-sans)', fontSi
  * "Tài liệu": missbacxiu's macros, with A / B / C under it. `src` holds the sections ticked; ticking missbacxiu ticks
  * all three. With any ticked, only her macros show; with none, her macros and the app's own statements.
  */
-function SourceFilter({ src, setSrc }: { src: string[]; setSrc: (v: string[]) => void }) {
-  const mine = SECTIONS.filter((x) => src.includes(x));
+function SourceFilter({ src, setSrc, sections }: { src: string[]; setSrc: (v: string[]) => void; sections: Section[] }) {
+  const mine = sections.filter((x) => src.includes(x));
   const flip = (v: string) => setSrc(src.includes(v) ? src.filter((x) => x !== v) : [...src, v]);
   return (
     <fieldset style={{ marginBottom: 32, border: 'none', padding: 0, minWidth: 0 }}>
       <legend style={{ fontFamily: 'var(--font-sans)', fontSize: 18, fontWeight: 600, color: '#171717', marginBottom: 20, padding: 0 }}>Tài liệu</legend>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <Checkbox isSelected={mine.length === 3} isIndeterminate={mine.length > 0 && mine.length < 3} onChange={() => setSrc(mine.length === 3 ? src.filter((x) => !SECTIONS.includes(x as Section)) : [...new Set([...src, ...SECTIONS])])} className="items-center">
+        <Checkbox isSelected={mine.length === sections.length} isIndeterminate={mine.length > 0 && mine.length < sections.length} onChange={() => setSrc(mine.length === sections.length ? src.filter((x) => !sections.includes(x as Section)) : [...new Set([...src, ...sections])])} className="items-center">
           <span className="flex items-center gap-3"><FilterIcon src="/icons/cafe.png" /><span style={filterText}>missbacxiu</span></span>
         </Checkbox>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14, paddingLeft: 28 }}>
-          {SECTIONS.map((x) => (
+          {sections.map((x) => (
             <Checkbox key={x} isSelected={src.includes(x)} onChange={() => flip(x)} className="items-center">
               <span className="flex items-center gap-3"><FilterIcon src={'/icons/filters/' + SECTION_ICON[x] + '.png'} /><span style={filterText}>{x} · {SECTION_LABEL[x]}</span></span>
             </Checkbox>
@@ -81,6 +83,7 @@ const STATUS_ICON: Record<string, string> = { todo: '', done: '' };
  * statements the student has finished (✓ on their rows, and the Tiến độ filter).
  */
 export function StatementLibrary({ view, setView, done, onOpen, onRandom, times, onMacro }: { view: LibraryView; setView: (v: LibraryView | ((v: LibraryView) => LibraryView)) => void; done: ReadonlySet<string>; onOpen: (s: Statement, pool: Statement[]) => void; onRandom: (pool: Statement[]) => void; times: Readonly<Record<string, number>>; onMacro: (code: string, from?: number) => void }) {
+  const access = useDrillAccess();
   const { src, topics, status, page } = view;
   const openMacro = view.macro ? findGroup(view.macro) : null;
   const setPage = (n: number) => setView({ ...view, page: n });
@@ -91,7 +94,8 @@ export function StatementLibrary({ view, setView, done, onOpen, onRandom, times,
   const statements = src.length ? [] : STATEMENTS.filter((s) => (!topics.length || topics.includes(topicOf(s) || '')) && (!status.length || status.includes(done.has(s.id) ? 'done' : 'todo')));
   const items: ({ m: MacroGroup } | { s: Statement })[] = openMacro ? chainsOfMacro(openMacro.code).map((s) => ({ s })) : [...macros.map((m) => ({ m })), ...statements.map((s) => ({ s }))];
   /** "Câu ngẫu nhiên" draws from the statements and every chain of the macros listed. */
-  const pool: Statement[] = [...macros.flatMap((m) => chainsOfMacro(m.code)), ...statements];
+  const lockedStatement = (s: Statement) => { const mac = (s as { macro?: string }).macro; return mac ? !access.macro(mac) : !access.own; };
+  const pool: Statement[] = [...macros.filter((m) => access.macro(m.code)).flatMap((m) => chainsOfMacro(m.code)), ...(access.own ? statements : [])];
   const filtered = statements;
   const pages = Math.ceil(items.length / PAGE);
   const pager = (className: string) => <Pagination className={className} previousLabel="Trang trước" nextLabel="Trang sau" aria-label="Chọn trang" page={page + 1} totalPages={pages} onChange={(n) => { setPage(n - 1); document.querySelector('main')?.scrollTo({ top: 0 }); }} />;
@@ -110,7 +114,7 @@ export function StatementLibrary({ view, setView, done, onOpen, onRandom, times,
 
       <div className="pl-grid" style={{ display: 'flex', alignItems: 'flex-start', gap: 32 }}>
         <aside className="cl-scroll" style={{ width: 260, flexShrink: 0, position: 'sticky', top: 0, alignSelf: 'flex-start' }}>
-          <SourceFilter src={src} setSrc={(v) => setView({ ...view, macro: undefined, src: v, page: 0 })} />
+          <SourceFilter sections={SECTIONS} src={src} setSrc={(v) => setView({ ...view, macro: undefined, src: v, page: 0 })} />
           <div style={{ height: 1, background: 'rgba(0,0,0,0.05)', marginBottom: 32 }} />
           <Filter title="Chủ đề" options={TOPICS} selected={topics} onToggle={(v) => toggle('topics', v)} />
           <div style={{ height: 1, background: 'rgba(0,0,0,0.05)', marginBottom: 32 }} />
@@ -129,25 +133,25 @@ export function StatementLibrary({ view, setView, done, onOpen, onRandom, times,
               {pages > 1 && pager('mb-1')}
               {!openMacro && <RandomCard label="Câu ngẫu nhiên" onClick={() => onRandom(pool)} />}
               {items.slice(page * PAGE, (page + 1) * PAGE).map((it, at) => {
-                if ('m' in it) return <MacroRow key={it.m.code} m={it.m} done={doneOf(it.m)} onOpen={() => setView({ ...view, macro: it.m.code, page: 0 })} />;
+                if ('m' in it) return <MacroRow key={it.m.code} m={it.m} locked={!access.macro(it.m.code)} done={doneOf(it.m)} onOpen={() => setView({ ...view, macro: it.m.code, page: 0 })} />;
                 const s = it.s;
-                const chip = kindChip(s), topic = topicOf(s);
+                const chip = kindChip(s), topic = topicOf(s), locked = lockedStatement(s);
                 return (
-                  <button key={s.id} type="button" onClick={() => (openMacro ? onMacro(openMacro.code, page * PAGE + at) : onOpen(s, filtered))} className="pl-card" style={{ display: 'flex', alignItems: 'center', gap: 14, padding: 10, width: '100%', textAlign: 'left', font: 'inherit', color: '#171717', cursor: 'pointer', border: 'none', borderRadius: 12, background: '#fff', boxShadow: '0 0 0 1px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.05)' }}>
-                    <div style={{ width: 84, height: 84, borderRadius: 8, background: '#F5F5F5', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Card key={s.id} as={locked ? 'div' : 'button'} aria-label={locked ? 'Đang khoá' : undefined} onClick={locked ? undefined : () => (openMacro ? onMacro(openMacro.code, page * PAGE + at) : onOpen(s, filtered))} className="pl-card" style={{ display: 'flex', alignItems: 'center', gap: 14, padding: 10, width: '100%', textAlign: 'left', font: 'inherit', color: '#171717', cursor: locked ? 'default' : 'pointer', border: 'none', borderRadius: 12, background: '#fff', boxShadow: '0 0 0 1px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.05)' }}>
+                    <div style={{ width: 84, height: 84, borderRadius: 8, background: '#F5F5F5', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: locked ? 0.55 : 1 }}>
                       {topic && <img src={'/illustrations/' + TOPIC_ILLUSTRATION[topic] + '.svg'} alt="" style={{ width: 70, height: 70, objectFit: 'contain', mixBlendMode: 'multiply' }} />}
                     </div>
-                    <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6, opacity: locked ? 0.55 : 1 }}>
                       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                         <span style={{ borderRadius: 4, background: chip.bg, padding: '2px 7px', fontSize: 11.5, fontWeight: 600, color: chip.fg }}>{chip.label}</span>
                         {topic && <span style={{ borderRadius: 4, background: '#EDF7EA', padding: '2px 7px', fontSize: 11.5, fontWeight: 600, color: '#167A59' }}>{topic}</span>}
                       </div>
                       <p style={{ fontFamily: 'var(--font-sans)', fontSize: 14, fontWeight: 500, lineHeight: 1.5, margin: 0 }}><Sentence s={s} /></p>
                     </div>
-                    {times[s.id] > 0
+                    {locked ? <Upgrade /> : times[s.id] > 0
                       ? <span style={{ flexShrink: 0, marginRight: 8, borderRadius: 8, background: '#EDF7EA', padding: '4px 10px', fontSize: 13, fontWeight: 600, color: '#2D6E1E', whiteSpace: 'nowrap' }}>✓ {times[s.id]} lần</span>
                       : done.has(s.id) && <span aria-label="Đã làm" style={{ flexShrink: 0, width: 24, marginRight: 8, textAlign: 'center', fontSize: 15, fontWeight: 700, color: '#2D6E1E' }}>✓</span>}
-                  </button>
+                  </Card>
                 );
               })}
               {pages > 1 && pager('mt-5')}
@@ -164,23 +168,37 @@ export function StatementLibrary({ view, setView, done, onOpen, onRandom, times,
 }
 
 /** One of missbacxiu's macros: its code, how many chains, its title, and how many of them the student has done. */
-function MacroRow({ m, done, onOpen }: { m: MacroGroup; done: number; onOpen: () => void }) {
+function MacroRow({ m, done, onOpen, locked }: { m: MacroGroup; done: number; onOpen: () => void; locked: boolean }) {
   const total = chainsOfMacro(m.code).length;
   return (
-    <button type="button" onClick={onOpen} className="pl-card" style={{ display: 'flex', alignItems: 'center', gap: 14, padding: 10, width: '100%', textAlign: 'left', font: 'inherit', color: '#171717', cursor: 'pointer', border: 'none', borderRadius: 12, background: '#fff', boxShadow: '0 0 0 1px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.05)' }}>
-      <div style={{ width: 84, height: 84, borderRadius: 8, background: '#F5F5F5', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+    <Card as={locked ? 'div' : 'button'} aria-label={locked ? 'Đang khoá' : undefined} onClick={locked ? undefined : onOpen} className="pl-card" style={{ display: 'flex', alignItems: 'center', gap: 14, padding: 10, width: '100%', textAlign: 'left', font: 'inherit', color: '#171717', cursor: locked ? 'default' : 'pointer', border: 'none', borderRadius: 12, background: '#fff', boxShadow: '0 0 0 1px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.05)' }}>
+      <div style={{ width: 84, height: 84, borderRadius: 8, background: '#F5F5F5', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: locked ? 0.55 : 1 }}>
         <img src={'/illustrations/' + SECTION_ART[m.section] + '.svg'} alt="" style={{ width: 70, height: 70, objectFit: 'contain', mixBlendMode: 'multiply' }} />
       </div>
-      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6, opacity: locked ? 0.55 : 1 }}>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
           <MacroChip m={m} size={11.5} />
           <span style={{ borderRadius: 4, background: '#F5F5F5', padding: '2px 7px', fontSize: 11.5, fontWeight: 600, color: '#525252' }}>{total} mạch</span>
         </div>
         <p style={{ fontFamily: 'var(--font-sans)', fontSize: 14, fontWeight: 500, lineHeight: 1.5, margin: 0 }}>{m.title}</p>
       </div>
-      {done >= total
+      {locked ? <Upgrade /> : done >= total
         ? <span aria-label="Đã làm" style={{ flexShrink: 0, width: 24, marginRight: 8, textAlign: 'center', fontSize: 15, fontWeight: 700, color: '#2D6E1E' }}>✓</span>
         : done > 0 && <span style={{ flexShrink: 0, marginRight: 8, fontSize: 13, fontWeight: 600, color: '#737373', fontVariantNumeric: 'tabular-nums' }}>{done}/{total}</span>}
-    </button>
+    </Card>
+  );
+}
+
+/** A card that is a button while open and a plain box when locked (a locked one may hold the Pro link, and a link can't sit inside a button). */
+function Card({ as, children, ...rest }: { as: 'button' | 'div' } & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'type'>) {
+  return as === 'button' ? <button type="button" {...rest}>{children}</button> : <div {...(rest as unknown as React.HTMLAttributes<HTMLDivElement>)}>{children}</div>;
+}
+
+/** On the app's own statements, which Pro opens. */
+function Upgrade() {
+  return (
+    <span className="pro-fill" style={{ flexShrink: 0, marginRight: 8, borderRadius: 8, display: 'inline-flex' }}>
+      <Link href="/pricing" style={{ display: 'inline-flex', alignItems: 'center', height: 34, padding: '0 14px', borderRadius: 8, fontSize: 13, fontWeight: 600, color: '#fff' }}>Nâng cấp Pro</Link>
+    </span>
   );
 }
