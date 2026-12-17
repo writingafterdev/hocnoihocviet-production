@@ -1,7 +1,7 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { getAuth } from '@/lib/auth';
 import { getAdmin } from '@/lib/admin';
-import { grantSample, proOf, pruneSessions, revokePro } from '@/lib/db/pro';
+import { grantSample, proOf, pruneSessions, revokePro, isPaidPro } from '@/lib/db/pro';
 import { fail, json } from '@/lib/http';
 
 async function who(request: Request) {
@@ -12,11 +12,11 @@ async function who(request: Request) {
 /** Whether the signed-in account is Pro. */
 export async function GET(request: Request) {
   const s = await who(request);
-  if (!s) return json({ pro: false, buyer: false });
+  if (!s) return json({ pro: false, paid: false, buyer: false });
   const { env } = await getCloudflareContext({ async: true });
   const p = await proOf(env.DB, s.user.id);
   const buyer = !!(await env.DB.prepare('select 1 x from buyer where email = ?').bind(s.user.email.toLowerCase()).first().catch(() => null));
-  return json({ pro: !!p, until: p?.until ?? null, buyer });
+  return json({ pro: !!p, paid: isPaidPro(p), until: p?.until ?? null, buyer });
 }
 
 /** Admin only: puts the signed-in admin's own account back on the free plan, to check what everyone else sees. */

@@ -1,7 +1,7 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { getSessionCookie } from 'better-auth/cookies';
 import { headers } from 'next/headers';
-import { proOf } from './db/pro';
+import { isPaidPro, proOf } from './db/pro';
 
 /**
  * For server pages: whether the visitor is Pro (admins too need Pro, so they see what students see). Looks the session token up in D1 directly instead of
@@ -21,8 +21,8 @@ export async function visitorIsPro() {
 }
 
 /**
- * For the Tài liệu pages: whether the visitor may read the macros B and C (A is free for everyone). Only people who bought the macro
- * document (their email is in the `buyer` table, which the admin fills in); Pro alone does not open them.
+ * For the Tài liệu pages: whether the visitor may read the macros B and C (A is free for everyone). People who bought the macro
+ * document (their email is in the `buyer` table, which the admin fills in) and people whose Pro was paid for; a Pro given as a gift does not.
  */
 export async function visitorCanReadDocs() {
   const h = await headers();
@@ -31,9 +31,10 @@ export async function visitorCanReadDocs() {
   const token = decodeURIComponent(raw).split('.')[0];
   try {
     const { env } = await getCloudflareContext({ async: true });
-    const s = await env.DB.prepare('select u.email from session s join "user" u on u.id = s.userId where s.token = ? and s.expiresAt > ?')
-      .bind(token, new Date().toISOString()).first<{ email: string }>();
+    const s = await env.DB.prepare('select s.userId, u.email from session s join "user" u on u.id = s.userId where s.token = ? and s.expiresAt > ?')
+      .bind(token, new Date().toISOString()).first<{ userId: string; email: string }>();
     if (!s) return false;
+    if (isPaidPro(await proOf(env.DB, s.userId))) return true;
     return !!(await env.DB.prepare('select 1 x from buyer where email = ?').bind((s.email || '').toLowerCase()).first().catch(() => null));
   } catch { return false; }
 }

@@ -5,6 +5,9 @@ export async function proOf(DB: D1Database, userId: string) {
   return r && (r.until == null || r.until > Date.now()) ? r : null;
 }
 
+/** Pro that was paid for ('paid', or the admin's one-click sample, which stands for a payment). A gift from the challenge ('challenge') is Pro too, but not this. */
+export const isPaidPro = (p: { source: string } | null) => !!p && (p.source === 'paid' || p.source === 'sample');
+
 /** Gives Pro with no end (the one-click sample). Keeps an existing row. */
 export async function grantSample(DB: D1Database, userId: string) {
   await DB.prepare("insert into pro (userId, since, until, source) values (?, ?, null, 'sample') on conflict (userId) do update set until = null").bind(userId, Date.now()).run();

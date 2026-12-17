@@ -9,6 +9,7 @@ import { useSyncExternalStore } from 'react';
 const KEY = 'hnhv-pro-v2';
 let state: boolean | null = null;
 let buyerState = false;
+let paidState = false;
 let asked = false;
 const subs = new Set<() => void>();
 const emit = () => subs.forEach((f) => f());
@@ -22,7 +23,7 @@ const set = (on: boolean) => {
 export async function refreshPro() {
   const r = await fetch('/api/me/pro', { credentials: 'same-origin' }).catch(() => null);
   const d = r && r.ok ? await r.json().catch(() => null) : null;
-  if (d) { buyerState = !!d.buyer; set(!!d.pro); }
+  if (d) { buyerState = !!d.buyer; paidState = !!d.paid; set(!!d.pro); }
 }
 
 /** Admin only: Pro with no end and no payment (the server refuses anyone else). True when it worked. */
@@ -65,3 +66,6 @@ export const usePro = () => useSyncExternalStore(subscribe, read, () => false);
 
 /** Whether the visitor bought the macro document (the `buyer` table): the green ring and the MACRO label. Answered with the Pro check. */
 export const useBuyer = () => useSyncExternalStore(subscribe, () => buyerState, () => false);
+
+/** Whether the visitor's Pro was paid for (a Pro given as a gift from the challenge is not). */
+export const usePaidPro = () => useSyncExternalStore(subscribe, () => paidState, () => false);
