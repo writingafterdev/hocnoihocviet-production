@@ -6,7 +6,7 @@ import { deviceId, ipKey } from '@/lib/ai/quota';
 import { fail, json, readJson } from '@/lib/http';
 import { challengeOpen } from '@/lib/db/settings';
 
-/** Thử thách is open only to admins and to people who bought the macro document (their own shorter run) for now: everyone else gets 404, like the page. */
+/** Thử thách is open to every signed-in account (people who bought the macro document get their own shorter run); someone signed out gets 404. */
 async function state(userId: string, run: Awaited<ReturnType<typeof getRun>>, name = '', admin = false, trial = false) {
   return json({ name, admin, trial, open: run?.trial ? true : await challengeOpen(), run, done: run ? await doneBoxes(userId, run) : [], para: run ? await paragraphChain(userId, run) : null, recap: run && run.paraDoneAt && !run.trial ? await deckAttempts(userId, run) : null });
 }

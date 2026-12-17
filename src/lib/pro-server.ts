@@ -40,8 +40,8 @@ export async function visitorCanReadDocs() {
 }
 
 /**
- * Whether the visitor has Thử thách (the admin, or someone on the buyer list), which is the app's default page for them (/home sends them on).
- * The same people as lib/challenge-access, checked from the session cookie like the checks above. When the challenge opens to everyone this is where that goes.
+ * Whether the visitor has Thử thách, which is the app's default page for them (/home sends them on): every signed-in account,
+ * the same as lib/challenge-access, checked from the session cookie like the checks above.
  */
 export async function visitorHasChallenge() {
   const h = await headers();
@@ -52,9 +52,6 @@ export async function visitorHasChallenge() {
     const { env } = await getCloudflareContext({ async: true });
     const s = await env.DB.prepare('select u.email from session s join "user" u on u.id = s.userId where s.token = ? and s.expiresAt > ?')
       .bind(token, new Date().toISOString()).first<{ email: string }>();
-    const email = (s?.email || '').toLowerCase();
-    if (!email) return false;
-    if ((env.ADMIN_EMAILS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean).includes(email)) return true;
-    return !!(await env.DB.prepare('select 1 x from buyer where email = ?').bind(email).first().catch(() => null));
+    return !!s?.email;
   } catch { return false; }
 }
