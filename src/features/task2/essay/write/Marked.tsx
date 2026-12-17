@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from 'react';
-import type { ReviewItem } from '../../chainlab/types';
-import { CL } from '../../chainlab/constants';
+import type { ReviewItem } from '@/core/chain/types';
+import { CL } from '@/core/chain/constants';
 import { markStyle } from '../../desk/scoring';
 import { shownEdit } from '../InlineFix';
 

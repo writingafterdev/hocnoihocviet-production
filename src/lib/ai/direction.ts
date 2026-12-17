@@ -5,7 +5,7 @@
  */
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import type { Prompt } from '@/content/prompts';
-import { directionQuestion, routeNames, WAYS, type DirectionWording, type MoveWording } from '@/features/task2/essay/direction';
+import { directionQuestion, routeNames, WAYS, type DirectionWording, type MoveWording } from '@/core/essay/direction';
 import { ask } from './ask';
 import { describePrompt } from './describe';
 import { TERMS } from './prompts/method';

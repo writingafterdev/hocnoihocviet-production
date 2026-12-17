@@ -1,7 +1,7 @@
 import { getUser } from '@/lib/auth';
 import { findMbxPrompt } from '@/content/missbacxiu';
 import { findDrillStatement } from '@/content/drill';
-import type { DrillErr } from '@/features/drill/drill-attempts';
+import type { DrillErr } from '@/core/drill/attempts';
 import { addDrillAttempt, listDrillAttempts, setDrillParagraph } from '@/lib/db/drill';
 import { fail, json, readJson } from '@/lib/http';
 

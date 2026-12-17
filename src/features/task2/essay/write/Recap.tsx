@@ -1,4 +1,4 @@
-import { CL } from '../../chainlab/constants';
+import { CL } from '@/core/chain/constants';
 import type { EssayState } from '../../../attempts/store';
 import type { EssayReview } from '../../desk/scoring';
 

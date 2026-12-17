@@ -1,6 +1,6 @@
 'use client';
 
-import { CL } from '../chainlab/constants';
+import { CL } from '@/core/chain/constants';
 import { NOTE_STYLE, type CheckResult, type PlacedNote } from './useCoach';
 
 /** While "Kiểm tra" runs: a status for screen readers (the mạch ý itself shows the reading). */

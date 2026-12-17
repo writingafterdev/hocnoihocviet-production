@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { Fragment } from 'react';
-import { CL } from '../constants';
+import { CL } from '@/core/chain/constants';
 
 /** `locked`: shown but not reachable yet; `title` says why. */
 export interface Step { label: string; href: string; locked?: boolean; title?: string }

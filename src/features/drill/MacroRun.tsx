@@ -2,8 +2,8 @@
 
 import { findGroup, nextGroup, SECTION_COLOR, type Macro } from '@/content/macros';
 import { ProBeam } from '@/components/ui/pro-beam';
-import { CL } from '../task2/chainlab/constants';
-import { ClIcon, toolbarBtn } from '../task2/chainlab/ui/primitives';
+import { CL } from '@/core/chain/constants';
+import { ClIcon, toolbarBtn } from '@/features/shared/chain/primitives';
 import { primaryBtn } from '../task2/coach/ui';
 
 /** A macro's code in its section's colours (A tomato, B blue, C green). */

@@ -11,7 +11,7 @@ import { Button } from '@/components/base/buttons/button';
 import { Checkbox } from '@/components/base/checkbox/checkbox';
 import { Input } from '@/components/base/input/input';
 import { LinkButton } from '@/components/base/buttons/link-button';
-import { HARD } from './hard';
+import { HARD } from '@/core/onboarding/hard';
 import { AuthMedia } from './media';
 import { finishQuestions, useOnboarding } from './useOnboarding';
 import { track } from '@/lib/track';

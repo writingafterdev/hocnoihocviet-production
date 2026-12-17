@@ -11,8 +11,8 @@ import { chainsOfMacro, drillPrompt, findDrillStatement } from '@/content/drill'
 import { chartOf, findGroup, firstGroupOfChart } from '@/content/macros';
 import { sentenceParts, plainSentence, STATEMENTS, type Statement } from '@/content/statements';
 import { toast } from '@/components/ui/toast';
-import { CL } from '../task2/chainlab/constants';
-import { ClIcon, ClLabel, toolbarBtn } from '../task2/chainlab/ui/primitives';
+import { CL } from '@/core/chain/constants';
+import { ClIcon, ClLabel, toolbarBtn } from '@/features/shared/chain/primitives';
 import { ChainEditor, noteDelay } from '../task2/coach/ChainEditor';
 import { NoteCard } from '../task2/coach/NotesPanel';
 import { CoachGrid, SidePanel } from '../task2/coach/CoachGrid';
@@ -30,7 +30,7 @@ import { ENDS } from '../task2/coach/ends';
 import { Sentence, sentenceStyle } from './Sentence';
 import { useDrillSave } from './useDrillSave';
 import { useDrillSounds } from './useDrillSounds';
-import { listAttempts, saveAttempt } from './drill-attempts';
+import { listAttempts, saveAttempt } from '@/core/drill/attempts';
 import { MacroChip, RunDone, RunProgress } from './MacroRun';
 import { track } from '@/lib/track';
 

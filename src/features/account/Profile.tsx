@@ -10,7 +10,7 @@ import { useGoal } from '@/features/goal/useGoal';
 import { attemptStore } from '@/features/attempts/store';
 import { task1Store } from '@/features/task1/store';
 import { fromTask1, fromTask2, type Item } from '@/features/attempts/AttemptHistory';
-import { listAttempts } from '@/features/drill/drill-attempts';
+import { listAttempts } from '@/core/drill/attempts';
 import { bandOf } from '@/features/task2/desk/scoring';
 import { Avatar, AvatarPicker } from './Avatar';
 import { shrink, useLook } from './look';

@@ -7,9 +7,9 @@
  * here; what each move says for a prompt, in its own words and without giving ideas, comes from the AI (lib/ai/direction).
  */
 import type { Prompt } from '@/content/prompts';
-import type { Chain, Question, Side, Tone } from '../chainlab/types';
-import { newId } from '../../attempts/store';
-import { givenEnd, newBody } from './model';
+import type { Chain, Question, Side, Tone } from '@/core/chain/types';
+import { newId } from '@/core/ids';
+import { givenEnd, newBody } from '@/core/essay/model';
 
 /** Most body paragraphs an essay can have (the guided plan's limit): "Thêm mạch ý" stops there. */
 export const MAX_BODIES = 8;

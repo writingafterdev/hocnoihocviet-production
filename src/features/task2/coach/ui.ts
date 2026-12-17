@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { CL } from '../chainlab/constants';
+import { CL } from '@/core/chain/constants';
 
 /** The main toolbar action (Kiểm tra, Câu tiếp, Viết bài, Nộp bài): filled brand blue with a darker ring. */
 export const primaryBtn: CSSProperties = {

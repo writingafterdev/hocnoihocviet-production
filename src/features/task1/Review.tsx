@@ -1,8 +1,8 @@
 'use client';
 
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { CL } from '../task2/chainlab/constants';
-import { ClLabel } from '../task2/chainlab/ui/primitives';
+import { CL } from '@/core/chain/constants';
+import { ClLabel } from '@/features/shared/chain/primitives';
 import { bandText, CRITERION_STYLE } from '../task2/desk/scoring';
 import { Clamp } from '../task2/essay/Clamp';
 import type { FixTask } from '../task2/essay/FixFlow';

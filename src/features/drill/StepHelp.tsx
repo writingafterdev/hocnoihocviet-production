@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { CL } from '../task2/chainlab/constants';
+import { CL } from '@/core/chain/constants';
 import { miniBtn } from '../task2/coach/ChainEditor';
 import type { ChainIn } from '../task2/coach/useCoach';
 import { aiErrorText, postAi } from '../shared/ai/request';

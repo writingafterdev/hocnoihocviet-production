@@ -3,7 +3,7 @@ import type { Statement } from '@/content/statements';
 import { NOTE_STYLE, type useCoach } from '../task2/coach/useCoach';
 import { ENDS } from '../task2/coach/ends';
 import type { FixTask } from '../task2/essay/FixFlow';
-import { saveAttempt, saveParagraph, type DrillErr } from './drill-attempts';
+import { saveAttempt, saveParagraph, type DrillErr } from '@/core/drill/attempts';
 
 /**
  * Saving a visit to a statement: the mistakes every Kiểm tra raised on the way, saved with the attempt once its mạch ý

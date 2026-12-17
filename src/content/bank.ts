@@ -1,5 +1,5 @@
 // Imported from the hocnoihocviet Google Sheets ("hnhv | questions", "hnhv| statements") on 06/12/2026, with the start and end of each statement marked by hand. Edit here.
-import type { Question } from '@/features/task2/chainlab/types';
+import type { Question } from '@/core/chain/types';
 import type { Category, Topic } from './prompts';
 
 export interface BankEntry { id: string; category: Category; topic: Topic; text: string; questions: Question[]; driver: string }

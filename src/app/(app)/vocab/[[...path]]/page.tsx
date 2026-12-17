@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { isVocabSkill, vocabCrumbs, vocabTopicLabel } from '@/features/vocab/nav';
+import { isVocabSkill, vocabCrumbs, vocabTopicLabel } from '@/core/vocab/nav';
 import { VocabPage } from '@/features/vocab/VocabPage';
 
 type Props = { params: Promise<{ path?: string[] }> };

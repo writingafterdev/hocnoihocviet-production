@@ -1,4 +1,4 @@
-import type { Shape } from './types';
+import type { Shape } from '@/core/chain/types';
 
 /** Writing-workbench palette (ink track + brand softs). */
 export const CL = {

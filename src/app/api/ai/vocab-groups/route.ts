@@ -1,4 +1,4 @@
-import { GROUP_MAX, groupPhrases, themesFor, VB_SKILLS } from '@/features/vocab/data';
+import { GROUP_MAX, groupPhrases, themesFor, VB_SKILLS } from '@/core/vocab/data';
 import { decideChoices } from '@/lib/ai/decision';
 import { fail, json, readJson } from '@/lib/http';
 

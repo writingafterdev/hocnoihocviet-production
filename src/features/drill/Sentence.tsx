@@ -1,5 +1,5 @@
 import { sentenceParts, type Statement } from '@/content/statements';
-import { CL } from '../task2/chainlab/constants';
+import { CL } from '@/core/chain/constants';
 import { ENDS } from '../task2/coach/ends';
 
 export const sentenceStyle: React.CSSProperties = { margin: 0, fontFamily: CL.serif, fontSize: 21, lineHeight: 1.5, color: CL.ink };

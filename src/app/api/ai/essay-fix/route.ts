@@ -2,7 +2,7 @@ import { aiFixCheck, type PlanTask } from '@/lib/ai/essay-fix';
 import { readAiRequest } from '@/lib/ai/http';
 import { inChallenge } from '@/lib/ai/in-challenge';
 import { aiReply, fail } from '@/lib/http';
-import type { Chain } from '@/features/task2/chainlab/types';
+import type { Chain } from '@/core/chain/types';
 
 const text = (x: unknown, max: number) => typeof x === 'string' && x.length <= max;
 const validTask = (t: unknown): t is PlanTask => {

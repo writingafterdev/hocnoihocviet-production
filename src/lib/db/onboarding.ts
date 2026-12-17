@@ -1,6 +1,6 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { getGoal } from './account';
-import { HARD_IDS } from '@/features/onboarding/hard';
+import { HARD_IDS } from '@/core/onboarding/hard';
 
 async function db() {
   return (await getCloudflareContext({ async: true })).env.DB;

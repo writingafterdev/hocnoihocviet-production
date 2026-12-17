@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { CL } from '../constants';
-import { keyTerms } from '../../essay/key-terms';
+import { CL } from '@/core/chain/constants';
+import { keyTerms } from '@/features/task2/essay/key-terms';
 
 const ICON_PATHS: Record<string, ReactNode> = {
   chev: <path d="M6 9l6 6 6-6" />,

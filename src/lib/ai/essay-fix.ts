@@ -4,7 +4,7 @@
  * shape of one fix, shared with the drill paragraph's comments.
  */
 import type { Prompt } from '@/content/prompts';
-import type { Chain } from '@/features/task2/chainlab/types';
+import type { Chain } from '@/core/chain/types';
 import { ask } from './ask';
 import { FIXCHECK_BUDGET } from './budget-rules';
 import { TERMS } from './prompts/method';

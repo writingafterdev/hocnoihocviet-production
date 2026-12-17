@@ -7,8 +7,8 @@ import { getCachedReview, putCachedReview } from '@/lib/db/review-cache';
 import { readAiRequest } from '@/lib/ai/http';
 import { json } from '@/lib/http';
 import { getAdmin } from '@/lib/admin';
-import { CRITERIA } from '@/features/task2/desk/scoring';
-import type { Chain } from '@/features/task2/chainlab/types';
+import { CRITERIA } from '@/core/essay/criteria';
+import type { Chain } from '@/core/chain/types';
 
 const validSections = (s: unknown): s is SectionIn[] =>
   Array.isArray(s) && s.length >= 1 && s.length <= 12 && s.every((x) => x && typeof x.id === 'string' && typeof x.label === 'string' && typeof x.text === 'string' && x.text.length <= 8000);

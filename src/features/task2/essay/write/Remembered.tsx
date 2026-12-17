@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { CL } from '../../chainlab/constants';
+import { CL } from '@/core/chain/constants';
 import { CRITERION_STYLE } from '../../desk/scoring';
 
 interface Thing { crit: string; title: string; note: string; bad: string; good: string }

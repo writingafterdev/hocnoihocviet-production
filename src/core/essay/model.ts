@@ -7,8 +7,8 @@
  */
 import type { Prompt } from '@/content/prompts';
 import type { ChainIn } from '@/lib/ai/chain-coach';
-import type { Chain, Question, Shape, Tone } from '../chainlab/types';
-import { newId } from '../../attempts/store';
+import type { Chain, Question, Shape, Tone } from '@/core/chain/types';
+import { newId } from '@/core/ids';
 
 export type BodyKind = 'cause' | 'impact' | 'solution';
 

@@ -7,7 +7,7 @@ import { ProBeam } from '@/components/ui/pro-beam';
 import { MACROS } from '@/content/macros';
 import { Dot, TrialTrack } from './ChallengeTrack';
 import { ChainCard, heroBtn, KAO, StepCard, STEP_CARDS } from './ChallengeBits';
-import { trialProgress, type RunState } from './progress';
+import { trialProgress, type RunState } from '@/core/challenge/progress';
 import './challenge.css';
 
 /**

@@ -1,5 +1,5 @@
-import { CL } from '../../chainlab/constants';
-import { CRITERIA } from '../../desk/scoring';
+import { CL } from '@/core/chain/constants';
+import { CRITERIA } from '@/core/essay/criteria';
 import { Skeleton } from '@/components/base/skeleton/skeleton';
 import { ThinkingLoader } from '@/components/ui/thinking-loader';
 

@@ -5,7 +5,7 @@ import { findMbxPrompt } from '@/content/missbacxiu';
 import { findPrompt, type Prompt } from '@/content/prompts';
 import { aiReply, fail, readJson } from '@/lib/http';
 import { validChains } from '@/lib/ai/describe';
-import type { Chain } from '@/features/task2/chainlab/types';
+import type { Chain } from '@/core/chain/types';
 import { readChain, type ChainIn } from './chain-coach';
 import { isBuyerUser } from '@/lib/db/buyer';
 

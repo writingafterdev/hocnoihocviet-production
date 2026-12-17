@@ -1,7 +1,7 @@
 /** "Nộp bài": the AI scores the essay on TR / CC / LR / GRA by the official band descriptors, and every comment quotes the essay. */
 import type { Prompt } from '@/content/prompts';
-import type { Chain } from '@/features/task2/chainlab/types';
-import { CRITERIA } from '@/features/task2/desk/scoring';
+import type { Chain } from '@/core/chain/types';
+import { CRITERIA } from '@/core/essay/criteria';
 import { ERROR_TYPES, kindRules, OTHER_KIND, typesOf } from '@/lib/error-types';
 import { describeChains, describePrompt } from './describe';
 import { ASSESS_TASK } from './prompts/grading';

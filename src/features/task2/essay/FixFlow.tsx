@@ -1,4 +1,4 @@
-import type { ReviewItem } from '../chainlab/types';
+import type { ReviewItem } from '@/core/chain/types';
 import { wordCount } from '../desk/scoring';
 import type { PlanTask } from './fix-api';
 

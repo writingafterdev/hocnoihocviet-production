@@ -1,7 +1,7 @@
 /** Thử thách (challenge_run): one run per student; a box is done when the student has a drill_attempt for it since the run began. */
 import { getCloudflareContext } from '@opennextjs/cloudflare';
-import { dealDeck, dealTrial, pickSample } from '@/features/challenge/deal';
-import { challengeProgress, GIFT_DEADLINE, giftReady, trialProgress, TRIAL_GIFT_DAYS } from '@/features/challenge/progress';
+import { dealDeck, dealTrial, pickSample } from '@/core/challenge/deal';
+import { challengeProgress, GIFT_DEADLINE, giftReady, trialProgress, TRIAL_GIFT_DAYS } from '@/core/challenge/progress';
 import { findStatement, plainSentence } from '@/content/statements';
 import { IP_SHARE } from '@/lib/ai/quota';
 import { addDrillAttempt } from '@/lib/db/drill';

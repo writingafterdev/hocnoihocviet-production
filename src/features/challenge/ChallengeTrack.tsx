@@ -1,6 +1,6 @@
 'use client';
 
-import type { Progress, TrialProgress } from './progress';
+import type { Progress, TrialProgress } from '@/core/challenge/progress';
 import './challenge.css';
 
 export const STEP_NAMES = ['Mở 4 hộp', 'Chép mẫu', 'Mở 4 hộp còn lại', 'Viết một đoạn', 'Tải recap, đăng Threads'];

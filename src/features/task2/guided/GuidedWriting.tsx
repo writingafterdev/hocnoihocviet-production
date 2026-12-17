@@ -1,12 +1,12 @@
 'use client';
 
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import { CL } from '../chainlab/constants';
+import { CL } from '@/core/chain/constants';
 import { ProBeam } from '@/components/ui/pro-beam';
-import { backLinkStyle, ClIcon, ClLabel, PromptText, toolbarBtn } from '../chainlab/ui/primitives';
+import { backLinkStyle, ClIcon, ClLabel, PromptText, toolbarBtn } from '@/features/shared/chain/primitives';
 import { primaryBtn } from '../coach/ui';
-import { GW_MARK_STYLE, GW_SAMPLES, GW_VOCAB_STYLE, moveChip, stepChip, type GuidedSample, type Segment } from './data';
-import { hint, hintLetters, mask, norm, partial, wordStates, words as splitWords } from './matching';
+import { GW_MARK_STYLE, GW_SAMPLES, GW_VOCAB_STYLE, moveChip, stepChip, type GuidedSample, type Segment } from '@/core/essay/guided-data';
+import { hint, hintLetters, mask, norm, partial, wordStates, words as splitWords } from '@/core/essay/matching';
 import { phraseColor, PhrasePicker, phraseRanges } from './PhrasePicker';
 import { trackOnce } from '@/lib/track';
 

@@ -1,7 +1,7 @@
 import { findTask1Prompt } from '@/content/task1';
 import { aiTask1Plan, aiTask1PlanFromOutline, type Task1Outline, type Task1Plan } from '@/lib/ai/task1';
 import { aiReply, fail, readJson } from '@/lib/http';
-import type { Row } from '@/features/task1/engine';
+import type { Row } from '@/core/task1/engine';
 
 const idsOk = (ids: unknown): ids is string[] => Array.isArray(ids) && ids.length <= 40 && ids.every((x) => typeof x === 'string' && x.length <= 40);
 const outlineOk = (o: unknown): o is Task1Outline => !!o && typeof o === 'object' && idsOk((o as Task1Outline).overview) && Array.isArray((o as Task1Outline).bodies) && (o as Task1Outline).bodies.length <= 4 && (o as Task1Outline).bodies.every((b) => b && typeof b.key === 'string' && /^b[1-4]$/.test(b.key) && idsOk(b.opts));

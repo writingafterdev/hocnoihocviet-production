@@ -2,7 +2,7 @@
 
 import { Skeleton } from '@/components/base/skeleton/skeleton';
 import { ThinkingLoader } from '@/components/ui/thinking-loader';
-import { CL } from '../chainlab/constants';
+import { CL } from '@/core/chain/constants';
 
 const Bone = ({ w = '100%', h = 11 }: { w?: number | string; h?: number }) => <Skeleton shape="text" style={{ width: w, height: h }} />;
 const card = { borderRadius: 12, border: '1px solid ' + CL.border, background: '#fff' };

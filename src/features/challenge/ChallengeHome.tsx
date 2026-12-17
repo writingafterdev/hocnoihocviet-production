@@ -9,7 +9,7 @@ import { primaryBtn } from '../task2/coach/ui';
 import { ChallengeTrack, Dot, STEP_OF, type TrackKey } from './ChallengeTrack';
 import { heroBtn, KAO, Tile } from './ChallengeBits';
 import { MACROS } from '@/content/macros';
-import { challengeProgress, type RunState } from './progress';
+import { challengeProgress, type RunState } from '@/core/challenge/progress';
 import { TrialHome } from './TrialHome';
 import './challenge.css';
 

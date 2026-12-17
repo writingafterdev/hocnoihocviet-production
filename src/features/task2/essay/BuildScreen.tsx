@@ -2,9 +2,9 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import type { Prompt } from '@/content/prompts';
-import { CL, CL_CIRC } from '../chainlab/constants';
-import type { Chain } from '../chainlab/types';
-import { ClIcon, ClLabel, PromptText, toolbarBtn } from '../chainlab/ui/primitives';
+import { CL, CL_CIRC } from '@/core/chain/constants';
+import type { Chain } from '@/core/chain/types';
+import { ClIcon, ClLabel, PromptText, toolbarBtn } from '@/features/shared/chain/primitives';
 import { ChainEditor, miniBtn } from '../coach/ChainEditor';
 import { CoachGrid, SidePanel } from '../coach/CoachGrid';
 import { isPhone } from '@/lib/phone';
@@ -12,8 +12,8 @@ import { TranslatorChat } from '../coach/TranslatorChat';
 import { primaryBtn } from '../coach/ui';
 import { useCoach, checkedSteps, type CheckResult } from '../coach/useCoach';
 import { useStepHelp } from '../../drill/StepHelp';
-import { flipped, MAX_BODIES, MOVE, REBUT_HOW } from './direction';
-import { chainIn, endOf, KIND_ASK, kindOf, middleOf, newBody, questionOf, startOf, withEnds, withMiddle } from './model';
+import { flipped, MAX_BODIES, MOVE, REBUT_HOW } from '@/core/essay/direction';
+import { chainIn, endOf, KIND_ASK, kindOf, middleOf, newBody, questionOf, startOf, withEnds, withMiddle } from '@/core/essay/model';
 import { Chip } from '@/components/base/badges/chip';
 import { ProBeam } from '@/components/ui/pro-beam';
 import { ThinkingLoader } from '@/components/ui/thinking-loader';

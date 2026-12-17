@@ -3,9 +3,9 @@
  * by topic: a phrase spread over many topics is "Chung". Meanings, notes and examples are our own. Practice paragraphs
  * are written on demand from the phrases the student ticks.
  */
-import type { GuidedSample } from '../task2/guided/data';
+import type { GuidedSample } from '@/core/essay/guided-data';
 import T1_BANK from './bank/task1-types.json';
-import { VOCAB_TOPICS, type VocabSkillId } from './nav';
+import { VOCAB_TOPICS, type VocabSkillId } from '@/core/vocab/nav';
 import T2_BANK from './bank/task2.json';
 
 export interface VocabItem {

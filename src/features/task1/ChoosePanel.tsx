@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import type { T1Prompt } from '@/content/task1';
 import type { ResolvedChoose, T1Opt, T1Q } from '@/content/task1-choose';
-import { CL } from '../task2/chainlab/constants';
+import { CL } from '@/core/chain/constants';
 import { MAX_PARAS, qDone, tilesOf, type ChooseState, type Derived, type Finding } from './choose';
 import { usePointerDrag } from './drag';
 

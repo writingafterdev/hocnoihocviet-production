@@ -3,7 +3,7 @@
  * is fixed once and two comments never fight over the same words. The four grading calls still write their comments apart;
  * this puts them together afterwards, and one more call ("unify") writes the single rewrite where several fixes meet.
  */
-import type { ReviewItem } from '../chainlab/types';
+import type { ReviewItem } from '@/core/chain/types';
 
 const ORDER = ['tr', 'cc', 'lr', 'gra'];
 

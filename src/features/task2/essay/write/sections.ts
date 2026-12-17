@@ -1,5 +1,5 @@
 import type { EssaySection } from '../../desk/scoring';
-import type { Chain } from '../../chainlab/types';
+import type { Chain } from '@/core/chain/types';
 
 /** The essay's paragraphs: Mở bài, one Thân bài per chain, Kết bài. */
 export function sectionsFor(chains: Chain[]): EssaySection[] {

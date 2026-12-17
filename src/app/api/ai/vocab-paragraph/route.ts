@@ -1,4 +1,4 @@
-import { VB_SKILLS } from '@/features/vocab/data';
+import { VB_SKILLS } from '@/core/vocab/data';
 import { aiVocabParagraph } from '@/lib/ai/vocab-paragraph';
 import { listCustom } from '@/lib/db/vocab';
 import { aiReply, fail, readJson } from '@/lib/http';

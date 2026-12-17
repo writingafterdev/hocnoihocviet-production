@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import type { Prompt } from '@/content/prompts';
 import type { EssayState } from '../../../attempts/store';
 import { aiErrorText } from '../../../shared/ai/request';
-import type { Chain } from '../../chainlab/types';
+import type { Chain } from '@/core/chain/types';
 import type { EssayReview } from '../../desk/scoring';
 import { passes, type FixTask } from '../FixFlow';
 import { checkFix } from '../fix-api';

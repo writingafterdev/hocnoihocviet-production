@@ -1,5 +1,5 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
-import { VB_SKILLS } from '@/features/vocab/data';
+import { VB_SKILLS } from '@/core/vocab/data';
 import type { VocabSkillId } from '@/lib/vocab-topics';
 import { cleanDetail, type VocabDetail } from '@/lib/ai/vocab-detail';
 

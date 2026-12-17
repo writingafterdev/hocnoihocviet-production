@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { CL } from '../../chainlab/constants';
-import { bandText, CRITERIA, CRITERION_STYLE, type EssayReview } from '../../desk/scoring';
+import { CL } from '@/core/chain/constants';
+import { CRITERIA } from '@/core/essay/criteria';
+import { bandText, CRITERION_STYLE, type EssayReview } from '../../desk/scoring';
 import { Marked, type Note } from './Marked';
 import { CRIT_SHORT } from './ScoreCard';
 

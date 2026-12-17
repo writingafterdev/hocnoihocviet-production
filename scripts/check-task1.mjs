@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const entry = `export * from './src/features/task1/engine'; export { TASK1_PROMPTS, findTask1Prompt } from './src/content/task1'; export { CHOOSE, chooseOf, expandCells } from './src/content/task1-choose';`;
+const entry = `export * from './src/core/task1/engine'; export { TASK1_PROMPTS, findTask1Prompt } from './src/content/task1'; export { CHOOSE, chooseOf, expandCells } from './src/content/task1-choose';`;
 const dir = mkdtempSync(join(tmpdir(), 'task1-'));
 const out = join(dir, 'engine.mjs');
 await build({ stdin: { contents: entry, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, format: 'esm', platform: 'node', outfile: out, logLevel: 'error' });

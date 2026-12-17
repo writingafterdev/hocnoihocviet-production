@@ -1,6 +1,6 @@
 'use client';
 
-import type { VocabSkillId } from './nav';
+import type { VocabSkillId } from '@/core/vocab/nav';
 import { VocabBuilder } from './VocabBuilder';
 
 /** One of Từ vựng's pages; the level comes from the path (/vocab/<skill>/<topic>). */

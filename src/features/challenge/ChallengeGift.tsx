@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ProBeam } from '@/components/ui/pro-beam';
 import { primaryBtn } from '../task2/coach/ui';
 import { WaitLoader } from '@/components/ui/wait-loader';
-import { GIFT_DEADLINE, GIFT_DEADLINE_TEXT, giftReady } from './progress';
+import { GIFT_DEADLINE, GIFT_DEADLINE_TEXT, giftReady } from '@/core/challenge/progress';
 import { isMuted, setMuted, sfxConfetti, sfxLand, sfxShake, sfxTick } from './sfx';
 
 interface Run { threadsStatus: 'wait' | 'ok' | 'bad' | null; giftDays: number | null; giftActivatedAt: number | null; reviewedAt: number | null; trial?: boolean; feedbackDoneAt?: number | null }

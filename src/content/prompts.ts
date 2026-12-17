@@ -9,7 +9,7 @@
  * by hand for this app; a few are design samples covering question types the bank lacks.
  * Move this into D1 once prompts are edited from an admin page.
  */
-import type { PromptSpec, Question, Shape } from '@/features/task2/chainlab/types';
+import type { PromptSpec, Question, Shape } from '@/core/chain/types';
 import { BANK } from './bank';
 
 export type Task = 'task1' | 'task2';

@@ -9,7 +9,7 @@ import { KIND_LABEL, type Statement } from '@/content/statements';
 import { NOTE_STYLE } from '../task2/coach/useCoach';
 import { Filter } from '../library/PromptLibrary';
 import { Chip, dayMonth, HistoryBone, HistoryCard, HistoryHeader, HistoryLayout, primaryLink } from '../attempts/HistoryUI';
-import { listAttempts, type DrillAttempt, type DrillErr } from './drill-attempts';
+import { listAttempts, type DrillAttempt, type DrillErr } from '@/core/drill/attempts';
 import { kindChip } from './kind';
 import { KIND_ICON, KINDS, Sentence, topicOf } from './StatementLibrary';
 

@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import type { T1Part, T1Prompt } from '@/content/task1';
-import { CL } from '../task2/chainlab/constants';
-import { fmt, uv } from './engine';
+import { CL } from '@/core/chain/constants';
+import { fmt, uv } from '@/core/task1/engine';
 
 /** How a chart lights up: `spot` keeps those cells bright and fades the rest, `isHinted` rings a cell (and shows its number).
  * The click handlers are from the old chip flow; the choose flow draws the chart read-only. */

@@ -1,6 +1,6 @@
 import type { Prompt } from '@/content/prompts';
-import { directionQuestion } from '../task2/essay/direction';
-import { initialBodies } from '../task2/essay/model';
+import { directionQuestion } from '@/core/essay/direction';
+import { initialBodies } from '@/core/essay/model';
 import { attemptStore, createAttempt, modeOf, type Attempt, type WritingMode } from './store';
 
 /**

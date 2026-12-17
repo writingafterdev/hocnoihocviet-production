@@ -3,17 +3,17 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import type { Prompt } from '@/content/prompts';
 import { aiErrorText, postAi } from '../../shared/ai/request';
-import { CL, CL_CIRC } from '../chainlab/constants';
-import type { Question } from '../chainlab/types';
-import { ClIcon, PromptText, toolbarBtn } from '../chainlab/ui/primitives';
+import { CL, CL_CIRC } from '@/core/chain/constants';
+import type { Question } from '@/core/chain/types';
+import { ClIcon, PromptText, toolbarBtn } from '@/features/shared/chain/primitives';
 import { CoachGrid, SidePanel } from '../coach/CoachGrid';
 import { isPhone } from '@/lib/phone';
 import { TranslatorChat } from '../coach/TranslatorChat';
 import { primaryBtn } from '../coach/ui';
 import { Skeleton } from '@/components/base/skeleton/skeleton';
 import { Chip } from '@/components/base/badges/chip';
-import { directionQuestion, MOVE, routeNames, waysOf, wordingOf, type Direction, type DirectionWording, type RouteId, type WayId } from './direction';
-import { KIND_ASK, kindOfShape } from './model';
+import { directionQuestion, MOVE, routeNames, waysOf, wordingOf, type Direction, type DirectionWording, type RouteId, type WayId } from '@/core/essay/direction';
+import { KIND_ASK, kindOfShape } from '@/core/essay/model';
 
 /** The wording is the same for every student: kept for the session once loaded. */
 const cache = new Map<string, DirectionWording>();

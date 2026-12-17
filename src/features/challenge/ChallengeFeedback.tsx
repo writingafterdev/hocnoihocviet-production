@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { ProBeam } from '@/components/ui/pro-beam';
 import { Dot, TrialTrack } from './ChallengeTrack';
 import { heroBtn } from './ChallengeBits';
-import { feedbackEnough, answerEnough as enough, trialProgress, type RunState } from './progress';
+import { feedbackEnough, answerEnough as enough, trialProgress, type RunState } from '@/core/challenge/progress';
 import './challenge.css';
 
 const ASKS = [

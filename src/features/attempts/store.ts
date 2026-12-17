@@ -2,10 +2,11 @@
  * Attempts: one student's work on one prompt (chains, stance, essay, feedback).
  * Saved per signed-in user in D1 through /api/attempts; the screens only talk to `AttemptStore`.
  */
-import type { Chain, ReviewItem } from '../task2/chainlab/types';
+import type { Chain, ReviewItem } from '@/core/chain/types';
 import type { CheckResult } from '../task2/coach/useCoach';
 import type { EssayReview } from '../task2/desk/scoring';
 import type { CheckOut } from '../task2/essay/fix-api';
+import { newId } from '@/core/ids';
 import type { GuidedSentence } from '@/lib/ai/guided-essay';
 
 export type WritingMode = 'free' | 'guided';
@@ -79,7 +80,7 @@ export interface AttemptStore {
   list(): Promise<Attempt[]>;
 }
 
-export const newId = (prefix = '') => prefix + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+export { newId };
 
 /** Tự viết attempts have no chains; older attempts were all built on chains, whatever their label. */
 export const modeOf = (a: Attempt): WritingMode => (a.mode === 'guided' || a.chains.length ? 'guided' : 'free');

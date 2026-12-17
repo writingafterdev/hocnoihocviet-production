@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const entry = `export { dealDeck, dealTrial, pickSample, DECK_SIZE } from './src/features/challenge/deal'; export { STATEMENTS } from './src/content/statements'; export { SAMPLE_IDS } from './src/content/samples'; export { findPrompt } from './src/content/prompts';`;
+const entry = `export { dealDeck, dealTrial, pickSample, DECK_SIZE } from './src/core/challenge/deal'; export { STATEMENTS } from './src/content/statements'; export { SAMPLE_IDS } from './src/content/samples'; export { findPrompt } from './src/content/prompts';`;
 const dir = mkdtempSync(join(tmpdir(), 'challenge-'));
 const out = join(dir, 'deal.mjs');
 await build({ stdin: { contents: entry, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, format: 'esm', platform: 'node', outfile: out, logLevel: 'error', alias: { '@': join(process.cwd(), 'src') } });

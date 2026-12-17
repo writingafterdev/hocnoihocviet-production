@@ -1,7 +1,7 @@
 import { getUser } from '@/lib/auth';
 import { getOnboarding, setOnboarding } from '@/lib/db/onboarding';
 import { fail, json } from '@/lib/http';
-import { HARD_IDS } from '@/features/onboarding/hard';
+import { HARD_IDS } from '@/core/onboarding/hard';
 
 /** The signed-in student's onboarding: { needs, hard, tour }. */
 export async function GET(request: Request) {

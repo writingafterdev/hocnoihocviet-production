@@ -3,7 +3,7 @@ import { aiParagraphReview } from '@/lib/ai/paragraph-review';
 import { inChallenge } from '@/lib/ai/in-challenge';
 import { aiReply, fail } from '@/lib/http';
 import { markParagraphReviewed } from '@/lib/db/challenge';
-import type { Chain } from '@/features/task2/chainlab/types';
+import type { Chain } from '@/core/chain/types';
 
 /** "Nhận xét đoạn văn" in the drill: idea and flow comments on the paragraph, as fix tasks. No score. One "fix" use. */
 export async function POST(request: Request) {

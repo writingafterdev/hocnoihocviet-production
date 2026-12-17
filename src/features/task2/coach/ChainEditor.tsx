@@ -1,8 +1,8 @@
 'use client';
 
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
-import { CL } from '../chainlab/constants';
-import { ClIcon, ClLabel } from '../chainlab/ui/primitives';
+import { CL } from '@/core/chain/constants';
+import { ClIcon, ClLabel } from '@/features/shared/chain/primitives';
 import { CheckSummary, NoteCard } from './NotesPanel';
 import { NOTE_STYLE, checkedSteps, noteKey, place, type CheckResult, type Hint, type PlacedNote } from './useCoach';
 import { ProBeam } from '@/components/ui/pro-beam';

@@ -3,9 +3,9 @@
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import type { Prompt } from '@/content/prompts';
-import { CL } from '../chainlab/constants';
-import type { Chain } from '../chainlab/types';
-import { endOf, KIND_ASK, kindOf, middleOf, startOf } from './model';
+import { CL } from '@/core/chain/constants';
+import type { Chain } from '@/core/chain/types';
+import { endOf, KIND_ASK, kindOf, middleOf, startOf } from '@/core/essay/model';
 import { Chip } from '@/components/base/badges/chip';
 
 /** The chain next to its paragraph: start, middle, end. A note about one step tints that step. */

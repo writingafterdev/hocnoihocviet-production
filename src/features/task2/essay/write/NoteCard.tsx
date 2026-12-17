@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { CL } from '../../chainlab/constants';
+import { CL } from '@/core/chain/constants';
 import { CRITERION_STYLE } from '../../desk/scoring';
 import type { FixTask } from '../FixFlow';
 import { Clamp } from '../Clamp';

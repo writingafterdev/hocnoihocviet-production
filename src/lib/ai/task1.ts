@@ -1,11 +1,11 @@
 /**
  * Task 1 (charts): the guided sentences from the student's plan, and the assessment of a report.
- * The chart's numbers and the key features come from the checks (features/task1/engine) and the hand-written question
+ * The chart's numbers and the key features come from the checks (core/task1/engine) and the hand-written question
  * sets (content/task1-choose), so the AI never has to read a chart itself: it writes from facts already verified.
  */
 import type { T1Prompt } from '@/content/task1';
-import { hintsOf, judge, type Row } from '@/features/task1/engine';
-import type { Task1Review } from '@/features/task1/store';
+import { hintsOf, judge, type Row } from '@/core/task1/engine';
+import type { Task1Review } from '@/core/task1/types';
 import { chooseOf } from '@/content/task1-choose';
 import { ask } from './ask';
 import { FIXCHECK_BUDGET, RESCORE_BUDGET, TASK1_PLAN_BUDGET } from './budget-rules';

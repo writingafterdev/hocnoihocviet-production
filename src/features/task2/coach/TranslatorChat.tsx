@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Illustration } from '@/components/brand/Illustration';
-import { CL } from '../chainlab/constants';
-import { ClIcon, ClLabel } from '../chainlab/ui/primitives';
+import { CL } from '@/core/chain/constants';
+import { ClIcon, ClLabel } from '@/features/shared/chain/primitives';
 import { aiErrorText, AiRequestError, postAi } from '../../shared/ai/request';
 import { Chip } from '@/components/base/badges/chip';
 import { ThinkingLoader } from '@/components/ui/thinking-loader';

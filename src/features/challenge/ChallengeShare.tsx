@@ -3,10 +3,10 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ProBeam } from '@/components/ui/pro-beam';
-import { CL } from '../task2/chainlab/constants';
+import { CL } from '@/core/chain/constants';
 import { primaryBtn } from '../task2/coach/ui';
 import { ChallengeTrack, STEP_OF, type TrackKey } from './ChallengeTrack';
-import { challengeProgress, type RunState } from './progress';
+import { challengeProgress, type RunState } from '@/core/challenge/progress';
 import { buildRecap, renderRecap, type RecapItem } from './recap';
 import './challenge.css';
 

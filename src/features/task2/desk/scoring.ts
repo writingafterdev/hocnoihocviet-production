@@ -9,9 +9,10 @@ import type React from 'react';
 import { parseReply } from '@/lib/ai/json';
 import { AiRequestError, postAi, postAiStream } from '../../shared/ai/request';
 import { toFlowItems, toItems, toScores, type SectionIn } from './essay-parse';
-import { hasVerdict } from '../chainlab/model';
+import { CRITERIA } from '@/core/essay/criteria';
+import { hasVerdict } from '@/core/chain/model';
 import { applyUnify, buildThreads, type UnifyIn, type UnifyOut } from './threads';
-import type { Chain, PromptSpec, ReviewGroup, ReviewItem } from '../chainlab/types';
+import type { Chain, PromptSpec, ReviewGroup, ReviewItem } from '@/core/chain/types';
 
 export interface EssaySection {
   id: string;
@@ -72,9 +73,6 @@ export interface EssayReview {
   /** While grading (never saved): criteria whose comments haven't arrived yet. */
   loading?: string[];
 }
-
-/** Feedback groups, one per IELTS criterion. */
-export const CRITERIA: [string, string][] = [['tr', 'Task Response'], ['cc', 'Coherence & Cohesion'], ['lr', 'Lexical Resource'], ['gra', 'Grammatical Range & Accuracy']];
 
 /** Where an item's quote sits in its section, as [from, to); null if it can't be found. */
 function span(it: ReviewItem): [number, number] | null {

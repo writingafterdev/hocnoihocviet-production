@@ -1,4 +1,4 @@
-import type { Chain, Level, PromptSpec, Shape } from './types';
+import type { Chain, Level, PromptSpec, Shape } from '@/core/chain/types';
 
 export const shapeOf = (spec: PromptSpec, c: Chain): Shape =>
   (spec.questions.find((q) => q.n === (c.q || 1)) || { shape: 'verdict' as Shape }).shape;

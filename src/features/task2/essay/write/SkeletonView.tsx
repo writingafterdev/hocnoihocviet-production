@@ -1,6 +1,6 @@
 import type { EssayReview, EssaySection } from '../../desk/scoring';
-import { CL } from '../../chainlab/constants';
-import { ClLabel } from '../../chainlab/ui/primitives';
+import { CL } from '@/core/chain/constants';
+import { ClLabel } from '@/features/shared/chain/primitives';
 
 /** The dashed row for Mở bài / Kết bài in the left panel, with what the essay says there when known. */
 const EndRow = ({ label, text }: { label: string; text?: string }) => (

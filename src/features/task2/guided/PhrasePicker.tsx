@@ -1,8 +1,8 @@
 'use client';
 
 import { Fragment, useEffect, useMemo, useState } from 'react';
-import { CL } from '../chainlab/constants';
-import { GW_VOCAB_PALETTE, type Segment } from './data';
+import { CL } from '@/core/chain/constants';
+import { GW_VOCAB_PALETTE, type Segment } from '@/core/essay/guided-data';
 
 /** The colour of a sample's n-th cool phrase (the vocab practice palette, in turn). */
 export const phraseColor = (k: number) => GW_VOCAB_PALETTE[k % GW_VOCAB_PALETTE.length];
