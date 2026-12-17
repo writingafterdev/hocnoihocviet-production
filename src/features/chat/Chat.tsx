@@ -70,6 +70,14 @@ export function Chat() {
   const box = useOutbox(me, (m, a) => { if (m.channel !== 'staff') take(m.channel, [m], a); });
   const send = (text: string, images: string[]) => { setNote(''); box.send(ch, text, images, replyTo); setReplyTo(null); };
 
+  /** Takes back one of my own messages: it goes at once, and comes back if the server says no. */
+  const removeOwn = async (id: string) => {
+    const msg = msgs[ch].find((m) => m.id === id);
+    setMsgs((p) => ({ ...p, [ch]: p[ch].filter((m) => m.id !== id) }));
+    const ok = await fetch('/api/chat/delete', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) }).then((r) => r.ok, () => false);
+    if (!ok && msg) take(ch, [msg], {});
+  };
+
   const cur = CH[ch];
   if (admin) return <AdminChat full onBoard={() => router.push('/admin?tab=board')} />;
   return (
@@ -88,7 +96,7 @@ export function Chat() {
           <img src={cur.hero} alt="" />
           <h1>{cur.title}</h1>
         </div>
-        <MessageList messages={[...msgs[ch], ...box.waiting(ch, msgs[ch])]} authors={authors} meId={me} onReply={setReplyTo} onRetry={box.retry} onDiscard={box.drop} loading={!loaded} empty={loaded ? <p className="ch-empty">{cur.empty}</p> : null} />
+        <MessageList messages={[...msgs[ch], ...box.waiting(ch, msgs[ch])]} authors={authors} meId={me} onDelete={removeOwn} ownOnly onReply={setReplyTo} onRetry={box.retry} onDiscard={box.drop} loading={!loaded} empty={loaded ? <p className="ch-empty">{cur.empty}</p> : null} />
         {note && <p className="ch-note" role="status">{note}</p>}
         <Composer placeholder={cur.placeholder} onSend={send} replying={replyTo && { name: replyTo.userId === me ? 'Bạn' : authors[replyTo.userId]?.name ?? 'bạn', body: replyTo.body }} onCancelReply={() => setReplyTo(null)} />
       </section>

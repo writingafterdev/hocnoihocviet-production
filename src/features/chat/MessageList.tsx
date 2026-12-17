@@ -1,16 +1,18 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'; 
 import { CornerUpLeft, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Pictures, useZoom } from './Rich';
 import { ChatAvatar, ChatName, clock, type Authors, type Msg } from './shared';
 
 /** Messages in groups: the name above the first of someone's run, the picture beside the last, the time under it. Mine on the right in blue. Sticks to the bottom as new ones come. */
-export function MessageList({ messages, authors, meId, onDelete, onReply, onRetry, onDiscard, loading, empty }: { messages: Msg[]; authors: Authors; meId: string; onDelete?: (id: string) => void; onReply?: (m: Msg) => void; onRetry?: (id: string) => void; onDiscard?: (id: string) => void; loading?: boolean; empty?: React.ReactNode }) {
+export function MessageList({ messages, authors, meId, onDelete, ownOnly, onReply, onRetry, onDiscard, loading, empty }: { messages: Msg[]; authors: Authors; meId: string; onDelete?: (id: string) => void; ownOnly?: boolean; onReply?: (m: Msg) => void; onRetry?: (id: string) => void; onDiscard?: (id: string) => void; loading?: boolean; empty?: React.ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const [zoom, openZoom] = useZoom();
   const stick = useRef(true);
+  // The message whose ✕ was pressed: deleting asks once more, right under it, before anything goes.
+  const [asking, setAsking] = useState<string | null>(null);
   useEffect(() => {
     const el = box.current; if (!el) return;
     const on = () => { stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80; };
@@ -55,8 +57,15 @@ export function MessageList({ messages, authors, meId, onDelete, onReply, onRetr
                         {m.body && <div className="ch-bubble">{m.body}</div>}
                       </div>
                       {onReply && !m.pending && <Button type="button" variant="ghost" size="icon-xs" className="ch-act" aria-label="Trả lời tin nhắn này" title="Trả lời" onClick={() => onReply(m)}><CornerUpLeft /></Button>}
-                      {onDelete && !m.pending && <Button type="button" variant="ghost" size="icon-xs" className="ch-act" aria-label="Xoá tin nhắn" title="Xoá tin nhắn" onClick={() => onDelete(m.id)}><X /></Button>}
+                      {onDelete && !m.pending && asking !== m.id && (!ownOnly || m.userId === meId) && <Button type="button" variant="ghost" size="icon-xs" className="ch-act" aria-label="Xoá tin nhắn" title="Xoá tin nhắn" onClick={() => setAsking(m.id)}><X /></Button>}
                     </div>
+                    {asking === m.id && onDelete && (
+                      <div className="ch-foot ch-fail" role="alert">
+                        <span>{m.userId === meId ? 'Xoá tin này?' : `Xoá tin của ${a?.name ?? 'bạn này'}?`} Không khôi phục được.</span>
+                        <button type="button" onClick={() => { setAsking(null); onDelete(m.id); }}>Xoá</button>
+                        <button type="button" onClick={() => setAsking(null)}>Giữ lại</button>
+                      </div>
+                    )}
                     {m.pending === 'failed' ? (
                       <div className="ch-foot ch-fail" role="alert">
                         <span>{m.error}</span>
