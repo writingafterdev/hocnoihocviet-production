@@ -53,6 +53,23 @@ export const STEP_CARDS = [
   { title: 'Góp ý', button: 'Góp ý', href: '/challenge/feedback', accent: '#2F62C4' },
 ];
 
+/** The one mạch ý a buyer does first in "Dùng thử cùng mình": a plain task card (what it connects, one button), the same shape as the step cards beside it. */
+export function ChainCard({ s, done }: { s: Statement; done: boolean }) {
+  const ends = ENDS[s.kind];
+  return (
+    <div style={{ minHeight: 150, borderRadius: 12, padding: '14px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 10, background: '#fff', border: done ? '1px solid rgba(0,0,0,.1)' : '2px solid #2F62C4' }}>
+      {done ? <span style={{ display: 'inline-flex', width: 26, height: 26, borderRadius: '50%', background: '#2D881A', alignItems: 'center', justifyContent: 'center' }}><Tick /></span> : <span style={{ height: 26 }} />}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div>
+          <div style={{ fontSize: 12, fontWeight: 700, color: '#737373' }}>{ends.start + ' → ' + ends.end}</div>
+          <div style={{ fontSize: 14, fontWeight: 800, lineHeight: 1.3, marginTop: 4 }}>{s.start} → {s.end}</div>
+        </div>
+        <Link className={'cl-btn' + (done ? '' : ' cl-primary')} href={'/prove?s=' + encodeURIComponent(s.id) + '&c=1'} style={done ? { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', height: 36, borderRadius: 9, fontSize: 13, fontWeight: 800, border: '1px solid rgba(0,0,0,.12)', background: '#fff', color: '#171717', fontFamily: 'var(--font-sans)' } : { ...primaryBtn, width: '100%', height: 36, borderRadius: 9, fontSize: 13, fontWeight: 800 }}>{done ? 'Mở lại' : 'Làm mạch ý'}</Link>
+      </div>
+    </div>
+  );
+}
+
 export function StepCard({ card, state }: { card: (typeof STEP_CARDS)[number]; state: 'done' | 'cur' | 'lock' }) {
   const lock = state === 'lock', done = state === 'done';
   return (

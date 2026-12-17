@@ -57,7 +57,7 @@ export function ChallengeTrack({ P, go }: { P: Progress; go?: (key: TrackKey) =>
   );
 }
 
-export const TRIAL_STEP_NAMES = ['Làm 1 hộp', 'Chép mẫu', 'Viết một đoạn', 'Góp ý'];
+export const TRIAL_STEP_NAMES = ['Làm một mạch ý', 'Chép mẫu', 'Viết một đoạn', 'Góp ý'];
 /** The progress line of "Dùng thử cùng mình": four steps and the gift. `go` (admin only) passes the steps before the one clicked. */
 export function TrialTrack({ P, go }: { P: TrialProgress; go?: (step: number) => void }) {
   const st = P.dots;

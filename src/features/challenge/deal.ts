@@ -7,7 +7,7 @@ import { findPrompt } from '@/content/prompts';
 import { SAMPLE_IDS } from '@/content/samples';
 
 export const DECK_SIZE = 8;
-export const TRIAL_SIZE = 3;
+export const TRIAL_SIZE = 1;
 /** The 8 boxes: 2 causes, 4 impacts (one of them a cost), 2 solutions: every half of 4 gets one cause, two impacts and one solution. */
 const HALF: StatementKind[] = ['cause', 'impact', 'impact', 'solution'];
 
@@ -27,10 +27,10 @@ function taker(rng: Rng, avoid: ReadonlySet<string>) {
   };
 }
 
-/** The 3 boxes of "Dùng thử cùng mình": one cause, one impact and one solution, from three different prompts, in a random order. */
+/** The one mạch ý of "Dùng thử cùng mình": a cause, an impact or a solution, picked at random (never one the student already did). */
 export function dealTrial(rng: Rng, avoid: ReadonlySet<string> = new Set()): string[] {
-  const take = taker(rng, avoid);
-  return shuffle((['cause', 'impact', 'solution'] as StatementKind[]).map((k) => take(k, null)), rng).map((s) => s.id);
+  const kinds: StatementKind[] = ['cause', 'impact', 'solution'];
+  return [taker(rng, avoid)(kinds[Math.floor(rng() * kinds.length)], null).id];
 }
 
 /**

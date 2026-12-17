@@ -35,9 +35,9 @@ export function challengeProgress(run: RunState, done: ReadonlySet<string>): Pro
 export const GIFT_DEADLINE = Date.UTC(2027, 0, 31, 16, 59, 59);
 export const GIFT_DEADLINE_TEXT = '31/1';
 
-/** How many of the 3 boxes a buyer must finish to move on (the others stay open, for those who want more). */
+/** How many mạch ý a buyer must finish to move on (runs made when there were 3 boxes keep their 3; one is enough). */
 export const TRIAL_BOXES_NEEDED = 1;
-/** Where a buyer is in "Dùng thử cùng mình": 1 one box (of the 3) · 2 Chép mẫu · 3 Viết một đoạn · 4 Góp ý · 5 the gift. */
+/** Where a buyer is in "Dùng thử cùng mình": 1 one mạch ý · 2 Chép mẫu · 3 Viết một đoạn · 4 Góp ý · 5 the gift. */
 export interface TrialProgress {
   step: 1 | 2 | 3 | 4 | 5;
   boxesDone: number;
