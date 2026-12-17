@@ -1,38 +1,60 @@
-import { getAdmin, notFound } from '@/lib/admin';
-import { deckAttempts, doneBoxes, getRun, openGift, skipStep, markCopyDone, paragraphChain, saveParagraph, startRun, submitThreads } from '@/lib/db/challenge';
-import { challengeProgress } from '@/features/challenge/progress';
+import { notFound } from '@/lib/admin';
+import { challengeWho } from '@/lib/challenge-access';
+import { deckAttempts, doneBoxes, dropRun, getRun, markFeedbackDone, saveTrialFeedback, openGift, skipStep, markCopyDone, paragraphChain, saveParagraph, startRun, submitThreads } from '@/lib/db/challenge';
+import { challengeProgress, feedbackEnough, trialProgress } from '@/features/challenge/progress';
 import { deviceId, ipKey } from '@/lib/ai/quota';
 import { fail, json, readJson } from '@/lib/http';
 import { challengeOpen } from '@/lib/db/settings';
 
-/** Thử thách is open only to admins for now: everyone else gets 404, like the page. */
-async function state(userId: string, run: Awaited<ReturnType<typeof getRun>>, name = '') {
-  return json({ name, open: await challengeOpen(), run, done: run ? await doneBoxes(userId, run) : [], para: run ? await paragraphChain(userId, run) : null, recap: run && run.paraDoneAt ? await deckAttempts(userId, run) : [] });
+/** Thử thách is open only to admins and to people who bought the macro document (their own shorter run) for now: everyone else gets 404, like the page. */
+async function state(userId: string, run: Awaited<ReturnType<typeof getRun>>, name = '', admin = false, trial = false) {
+  return json({ name, admin, trial, open: run?.trial ? true : await challengeOpen(), run, done: run ? await doneBoxes(userId, run) : [], para: run ? await paragraphChain(userId, run) : null, recap: run && run.paraDoneAt && !run.trial ? await deckAttempts(userId, run) : null });
 }
 
-/** The admin's run (null before they join) and which of its boxes they finished. */
+/** The run of this account as the kind it should have now (an admin who switched the MACRO look sees the other kind as "not joined yet"). */
+async function runFor(userId: string, trial: boolean) {
+  const run = await getRun(userId);
+  return run && run.trial === trial ? run : null;
+}
+
+/** The account's run (null before they join) and which of its boxes they finished. */
 export async function GET(request: Request) {
-  const user = await getAdmin(request);
-  if (!user) return notFound();
-  return state(user.id, await getRun(user.id), user.name);
+  const who = await challengeWho(request);
+  if (!who) return notFound();
+  return state(who.user.id, await runFor(who.user.id, who.trial), who.user.name, who.admin, who.trial);
 }
 
-/** Joins the challenge: deals the 8 boxes and the sample once, then returns the run. */
+/** Joins: deals the boxes and the sample once (8 for the challenge, 3 for a buyer's "Dùng thử cùng mình"), then returns the run. */
 export async function POST(request: Request) {
-  const user = await getAdmin(request);
-  if (!user) return notFound();
-  return state(user.id, await startRun(user.id), user.name);
+  const who = await challengeWho(request);
+  if (!who) return notFound();
+  const had = await getRun(who.user.id);
+  // Only an admin can hold the other kind of run (to try both); theirs is replaced.
+  if (had && had.trial !== who.trial && who.admin) await dropRun(who.user.id);
+  return state(who.user.id, await startRun(who.user.id, who.trial), who.user.name, who.admin, who.trial);
 }
 
 /** { copyDone: true } | { paragraph, done? } | { threadsUrl }: the student's progress that no other table records. */
 export async function PATCH(request: Request) {
-  const r = await readJson<{ copyDone?: unknown; paragraph?: unknown; done?: unknown; threadsUrl?: unknown; gift?: unknown; skip?: unknown; skipTo?: unknown }>(request, { admin: true });
+  const r = await readJson<{ copyDone?: unknown; paragraph?: unknown; done?: unknown; threadsUrl?: unknown; gift?: unknown; skip?: unknown; skipTo?: unknown; feedbackDone?: unknown; feedback?: unknown }>(request);
   if (r instanceof Response) return r;
-  const run = await getRun(r.user.id);
+  const who = await challengeWho(request);
+  if (!who) return notFound();
+  const run = await runFor(r.user.id, who.trial);
   if (!run) return fail('no_run', 409);
+  if (r.body.feedback && typeof r.body.feedback === 'object') {
+    // The buyer's answers to the feedback step: a rating of 1 to 5 and three short texts.
+    const f = r.body.feedback as Record<string, unknown>;
+    const text = (v: unknown) => (typeof v === 'string' ? v.trim().slice(0, 1500) : '');
+    const rating = typeof f.rating === 'number' ? Math.round(f.rating) : 0;
+    if (!run.trial || rating < 1 || rating > 5) return fail('invalid', 400);
+    if (!feedbackEnough([text(f.good), text(f.stuck), text(f.want)])) return fail('too_short', 422);
+    if (!(await saveTrialFeedback(r.user.id, { rating, good: text(f.good), stuck: text(f.stuck), want: text(f.want) }))) return fail('too_early', 409);
+  }
+  if (r.body.feedbackDone === true && who.admin) { await markFeedbackDone(r.user.id); }
   if (r.body.copyDone === true) await markCopyDone(r.user.id);
   if (typeof r.body.paragraph === 'string') await saveParagraph(r.user.id, r.body.paragraph.slice(0, 6000), r.body.done === true && r.body.paragraph.trim().length > 0);
-  if (typeof r.body.threadsUrl === 'string') {
+  if (typeof r.body.threadsUrl === 'string' && !run.trial) {
     const url = r.body.threadsUrl.trim().slice(0, 300);
     if (!/^https:\/\/(www\.)?threads\.(net|com)\/\S+$/i.test(url)) return fail('invalid_link', 400);
     const sent = await submitThreads(r.user.id, url);
@@ -43,9 +65,10 @@ export async function PATCH(request: Request) {
     // Admin: pass every step before the one asked for (at most one pass per step, so it always ends).
     for (let i = 0; i < 14; i++) {
       const cur = await getRun(r.user.id);
-      if (!cur) break;
-      const P = challengeProgress(cur, new Set(await doneBoxes(r.user.id, cur)));
-      if (P.step >= r.body.skipTo || !(await skipStep(r.user.id))) break;
+      if (!cur || !who.admin) break;
+      const done = new Set(await doneBoxes(r.user.id, cur));
+      const step = cur.trial ? trialProgress(cur, done).step : challengeProgress(cur, done).step;
+      if (step >= r.body.skipTo || !(await skipStep(r.user.id))) break;
     }
   }
   if (r.body.gift === 'open') {
@@ -53,5 +76,5 @@ export async function PATCH(request: Request) {
     if (got === 'shared') return fail('shared', 409);
     if (!got) return fail('not_ready', 409);
   }
-  return state(r.user.id, await getRun(r.user.id), r.user.name);
+  return state(r.user.id, await runFor(r.user.id, who.trial), r.user.name, who.admin, who.trial);
 }

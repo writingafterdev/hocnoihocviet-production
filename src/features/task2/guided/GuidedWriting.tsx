@@ -275,6 +275,12 @@ export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel =
             </section>
           ) : (
             <Fragment>
+              {passed && !done && onNext && (
+                <section style={{ ...card, padding: '16px 20px', background: '#EDF7EA', borderColor: '#CFE8C8', display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+                  <span style={{ flex: 1, minWidth: 200, fontFamily: CL.sans, fontSize: 14.5, fontWeight: 600, lineHeight: 1.5, color: '#2D6E1E' }}>Bạn chép đủ {passAfter === 0 ? 'mở bài' : 'mở bài và thân bài 1'} rồi nè (๑˃ᴗ˂)ﻭ Qua bước sau luôn hay chép tiếp cả bài đều được nha.</span>
+                  <ProBeam always><button type="button" className="cl-btn cl-primary" onClick={onNext} style={{ ...primaryBtn, height: 40, padding: '0 20px', fontSize: 15 }}>{nextLabel || 'Tiếp'}</button></ProBeam>
+                </section>
+              )}
               <section style={{ ...card, padding: '22px 24px' }}>
                 <div style={{ marginBottom: 12 }}><SegChips seg={seg} hidden /></div>
                 <p style={{ margin: 0, fontFamily: CL.sans, fontSize: 19, fontWeight: 600, lineHeight: 1.5, color: CL.ink, textWrap: 'pretty' }}>{seg.vi}</p>
@@ -320,7 +326,6 @@ export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel =
                     </span>
                   </div>
                 ))}
-                {passed && !done && <p style={{ margin: '8px 0 0', fontFamily: CL.sans, fontSize: 13, color: '#2D881A' }}>Bạn đã chép đủ mở bài và thân bài 1 rồi, chép tiếp cả bài cũng được nha (๑˃ᴗ˂)ﻭ</p>}
                 {cur + 1 >= end && <p style={{ margin: '8px 0 0', fontFamily: CL.sans, fontSize: 13, color: CL.ink4 }}>{onlyParagraph != null ? 'Đây là câu cuối của đoạn.' : 'Đây là câu cuối của bài.'}</p>}
               </section>
             </Fragment>

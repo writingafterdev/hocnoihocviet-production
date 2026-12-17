@@ -72,6 +72,23 @@ export function AdminChallenge() {
         <h2 className="adm-h2" style={{ flexGrow: 1 }}>{isOpen ? 'Thử thách đang mở' : 'Thử thách đang đóng'}<div className="adm-sub" style={{ fontWeight: 400 }}>{isOpen ? 'Bạn nào chưa tham gia vẫn vào được.' : 'Bạn nào chưa tham gia sẽ thấy trang "chưa có thử thách". Ai đã tham gia vẫn làm tiếp được.'}</div></h2>
         <button type="button" className="adm-btn" disabled={switching} onClick={() => setOpen(!isOpen)}>{isOpen ? 'Đóng thử thách' : 'Mở thử thách'}</button>
       </div>
+      <div className="adm-row2">
+        <Panel label="Dùng thử cùng mình (người mua tài liệu)" value={fmt(data.trial.joined)} chip="đã vào">
+          <Tiles items={[{ label: 'Xong viết đoạn', value: fmt(data.trial.paragraphs), color: '#F2B01E' }, { label: 'Đã góp ý', value: fmt(data.trial.feedback), color: '#2F62C4' }, { label: 'Đã mở quà', value: fmt(data.trial.gifts), color: '#2D881A' }]} />
+        </Panel>
+        <div className="adm-card" style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: '16px 24px', borderRadius: 18, maxHeight: 360, overflow: 'auto' }}>
+          <h2 className="adm-h2">Góp ý của người mua</h2>
+          {data.feedback.length === 0 && <div className="adm-sub">Chưa có góp ý nào.</div>}
+          {data.feedback.map((f, i) => (
+            <div key={i} style={{ borderTop: i ? '1px solid rgba(0,0,0,.08)' : 'none', paddingTop: i ? 12 : 0, fontSize: 14, lineHeight: 1.5, overflowWrap: 'anywhere' }}>
+              <div style={{ fontWeight: 800 }}>{f.name} · {f.rating}/5 <span style={{ fontWeight: 500, color: '#737373' }}>{f.email}</span></div>
+              {f.good && <div><b>Hay nhất:</b> {f.good}</div>}
+              {f.stuck && <div><b>Vướng:</b> {f.stuck}</div>}
+              {f.want && <div><b>Muốn thêm:</b> {f.want}</div>}
+            </div>
+          ))}
+        </div>
+      </div>
       <div className="adm-row3">
         <Panel label="Đăng ký tham gia" value={fmt(t.joined)} chip={today ? `+${today} hôm nay` : undefined}>
           <Tiles items={[{ label: 'Đã mở hộp đầu tiên', value: fmt(t.opened), color: '#2F62C4' }, { label: 'Xong 4/8', value: fmt(t.half), color: '#2D881A' }]} />

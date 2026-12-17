@@ -1,0 +1,47 @@
+'use client';
+
+import Link from 'next/link';
+import type { Statement } from '@/content/statements';
+import { ENDS } from '../task2/coach/ends';
+import { primaryBtn } from '../task2/coach/ui';
+import { Tick } from './ChallengeTrack';
+import './challenge.css';
+
+/** Pieces the challenge home and the buyer's "Dùng thử cùng mình" home share: the box colours, the kaomoji, the big button and a box tile. */
+export const PALETTE: [string, string][] = [['#D2401B', '#fff'], ['#FFC73C', '#2B2100'], ['#2D881A', '#fff'], ['#FFA0C1', '#3A0F22'], ['#2F62C4', '#fff'], ['#FFC73C', '#2B2100'], ['#D2401B', '#fff'], ['#FFA0C1', '#3A0F22']];
+export const KAO: Record<string, string> = { box1: '(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧', box2: '(๑˃ᴗ˂)ﻭ', copy: 'φ(．．)ノ', write: '✎ (•̀ᴗ•́ )', share: '٩(◕‿◕｡)۶', wait: '(｡•́︿•̀｡)', gift: '(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧' };
+
+export const heroBtn = { ...primaryBtn, height: 52, padding: '0 30px', borderRadius: 10, fontSize: 17, fontWeight: 800 } as const;
+
+export function Tile({ i, s, mode, open, onFlip }: { i: number; s: Statement; mode: 'done' | 'closed' | 'locked'; open: boolean; onFlip: () => void }) {
+  const [bg, ink] = PALETTE[i];
+  const ends = ENDS[s.kind];
+  const kind = ends.start + ' → ' + ends.end;
+  if (mode === 'done') {
+    return (
+      <div style={{ height: 150 }}>
+        <div style={{ height: '100%', borderRadius: 12, border: '1px solid rgba(0,0,0,.1)', padding: 14, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', background: '#fff' }}>
+          <span style={{ display: 'inline-flex', width: 26, height: 26, borderRadius: '50%', background: '#2D881A', alignItems: 'center', justifyContent: 'center' }}><Tick /></span>
+          <div style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.3 }}>{kind}</div>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className={'ch-fl' + (open && mode === 'closed' ? ' on' : '') + (mode === 'locked' ? ' locked' : '')}>
+      <div className="ch-fi">
+        <button type="button" className="ch-ff" style={{ background: bg, color: ink }} disabled={mode === 'locked'} onClick={onFlip} aria-label={'Lật hộp ' + (i + 1)}>?</button>
+        <div className="ch-fb" style={{ background: '#fff', border: '2px solid ' + bg, padding: '12px 14px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}>
+          {open && <>
+          <div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: '#737373' }}>{kind}</div>
+            <div style={{ fontSize: 14, fontWeight: 800, lineHeight: 1.3, marginTop: 4 }}>{s.start} → {s.end}</div>
+          </div>
+          <Link className="cl-btn cl-primary" href={'/prove?s=' + encodeURIComponent(s.id) + '&c=1'} style={{ ...primaryBtn, width: '100%', height: 36, borderRadius: 9, fontSize: 13, fontWeight: 800 }}>Làm hộp này</Link>
+          </>}
+        </div>
+      </div>
+    </div>
+  );
+}
+

@@ -56,8 +56,8 @@ export interface ChainEditorProps {
   /** Drill: no "Bí? Gợi ý" row (help lives in each step instead). */
   hideHint?: boolean;
   /**
-   * The latest "Kiểm tra", shown on the chain itself: each note right under its step, and an empty step opened where a
-   * step is missing. Notes stay on their steps while the student edits; Enter on a step with a note runs
+   * The latest "Kiểm tra", shown on the chain itself: each note right under its step (nothing is added to the chain: a
+   * missing step is the student's to write). Notes stay on their steps while the student edits; Enter on a step with a note runs
    * `onStepEnter` (a quick check of that note), and a fixed note (`fixed`) folds and is crossed off. Replaces `notes`.
    */
   check?: { result: CheckResult | null; fresh: boolean; checking: boolean; };
@@ -118,17 +118,6 @@ export function ChainEditor(p: ChainEditorProps) {
   const readParts = [p.startNode ? '' : p.start, ...p.steps.map((x) => x.trim()), p.endNode ? '' : p.end];
   const readTotal = readParts.reduce((t, x) => t + wordCount(x), 0);
   const readAt = readParts.map((_, k) => readParts.slice(0, k).reduce((t, x) => t + wordCount(x), 0));
-  // After a check with a jump: open an empty step right where the step is missing, so the student can type it there.
-  const opened = useRef('');
-  useEffect(() => {
-    const r = p.check?.result;
-    if (!r || !p.check?.fresh || opened.current === r.snap + r.summary) return;
-    opened.current = r.snap + r.summary;
-    const at = [...new Set(live.filter((n) => n.type === 'jump').map((n) => n.step))].sort((a, b) => b - a);
-    const next = [...p.steps];
-    at.forEach((i) => { if ((next[i + 1] ?? null) !== '') { next.splice(i + 1, 0, ''); entering.current.add(i + 1); } });
-    if (next.length !== p.steps.length) p.setSteps(next);
-  }, [p.check?.result]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     entering.current.clear();
     if (focusAt.current == null) return;

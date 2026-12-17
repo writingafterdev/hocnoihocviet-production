@@ -4,52 +4,16 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { findStatement, type Statement } from '@/content/statements';
 import { ProBeam } from '@/components/ui/pro-beam';
-import { ENDS } from '../task2/coach/ends';
 import { primaryBtn } from '../task2/coach/ui';
-import { ChallengeTrack, Dot, STEP_OF, Tick, type TrackKey } from './ChallengeTrack';
+import { ChallengeTrack, Dot, STEP_OF, type TrackKey } from './ChallengeTrack';
+import { heroBtn, KAO, Tile } from './ChallengeBits';
 import { MACROS } from '@/content/macros';
 import { challengeProgress, type RunState } from './progress';
+import { TrialHome } from './TrialHome';
 import './challenge.css';
 
 /** The run as /api/challenge sends it. */
-interface Api { run: RunState | null; done: string[]; open?: boolean }
-
-const PALETTE: [string, string][] = [['#D2401B', '#fff'], ['#FFC73C', '#2B2100'], ['#2D881A', '#fff'], ['#FFA0C1', '#3A0F22'], ['#2F62C4', '#fff'], ['#FFC73C', '#2B2100'], ['#D2401B', '#fff'], ['#FFA0C1', '#3A0F22']];
-const KAO: Record<string, string> = { box1: '(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧', box2: '(๑˃ᴗ˂)ﻭ', copy: 'φ(．．)ノ', write: '✎ (•̀ᴗ•́ )', share: '٩(◕‿◕｡)۶', wait: '(｡•́︿•̀｡)', gift: '(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧' };
-
-const heroBtn = { ...primaryBtn, height: 52, padding: '0 30px', borderRadius: 10, fontSize: 17, fontWeight: 800 } as const;
-
-function Tile({ i, s, mode, open, onFlip }: { i: number; s: Statement; mode: 'done' | 'closed' | 'locked'; open: boolean; onFlip: () => void }) {
-  const [bg, ink] = PALETTE[i];
-  const ends = ENDS[s.kind];
-  const kind = ends.start + ' → ' + ends.end;
-  if (mode === 'done') {
-    return (
-      <div style={{ height: 150 }}>
-        <div style={{ height: '100%', borderRadius: 12, border: '1px solid rgba(0,0,0,.1)', padding: 14, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', background: '#fff' }}>
-          <span style={{ display: 'inline-flex', width: 26, height: 26, borderRadius: '50%', background: '#2D881A', alignItems: 'center', justifyContent: 'center' }}><Tick /></span>
-          <div style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.3 }}>{kind}</div>
-        </div>
-      </div>
-    );
-  }
-  return (
-    <div className={'ch-fl' + (open && mode === 'closed' ? ' on' : '') + (mode === 'locked' ? ' locked' : '')}>
-      <div className="ch-fi">
-        <button type="button" className="ch-ff" style={{ background: bg, color: ink }} disabled={mode === 'locked'} onClick={onFlip} aria-label={'Lật hộp ' + (i + 1)}>?</button>
-        <div className="ch-fb" style={{ background: '#fff', border: '2px solid ' + bg, padding: '12px 14px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}>
-          {open && <>
-          <div>
-            <div style={{ fontSize: 12, fontWeight: 700, color: '#737373' }}>{kind}</div>
-            <div style={{ fontSize: 14, fontWeight: 800, lineHeight: 1.3, marginTop: 4 }}>{s.start} → {s.end}</div>
-          </div>
-          <Link className="cl-btn cl-primary" href={'/prove?s=' + encodeURIComponent(s.id) + '&c=1'} style={{ ...primaryBtn, width: '100%', height: 36, borderRadius: 9, fontSize: 13, fontWeight: 800 }}>Làm hộp này</Link>
-          </>}
-        </div>
-      </div>
-    </div>
-  );
-}
+interface Api { run: RunState | null; done: string[]; open?: boolean; admin?: boolean; trial?: boolean }
 
 export function ChallengeHome() {
   const [api, setApi] = useState<Api | null>(null);
@@ -93,6 +57,15 @@ export function ChallengeHome() {
   if (state === 'loading') return <div style={{ minHeight: '100%', background: '#fff', padding: 40, fontFamily: 'var(--font-sans)', color: '#737373', fontSize: 14 }}>Đang tải…</div>;
   if (state === 'error' || !api) return <div role="alert" style={{ minHeight: '100%', background: '#fff', padding: 40, fontFamily: 'var(--font-sans)', color: '#B33A1A', fontSize: 14 }}>Chưa tải được thử thách. Bạn tải lại trang giúp mình nhé.</div>;
 
+  /** Admin: a click on the buyer's track passes the steps before it. */
+  const goTrial = async (step: number) => {
+    try {
+      const r = await fetch('/api/challenge', { method: 'PATCH', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ skipTo: step }) });
+      if (r.ok) setApi(await r.json());
+    } catch { /* stay here */ }
+  };
+  if (run?.trial) return <TrialHome run={run} done={api.done} admin={!!api.admin} go={goTrial} />;
+
   const shell = (children: React.ReactNode, join = false) => (
     <div className={join ? 'cl-bg' : undefined} style={{ minHeight: '100%', background: join ? 'transparent' : '#fff', fontFamily: 'var(--font-sans)', color: '#171717' }}>
       <div style={{ width: '100%', maxWidth: 1120, margin: '0 auto', padding: '32px', display: 'flex', flexDirection: 'column', gap: 24 }}>
@@ -117,11 +90,11 @@ export function ChallengeHome() {
   if (!run || !P) {
     return shell(
       <div className="cl-join">
-        <h1 className="cl-h1" style={{ margin: 0, fontSize: 32, lineHeight: 1.15, fontWeight: 800, letterSpacing: '-0.02em' }}>Thử thách 4 ngày, 8 mạch ý</h1>
+        <h1 className="cl-h1" style={{ margin: 0, fontSize: 32, lineHeight: 1.15, fontWeight: 800, letterSpacing: '-0.02em' }}>{api.trial ? 'Dùng thử cùng mình' : 'Thử thách 4 ngày, 8 mạch ý'}</h1>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/illustrations/man-coming-up-with-innovative-idea.svg" alt="" draggable={false} style={{ height: 140, width: 'auto' }} />
-        <div style={{ maxWidth: 520, fontSize: 20, lineHeight: 1.5, fontWeight: 600 }}>Một thử thách, cùng với 2 món quà <span style={{ whiteSpace: 'nowrap' }}>b-b-b-bí</span> <span style={{ whiteSpace: 'nowrap' }}>m-m-m-mật</span> dành riêng cho bạn nè <span style={{ color: '#77A1DD', whiteSpace: 'nowrap' }}>{KAO.box1}</span></div>
-        <ProBeam><button type="button" className="cl-btn cl-primary" disabled={joining} onClick={async () => { setJoining(true); await load('POST'); setJoining(false); }} style={heroBtn}>Tham gia thử thách</button></ProBeam>
+        <div style={{ maxWidth: 520, fontSize: 20, lineHeight: 1.5, fontWeight: 600 }}>{api.trial ? <>Yayyy, bạn đã mua tài liệu từ trước rùi nên mình mở hết cho bạn luôn nha. Thử giúp tụi mình vài tính năng rồi góp ý, xong có quà cảm ơn bạn nè <span style={{ color: '#77A1DD', whiteSpace: 'nowrap' }}>{KAO.box1}</span></> : <>Một thử thách, cùng với 2 món quà <span style={{ whiteSpace: 'nowrap' }}>b-b-b-bí</span> <span style={{ whiteSpace: 'nowrap' }}>m-m-m-mật</span> dành riêng cho bạn nè <span style={{ color: '#77A1DD', whiteSpace: 'nowrap' }}>{KAO.box1}</span></>}</div>
+        <ProBeam always={!!api.trial}><button type="button" className="cl-btn cl-primary" disabled={joining} onClick={async () => { setJoining(true); await load('POST'); setJoining(false); }} style={heroBtn}>{api.trial ? 'Bắt đầu dùng thử' : 'Tham gia thử thách'}</button></ProBeam>
       </div>,
       true,
     );

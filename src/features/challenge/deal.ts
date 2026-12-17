@@ -7,19 +7,17 @@ import { findPrompt } from '@/content/prompts';
 import { SAMPLE_IDS } from '@/content/samples';
 
 export const DECK_SIZE = 8;
+export const TRIAL_SIZE = 3;
 /** The 8 boxes: 2 causes, 4 impacts (one of them a cost), 2 solutions: every half of 4 gets one cause, two impacts and one solution. */
 const HALF: StatementKind[] = ['cause', 'impact', 'impact', 'solution'];
 
 export type Rng = () => number;
 const shuffle = <T,>(a: readonly T[], rng: Rng): T[] => { const x = a.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
 
-/**
- * 8 statement ids. Never two from one prompt; never one the student already finished (`avoid`) unless the pool ran dry;
- * the one cost impact falls in a random half.
- */
-export function dealDeck(rng: Rng, avoid: ReadonlySet<string> = new Set()): string[] {
+/** Picks one statement of a kind (and tone) from a prompt not used yet, preferring ones the student has not finished. */
+function taker(rng: Rng, avoid: ReadonlySet<string>) {
   const usedPrompts = new Set<string>();
-  const take = (kind: StatementKind, tone: 'benefit' | 'cost' | null): Statement => {
+  return (kind: StatementKind, tone: 'benefit' | 'cost' | null): Statement => {
     const ok = (s: Statement, strict: boolean) => s.kind === kind && (!tone || s.tone === tone) && !usedPrompts.has(s.promptId) && (!strict || !avoid.has(s.id));
     const pool = STATEMENTS.filter((s) => ok(s, true));
     const from = pool.length ? pool : STATEMENTS.filter((s) => ok(s, false));
@@ -27,6 +25,20 @@ export function dealDeck(rng: Rng, avoid: ReadonlySet<string> = new Set()): stri
     usedPrompts.add(s.promptId);
     return s;
   };
+}
+
+/** The 3 boxes of "Dùng thử cùng mình": one cause, one impact and one solution, from three different prompts, in a random order. */
+export function dealTrial(rng: Rng, avoid: ReadonlySet<string> = new Set()): string[] {
+  const take = taker(rng, avoid);
+  return shuffle((['cause', 'impact', 'solution'] as StatementKind[]).map((k) => take(k, null)), rng).map((s) => s.id);
+}
+
+/**
+ * 8 statement ids. Never two from one prompt; never one the student already finished (`avoid`) unless the pool ran dry;
+ * the one cost impact falls in a random half.
+ */
+export function dealDeck(rng: Rng, avoid: ReadonlySet<string> = new Set()): string[] {
+  const take = taker(rng, avoid);
   const costHalf = rng() < 0.5 ? 0 : 1;
   const halves = [0, 1].map((h) => {
     const toneOf = (i: number) => (HALF[i] !== 'impact' ? null : h === costHalf && i === 2 ? 'cost' : 'benefit');

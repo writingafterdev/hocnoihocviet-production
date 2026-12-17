@@ -113,14 +113,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [task1, setTask1] = useState(false);
   const [admin, setAdmin] = useState(false);
   const [waiting, setWaiting] = useState(0);
+  /** The account may use Thử thách (the admin, or someone who bought the macro document): its tab shows. */
+  const [mine, setMine] = useState<boolean | null>(null);
   /** A challenge the student has not joined yet: the Thử thách tab shows a dot. */
   const [openChallenge, setOpenChallenge] = useState(false);
   useEffect(() => { fetch('/api/admin/me', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && d.admin) { setAdmin(true); setWaiting(d.waiting || 0); } }, () => {}); }, []);
-  useEffect(() => { if (admin) fetch('/api/challenge', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && !d.run && d.open !== false) setOpenChallenge(true); }, () => {}); }, [admin, path]);
+  useEffect(() => { if (mine === false) return; fetch('/api/challenge', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((d) => { if (!d) { setMine(false); return; } setMine(true); setOpenChallenge(!d.run && d.open !== false); }, () => {}); }, [path, mine]);
   const last = LAST;
   // Thử thách sits right after Trang chủ.
   const challenge = waiting ? { ...CHALLENGE, label: 'Thử thách · ' + waiting + ' chờ duyệt' } : CHALLENGE;
-  const before = admin ? [BEFORE[0], challenge, ...BEFORE.slice(1)] : BEFORE;
+  const before = admin || mine ? [BEFORE[0], challenge, ...BEFORE.slice(1)] : BEFORE;
   const dotOf = (it: Item) => (it.href === '/challenge' && openChallenge) || (it.href === '/tro-chien' && chatDot);
   useEffect(() => { fetch('/api/task1/access', { credentials: 'same-origin' }).then((r) => setTask1(r.ok), () => {}); }, []);
   const groups = writing(task1);

@@ -35,3 +35,17 @@ div.h-screen:has(.cl-bg) > header { background: rgba(255,255,255,.25); backdrop-
 .cl-h1 { background: linear-gradient(90deg, #2F62C4, #8B5CF6 55%, #D2401B); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .cl-join { display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 24px 0 56px; text-align: center; }
 @media (prefers-reduced-motion: reduce) { div.h-screen:has(.cl-bg) { animation: none; } }
+
+/* The rating of the feedback step: a stepped slider with five stops. The filled part is a gradient through the brand colours up to the
+   stop picked (--fill, how far: --p) and the thumb takes the colour of that stop (--c). */
+.fb-range { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; margin: 0; background: transparent; cursor: pointer; --p: 75%; --c: #2F62C4; --fill: #2F62C4, #2F62C4; }
+.fb-range:focus-visible { outline: 2px solid #77A1DD; outline-offset: 4px; border-radius: 8px; }
+.fb-range::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--fill)) 0 0 / var(--p) 100% no-repeat, #DCE7F7; transition: background-size .2s ease; }
+.fb-range::-moz-range-track { height: 6px; border-radius: 3px; background: #DCE7F7; }
+.fb-range::-moz-range-progress { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--fill)); }
+.fb-range::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; background: #fff; border: 2px solid var(--c); box-shadow: 0 1px 4px rgba(0,0,0,.18); transition: border-color .2s ease; }
+.fb-range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 2px solid var(--c); box-shadow: 0 1px 4px rgba(0,0,0,.18); }
+
+/* The three buttons of the first step's notice: two side by side, the main one as wide as both. */
+.ch-wide > .pro-fill { grid-column: 1 / -1; display: flex; }
+.ch-wide > .pro-fill > .cl-btn { flex: 1; }

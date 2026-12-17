@@ -1,7 +1,7 @@
 /** Thử thách (challenge_run): one run per student; a box is done when the student has a drill_attempt for it since the run began. */
 import { getCloudflareContext } from '@opennextjs/cloudflare';
-import { dealDeck, pickSample } from '@/features/challenge/deal';
-import { challengeProgress, GIFT_DEADLINE } from '@/features/challenge/progress';
+import { dealDeck, dealTrial, pickSample } from '@/features/challenge/deal';
+import { challengeProgress, GIFT_DEADLINE, giftReady, trialProgress, TRIAL_GIFT_DAYS } from '@/features/challenge/progress';
 import { findStatement, plainSentence } from '@/content/statements';
 import { IP_SHARE } from '@/lib/ai/quota';
 import { addDrillAttempt } from '@/lib/db/drill';
@@ -14,14 +14,15 @@ export interface ChallengeRun {
   threadsUrl: string | null; threadsStatus: 'wait' | 'ok' | 'bad' | null; threadsAt: number | null; reviewedAt: number | null;
   passed: string[]; paraReviewed: string | null; threadsReason: string | null;
   giftDays: number | null; giftOpenedAt: number | null; giftActivatedAt: number | null;
+  trial: boolean; feedbackDoneAt: number | null;
 }
-type Row = Omit<ChallengeRun, 'deck' | 'passed'> & { deck: string; passed: string };
-const COLS = '"startedAt", "deck", "sampleId", "copyDoneAt", "paragraph", "paraDoneAt", "threadsUrl", "threadsStatus", "threadsAt", "reviewedAt", "passed", "paraReviewed", "threadsReason", "giftDays", "giftOpenedAt", "giftActivatedAt"';
+type Row = Omit<ChallengeRun, 'deck' | 'passed' | 'trial'> & { deck: string; passed: string; trial: number };
+const COLS = '"startedAt", "deck", "sampleId", "copyDoneAt", "paragraph", "paraDoneAt", "threadsUrl", "threadsStatus", "threadsAt", "reviewedAt", "passed", "paraReviewed", "threadsReason", "giftDays", "giftOpenedAt", "giftActivatedAt", "trial", "feedbackDoneAt"';
 const parseDeck = (s: string): string[] => { try { const d = JSON.parse(s); return Array.isArray(d) ? d.filter((x) => typeof x === 'string') : []; } catch { return []; } };
 
 export async function getRun(userId: string): Promise<ChallengeRun | null> {
   const r = await (await db()).prepare(`select ${COLS} from "challenge_run" where "userId" = ?`).bind(userId).first<Row>();
-  return r ? { ...r, deck: parseDeck(r.deck), passed: parseDeck(r.passed) } : null;
+  return r ? { ...r, deck: parseDeck(r.deck), passed: parseDeck(r.passed), trial: !!r.trial } : null;
 }
 
 /** The boxes of the run the AI check passed (set on the server when a Kiểm tra comes back clean, never by the browser). */
@@ -30,16 +31,43 @@ export async function doneBoxes(_userId: string, run: ChallengeRun): Promise<str
   return run.deck.filter((id) => got.has(id));
 }
 
-/** Joins the challenge: deals 8 boxes and a sample essay (once: a second call returns the run as it is). */
-export async function startRun(userId: string): Promise<ChallengeRun> {
+/**
+ * Joins: deals 8 boxes and a sample essay, or for someone who bought the macro document ("Dùng thử cùng mình", `trial`) 3 boxes and a sample
+ * (once: a second call returns the run as it is).
+ */
+export async function startRun(userId: string, trial = false): Promise<ChallengeRun> {
   const had = await getRun(userId);
   if (had) return had;
   const past = (await (await db()).prepare('select distinct "statementId" from "drill_attempt" where "userId" = ?').bind(userId).all<{ statementId: string }>()).results;
-  const deck = dealDeck(Math.random, new Set(past.map((r) => r.statementId)));
+  const avoid = new Set(past.map((r) => r.statementId));
+  const deck = trial ? dealTrial(Math.random, avoid) : dealDeck(Math.random, avoid);
   const sampleId = pickSample(Math.random, deck);
   const now = Date.now();
-  await (await db()).prepare('insert or ignore into "challenge_run" ("userId", "startedAt", "deck", "sampleId") values (?, ?, ?, ?)').bind(userId, now, JSON.stringify(deck), sampleId).run();
+  await (await db()).prepare('insert or ignore into "challenge_run" ("userId", "startedAt", "deck", "sampleId", "trial") values (?, ?, ?, ?, ?)').bind(userId, now, JSON.stringify(deck), sampleId, trial ? 1 : 0).run();
   return (await getRun(userId))!;
+}
+
+/** Admin only, to try both runs with one account: drops the run so the next join deals the other kind. */
+export async function dropRun(userId: string) {
+  await (await db()).prepare('delete from "challenge_run" where "userId" = ?').bind(userId).run();
+}
+
+export interface TrialFeedback { rating: number; good: string; stuck: string; want: string }
+
+/** Saves what the buyer wrote (a rating of 1 to 5 and three short answers) and counts the step as done. */
+export async function saveTrialFeedback(userId: string, f: TrialFeedback): Promise<boolean> {
+  const run = await getRun(userId);
+  if (!run || !run.trial || !run.paraDoneAt) return false;
+  const d = await db();
+  await d.prepare('insert or replace into "trial_feedback" ("userId", "rating", "good", "stuck", "want", "createdAt") values (?, ?, ?, ?, ?, ?)').bind(userId, f.rating, f.good, f.stuck, f.want, Date.now()).run();
+  await markFeedbackDone(userId);
+  return true;
+}
+
+/** The buyer said they sent the feedback form (once, only after the paragraph step). */
+export async function markFeedbackDone(userId: string): Promise<boolean> {
+  const r = await (await db()).prepare('update "challenge_run" set "feedbackDoneAt" = ? where "userId" = ? and "trial" = 1 and "paraDoneAt" is not null and "feedbackDoneAt" is null').bind(Date.now(), userId).run();
+  return (r.meta?.changes || 0) > 0;
 }
 
 /** Chép mẫu finished (once). */
@@ -57,7 +85,7 @@ export async function saveParagraph(userId: string, text: string, done: boolean)
 export async function markParagraphReviewed(userId: string, promptId: string, sentence: string, text: string): Promise<boolean> {
   const run = await getRun(userId);
   if (!run) return false;
-  const id = run.deck[run.startedAt % Math.max(1, run.deck.length)];
+  const id = paragraphBoxId(run);
   const st = id ? findStatement(id) : null;
   if (!st || st.promptId !== promptId || plainSentence(st.sentence).trim() !== sentence.trim()) return false;
   await (await db()).prepare('update "challenge_run" set "paraReviewed" = ? where "userId" = ?').bind(text, userId).run();
@@ -87,9 +115,15 @@ export async function reviewThreads(userId: string, status: 'ok' | 'bad' | 'wait
   return (r.meta?.changes || 0) > 0;
 }
 
+/** The box the paragraph is written from: a buyer's first finished box (they need only one), otherwise the one the run picked. */
+function paragraphBoxId(run: ChallengeRun): string | undefined {
+  if (run.trial) return run.passed.find((id) => run.deck.includes(id));
+  return run.deck[run.startedAt % Math.max(1, run.deck.length)];
+}
+
 /** The chain the student writes their paragraph from: one of their 8, picked by the run (so it stays the same), with the steps they wrote. */
 export async function paragraphChain(userId: string, run: ChallengeRun): Promise<{ statementId: string; steps: string[] } | null> {
-  const statementId = run.deck[run.startedAt % Math.max(1, run.deck.length)];
+  const statementId = paragraphBoxId(run);
   if (!statementId) return null;
   const row = await (await db()).prepare('select "steps" from "drill_attempt" where "userId" = ? and "statementId" = ? and "createdAt" >= ? order by "createdAt" desc limit 1')
     .bind(userId, statementId, run.startedAt).first<{ steps: string }>();
@@ -128,7 +162,7 @@ export function rollGift(rng: () => number = Math.random): number {
  */
 export async function openGift(userId: string, who: { device: string | null; ip: string | null }): Promise<number | 'shared' | null> {
   const run = await getRun(userId);
-  if (!run || run.threadsStatus !== 'ok') return null;
+  if (!run || !giftReady(run)) return null;
   if (run.giftDays) return run.giftDays;
   const d = await db();
   if (who.device) {
@@ -139,7 +173,7 @@ export async function openGift(userId: string, who: { device: string | null; ip:
     const n = await d.prepare('select count(*) as n from "challenge_run" where "userId" != ? and "giftIp" = ? and "giftDays" is not null').bind(userId, who.ip).first<{ n: number }>();
     if ((n?.n || 0) >= IP_SHARE) return 'shared';
   }
-  const days = rollGift();
+  const days = run.trial ? TRIAL_GIFT_DAYS : rollGift();
   await d.prepare('update "challenge_run" set "giftDays" = ?, "giftOpenedAt" = ?, "giftDevice" = ?, "giftIp" = ? where "userId" = ? and "giftDays" is null').bind(days, Date.now(), who.device, who.ip, userId).run();
   return (await getRun(userId))?.giftDays ?? days;
 }
@@ -147,7 +181,7 @@ export async function openGift(userId: string, who: { device: string | null; ip:
 export async function activateGift(userId: string): Promise<boolean> {
   const d = await db();
   const run = await getRun(userId);
-  if (!run || run.threadsStatus !== 'ok' || !run.giftDays || run.giftActivatedAt || Date.now() > GIFT_DEADLINE) return false;
+  if (!run || !giftReady(run) || !run.giftDays || run.giftActivatedAt || Date.now() > GIFT_DEADLINE) return false;
   const r = await d.prepare('update "challenge_run" set "giftActivatedAt" = ? where "userId" = ? and "giftActivatedAt" is null').bind(Date.now(), userId).run();
   if ((r.meta?.changes || 0) === 0) return false;
   try {
@@ -165,13 +199,14 @@ export async function activateGift(userId: string): Promise<boolean> {
 /** The gift's days the student can still claim on the pricing page, or null (no gift, already claimed, or past the deadline). */
 export async function giftOffer(userId: string): Promise<number | null> {
   const run = await getRun(userId);
-  return run && run.threadsStatus === 'ok' && run.giftDays && !run.giftActivatedAt && Date.now() <= GIFT_DEADLINE ? run.giftDays : null;
+  return run && giftReady(run) && run.giftDays && !run.giftActivatedAt && Date.now() <= GIFT_DEADLINE ? run.giftDays : null;
 }
 
 /** Admin only: passes the step the student is on (fills in what it would have saved) so every screen after it can be tried. */
 export async function skipStep(userId: string): Promise<boolean> {
   const run = await getRun(userId);
   if (!run) return false;
+  if (run.trial) return skipTrialStep(userId, run);
   const P = challengeProgress(run, new Set(await doneBoxes(userId, run)));
   const doneNow = new Set(await doneBoxes(userId, run));
   const left = run.deck.filter((x) => !doneNow.has(x));
@@ -185,6 +220,18 @@ export async function skipStep(userId: string): Promise<boolean> {
   if (P.step === 5) return (await submitThreads(userId, 'https://www.threads.net/@admin/post/skip-' + userId.slice(0, 8))) === 'ok';
   if (P.step === 6) return reviewThreads(userId, 'ok');
   if (P.step === 7 && !run.giftDays) return typeof (await openGift(userId, { device: null, ip: null })) === 'number';
+  return false;
+}
+
+/** The trial's version of passing a step. */
+async function skipTrialStep(userId: string, run: ChallengeRun): Promise<boolean> {
+  const done = new Set(await doneBoxes(userId, run));
+  const P = trialProgress(run, done);
+  if (P.step === 1) { const id = run.deck.find((x) => !done.has(x)); if (id) { await addDrillAttempt(userId, id, ['(bỏ qua)'], []); await passBox(userId, id); } return true; }
+  if (P.step === 2) { await markCopyDone(userId); return true; }
+  if (P.step === 3) { const t = run.paragraph || '(bỏ qua)'; await (await db()).prepare('update "challenge_run" set "paraReviewed" = ? where "userId" = ?').bind(t, userId).run(); await saveParagraph(userId, t, true); return true; }
+  if (P.step === 4) return markFeedbackDone(userId);
+  if (P.step === 5 && !run.giftDays) return typeof (await openGift(userId, { device: null, ip: null })) === 'number';
   return false;
 }
 

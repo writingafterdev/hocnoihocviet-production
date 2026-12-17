@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const entry = `export { dealDeck, pickSample, DECK_SIZE } from './src/features/challenge/deal'; export { STATEMENTS } from './src/content/statements'; export { SAMPLE_IDS } from './src/content/samples'; export { findPrompt } from './src/content/prompts';`;
+const entry = `export { dealDeck, dealTrial, pickSample, DECK_SIZE } from './src/features/challenge/deal'; export { STATEMENTS } from './src/content/statements'; export { SAMPLE_IDS } from './src/content/samples'; export { findPrompt } from './src/content/prompts';`;
 const dir = mkdtempSync(join(tmpdir(), 'challenge-'));
 const out = join(dir, 'deal.mjs');
 await build({ stdin: { contents: entry, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, format: 'esm', platform: 'node', outfile: out, logLevel: 'error', alias: { '@': join(process.cwd(), 'src') } });
@@ -45,5 +45,15 @@ let hit = 0; for (let n = 0; n < 2000; n++) if (E.findPrompt(E.pickSample(Math.r
 const share = [...E.SAMPLE_IDS].filter((id) => E.findPrompt(id)?.topic === 'Education').length / E.SAMPLE_IDS.size;
 console.log('boxes seen', seen.size, '· samples seen', samples.size, '· Education deck → Education sample', (hit / 20).toFixed(0) + '%', 'vs', (share * 100).toFixed(0) + '% by chance');
 if (hit / 2000 <= share) bad('the sample does not lean to the boxes topics');
+// "Dùng thử cùng mình": 3 boxes, one cause, one impact, one solution, three different prompts, none the student already finished.
+for (let n = 0; n < 2000; n++) {
+  const avoid = new Set(E.STATEMENTS.filter(() => Math.random() < 0.3).map((s) => s.id));
+  const deck = E.dealTrial(Math.random, avoid);
+  const st = deck.map((id) => byId.get(id));
+  if (deck.length !== 3 || st.some((x) => !x)) { bad('trial deck is not 3 known boxes'); break; }
+  if ([...st.map((x) => x.kind)].sort().join() !== 'cause,impact,solution') { bad('trial kinds: ' + st.map((x) => x.kind)); break; }
+  if (new Set(st.map((x) => x.promptId)).size !== 3) { bad('trial repeats a prompt'); break; }
+  if (deck.some((id) => avoid.has(id))) { bad('trial dealt a finished box'); break; }
+}
 console.log(fails ? fails + ' failed' : 'all good');
 process.exit(fails ? 1 : 0);

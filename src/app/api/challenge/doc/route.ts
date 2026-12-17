@@ -10,6 +10,8 @@ export async function GET(request: Request) {
   if (!user) return fail('unauthorized', 401);
   const { env } = await getCloudflareContext({ async: true });
   let allowed = !!(await proOf(env.DB, user.id));
+  // Someone who bought the document already has it.
+  if (!allowed) allowed = !!(await env.DB.prepare('select 1 x from buyer where email = ?').bind((user.email || '').toLowerCase()).first().catch(() => null));
   if (!allowed) {
     const run = await getRun(user.id);
     if (run?.copyDoneAt) { const done = new Set(await doneBoxes(user.id, run)); allowed = run.deck.filter((id) => done.has(id)).length >= 4; }

@@ -6,11 +6,12 @@ import { WorkspaceHeader } from '@/components/shell/BrandHeader';
 import type { GuidedSample } from '../task2/guided/data';
 import { GuidedWriting } from '../task2/guided/GuidedWriting';
 
-/** Step 2: Chép mẫu from the top of the sample: the intro and the first body are enough to pass (so the student has the context), the rest of the essay is optional. */
+/** Step 2: Chép mẫu from the top of the sample: the intro and the first body are enough to pass (so the student has the context), the rest of the essay is optional; a buyer's "Dùng thử" needs only the intro. */
 
 export function ChallengeCopy({ sample }: { sample: GuidedSample & { source: string } }) {
   const router = useRouter();
   const [ok, setOk] = useState<'wait' | 'yes' | 'no'>('wait');
+  const [trial, setTrial] = useState(false);
   useEffect(() => {
     fetch('/api/challenge', { credentials: 'same-origin' }).then(async (r) => {
       if (!r.ok) return setOk('no');
@@ -18,6 +19,7 @@ export function ChallengeCopy({ sample }: { sample: GuidedSample & { source: str
       if (!run) return router.replace('/challenge');
       // A student copies the sample dealt to them, not another one.
       if (run.sampleId !== sample.id) return router.replace('/challenge/copy/' + run.sampleId);
+      setTrial(!!run.trial);
       setOk('yes');
     }, () => setOk('no'));
   }, [router, sample.id]);
@@ -29,8 +31,8 @@ export function ChallengeCopy({ sample }: { sample: GuidedSample & { source: str
     <div style={{ height: '100%', background: '#fff', display: 'flex', flexDirection: 'column' }}>
       <WorkspaceHeader />
       <div style={{ flex: 1, minHeight: 0 }}>
-        <GuidedWriting sample={sample} saveKey={'ch2-' + sample.id} passAfter={1} textLabel="Bài mẫu" onBack={() => router.push('/challenge')} backLabel="Thử thách"
-          onFinish={finish} onNext={() => router.push('/challenge')} nextLabel="Về thử thách" />
+        <GuidedWriting sample={sample} saveKey={'ch2-' + sample.id} passAfter={trial ? 0 : 1} textLabel="Bài mẫu" onBack={() => router.push('/challenge')} backLabel={trial ? 'Dùng thử' : 'Thử thách'}
+          onFinish={finish} onNext={() => router.push('/challenge')} nextLabel={trial ? 'Về dùng thử' : 'Về thử thách'} />
       </div>
     </div>
   );

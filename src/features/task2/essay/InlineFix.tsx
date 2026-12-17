@@ -99,7 +99,10 @@ export function FixCard({ task, where, comment, open, onOpen, edit, setEdit, sol
   edit: string; setEdit: (v: string) => void; solved: boolean; verdict?: CheckOut; checking: boolean; error: string; onCheck: () => void;
 }) {
   const st = CRITERION_STYLE[task.crit] || CRITERION_STYLE.tr;
-  const folded = useFolded(solved);
+  // A fixed card is folded to its crossed-off title; a click on it opens it again to read (until another card is picked).
+  const [peek, setPeek] = useState(false);
+  useEffect(() => { if (!open) setPeek(false); }, [open]);
+  const folded = useFolded(solved, peek);
 
   if (!open && !solved) {
     return (
@@ -117,7 +120,7 @@ export function FixCard({ task, where, comment, open, onOpen, edit, setEdit, sol
   // Open for fixing, or fixed: once fixed it folds down to its crossed-off title.
   const active = open && !folded;
   return (
-    <div className={'co-note' + (folded ? ' done' : '')} style={{ flexShrink: 0, borderRadius: 12, border: '1px solid ' + (active ? '#2F62C4' : CL.border), background: '#fff', padding: active ? 14 : '12px 14px', display: 'flex', flexDirection: 'column', transition: 'border-color .3s ease, padding .3s ease' }}>
+    <div className={'co-note' + (folded ? ' done' : '')} role={folded ? 'button' : undefined} tabIndex={folded ? 0 : undefined} onClick={folded ? () => { setPeek(true); onOpen(); } : undefined} onKeyDown={folded ? (e) => { if (e.key === 'Enter') { setPeek(true); onOpen(); } } : undefined} style={{ cursor: folded ? 'pointer' : undefined, flexShrink: 0, borderRadius: 12, border: '1px solid ' + (active ? '#2F62C4' : CL.border), background: '#fff', padding: active ? 14 : '12px 14px', display: 'flex', flexDirection: 'column', transition: 'border-color .3s ease, padding .3s ease' }}>
       <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         {folded && <DoneTick />}
         <b className="co-note-label" style={{ fontFamily: CL.sans, fontSize: 13.5, fontWeight: 600, color: folded ? CL.greenText : CL.ink }}>{task.title}</b>
