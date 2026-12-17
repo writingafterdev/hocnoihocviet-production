@@ -22,7 +22,7 @@ function Inner() {
       for (let i = 0; i < 20 && !stop; i++) {
         const r = await fetch('/api/pro/order', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order: Number(order) }) }).catch(() => null);
         const d = r && r.ok ? await r.json().catch(() => null) : null;
-        if (d?.status === 'paid') { await refreshPro(); markProWelcome(); router.replace('/home'); return; }
+        if (d?.status === 'paid') { await refreshPro(); markProWelcome(); router.replace('/home?stay=1'); return; }
         await new Promise((ok) => setTimeout(ok, 2500));
       }
       if (!stop) setLate(true);

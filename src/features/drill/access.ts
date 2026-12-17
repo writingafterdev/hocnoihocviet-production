@@ -17,6 +17,8 @@ export function useDrillAccess() {
   return {
     pro,
     buyer,
+    /** Whether macro B and C are open (bought the document, or a paid Pro). */
+    docs,
     /** Sections of the document the student may open, in order. */
     sections: (docs ? ['A', 'B', 'C'] : ['A']) as ('A' | 'B' | 'C')[],
     /** Whether a macro of the document ("A1", "B18"...) is open. */

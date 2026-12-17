@@ -31,7 +31,7 @@ const writing = (task1: boolean): { label: string; items: Item[] }[] => [
   ] },
 ];
 const BEFORE: Item[] = [
-  { label: 'Trang chủ', href: '/home', match: ['/home'], icon: 'home' },
+  { label: 'Trang chủ', href: '/home?stay=1', match: ['/home'], icon: 'home' },
   { label: 'Tài liệu', href: '/tai-lieu', match: ['/tai-lieu'], icon: 'cafe' },
 ];
 const AFTER: Item[] = [
@@ -138,7 +138,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex h-screen flex-col bg-white">
       <header className={`relative z-30 grid h-[60px] shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 border-b border-line px-6 ${sky ? 'bg-white/40 backdrop-blur-sm' : 'bg-white'}`}>
-        <Link href="/home" aria-label="hocnoihocviet · Trang chủ" className="flex items-center justify-self-start"><Logo /></Link>
+        <Link href="/home?stay=1" aria-label="hocnoihocviet · Trang chủ" className="flex items-center justify-self-start"><Logo /></Link>
 
         <nav aria-label="Chính" className="hidden items-center gap-1 lg:flex">
           {before.map((it) => <TopLink key={it.href} it={it} path={path} dot={dotOf(it)} />)}

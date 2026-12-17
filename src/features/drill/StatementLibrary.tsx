@@ -5,6 +5,7 @@ import { Checkbox } from '@/components/base/checkbox/checkbox';
 import { Pagination } from '@/components/base/pagination/pagination';
 import { chainsOfMacro, findGroup, MACRO_GROUPS, SECTION_LABEL, type MacroGroup, type Section } from '@/content/macros';
 import { findPrompt, TOPIC_ILLUSTRATION, TOPICS_TASK2, type Topic } from '@/content/prompts';
+import { BoughtNote } from '../pro/BoughtNote';
 import { useDrillAccess } from './access';
 import { sentenceParts, STATEMENTS, type Statement, type StatementKind } from '@/content/statements';
 import { Filter } from '../library/PromptLibrary';
@@ -121,6 +122,7 @@ export function StatementLibrary({ view, setView, done, onOpen, onRandom, times,
           <Filter title="Tiến độ" options={STATUS} labels={STATUS_LABEL} icons={STATUS_ICON} selected={status} onToggle={(v) => toggle('status', v)} />
         </aside>
         <div style={{ flex: 1, minWidth: 0, width: '100%', display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {!access.docs && <BoughtNote style={{ margin: 0, maxWidth: 'none', textAlign: 'left' }} />}
           {items.length > 0 ? (
             <>
               {openMacro

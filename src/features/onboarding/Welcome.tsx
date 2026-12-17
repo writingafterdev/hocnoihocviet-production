@@ -67,7 +67,7 @@ export function Welcome() {
     go('band');
   };
   const saveBand = async () => { if (band == null) return; setBusy(true); await saveGoal(band); setBusy(false); go('hard'); };
-  const finish = async (answers: string[]) => { setBusy(true); track('sign_up'); await finishQuestions(answers); router.replace('/home'); };
+  const finish = async (answers: string[]) => { setBusy(true); track('sign_up'); await finishQuestions(answers); router.replace('/home?stay=1'); };
   const upload = async (f: File | undefined) => {
     if (!f) return;
     const url = await shrink(f, 256, 256).catch(() => null);
