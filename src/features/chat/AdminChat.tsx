@@ -105,7 +105,7 @@ export function AdminChat({ onBoard, full }: { onBoard: () => void; full?: boole
         <section className="ch-main" aria-label="Nhóm Tổng">
           <div className="ch-top"><h1>Nhóm Tổng</h1></div>
           <MessageList messages={group} authors={authors} meId={me} onDelete={removeGroup} onReply={setQuote} />
-          <Composer placeholder="Nhắn cho cả nhóm với tên Admin…" onSend={sendGroup} replying={quote && { name: quote.userId === me ? 'Bạn' : authors[quote.userId]?.name ?? 'bạn', body: quote.body }} onCancelReply={() => setQuote(null)} />
+          <Composer placeholder="Nhắn cho cả nhóm…" onSend={sendGroup} replying={quote && { name: quote.userId === me ? 'Bạn' : authors[quote.userId]?.name ?? 'bạn', body: quote.body }} onCancelReply={() => setQuote(null)} />
         </section>
       ) : (
         <section className="ch-main" aria-label="Tất cả tin nhắn gửi admin">

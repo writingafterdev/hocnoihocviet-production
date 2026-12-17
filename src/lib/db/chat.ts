@@ -37,7 +37,7 @@ export async function withQuotes(list: Msg[]): Promise<Msg[]> {
 /** Everyone who needs drawing for these messages: the senders and the people they answer. */
 export const peopleOf = (list: Msg[]) => list.flatMap((m) => [m.userId, ...(m.reply ? [m.reply.userId] : [])]);
 
-/** Name, Pro and avatar of each user id (the admin shows as "Admin"). */
+/** Name, Pro and avatar of each user id (the admin shows under their own name, with the Admin label beside it). */
 export async function authorsOf(ids: string[]): Promise<Record<string, Author>> {
   const uniq = [...new Set(ids)];
   if (!uniq.length) return {};
@@ -53,7 +53,7 @@ export async function authorsOf(ids: string[]): Promise<Record<string, Author>> 
   for (const r of results) {
     const admin = admins.includes((r.email || '').toLowerCase());
     out[r.id] = {
-      name: admin ? 'Admin' : r.name,
+      name: r.name,
       username: handles[r.id] || '',
       pro: admin || (!!r.proId && (r.proUntil == null || r.proUntil > Date.now())),
       buyer: !!r.isBuyer,
