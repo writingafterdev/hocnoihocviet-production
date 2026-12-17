@@ -76,7 +76,8 @@
 .pr-pay-row span { color: #737373; }
 .pr-pay-row b { font-weight: 700; word-break: break-all; }
 .pr-pay-copy { height: 30px; padding: 0 12px; border-radius: 8px; border: 1px solid #DCE3EF; background: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
-.pr-pay-frame iframe { width: 100% !important; border: 0; }
+.pr-pay-frame { display: flex; align-items: center; justify-content: center; }
+.pr-pay-frame img { width: 100%; height: 100%; object-fit: contain; }
 @media (max-width: 960px) { .pr-grid, .pr-faq { grid-template-columns: minmax(0, 1fr); } .pr-head h1 { font-size: 40px; } }
 @media (prefers-reduced-motion: reduce) { .pr * { animation: none !important; } }
 /* Pro perks in the payment panel: the same blue → violet → tomato text as the Pro column. */

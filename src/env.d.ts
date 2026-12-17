@@ -51,10 +51,8 @@ interface CloudflareEnv {
   OPENROUTER_MUSE_KEY?: string;
   /** Optional: model for the last step of Task 2 grading (Haiku). Unset = Haiku 5.5 (anthropic/claude-haiku-5.5 on OpenRouter with the Muse key; with ANTHROPIC_API_KEY only, claude-haiku-5-5). */
   AI_GRADE_MODEL?: string;
-  /** PayOS (Pro payments): the three secrets of the payment channel. Any unset = checkout answers 503 and the pricing page says payments are not open. */
-  PAYOS_CLIENT_ID?: string;
-  PAYOS_API_KEY?: string;
-  PAYOS_CHECKSUM_KEY?: string;
+  /** SePay (Pro payments): the key SePay sends with its webhook (`Authorization: Apikey <key>`). Unset = checkout answers 503 and the pricing page says payments are not open. */
+  SEPAY_WEBHOOK_KEY?: string;
   /** Comma-separated emails that can open /admin. Unset = nobody. */
   ADMIN_EMAILS?: string;
   /** Secret shared with the chat worker (hocnoihocviet-chat): signs the room tickets and the pushes. Unset in production = Trò chiện falls back to refreshing every few seconds. */

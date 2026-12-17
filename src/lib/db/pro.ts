@@ -48,10 +48,13 @@ export const PLANS = {
 export type PlanId = keyof typeof PLANS;
 
 export async function createOrder(DB: D1Database, userId: string, plan: PlanId) {
-  // orderCode is a whole number PayOS echoes back; the clock plus three random digits keeps it unique.
-  const orderCode = Date.now() * 1000 + Math.floor(Math.random() * 1000);
-  await DB.prepare("insert into pro_order (orderCode, userId, plan, amount, status, createdAt) values (?, ?, ?, ?, 'pending', ?)").bind(orderCode, userId, plan, PLANS[plan].amount, Date.now()).run();
-  return orderCode;
+  // orderCode is nine digits: the student's bank transfer carries it in its note ("HNHV" + the code), and the webhook finds the order by it.
+  for (let i = 0; i < 8; i++) {
+    const orderCode = 100_000_000 + Math.floor(Math.random() * 900_000_000);
+    const r = await DB.prepare("insert or ignore into pro_order (orderCode, userId, plan, amount, status, createdAt) values (?, ?, ?, ?, 'pending', ?)").bind(orderCode, userId, plan, PLANS[plan].amount, Date.now()).run();
+    if (r.meta.changes) return orderCode;
+  }
+  throw new Error('order_code_taken');
 }
 
 export const getOrder = (DB: D1Database, orderCode: number) =>
