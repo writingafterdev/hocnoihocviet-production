@@ -6,7 +6,7 @@ import type { Prompt } from '@/content/prompts';
 import { CL } from '@/core/chain/constants';
 import type { Chain } from '@/core/chain/types';
 import { endOf, KIND_ASK, kindOf, middleOf, startOf } from '@/core/essay/model';
-import { Chip } from '@/components/base/badges/chip';
+import { Chip } from '@/components/ui/badges/chip';
 
 /** The chain next to its paragraph: start, middle, end. A note about one step tints that step. */
 export function MiniChain({ prompt, chain, num, first = true, last = true, onMove, hit, focused, onOpen, chainsHref }: { prompt: Prompt; chain: Chain; num: number; first?: boolean; last?: boolean; onMove?: (d: -1 | 1) => void; hit: { at: number | null; bg: string } | null; focused: boolean; onOpen?: () => void; chainsHref: string }) {

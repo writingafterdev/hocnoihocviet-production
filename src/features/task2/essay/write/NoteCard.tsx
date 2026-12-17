@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { CL } from '@/core/chain/constants';
-import { CRITERION_STYLE } from '../../desk/scoring';
+import { CRITERION_STYLE } from '@/features/task2/grading/scoring';
 import type { FixTask } from '../FixFlow';
 import { Clamp } from '../Clamp';
 import { DoneTick, FixBody, Folded } from '../InlineFix';

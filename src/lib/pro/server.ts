@@ -1,7 +1,7 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { getSessionCookie } from 'better-auth/cookies';
 import { headers } from 'next/headers';
-import { isPaidPro, proOf } from './db/pro';
+import { isPaidPro, proOf } from '@/lib/pro/orders';
 
 
 /**

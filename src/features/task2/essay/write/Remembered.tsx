@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { CL } from '@/core/chain/constants';
-import { CRITERION_STYLE } from '../../desk/scoring';
+import { CRITERION_STYLE } from '@/features/task2/grading/scoring';
 
 interface Thing { crit: string; title: string; note: string; bad: string; good: string }
 interface Saved { id: string; things: Thing[]; at: number }

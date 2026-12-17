@@ -1,6 +1,6 @@
 'use client';
 
-import { AuthMediaCarousel, type AuthMediaSlide } from '@/components/application/auth/auth-media-carousel';
+import { AuthMediaCarousel, type AuthMediaSlide } from '@/components/auth/auth-media-carousel';
 
 /** The artwork beside the login and welcome forms: the app's own drawings on the brand's soft panels, cycling on BoardUI's carousel. */
 const SLIDES: AuthMediaSlide[] = [

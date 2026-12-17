@@ -1,6 +1,6 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
-import { readTransfer, webhookAllowed } from '@/lib/sepay';
-import { settleOrder } from '@/lib/db/pro';
+import { readTransfer, webhookAllowed } from '@/lib/pro/sepay';
+import { settleOrder } from '@/lib/pro/orders';
 import { fail, json } from '@/lib/http';
 
 /**

@@ -1,6 +1,6 @@
 'use client';
 
-import { Skeleton } from '@/components/base/skeleton/skeleton';
+import { Skeleton } from '@/components/ui/skeleton/skeleton';
 import { ThinkingLoader } from '@/components/ui/thinking-loader';
 import { CL } from '@/core/chain/constants';
 

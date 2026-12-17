@@ -223,7 +223,7 @@ const essayInput = (prompt: Prompt, sections: SectionIn[], chains: Chain[], stan
 /**
  * An essay review is four AI calls: "scores" (bands, descriptor quotes, why/gap/next, summary, praise), "flow" (the TR and
  * CC comments, from one rewrite of each paragraph), and "lr" and "gra" (their comments). Each is its own request, streamed
- * straight to the browser, which parses the reply (features/task2/desk/essay-parse.ts). "tr" and "cc" alone are kept for
+ * straight to the browser, which parses the reply (features/task2/grading/essay-parse.ts). "tr" and "cc" alone are kept for
  * retrying reviews made before "flow".
  */
 /** What the scores said it takes to reach the next band, per criterion (the "gap" and the "next" step the student reads on the score card). */

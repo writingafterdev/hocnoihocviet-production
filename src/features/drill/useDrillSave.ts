@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { Statement } from '@/content/statements';
-import { NOTE_STYLE, type useCoach } from '../task2/coach/useCoach';
-import { ENDS } from '../task2/coach/ends';
+import { NOTE_STYLE, type useCoach } from '@/features/task2/chain-coach/useCoach';
+import { ENDS } from '@/features/task2/chain-coach/ends';
 import type { FixTask } from '../task2/essay/FixFlow';
 import { saveAttempt, saveParagraph, type DrillErr } from '@/core/drill/attempts';
 

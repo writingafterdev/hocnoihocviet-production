@@ -3,7 +3,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { RiArrowLeftLine, RiArrowRightLine } from "@remixicon/react";
-import { Button } from "@/components/base/buttons/button";
+import { Button } from "@/components/ui/buttons/button";
 import { cx } from "@/utils/cx";
 
 /**

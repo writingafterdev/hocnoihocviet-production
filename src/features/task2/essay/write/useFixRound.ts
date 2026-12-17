@@ -3,7 +3,7 @@ import type { Prompt } from '@/content/prompts';
 import type { EssayState } from '../../../attempts/store';
 import { aiErrorText } from '../../../shared/ai/request';
 import type { Chain } from '@/core/chain/types';
-import type { EssayReview } from '../../desk/scoring';
+import type { EssayReview } from '@/features/task2/grading/scoring';
 import { passes, type FixTask } from '../FixFlow';
 import { checkFix } from '../fix-api';
 import { applyEdits, CUT, matchesFix } from '../InlineFix';

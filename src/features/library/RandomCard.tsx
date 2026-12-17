@@ -1,7 +1,7 @@
 'use client';
 
 import { RiShuffleLine } from '@remixicon/react';
-import { usePro } from '@/lib/pro';
+import { usePro } from '@/lib/pro/plan';
 
 /**
  * The "random pick" card at the top of every library (Luyện viết, Chép mẫu, Phát triển ý, Nghĩ ý): the app's blue, or

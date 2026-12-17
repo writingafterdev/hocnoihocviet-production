@@ -9,10 +9,10 @@ import { SignedOutError, type EssayState } from '../../attempts/store';
 import { aiErrorText, AiRequestError, postAi } from '../../shared/ai/request';
 import { CL } from '@/core/chain/constants';
 import type { Chain } from '@/core/chain/types';
-import { primaryBtn } from '../coach/ui';
-import type { EssaySection } from '../desk/scoring';
+import { primaryBtn } from '@/features/task2/chain-coach/ui';
+import type { EssaySection } from '@/features/task2/grading/scoring';
 import { chunkSpans, hint, wordStates, words as splitWords } from '@/core/essay/matching';
-import { Skeleton } from '@/components/base/skeleton/skeleton';
+import { Skeleton } from '@/components/ui/skeleton/skeleton';
 import { ThinkingLoader } from '@/components/ui/thinking-loader';
 import { trackOnce } from '@/lib/track';
 

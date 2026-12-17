@@ -1,6 +1,6 @@
 'use client';
 
-import { Skeleton, SkeletonText } from '@/components/base/skeleton/skeleton';
+import { Skeleton, SkeletonText } from '@/components/ui/skeleton/skeleton';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -9,12 +9,12 @@ import { RiShuffleLine } from '@remixicon/react';
 import { NavIcon, type NavIconName } from '@/components/brand/NavIcon';
 import { AppCredits } from '@/components/shell/AppCredits';
 import { findPrompt, PROMPTS, TOPIC_ILLUSTRATION, type Prompt } from '@/content/prompts';
-import { wordCount } from '../task2/desk/scoring';
+import { wordCount } from '@/features/task2/grading/scoring';
 import { attemptStore, type Attempt } from '../attempts/store';
 import { attemptHref, startAttempt } from '../attempts/start';
 import { ModePickerModal } from '../library/ModePickerModal';
 import { cn } from '@/lib/utils';
-import { usePro } from '@/lib/pro';
+import { usePro } from '@/lib/pro/plan';
 import { ProBeam } from '@/components/ui/pro-beam';
 import { ProWelcome } from '../pro/ProWelcome';
 import { proWelcomeActive } from '../pro/welcome';

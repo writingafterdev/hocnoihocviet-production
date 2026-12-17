@@ -1,8 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { Checkbox } from '@/components/base/checkbox/checkbox';
-import { Pagination } from '@/components/base/pagination/pagination';
+import { Checkbox } from '@/components/ui/checkbox/checkbox';
+import { Pagination } from '@/components/ui/pagination/pagination';
 import { chainsOfMacro, findGroup, MACRO_GROUPS, SECTION_LABEL, type MacroGroup, type Section } from '@/content/macros';
 import { findPrompt, TOPIC_ILLUSTRATION, TOPICS_TASK2, type Topic } from '@/content/prompts';
 import { BoughtNote } from '../pro/BoughtNote';

@@ -1,7 +1,7 @@
 'use client';
 
 import type { CSSProperties, ReactNode } from 'react';
-import { useBuyer, usePro } from '@/lib/pro';
+import { useBuyer, usePro } from '@/lib/pro/plan';
 import { VerifiedBadge } from '@/components/ui/verified-badge';
 
 /**

@@ -1,5 +1,5 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
-import { getOrder } from '@/lib/db/pro';
+import { getOrder } from '@/lib/pro/orders';
 import { fail, json, readJson } from '@/lib/http';
 
 /** Has this order been paid? The webhook marks it; the pricing page asks until it is. */

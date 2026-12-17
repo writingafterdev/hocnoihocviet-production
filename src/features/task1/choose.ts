@@ -3,20 +3,10 @@
  * The questions live in content/task1-choose (written per prompt); nothing here calls the AI.
  */
 import type { T1Prompt } from '@/content/task1';
+import type { ChooseState } from '@/core/task1/types';
+export type { ChooseState };
 import type { ResolvedChoose, T1Opt, T1Q, T1Way } from '@/content/task1-choose';
 
-export interface ChooseState {
-  /** Every option picked, right or wrong (wrong picks stay marked so the student sees what they tried). */
-  picks: string[];
-  /** Mục chính: the units chosen to get their own sentences, and whether they were checked. */
-  mainSel: string[];
-  mainChecked: boolean;
-  /** Viết thành câu: what the student typed per right option. */
-  typed: Record<string, string>;
-  /** Chia đoạn: walk key → body paragraph (1-based); 0 or missing = not placed. */
-  paras: Record<string, number>;
-  paraN: number;
-}
 export const EMPTY_CHOOSE: ChooseState = { picks: [], mainSel: [], mainChecked: false, typed: {}, paras: {}, paraN: 2 };
 export const MAX_PARAS = 4;
 

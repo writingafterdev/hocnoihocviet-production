@@ -1,6 +1,6 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
-import { ACCOUNT, BANK, configured, HOLDER, orderContent, qrUrl } from '@/lib/sepay';
-import { createOrder, PLANS, proOf, type PlanId } from '@/lib/db/pro';
+import { ACCOUNT, BANK, configured, HOLDER, orderContent, qrUrl } from '@/lib/pro/sepay';
+import { createOrder, PLANS, proOf, type PlanId } from '@/lib/pro/orders';
 import { fail, json, readJson } from '@/lib/http';
 
 /** Starts a payment: makes an order and returns what the student needs to pay it (the QR and the bank details, with the note that finds the order). */

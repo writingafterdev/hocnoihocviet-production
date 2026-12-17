@@ -6,12 +6,12 @@ import { aiErrorText, postAi } from '../../shared/ai/request';
 import { CL, CL_CIRC } from '@/core/chain/constants';
 import type { Question } from '@/core/chain/types';
 import { ClIcon, PromptText, toolbarBtn } from '@/features/shared/chain/primitives';
-import { CoachGrid, SidePanel } from '../coach/CoachGrid';
+import { CoachGrid, SidePanel } from '@/features/task2/chain-coach/CoachGrid';
 import { isPhone } from '@/lib/phone';
-import { TranslatorChat } from '../coach/TranslatorChat';
-import { primaryBtn } from '../coach/ui';
-import { Skeleton } from '@/components/base/skeleton/skeleton';
-import { Chip } from '@/components/base/badges/chip';
+import { TranslatorChat } from '@/features/task2/chain-coach/TranslatorChat';
+import { primaryBtn } from '@/features/task2/chain-coach/ui';
+import { Skeleton } from '@/components/ui/skeleton/skeleton';
+import { Chip } from '@/components/ui/badges/chip';
 import { directionQuestion, MOVE, routeNames, waysOf, wordingOf, type Direction, type DirectionWording, type RouteId, type WayId } from '@/core/essay/direction';
 import { KIND_ASK, kindOfShape } from '@/core/essay/model';
 

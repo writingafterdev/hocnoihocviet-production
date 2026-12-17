@@ -5,7 +5,7 @@
 import { cleanKind } from '@/lib/error-types';
 import type { Chain, ReviewItem } from '@/core/chain/types';
 import { CRITERIA } from '@/core/essay/criteria';
-import { bandOf, type EssayReview } from './scoring';
+import { bandOf, type EssayReview } from '@/features/task2/grading/scoring';
 
 export interface SectionIn { id: string; label: string; text: string }
 interface Comment { criterion: string; sectionId: string; quote: string; label?: string; kind?: string; text: string; fix: string; vi?: string; ask?: string[]; how?: string; example?: string; chainId: string; step?: number }

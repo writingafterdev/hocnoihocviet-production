@@ -3,7 +3,7 @@
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { CL } from '@/core/chain/constants';
 import { ClLabel } from '@/features/shared/chain/primitives';
-import { bandText, CRITERION_STYLE } from '../task2/desk/scoring';
+import { bandText, CRITERION_STYLE } from '@/features/task2/grading/scoring';
 import { Clamp } from '../task2/essay/Clamp';
 import type { FixTask } from '../task2/essay/FixFlow';
 import { ScanText, wordCount as scanWords } from '@/components/ui/scan-text';

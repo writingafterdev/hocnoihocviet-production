@@ -4,7 +4,7 @@ import { findGroup, nextGroup, SECTION_COLOR, type Macro } from '@/content/macro
 import { ProBeam } from '@/components/ui/pro-beam';
 import { CL } from '@/core/chain/constants';
 import { ClIcon, toolbarBtn } from '@/features/shared/chain/primitives';
-import { primaryBtn } from '../task2/coach/ui';
+import { primaryBtn } from '@/features/task2/chain-coach/ui';
 
 /** A macro's code in its section's colours (A tomato, B blue, C green). */
 export function MacroChip({ m, size = 12 }: { m: Pick<Macro, 'code' | 'section'>; size?: number }) {

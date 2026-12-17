@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ProBeam } from '@/components/ui/pro-beam';
-import { primaryBtn } from '../task2/coach/ui';
+import { primaryBtn } from '@/features/task2/chain-coach/ui';
 import { WaitLoader } from '@/components/ui/wait-loader';
 import { GIFT_DEADLINE, GIFT_DEADLINE_TEXT, giftReady } from '@/core/challenge/progress';
 import { isMuted, setMuted, sfxConfetti, sfxLand, sfxShake, sfxTick } from './sfx';

@@ -1,7 +1,7 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { getAuth } from '@/lib/auth';
 import { getAdmin } from '@/lib/admin';
-import { grantSample, proOf, pruneSessions, revokePro, isPaidPro } from '@/lib/db/pro';
+import { grantSample, proOf, pruneSessions, revokePro, isPaidPro } from '@/lib/pro/orders';
 import { fail, json } from '@/lib/http';
 
 async function who(request: Request) {

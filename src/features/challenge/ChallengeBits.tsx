@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import type { Statement } from '@/content/statements';
-import { ENDS } from '../task2/coach/ends';
-import { primaryBtn } from '../task2/coach/ui';
+import { ENDS } from '@/features/task2/chain-coach/ends';
+import { primaryBtn } from '@/features/task2/chain-coach/ui';
 import { Tick } from './ChallengeTrack';
 import './challenge.css';
 

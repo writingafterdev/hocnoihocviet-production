@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { authClient, signIn, useSession } from '@/lib/auth-client';
 import { launched } from '@/lib/launch';
-import { AuthCard } from '@/components/application/auth/auth-card';
+import { AuthCard } from '@/components/auth/auth-card';
 import { AuthMedia } from '@/features/onboarding/media';
 import { track } from '@/lib/track';
 

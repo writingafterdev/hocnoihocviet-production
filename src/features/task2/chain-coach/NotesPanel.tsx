@@ -1,7 +1,7 @@
 'use client';
 
 import { CL } from '@/core/chain/constants';
-import { NOTE_STYLE, type CheckResult, type PlacedNote } from './useCoach';
+import { NOTE_STYLE, type CheckResult, type PlacedNote } from '@/features/task2/chain-coach/useCoach';
 
 /** While "Kiểm tra" runs: a status for screen readers (the mạch ý itself shows the reading). */
 export function CheckSummary({ checking }: { result?: CheckResult | null; fresh?: boolean; checking: boolean }) {

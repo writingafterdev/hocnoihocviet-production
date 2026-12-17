@@ -1,5 +1,5 @@
 import type { ReviewItem } from '@/core/chain/types';
-import { wordCount } from '../desk/scoring';
+import { wordCount } from '@/features/task2/grading/scoring';
 import type { PlanTask } from './fix-api';
 
 /** One guided fix: an idea or flow problem (TR / CC) that quotes the essay. `plan` = the AI's task, checked by the AI. */

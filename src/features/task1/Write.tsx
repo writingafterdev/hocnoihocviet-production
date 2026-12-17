@@ -5,8 +5,8 @@ import type { T1Prompt } from '@/content/task1';
 import { SignedOutError, type EssayState } from '../attempts/store';
 import { aiErrorText, AiRequestError, postAi } from '../shared/ai/request';
 import { CL } from '@/core/chain/constants';
-import { TranslatorChat } from '../task2/coach/TranslatorChat';
-import type { EssaySection } from '../task2/desk/scoring';
+import { TranslatorChat } from '@/features/task2/chain-coach/TranslatorChat';
+import type { EssaySection } from '@/features/task2/grading/scoring';
 import { GuidedHeader, GuidedWriter } from '../task2/essay/GuidedWriter';
 import type { GuidedSentence } from '@/lib/ai/guided-essay';
 

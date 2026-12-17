@@ -1,6 +1,6 @@
 import { CL } from '@/core/chain/constants';
 import { CRITERIA } from '@/core/essay/criteria';
-import { Skeleton } from '@/components/base/skeleton/skeleton';
+import { Skeleton } from '@/components/ui/skeleton/skeleton';
 import { ThinkingLoader } from '@/components/ui/thinking-loader';
 
 const GRADING_PHASES = ['Đang đọc bài', 'Đang chấm lập luận', 'Đang chấm độ mạch lạc', 'Đang chấm từ vựng', 'Đang chấm ngữ pháp', 'Đang viết nhận xét'];

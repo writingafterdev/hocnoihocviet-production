@@ -3,8 +3,8 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { CL } from '@/core/chain/constants';
 import { ClIcon, ClLabel } from '@/features/shared/chain/primitives';
-import { CheckSummary, NoteCard } from './NotesPanel';
-import { NOTE_STYLE, checkedSteps, noteKey, place, type CheckResult, type Hint, type PlacedNote } from './useCoach';
+import { CheckSummary, NoteCard } from '@/features/task2/chain-coach/NotesPanel';
+import { NOTE_STYLE, checkedSteps, noteKey, place, type CheckResult, type Hint, type PlacedNote } from '@/features/task2/chain-coach/useCoach';
 import { ProBeam } from '@/components/ui/pro-beam';
 import { ScanText, wordCount } from '@/components/ui/scan-text';
 import { ThinkingLoader } from '@/components/ui/thinking-loader';

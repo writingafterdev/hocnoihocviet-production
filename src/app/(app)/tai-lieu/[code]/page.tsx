@@ -6,7 +6,7 @@ import { MacroNav } from '@/features/docs/MacroNav';
 import { FlowFocus } from '@/features/docs/FlowFocus';
 import { ViToggle } from '@/features/docs/ViToggle';
 import { ProLock } from '@/features/pro/ProLock';
-import { visitorCanReadDocs } from '@/lib/pro-server';
+import { visitorCanReadDocs } from '@/lib/pro/server';
 
 // Pro, or a finished Chép mẫu in the challenge, so each request checks who is reading.
 export const dynamic = 'force-dynamic';

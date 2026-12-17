@@ -1,5 +1,5 @@
 import { notFound } from '@/lib/admin';
-import { challengeWho } from '@/lib/challenge-access';
+import { challengeWho } from '@/lib/pro/challenge-access';
 import { deckAttempts, doneBoxes, dropRun, getRun, markFeedbackDone, saveTrialFeedback, openGift, skipStep, markCopyDone, paragraphChain, saveParagraph, startRun, submitThreads } from '@/lib/db/challenge';
 import { challengeProgress, feedbackEnough, trialProgress } from '@/core/challenge/progress';
 import { deviceId, ipKey } from '@/lib/ai/quota';

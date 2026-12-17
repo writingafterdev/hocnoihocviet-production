@@ -1,6 +1,6 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { findPrompt } from '@/content/prompts';
-import type { Attempt } from '@/features/attempts/store';
+import type { Attempt } from '@/core/attempt/types';
 
 const MAX_BYTES = 512 * 1024;
 

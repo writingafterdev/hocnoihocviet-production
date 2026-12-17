@@ -113,18 +113,20 @@ src/
   core/                   pure logic and types shared by the screens and the server (no React, no browser):
                           chain/ (mạch ý types, constants, helpers), essay/ (essay model, direction, matching,
                           criteria), task1/ (chart engine, review types), challenge/ (deal, progress),
-                          vocab/ (sets, nav, bank), drill/, onboarding/, ids.ts
+                          vocab/ (sets, nav, bank), attempt/ (the saved-work types), drill/, onboarding/, ids.ts
   lib/http.ts             shared API route pieces: no-store JSON replies, signed-in user + body, AI replies
   lib/db/                 all SQL: attempts, Task 1, vocab, drill, admin
+  lib/pro/                plans and limits (plan.ts), Pro check on the server, SePay payments, orders, buyers
   lib/ai/                 AI calls: config + limits, ask (Gemini → GLM → Claude), providers/, prompts/
   styles/                 design tokens (imported by app/globals.css)
   components/shell/       brand header (logo tile + wordmark + avatar), sidebar
+  components/ui/          shared pieces (buttons, inputs, badges, toast, loaders…); auth/ is the Google sign-in card
   features/
     task2/                Task 2 writing
-      coach/              coaching on a chain (Gợi ý, Kiểm tra, notes), translator, the coach layout
+      chain-coach/        coaching on a chain (Gợi ý, Kiểm tra, notes), translator, the coach layout
       essay/              Chọn hướng bài, Dựng mạch, Viết bài (write/ holds its panels and the fix round)
-      guided/             Chép mẫu screens (the engine's data and matching live in core/essay)
-      desk/               essay scoring
+      sample-copy/        Chép mẫu screens (the engine's data and matching live in core/essay)
+      grading/            essay scoring and parsing the review
     task1/                Task 1: chart, Chọn ý, writing and review
     drill/                Phát triển ý: statements, the drill, its paragraph and history
     shared/ai/            client for /api/ai/* and its error messages

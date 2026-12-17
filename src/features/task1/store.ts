@@ -2,38 +2,15 @@
  * Task 1 attempts: one student's work on one chart prompt — the choices in ① Tổng quan, ② Mục chính and ③ Đi từng mục,
  * the paragraphs in ④ Chia đoạn, and the essay (Viết bài). Saved per signed-in user in D1 through /api/task1/attempts, apart from Task 2 attempts.
  */
-import { newId, SignedOutError, type EssayState } from '../attempts/store';
-import type { Row } from '@/core/task1/engine';
-import { EMPTY_CHOOSE, type ChooseState } from './choose';
+import { newId, SignedOutError } from '../attempts/store';
+import { EMPTY_CHOOSE } from './choose';
+import type { Task1Step, Task1Attempt } from '@/core/task1/types';
+export type { Task1Step, Task1Attempt };
 
-/** 'compare' is the old chip-building step (attempts from before 30/11): it opens as 'overview'. */
-export type Task1Step = 'overview' | 'main' | 'items' | 'plan' | 'write' | 'compare';
 
 import type { Task1Crit, Task1Comment, Task1Review } from '@/core/task1/types';
 export type { Task1Crit, Task1Comment, Task1Review };
 
-export interface Task1Attempt {
-  id: string;
-  promptId: string;
-  createdAt: number;
-  updatedAt: number;
-  step: Task1Step;
-  /** The old flow (before 30/11): findings built from chips and where they went. Read only for attempts written that way. */
-  found: { row: Row }[];
-  place: Record<number, string>;
-  ov: number[];
-  order: string[] | null;
-  /** The choose flow (content/task1-choose): options picked, Mục chính, Viết thành câu, Chia đoạn. */
-  choose?: ChooseState;
-  /** Chosen in the start popup: Tự viết goes straight to writing; Viết có hướng dẫn goes ① → ② → ③. Older attempts may hold null (treated as guided). */
-  mode: 'guided' | 'free' | null;
-  essay: EssayState;
-  review: Task1Review | null;
-  /** Sửa bài: the paragraphs before the round, each comment's rewrite (key = comment index), the checks and the comments fixed. */
-  fix?: { before: string[]; edits: Record<string, string>; checks: Record<string, { solved: boolean; reply: string; ask: string }>; solved: string[] } | null;
-  /** The scores before the last re-score, for the ↑ beside a criterion that went up. */
-  prevScores?: Task1Review['scores'] | null;
-}
 
 export function createTask1Attempt(promptId: string, mode: 'guided' | 'free'): Task1Attempt {
   const now = Date.now();

@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Logo } from '@/components/brand/Logo';
 import { NavIcon, type NavIconName } from '@/components/brand/NavIcon';
 import { cn } from '@/lib/utils';
-import { usePro } from '@/lib/pro';
+import { usePro } from '@/lib/pro/plan';
 import { UpgradeButton, UserMenu } from './UserMenu';
 import { UsageRing } from '@/features/pro/UsageRing';
 import { attemptIdOf, useFromHistory } from '@/features/attempts/origin';

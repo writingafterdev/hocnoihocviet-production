@@ -1,3 +1,5 @@
+import type { Row } from '@/core/task1/engine';
+import type { EssayState } from '@/core/attempt/types';
 /** What the AI says about a Task 1 report (shared by the grading route and the screens). */
 export type Task1Crit = 'ta' | 'cc' | 'lr' | 'gra';
 /** One comment on the report: the criterion, a short name, which paragraph (1-based), the exact words, why, and a fix. */
@@ -19,4 +21,43 @@ export interface Task1Review {
   paragraphs: string[];
   /** Set after Sửa bài: the re-score's one-line notes (the criteria analysis above is from the grading before). */
   rescore?: { notes: { criterion: Task1Crit; text: string }[] };
+}
+
+/** 'compare' is the old chip-building step (attempts from before 30/11): it opens as 'overview'. */
+export type Task1Step = 'overview' | 'main' | 'items' | 'plan' | 'write' | 'compare';
+
+export interface ChooseState {
+  /** Every option picked, right or wrong (wrong picks stay marked so the student sees what they tried). */
+  picks: string[];
+  /** Mục chính: the units chosen to get their own sentences, and whether they were checked. */
+  mainSel: string[];
+  mainChecked: boolean;
+  /** Viết thành câu: what the student typed per right option. */
+  typed: Record<string, string>;
+  /** Chia đoạn: walk key → body paragraph (1-based); 0 or missing = not placed. */
+  paras: Record<string, number>;
+  paraN: number;
+}
+
+export interface Task1Attempt {
+  id: string;
+  promptId: string;
+  createdAt: number;
+  updatedAt: number;
+  step: Task1Step;
+  /** The old flow (before 30/11): findings built from chips and where they went. Read only for attempts written that way. */
+  found: { row: Row }[];
+  place: Record<number, string>;
+  ov: number[];
+  order: string[] | null;
+  /** The choose flow (content/task1-choose): options picked, Mục chính, Viết thành câu, Chia đoạn. */
+  choose?: ChooseState;
+  /** Chosen in the start popup: Tự viết goes straight to writing; Viết có hướng dẫn goes ① → ② → ③. Older attempts may hold null (treated as guided). */
+  mode: 'guided' | 'free' | null;
+  essay: EssayState;
+  review: Task1Review | null;
+  /** Sửa bài: the paragraphs before the round, each comment's rewrite (key = comment index), the checks and the comments fixed. */
+  fix?: { before: string[]; edits: Record<string, string>; checks: Record<string, { solved: boolean; reply: string; ask: string }>; solved: string[] } | null;
+  /** The scores before the last re-score, for the ↑ beside a criterion that went up. */
+  prevScores?: Task1Review['scores'] | null;
 }

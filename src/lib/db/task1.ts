@@ -1,6 +1,6 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { findTask1Prompt } from '@/content/task1';
-import type { Task1Attempt } from '@/features/task1/store';
+import type { Task1Attempt } from '@/core/task1/types';
 
 const MAX_BYTES = 512 * 1024;
 type Row = { data: string };

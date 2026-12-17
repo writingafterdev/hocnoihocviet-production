@@ -1,4 +1,4 @@
-import type { EssayReview, EssaySection } from '../../desk/scoring';
+import type { EssayReview, EssaySection } from '@/features/task2/grading/scoring';
 import { CL } from '@/core/chain/constants';
 import { ClLabel } from '@/features/shared/chain/primitives';
 

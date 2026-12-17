@@ -4,7 +4,7 @@
  * realistic slips, and comments that point at the essay and at steps in its chains.
  */
 import type { Chain, ReviewItem } from '@/core/chain/types';
-import { bandOf, draftsKey, type EssayReview } from '@/features/task2/desk/scoring';
+import { bandOf, draftsKey, type EssayReview } from '@/features/task2/grading/scoring';
 
 export const SAMPLE_PROMPT_ID = 'cheaper-international-travel';
 

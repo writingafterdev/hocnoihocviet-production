@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { Dashboard } from '@/features/dashboard/Dashboard';
-import { visitorHasChallenge } from '@/lib/pro-server';
+import { visitorHasChallenge } from '@/lib/pro/server';
 
 export const metadata: Metadata = { title: 'Trang chủ · hocnoihocviet' };
 

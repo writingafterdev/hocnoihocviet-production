@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { findStatement, type Statement } from '@/content/statements';
 import { ProBeam } from '@/components/ui/pro-beam';
-import { primaryBtn } from '../task2/coach/ui';
+import { primaryBtn } from '@/features/task2/chain-coach/ui';
 import { ChallengeTrack, Dot, STEP_OF, type TrackKey } from './ChallengeTrack';
 import { heroBtn, KAO, Tile } from './ChallengeBits';
 import { MACROS } from '@/content/macros';

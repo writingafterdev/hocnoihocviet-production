@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { TOPIC_ILLUSTRATION, TOPICS_TASK2 } from '@/content/prompts';
 import { findDrillStatement } from '@/content/drill';
 import { KIND_LABEL, type Statement } from '@/content/statements';
-import { NOTE_STYLE } from '../task2/coach/useCoach';
+import { NOTE_STYLE } from '@/features/task2/chain-coach/useCoach';
 import { Filter } from '../library/PromptLibrary';
 import { Chip, dayMonth, HistoryBone, HistoryCard, HistoryHeader, HistoryLayout, primaryLink } from '../attempts/HistoryUI';
 import { listAttempts, type DrillAttempt, type DrillErr } from '@/core/drill/attempts';

@@ -9,7 +9,7 @@ import { findPrompt } from '@/content/prompts';
 import { StepNav } from '@/features/shared/chain/StepNav';
 import type { Chain } from '@/core/chain/types';
 import { backLinkStyle, ClIcon } from '@/features/shared/chain/primitives';
-import type { CheckResult } from '../task2/coach/useCoach';
+import type { CheckResult } from '@/features/task2/chain-coach/useCoach';
 import { BuildScreen, NEED } from '../task2/essay/BuildScreen';
 import { chainsFor, directionKey, directionQuestion, stanceOf, withExtra, wordingOf, type Direction } from '@/core/essay/direction';
 import { DirectionScreen } from '../task2/essay/DirectionScreen';

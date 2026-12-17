@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 import { Illustration } from '@/components/brand/Illustration';
 import { CL } from '@/core/chain/constants';
 import { ClIcon, ClLabel } from '@/features/shared/chain/primitives';
-import { aiErrorText, AiRequestError, postAi } from '../../shared/ai/request';
-import { Chip } from '@/components/base/badges/chip';
+import { aiErrorText, AiRequestError, postAi } from '@/features/shared/ai/request';
+import { Chip } from '@/components/ui/badges/chip';
 import { ThinkingLoader } from '@/components/ui/thinking-loader';
-import type { BankPhrase } from './useCoach';
+import type { BankPhrase } from '@/features/task2/chain-coach/useCoach';
 
 type Dir = 'vi-en' | 'en-vi';
 interface Msg { id: number; dir: Dir; source: string; translation?: string; topic?: string; error?: string; bank?: { key: string; phrases?: BankPhrase[]; error?: string } }

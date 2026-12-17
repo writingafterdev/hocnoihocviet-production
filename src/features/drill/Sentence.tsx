@@ -1,6 +1,6 @@
 import { sentenceParts, type Statement } from '@/content/statements';
 import { CL } from '@/core/chain/constants';
-import { ENDS } from '../task2/coach/ends';
+import { ENDS } from '@/features/task2/chain-coach/ends';
 
 export const sentenceStyle: React.CSSProperties = { margin: 0, fontFamily: CL.serif, fontSize: 21, lineHeight: 1.5, color: CL.ink };
 

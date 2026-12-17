@@ -1,6 +1,6 @@
 import { CL } from '@/core/chain/constants';
 import type { EssayState } from '../../../attempts/store';
-import type { EssayReview } from '../../desk/scoring';
+import type { EssayReview } from '@/features/task2/grading/scoring';
 
 export interface RecapThing { crit: 'tr' | 'cc' | 'lr' | 'gra'; title: string; note: string; bad: string; good: string }
 export type RecapData = { at: number; saved?: boolean; things: RecapThing[] };

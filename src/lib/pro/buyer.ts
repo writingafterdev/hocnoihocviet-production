@@ -1,5 +1,5 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
-import { isPaidPro, proOf } from './pro';
+import { isPaidPro, proOf } from '@/lib/pro/orders';
 
 /** Whether this account may use macro B and C: it bought the macro document (its email is in the admin's buyer list) or its Pro was paid for (a gifted Pro does not count). */
 export async function isBuyerUser(userId: string): Promise<boolean> {

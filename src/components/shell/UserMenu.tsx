@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { signOut, useSession } from '@/lib/auth-client';
-import { dropPro, grantPro, setBuyer, useBuyer, usePro } from '@/lib/pro';
+import { dropPro, grantPro, setBuyer, useBuyer, usePro } from '@/lib/pro/plan';
 import { ProBeam } from '@/components/ui/pro-beam';
 
 

@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { Skeleton } from '@/components/base/skeleton/skeleton';
+import { Skeleton } from '@/components/ui/skeleton/skeleton';
 
 /** Pieces shared by "Bài đã viết" and "Mạch ý đã chứng minh": the page header, the chips and the card that opens in place. */
 

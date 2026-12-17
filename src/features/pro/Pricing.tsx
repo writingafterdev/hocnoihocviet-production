@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useSession } from '@/lib/auth-client';
 import { WaitLoader } from '@/components/ui/wait-loader';
-import { grantPro, refreshPro, usePro } from '@/lib/pro';
+import { grantPro, refreshPro, usePro } from '@/lib/pro/plan';
 import { markProWelcome } from './welcome';
 import { FREE_ROUNDS, MAX_ROUNDS } from '@/lib/ai/config';
 import './pricing.css';

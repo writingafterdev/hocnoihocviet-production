@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { WorkspaceHeader } from '@/components/shell/BrandHeader';
 import type { GuidedSample } from '@/core/essay/guided-data';
-import { GuidedWriting } from './GuidedWriting';
+import { GuidedWriting } from '@/features/task2/sample-copy/GuidedWriting';
 
 /** Chép mẫu route shell: the prompt's sample essay, or a note when it has none yet. */
 export function GuidedFlow({ sample }: { sample: (GuidedSample & { source: 'book' | 'hocnoihocviet' }) | null }) {

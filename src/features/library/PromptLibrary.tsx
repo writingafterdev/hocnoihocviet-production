@@ -2,8 +2,8 @@
 
 import { useRouter } from 'next/navigation';
 import { useLayoutEffect, useRef, useState } from 'react';
-import { Checkbox } from '@/components/base/checkbox/checkbox';
-import { Pagination } from '@/components/base/pagination/pagination';
+import { Checkbox } from '@/components/ui/checkbox/checkbox';
+import { Pagination } from '@/components/ui/pagination/pagination';
 import { PageHeader } from '@/components/shell/BrandHeader';
 import { sfx } from '@/lib/sfx';
 import { ModePickerModal } from './ModePickerModal';

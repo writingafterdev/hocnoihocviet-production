@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CL } from '@/core/chain/constants';
-import { primaryBtn } from '../coach/ui';
-import { CRITERION_STYLE } from '../desk/scoring';
+import { primaryBtn } from '@/features/task2/chain-coach/ui';
+import { CRITERION_STYLE } from '@/features/task2/grading/scoring';
 import { hint, wordStates, words as splitWords } from '@/core/essay/matching';
 import { ThinkingLoader } from '@/components/ui/thinking-loader';
 import type { CheckOut } from './fix-api';

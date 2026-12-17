@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from 'react';
 import type { ReviewItem } from '@/core/chain/types';
 import { CL } from '@/core/chain/constants';
-import { markStyle } from '../../desk/scoring';
+import { markStyle } from '@/features/task2/grading/scoring';
 import { shownEdit } from '../InlineFix';
 
 /** A comment from the review, with its criterion and its number in the list. */

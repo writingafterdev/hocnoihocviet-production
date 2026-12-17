@@ -7,7 +7,7 @@ import { aiReply, fail, readJson } from '@/lib/http';
 import { validChains } from '@/lib/ai/describe';
 import type { Chain } from '@/core/chain/types';
 import { readChain, type ChainIn } from './chain-coach';
-import { isBuyerUser } from '@/lib/db/buyer';
+import { isBuyerUser } from '@/lib/pro/buyer';
 
 /** A chain of macro B or C of the document is only for people who bought it; every other prompt is open here. */
 async function lockedPrompt(userId: string, id: string) {

@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { CL } from '@/core/chain/constants';
 import { ClLabel } from '@/features/shared/chain/primitives';
 import { CRITERIA } from '@/core/essay/criteria';
-import { bandText, CRITERION_STYLE, type EssayReview } from '../../desk/scoring';
+import { bandText, CRITERION_STYLE, type EssayReview } from '@/features/task2/grading/scoring';
 import { Clamp } from '../Clamp';
 
 export const CRIT_SHORT: Record<string, string> = { tr: 'Task Response', cc: 'Coherence', lr: 'Lexical Resource', gra: 'Grammar' };

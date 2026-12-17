@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanKind, ERROR_TYPES, kindRules } from '@/lib/error-types';
-import { toFlowItems, toItems } from '@/features/task2/desk/essay-parse';
+import { toFlowItems, toItems } from '@/features/task2/grading/essay-parse';
 
 const sections = [{ id: 'b1', label: 'Thân bài 1', text: 'Government should invest in schools. They do a decision.' }];
 const c = (quote: string, kind: string) => ({ criterion: 'gra', sectionId: 'b1', quote, label: 'x', kind, text: 'vì sao', fix: 'y', chainId: '', step: -1 });

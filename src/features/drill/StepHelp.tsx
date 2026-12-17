@@ -2,8 +2,8 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import { CL } from '@/core/chain/constants';
-import { miniBtn } from '../task2/coach/ChainEditor';
-import type { ChainIn } from '../task2/coach/useCoach';
+import { miniBtn } from '@/features/task2/chain-coach/ChainEditor';
+import type { ChainIn } from '@/features/task2/chain-coach/useCoach';
 import { aiErrorText, postAi } from '../shared/ai/request';
 import { findPrompt } from '@/content/prompts';
 import { ProBeam } from '@/components/ui/pro-beam';

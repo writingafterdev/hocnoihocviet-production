@@ -1,6 +1,6 @@
 'use client';
 
-import { useBuyer, usePaidPro, usePro } from '@/lib/pro';
+import { useBuyer, usePaidPro, usePro } from '@/lib/pro/plan';
 
 /**
  * What a student may practise in Phát triển ý (Tài liệu is read by the same rule on the server):

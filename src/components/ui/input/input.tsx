@@ -19,8 +19,8 @@ import type {
   InputProps as AriaInputProps,
   TextFieldProps as AriaTextFieldProps,
 } from "react-aria-components";
-import { Label } from "./label";
-import { HintText, hintTextClassName } from "./hint-text";
+import { Label } from "@/components/ui/input/label";
+import { HintText, hintTextClassName } from "@/components/ui/input/hint-text";
 import { cx, sortCx } from "@/utils/cx";
 
 /**

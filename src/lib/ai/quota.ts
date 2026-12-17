@@ -3,7 +3,7 @@ import { AiError } from './errors';
 import { cookies, headers } from 'next/headers';
 import { FREE_LIMIT, FREE_ROUNDS, MAX_ROUNDS, MONEY_LIMIT, POOL_KINDS, BUYER_POOL_LIMIT, POOL_LIMIT, UNLIMITED, freeLimits, isGrading, isPoolKind, isUnlimitedUser, noLimits, periodStart, vnDay, type AiKind, type Period, type Usage } from './config';
 import { configured, env } from './env';
-import { proOf } from '../db/pro';
+import { proOf } from '@/lib/pro/orders';
 import { aiPaused } from '../db/settings';
 import { isExempt } from './scope';
 
