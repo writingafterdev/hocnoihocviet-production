@@ -19,7 +19,7 @@ export function coachPrompt(id: string): Prompt | null {
   if (id.startsWith('mac-')) return macroPrompt(id);
   if (!id.startsWith('mbx-')) return findPrompt(id);
   const p = findMbxPrompt(id);
-  return p ? { id: p.id, text: p.text, questions: [], task: 'task2', category: 'Causes, Problems and Solutions', topic: 'Other Topics', source: 'missbacxiu', reqs: [], driver: '', stakeholders: [] } : null;
+  return p ? { id: p.id, text: p.text, questions: [], task: 'task2', category: 'Causes, Problems and Solutions', topic: 'Other Topics', source: 'missbacxiu', reqs: [], driver: '', stakeholders: [], exams: [] } : null;
 }
 
 export interface CoachRequest { userId: string; prompt: Prompt; chain: ChainIn; body: Record<string, unknown> }

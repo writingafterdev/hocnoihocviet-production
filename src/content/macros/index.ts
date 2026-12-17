@@ -81,7 +81,7 @@ export function macroPrompt(id: string): Prompt | null {
   if (!g && !m) return null;
   const section = (g?.section || m!.section) as Section;
   const text = `${SECTION_LABEL[section]} · ${g ? g.title : m!.title + (m!.sub ? ` (${m!.sub})` : '')}`;
-  return { id, text, questions: [], task: 'task2', category: 'Causes, Problems and Solutions', topic: 'Other Topics', source: 'missbacxiu', reqs: [], driver: '', stakeholders: [] };
+  return { id, text, questions: [], task: 'task2', category: 'Causes, Problems and Solutions', topic: 'Other Topics', source: 'missbacxiu', reqs: [], driver: '', stakeholders: [], exams: [] };
 }
 
 /** Kept for the coach routes: the macro statements no longer carry her drawn chain, so this is the plain macro prompt. */

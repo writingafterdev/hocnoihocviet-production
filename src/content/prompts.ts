@@ -11,6 +11,8 @@
  */
 import type { PromptSpec, Question, Shape } from '@/core/chain/types';
 import { BANK } from './bank';
+import { REAL_EXAMS } from './real-exams';
+import { EXAM_DATES } from './exam-dates';
 
 export type Task = 'task1' | 'task2';
 
@@ -30,6 +32,8 @@ export interface Prompt extends PromptSpec {
   reqs: string[];
   driver: string;
   stakeholders: string[];
+  /** Dates this was reported as a real IELTS Task 2 ("2026-05-10", or "2025-12" when only the month is known), newest first. Empty: not a reported exam question. */
+  exams: string[];
 }
 
 // ---- Question helpers -------------------------------------------------------
@@ -51,7 +55,7 @@ const SAMPLE = 'hocnoihocviet · đề mẫu';
 /** Prompts worked through in The Art of Nuance (Phase 2 examples); their Chép mẫu sample is the book's own essay. */
 const BOOK = 'The Art of Nuance · ví dụ trong sách';
 
-type Entry = Omit<Prompt, 'task'>;
+type Entry = Omit<Prompt, 'task' | 'exams'>;
 
 const ENTRIES: Entry[] = [
   // ---------------- Agree or Disagree ----------------
@@ -624,7 +628,11 @@ const ENTRIES: Entry[] = [
 const BANK_SOURCE = 'hocnoihocviet · bộ đề';
 const BANK_ENTRIES: Entry[] = BANK.map((b) => ({ ...b, source: BANK_SOURCE, reqs: b.category === 'Discussion' ? DISCUSS_REQS : [], stakeholders: [] }));
 
-export const PROMPTS: Prompt[] = [...ENTRIES, ...BANK_ENTRIES].map((e) => ({ ...e, task: 'task2' as const }));
+/** Real exam questions that were not in the bank yet (real-exams.ts). */
+const REAL_SOURCE = 'Đề thi thật';
+const REAL_ENTRIES: Entry[] = REAL_EXAMS.map((b) => ({ ...b, source: REAL_SOURCE, reqs: b.category === 'Discussion' ? DISCUSS_REQS : [], stakeholders: [] }));
+
+export const PROMPTS: Prompt[] = [...ENTRIES, ...BANK_ENTRIES, ...REAL_ENTRIES].map((e) => ({ ...e, task: 'task2' as const, exams: EXAM_DATES[e.id] || [] }));
 
 const BY_ID = new Map(PROMPTS.map((p) => [p.id, p]));
 export const findPrompt = (id: string): Prompt | null => BY_ID.get(id) || null;

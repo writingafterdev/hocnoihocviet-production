@@ -11,9 +11,14 @@ import { CATEGORIES_TASK1, CATEGORIES_TASK2, PROMPTS, TOPIC_ILLUSTRATION, TOPICS
 import { attemptHref, startAttempt } from '../attempts/start';
 import { RandomCard } from './RandomCard';
 import { SAMPLE_IDS } from '@/content/samples';
+import { formatExamDate } from '@/content/exam-dates';
 import { clearFromHistory } from '../attempts/origin';
 
 const PAGE = 20;
+/** The "Đề thi thật" filter: every reported exam question, or those reported in a given year. */
+const EXAM_OPTIONS = ['all', '2026', '2025', '2024', '2023'] as const;
+const EXAM_LABELS: Record<string, string> = { all: 'Tất cả đề thi thật' };
+const EXAM_ICONS: Record<string, string> = { all: '', '2026': '', '2025': '', '2024': '', '2023': '' };
 
 
 const ROLL_MS = 2200;
@@ -106,6 +111,7 @@ function PromptCard({ prompt, onWrite }: { prompt: Prompt; onWrite: () => void; 
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           <span style={{ borderRadius: 4, background: '#F5F5F5', padding: '2px 7px', fontSize: 11.5, fontWeight: 600, color: '#525252' }}>{prompt.category}</span>
           <span style={{ borderRadius: 4, background: '#EDF7EA', padding: '2px 7px', fontSize: 11.5, fontWeight: 600, color: '#167A59' }}>{prompt.topic}</span>
+          {prompt.exams.length > 0 && <span style={{ borderRadius: 4, background: '#FFF0EB', padding: '2px 7px', fontSize: 11.5, fontWeight: 600, color: '#D2401B' }}>Thi {formatExamDate(prompt.exams[0])}{prompt.exams.length > 1 ? ` · +${prompt.exams.length - 1} lần` : ''}</span>}
         </div>
         <p style={{ fontFamily: 'var(--font-sans)', fontSize: 13.5, fontWeight: 500, lineHeight: 1.5, margin: 0, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{prompt.text}</p>
       </div>
@@ -119,11 +125,13 @@ export function PromptLibrary({ mode = 'write' }: { mode?: 'write' | 'copy' }) {
   const task = 'task2' as Task; // Task 1 has its own library (/task1)
   const [cats, setCats] = useState<string[]>([]);
   const [topics, setTopics] = useState<string[]>([]);
+  const [exams, setExams] = useState<string[]>([]);
   const [modalPrompt, setModalPrompt] = useState<Prompt | null>(null);
   const [page, setPage] = useState(0);
   const [reel, setReel] = useState<{ target: Prompt; others: Prompt[] } | null>(null);
   const toggle = (arr: string[], setArr: (a: string[]) => void, v: string) => { setArr(arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]); setPage(0); };
-  const filtered = PROMPTS.filter((p) => p.task === task && (mode === 'write' || SAMPLE_IDS.has(p.id)) && (cats.length === 0 || cats.includes(p.category)) && (topics.length === 0 || topics.includes(p.topic)));
+  const filtered = PROMPTS.filter((p) => p.task === task && (mode === 'write' || SAMPLE_IDS.has(p.id)) && (cats.length === 0 || cats.includes(p.category)) && (topics.length === 0 || topics.includes(p.topic)) && (exams.length === 0 || p.exams.some((d) => exams.includes('all') || exams.includes(d.slice(0, 4)))));
+  if (exams.length > 0) filtered.sort((a, b) => b.exams[0].localeCompare(a.exams[0]));
 
   /** Writing opens the start dialog; copying goes straight into the sample. */
   const pick = (p: Prompt) => { if (mode === 'copy') router.push('/copy/' + p.id); else setModalPrompt(p); };
@@ -154,6 +162,12 @@ export function PromptLibrary({ mode = 'write' }: { mode?: 'write' | 'copy' }) {
 
         <div className="pl-grid" style={{ display: 'flex', alignItems: 'flex-start', gap: 32 }}>
           <aside className="cl-scroll" style={{ width: 260, flexShrink: 0, position: 'sticky', top: 24, alignSelf: 'flex-start', maxHeight: 'calc(100vh - 104px)', overflowY: 'auto' }}>
+            {task === 'task2' && mode === 'write' && (
+              <>
+                <Filter title="Đề thi thật" options={EXAM_OPTIONS} selected={exams} onToggle={(v) => toggle(exams, setExams, v)} labels={EXAM_LABELS} icons={EXAM_ICONS} />
+                <div style={{ height: 1, background: 'rgba(0,0,0,0.05)', marginBottom: 32 }} />
+              </>
+            )}
             <Filter title="Dạng đề" options={task === 'task1' ? CATEGORIES_TASK1 : CATEGORIES_TASK2} selected={cats} onToggle={(v) => toggle(cats, setCats, v)} />
             <div style={{ height: 1, background: 'rgba(0,0,0,0.05)', marginBottom: 32 }} />
             {task === 'task2' && <Filter title="Chủ đề" options={TOPICS_TASK2} selected={topics} onToggle={(v) => toggle(topics, setTopics, v)} />}
