@@ -8,7 +8,7 @@ import { CRITERIA } from '@/core/essay/criteria';
 import { bandOf, type EssayReview } from '@/features/task2/grading/scoring';
 
 export interface SectionIn { id: string; label: string; text: string }
-interface Comment { criterion: string; sectionId: string; quote: string; label?: string; kind?: string; text: string; fix: string; vi?: string; ask?: string[]; how?: string; example?: string; chainId: string; step?: number }
+interface Comment { criterion: string; sectionId: string; quote: string; label?: string; kind?: string; text: string; fix: string; vi?: string; ask?: string[]; how?: string; example?: string; chainId: string; step?: number; add?: boolean }
 type Criteria = Record<'tr' | 'cc' | 'lr' | 'gra', { score: number; why: string; gap?: string; next: string; band_quote?: string; next_quote?: string }>;
 
 const norm = (s: string) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').toLowerCase();
@@ -53,12 +53,13 @@ export function toSkeleton(sk: SkeletonOut | undefined, sectionIds?: string[]): 
 
 export function toScores(out: { position?: { answers_claim?: boolean; body_supports?: boolean; absolute?: string; full_agree?: boolean; absolute_argued?: boolean; fit?: string; asks?: string; reuse?: string }; criteria?: Criteria; summary?: string; praise?: string; skeleton?: SkeletonOut }, sectionIds?: string[]): Pick<EssayReview, 'scores' | 'summary' | 'criteria' | 'praise' | 'skeleton' | 'misread' | 'missed'> {
   const cr = out.criteria || ({} as Criteria);
-  // The position check comes before the scores. It never caps a band: TR is graded by the descriptors whatever the essay misses, and every comment stays.
-  // `wrong` (a different question, or full agreement with an absolute word like all / only / the best that the bodies never argue) only adds the notice that says what the prompt asks.
+  // The position check comes before the scores. `wrong` (a different question, or full agreement with an absolute word like all / only / the best that the bodies never argue) adds the notice that says what the prompt asks.
   const abs = typeof out.position?.absolute === 'string' ? out.position.absolute.trim() : '';
   const unargued = !!abs && out.position?.full_agree === true && out.position?.absolute_argued === false;
   const wrong = out.position?.fit === 'wrong' || unargued;
-  const tr = clampBand(cr.tr?.score), cc = clampBand(cr.cc?.score), lr = clampBand(cr.lr?.score), gra = clampBand(cr.gra?.score);
+  // Answering only part of the prompt cannot be band 7: an `adjust` position caps Task Response at 6, `wrong` at 5.
+  const trRaw = clampBand(cr.tr?.score);
+  const tr = wrong ? Math.min(trRaw, 5) : out.position?.fit === 'adjust' ? Math.min(trRaw, 6) : trRaw, cc = clampBand(cr.cc?.score), lr = clampBand(cr.lr?.score), gra = clampBand(cr.gra?.score);
   const txt = (x: unknown) => (typeof x === 'string' ? x.trim() : '');
   const skeleton = toSkeleton(out.skeleton, sectionIds);
   const asks = txt(out.position?.asks) || (unargued ? `Đề nói "${abs}". Chữ này khó chứng minh lắm vì kiểu gì cũng có ngoại lệ, nên bạn thử không đồng ý hoặc chỉ đồng ý một phần, nói rõ tới đâu thì dễ bảo vệ hơn nhiều nha :)` : '');
@@ -84,8 +85,9 @@ export function toItems(criterion: string, out: { comments?: Comment[] }, sectio
     const text = typeof c?.text === 'string' ? c.text.trim() : '';
     const hit = text && typeof c.quote === 'string' && locate(sections, String(c.sectionId || ''), c.quote);
     if (!hit) continue; // every comment must point at the essay
-    if (taken.has(hit.id + '|' + hit.text)) continue;
-    taken.add(hit.id + '|' + hit.text);
+    const dup = (c.add ? 'add|' : '') + hit.id + '|' + hit.text;
+    if (taken.has(dup)) continue;
+    taken.add(dup);
     const s = sections.find((x) => x.id === hit.id);
     const k = chains.findIndex((x) => x.id === c.chainId);
     const fix = typeof c.fix === 'string' ? c.fix.trim() : '';
@@ -104,6 +106,7 @@ export function toItems(criterion: string, out: { comments?: Comment[] }, sectio
       ...(k >= 0 && Number.isInteger(c.step) && c.step >= 1 && c.step <= chains[k].steps.length ? { at: c.step - 1 } : {}),
       word: hit.text,
       quote: hit.text,
+      ...(c.add && fix ? { add: true } : {}),
       ...(label ? { label } : {}),
       ...(kind ? { kind } : {}),
       ...(fix && fix !== hit.text ? { fix, ...(vi ? { vi } : {}) } : {}),
@@ -120,7 +123,8 @@ export function toItems(criterion: string, out: { comments?: Comment[] }, sectio
 }
 
 interface FlowSentence { sentence?: string; keep?: boolean; criterion?: string; label?: string; kind?: string; text?: string; fix?: string; vi?: string; how?: string; join?: number }
-interface FlowOut { paragraphs?: { sectionId?: string; sentences?: FlowSentence[] }[] }
+interface FlowAddition { after?: string; criterion?: string; label?: string; kind?: string; text?: string; fix?: string; vi?: string; how?: string }
+interface FlowOut { paragraphs?: { sectionId?: string; sentences?: FlowSentence[]; additions?: FlowAddition[] }[] }
 
 /**
  * The "flow" reply: every sentence of every paragraph, kept or not. Each sentence not kept becomes a TR or CC comment on
@@ -146,6 +150,13 @@ export function toFlowItems(out: FlowOut, sections: SectionIn[], chains: Chain[]
       const quote = a >= 0 && b > a ? sec.text.slice(a, b) : first.text;
       const crit = s.criterion === 'cc' ? 'cc' : 'tr';
       res[crit].push({ criterion: crit, sectionId: sec.id, quote, label: s.label, kind: s.kind, text: s.text || s.label || '', fix: s.fix || '', vi: s.vi, how: s.fix || /^bỏ(\s|$)/i.test(s.how || '') ? s.how || '' : 'bỏ câu này.', chainId: '', step: -1 });
+    }
+    // A new sentence goes in right after one of the student's sentences: nothing is struck, the essay shows a blank there.
+    for (const a of (Array.isArray(p?.additions) ? p.additions : [])) {
+      const anchor = typeof a?.after === 'string' && typeof a.fix === 'string' && a.fix.trim() ? locate([sec], sec.id, a.after) : null;
+      if (!anchor) continue;
+      const crit = a.criterion === 'cc' ? 'cc' : 'tr';
+      res[crit].push({ criterion: crit, sectionId: sec.id, quote: anchor.text, label: a.label, kind: a.kind, text: a.text || a.label || '', fix: a.fix!.trim(), vi: a.vi, how: a.how || 'thêm một câu vào chỗ này.', chainId: '', step: -1, add: true });
     }
   }
   return { tr: toItems('tr', { comments: res.tr }, sections, chains), cc: toItems('cc', { comments: res.cc }, sections, chains) };

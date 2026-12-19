@@ -13,4 +13,4 @@ export const planTasks = (plan: PlanTask[]): FixTask[] => plan.map((p, k) => ({
 }));
 
 /** Without the AI: a task is solved once its quoted words are gone and the paragraph hasn't simply been cut short. */
-export const passes = (t: FixTask, text: string, before: string) => !text.includes(t.item.quote!) && wordCount(text) >= wordCount(before) - 3;
+export const passes = (t: FixTask, text: string, before: string) => (t.item.add ? wordCount(text) >= wordCount(before) + 5 : !text.includes(t.item.quote!) && wordCount(text) >= wordCount(before) - 3);

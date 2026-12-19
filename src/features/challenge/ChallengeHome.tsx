@@ -3,7 +3,8 @@
 import { BoughtNote } from '@/features/pro/BoughtNote';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { findStatement, type Statement } from '@/content/statements';
+import type { Statement } from '@/content/statements';
+import { findDrillStatement } from '@/content/drill';
 import { ProBeam } from '@/components/ui/pro-beam';
 import { primaryBtn } from '@/features/task2/chain-coach/ui';
 import { ChallengeTrack, Dot, STEP_OF, type TrackKey } from './ChallengeTrack';
@@ -50,7 +51,7 @@ export function ChallengeHome() {
   };
   const flip = (id: string) => setOpened((o) => { const n = o.includes(id) ? o : [...o, id]; try { localStorage.setItem(key, JSON.stringify(n)); } catch { /* private mode */ } return n; });
 
-  const deck = useMemo(() => (run ? run.deck.map((id) => findStatement(id)).filter((x): x is Statement => !!x) : []), [run]);
+  const deck = useMemo(() => (run ? run.deck.map((id) => findDrillStatement(id)).filter((x): x is Statement => !!x) : []), [run]);
   const doneSet = useMemo(() => new Set(api?.done || []), [api]);
   const P = run ? challengeProgress(run, doneSet) : null;
 

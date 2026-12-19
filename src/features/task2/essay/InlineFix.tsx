@@ -29,6 +29,14 @@ export function FixParagraph({ text, tasks, edits, open, onOpen }: { text: strin
   spans.forEach(({ t, at }) => {
     const key = t.item.key, q = t.item.quote!, on = open === key, edit = shownEdit(edits[key] || '');
     if (at > last) out.push(<span key={'t' + key}>{text.slice(last, at)}</span>);
+    if (t.item.add) {
+      // A new sentence to add: the sentence stays as it is and a highlighted blank (the width of the suggestion) or the student's sentence follows it.
+      out.push(<span key={'a' + key}>{q}</span>, edit
+        ? <span key={key} role="button" tabIndex={0} onClick={() => onOpen(key)} onKeyDown={(e) => { if (e.key === 'Enter') onOpen(key); }} style={{ cursor: 'pointer' }}>{' '}<span style={{ borderRadius: 3, padding: '1px 3px', background: CL.mintSoft, color: CL.greenText, boxShadow: on ? '0 0 0 2px #2F62C4' : 'none', boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' }}>{edit}</span></span>
+        : <span key={key} role="button" tabIndex={0} title="Thêm một câu vào chỗ này" onClick={() => onOpen(key)} onKeyDown={(e) => { if (e.key === 'Enter') onOpen(key); }} style={{ cursor: 'pointer' }}>{' '}<mark style={{ borderRadius: 3, padding: '1px 0', background: CL.redSoft, color: 'transparent', userSelect: 'none', boxShadow: on ? '0 0 0 2px #2F62C4' : 'none', boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' }}><span aria-hidden>{t.item.fix}</span></mark></span>);
+      last = at + q.length;
+      return;
+    }
     out.push(
       <span key={key} role="button" tabIndex={0} onClick={() => onOpen(key)} onKeyDown={(e) => { if (e.key === 'Enter') onOpen(key); }} title="Viết lại chỗ này" style={{ cursor: 'pointer' }}>
         <s style={{ borderRadius: 3, padding: '1px 2px', background: CL.redSoft, color: CL.redText, textDecorationColor: CL.red, boxShadow: on ? '0 0 0 2px #2F62C4' : 'none', boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone', transition: 'box-shadow .15s' }}>{q}</s>
@@ -53,9 +61,12 @@ export function matchesFix(task: FixTask, typed: string) {
 
 /** The text with every typed rewrite put in place of its quoted words (a cut sentence is taken out, with its space). */
 export function applyEdits(text: string, tasks: FixTask[], edits: Record<string, string>) {
-  return tasks.reduce((t, task) => {
+  // New sentences go in first (they hang on their sentence's words), then the rewrites and cuts of those words.
+  return [...tasks.filter((x) => x.item.add), ...tasks.filter((x) => !x.item.add)].reduce((t, task) => {
     const raw = (edits[task.item.key] || '').trim(), q = task.item.quote;
     if (!raw || !q || !t.includes(q)) return t;
+    // A new sentence goes in right after its sentence; nothing is struck.
+    if (task.item.add) { const at = t.indexOf(q) + q.length; return t.slice(0, at) + ' ' + raw + t.slice(at); }
     if (raw !== CUT) return t.replace(q, raw);
     return t.replace(q, '').replace(/[ \t]{2,}/g, ' ').replace(/ +([.,;:!?])/g, '$1').replace(/^ +| +$/gm, '');
   }, text);
@@ -196,7 +207,7 @@ export function FixBody({ task, edit, setEdit, solved, verdict, checking, error,
           </span>
         </>}
         <textarea ref={box} className="co-ta" autoFocus value={edit} onChange={(e) => setEdit(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); if (edit.trim() && !checking) onCheck(); } }} aria-label="Câu thay thế" placeholder="Gõ câu thay cho chỗ bị gạch…" rows={2}
+          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); if (edit.trim() && !checking) onCheck(); } }} aria-label="Câu thay thế" placeholder={task.item.add ? 'Gõ câu thêm vào chỗ trống…' : 'Gõ câu thay cho chỗ bị gạch…'} rows={2}
           style={{ resize: 'none', boxSizing: 'border-box', border: '1px solid #77A1DD', borderRadius: 8, boxShadow: '0 0 0 3px #EEF3FC', outline: 'none', padding: '8px 12px', fontFamily: CL.serif, fontSize: 14, lineHeight: 1.55, color: CL.ink, background: '#fff', fieldSizing: 'content' } as React.CSSProperties} />
       </div>
       {solved && <span className="co-unfold" style={{ borderRadius: 10, background: CL.mintSoft, padding: '9px 12px', fontFamily: CL.sans, fontSize: 13, lineHeight: 1.5, color: CL.greenText }}>{verdict?.reply || 'Đã sửa xong chỗ này.'}</span>}

@@ -1,50 +1,40 @@
 /**
- * Dealing a student's Thử thách: 8 blind boxes (statements of Phát triển ý) and the sample essay they copy a paragraph from.
+ * Dealing a student's Thử thách: 8 boxes (statements of Phát triển ý) and the sample essay they copy a paragraph from.
  * Pure (the random source is a parameter) so scripts/check-challenge.mjs can run it.
  */
-import { STATEMENTS, type Statement, type StatementKind } from '@/content/statements';
+import { STATEMENTS } from '@/content/statements';
 import { findPrompt } from '@/content/prompts';
 import { SAMPLE_IDS } from '@/content/samples';
 
 export const DECK_SIZE = 8;
 export const TRIAL_SIZE = 1;
-/** The 8 boxes: 2 causes, 4 impacts (one of them a cost), 2 solutions: every half of 4 gets one cause, two impacts and one solution. */
-const HALF: StatementKind[] = ['cause', 'impact', 'impact', 'solution'];
+/**
+ * The 8 boxes everyone gets (19/12/2026: missbacxiu's choice, typed as they are on the web, so a box matches her macro document): statements of
+ * her macros (ids "mac-…"). The order is the order of the boxes.
+ */
+export const DECK: readonly string[] = [
+  'mac-B1-2', // Online learning platforms provide wider access to education.
+  'mac-A3-2', // Demanding work schedules weaken family relationships.
+  'mac-A1-1', // Living in extreme poverty often drives people to commit crimes.
+  'mac-A10-2', // Overusing disposable packaging creates severe plastic pollution.
+  'mac-A4a-4', // Influencer culture encourages young people to overspend on luxury brands.
+  'mac-A5-1', // Global media gradually erodes local cultural identity.
+  'mac-A3-6', // Working from home helps employees achieve a better work-life balance.
+  'mac-A15a-6', // Early exposure to diverse peers helps children build strong social skills.
+];
+/** The one mạch ý of "Dùng thử cùng mình" (someone who bought the macro document): the same for everyone. */
+export const TRIAL_BOX = 'mac-A1-1';
 
 export type Rng = () => number;
-const shuffle = <T,>(a: readonly T[], rng: Rng): T[] => { const x = a.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
 
-/** Picks one statement of a kind (and tone) from a prompt not used yet, preferring ones the student has not finished. */
-function taker(rng: Rng, avoid: ReadonlySet<string>) {
-  const usedPrompts = new Set<string>();
-  return (kind: StatementKind, tone: 'benefit' | 'cost' | null): Statement => {
-    const ok = (s: Statement, strict: boolean) => s.kind === kind && (!tone || s.tone === tone) && !usedPrompts.has(s.promptId) && (!strict || !avoid.has(s.id));
-    const pool = STATEMENTS.filter((s) => ok(s, true));
-    const from = pool.length ? pool : STATEMENTS.filter((s) => ok(s, false));
-    const s = from[Math.floor(rng() * from.length)];
-    usedPrompts.add(s.promptId);
-    return s;
-  };
+/** The one mạch ý of "Dùng thử cùng mình". (`rng` and `avoid` stay in the signature so the callers did not change.) */
+export function dealTrial(_rng: Rng, _avoid: ReadonlySet<string> = new Set()): string[] {
+  return [TRIAL_BOX];
 }
 
-/** The one mạch ý of "Dùng thử cùng mình": a cause, an impact or a solution, picked at random (never one the student already did). */
-export function dealTrial(rng: Rng, avoid: ReadonlySet<string> = new Set()): string[] {
-  const kinds: StatementKind[] = ['cause', 'impact', 'solution'];
-  return [taker(rng, avoid)(kinds[Math.floor(rng() * kinds.length)], null).id];
-}
-
-/**
- * 8 statement ids. Never two from one prompt; never one the student already finished (`avoid`) unless the pool ran dry;
- * the one cost impact falls in a random half.
- */
-export function dealDeck(rng: Rng, avoid: ReadonlySet<string> = new Set()): string[] {
-  const take = taker(rng, avoid);
-  const costHalf = rng() < 0.5 ? 0 : 1;
-  const halves = [0, 1].map((h) => {
-    const toneOf = (i: number) => (HALF[i] !== 'impact' ? null : h === costHalf && i === 2 ? 'cost' : 'benefit');
-    return shuffle(HALF.map((k, i) => take(k, toneOf(i))), rng);
-  });
-  return halves.flat().map((s) => s.id);
+/** The 8 boxes: always the same 8 statements, in the same order. */
+export function dealDeck(_rng: Rng, _avoid: ReadonlySet<string> = new Set()): string[] {
+  return [...DECK];
 }
 
 /**

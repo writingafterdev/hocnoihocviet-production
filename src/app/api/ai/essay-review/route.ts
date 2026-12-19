@@ -1,7 +1,7 @@
-import { MIN_ESSAY_WORDS } from '@/lib/ai/config';
+import { MIN_ESSAY_WORDS, MIN_LAYER_WORDS } from '@/lib/ai/config';
 import { aiErrorResponse } from '@/lib/ai/errors';
 import { askStream, warmCache } from '@/lib/ai/ask';
-import { claimTicket, ownsTicket, refundTicket, startTicket } from '@/lib/ai/quota';
+import { claimTicket, isFreeAccount, ownsTicket, refundTicket, startTicket } from '@/lib/ai/quota';
 import { essayCall, essayFingerprint, essayWarm, type Advice, type Goal, type Recon, type SectionIn, type UnifyThread } from '@/lib/ai/essay-review';
 import { getCachedReview, putCachedReview } from '@/lib/db/review-cache';
 import { readAiRequest } from '@/lib/ai/http';
@@ -67,10 +67,29 @@ export async function POST(request: Request) {
   if (r instanceof Response) return r;
   const { sections, chains, stance, part, ticket, prevTicket } = r.body;
   const goal = goalOf(r.body.target, r.body.prev);
+  // Chấm theo 5 tầng (Pro): a call about one layer (1–5). A free account only gets the overall grading.
+  const layer = Math.round(Number((r.body as { layer?: unknown }).layer));
+  const layered = layer >= 1 && layer <= 5;
+  if (layered) {
+    if (await isFreeAccount(r.userId).catch(() => true)) return json({ error: 'pro_only' }, 403);
+    goal.layer = layer;
+  }
+  const must = (r.body as { must?: unknown }).must;
+  if (Array.isArray(must)) goal.must = must.filter((c): c is string => c === 'tr' || c === 'cc' || c === 'lr' || c === 'gra').slice(0, 4);
   if (Array.isArray(r.body.fixed)) goal.fixed = (r.body.fixed as { before?: unknown; after?: unknown }[]).slice(0, 40).filter((x) => typeof x?.before === 'string' && typeof x?.after === 'string').map((x) => ({ before: String(x.before).slice(0, 300), after: String(x.after).slice(0, 300) }));
+  if (layered) {
+    const past = (r.body as { past?: unknown }).past;
+    if (Array.isArray(past)) goal.past = (past as { layer?: unknown; label?: unknown; before?: unknown; after?: unknown }[]).slice(0, 40).filter((x) => typeof x?.before === 'string' && typeof x?.after === 'string').map((x) => ({ layer: Math.round(Number(x.layer)) || 0, label: String(x.label || '').slice(0, 80), before: String(x.before).slice(0, 300), after: String(x.after).slice(0, 300) }));
+    const earlier = (r.body as { earlier?: unknown }).earlier;
+    if (Array.isArray(earlier)) goal.earlier = (earlier as { label?: unknown; quote?: unknown; text?: unknown }[]).slice(0, 40).filter((x) => typeof x?.text === 'string').map((x) => ({ label: String(x.label || '').slice(0, 80), quote: String(x.quote || '').slice(0, 300), text: String(x.text).slice(0, 400) }));
+    const changed = (r.body as { changed?: unknown }).changed;
+    if (Array.isArray(changed)) goal.changed = (changed as { section?: unknown; before?: unknown; after?: unknown }[]).slice(0, 40).filter((x) => typeof x?.before === 'string' && typeof x?.after === 'string').map((x) => ({ section: String(x.section || '').slice(0, 40), before: String(x.before).slice(0, 300), after: String(x.after).slice(0, 300) }));
+    const original = (r.body as { original?: unknown }).original;
+    if (typeof original === 'string') goal.original = original.slice(0, 6000);
+  }
   if (!validSections(sections) || !sections.some((s) => s.text.trim())) return json({ error: 'invalid' }, 400);
   // An essay under the minimum is turned away before any AI is used, whichever part asks (not only the scores: the other parts can't be used to get comments on a short text).
-  if (sections.reduce((n, s) => n + (s.text.trim() ? s.text.trim().split(/\s+/).length : 0), 0) < MIN_ESSAY_WORDS) return json({ error: 'invalid' }, 400);
+  if (sections.reduce((n, s) => n + (s.text.trim() ? s.text.trim().split(/\s+/).length : 0), 0) < (layered ? MIN_LAYER_WORDS : MIN_ESSAY_WORDS)) return json({ error: 'invalid' }, 400);
   const st = String(stance || '').slice(0, 400);
   try {
     const hash = await essayFingerprint(r.prompt.id, goal.target, sections, Array.isArray(chains) ? chains : [], st);
@@ -83,9 +102,10 @@ export async function POST(request: Request) {
     if (part === 'start') {
       // An admin's essay is always graded again (no stored review), so the same essay can be tried on different models.
       const admin = await getAdmin(request).catch(() => null);
-      const cached = admin ? null : await getCachedReview(r.userId, hash).catch(() => null);
+      // A call about one layer is never answered from a stored review (that one is the overall grading of the same essay).
+      const cached = admin || layered ? null : await getCachedReview(r.userId, hash).catch(() => null);
       if (cached) return json({ cached });
-      const t = await startTicket(r.userId, 'essay', typeof prevTicket === 'string' ? prevTicket.slice(0, 64) : undefined, r.prompt.id);
+      const t = await startTicket(r.userId, 'essay', typeof prevTicket === 'string' ? prevTicket.slice(0, 64) : undefined, r.prompt.id, layer === 5 && (r.body as { again?: unknown }).again === true);
       // Write the shared prompt + essay to the cache (about a second) before the browser sends the parts at once.
       await warmCache(essayWarm(r.prompt, sections, chains, st, goal));
       return json({ ticket: t.id, rounds: t.rounds, capped: t.capped, max: t.max });
@@ -100,7 +120,12 @@ export async function POST(request: Request) {
       // Grading goes to Muse for everyone when its key is set (Gemini answers if Muse can't).
       console.log('ai_part', part);
       const muse = true;
-      return await askStream({ userId: r.userId, label: part, ref: typeof ticket === 'string' ? ticket.slice(0, 64) : '', ...essayCall(part, r.prompt, sections, chains, st, goal, part === 'unify' ? (r.body.threads as UnifyThread[]) : undefined, part === 'reconcile' ? clipRecon(r.body.recon as Recon) : undefined, adviceOf((r.body as { advice?: unknown }).advice)), muse });
+      // An admin's essay is graded, regraded and re-checked on Vilao first when its key is set (to judge the model); everyone else is unchanged.
+      // Admin trial (18/12/2026): scores and flow stay on Muse, the other parts go to Vilao (see askStream).
+      // Switched off 18/12/2026 (Muse for every part, LR and GRA at minimal thinking); the admin check stays for when the trial is back.
+      // Switched off (19/12/2026): Muse for every part. Vilao stays unused; the admin check is kept for a later trial.
+      const vilao = false && !!(await getAdmin(request).catch(() => null));
+      return await askStream({ userId: r.userId, label: part, ref: typeof ticket === 'string' ? ticket.slice(0, 64) : '', ...essayCall(part, r.prompt, sections, chains, st, goal, part === 'unify' ? (r.body.threads as UnifyThread[]) : undefined, part === 'reconcile' ? clipRecon(r.body.recon as Recon) : undefined, adviceOf((r.body as { advice?: unknown }).advice)), muse, vilao });
     } catch (err) {
       // Without scores there is no review: give the use back. (A stream that breaks later can't be seen here.)
       if (part === 'scores') await refundTicket(r.userId, ticket).catch(() => {});

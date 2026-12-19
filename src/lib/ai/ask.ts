@@ -14,6 +14,7 @@ import { systemText } from './system';
 import { callGemini, ESSAY_GRADE_MODELS, geminiKeys, GeminiError, GRADE_MODELS, LITE_GRADE_MODELS, logKindUse } from './providers/gemini';
 import { budgetAsk, type Budget } from './providers/glm';
 import { callMuse, museConfigured, MUSE_MODEL } from './providers/muse';
+import { callVilao, vilaoConfigured, vilaoModels, VILAO_TR_NOTE, VILAO_TONE_NOTE } from './providers/vilao';
 import { recordTrial } from './providers/cost';
 import { streamChain, type Step } from './providers/chain';
 import { CJK, fixCjk } from './providers/cjk';
@@ -43,6 +44,8 @@ export interface Ask {
   lite?: boolean;
   /** Admin only: answer on Muse (providers/muse.ts), with the Gemini route below as the fallback. Ignored when the Muse key isn't set. */
   muse?: boolean;
+  /** Admin only (askStream): grade on Vilao first (providers/vilao.ts), to judge its quality; the normal route follows if it fails. Ignored when VILAO_API_KEY isn't set. */
+  vilao?: boolean;
   /** For the model log (ai_trial): which part of the work this call is, and the grading's ticket, so one review can be traced to the model that wrote each part. */
   label?: string;
   ref?: string;
@@ -239,12 +242,22 @@ export async function warmCache({ kind, task, input, effort = 'medium', grounded
  * replies, which must stream: without bytes for about 100 s the provider's gateway drops the request (524).
  * The allowance is taken by the caller (ticket). Token counts aren't recorded: the Worker never reads the reply.
  */
-export async function askStream({ userId, kind, task, input, schema, effort = 'medium', maxTokens = 16000, grounded = true, tail, lite, muse, label, ref }: Omit<Ask, 'userId' | 'counted'> & { userId?: string }): Promise<Response> {
+export async function askStream({ userId, kind, task, input, schema, effort = 'medium', maxTokens = 16000, grounded = true, tail, lite, muse, vilao, label, ref }: Omit<Ask, 'userId' | 'counted'> & { userId?: string }): Promise<Response> {
   const e = await env();
   const system = systemText(task, schema, grounded, tail);
+  // An admin's trial of Vilao: its DeepSeek models answer in turn (the next one if a model fails, is cut off or writes Chinese); Muse and Gemini are left out of this route.
+  // Scores and the ideas/flow part stay on the normal route (Muse): DeepSeek graded them too leniently and with too few comments (18/12/2026); the rest goes to Vilao.
+  if (vilao && userId && vilaoConfigured(e) && label !== 'scores' && label !== 'flow') {
+    // Every part gets the voice reminder; Task Response is judged in the scores and in the ideas/flow comments, so those two also get the extra check.
+    const vsystem = system + VILAO_TONE_NOTE + (label === 'scores' || label === 'flow' ? VILAO_TR_NOTE : '');
+    const vsteps: Step[] = vilaoModels(e).map((model) => ({ name: 'vilao ' + model, run: () => callVilao(e, { system: vsystem, input, maxTokens, timeoutMs: 290_000, model, track: { userId, kind, label, ref } }) }));
+    console.log('ai_steps', kind, vsteps.map((x) => x.name).join(' > '));
+    return streamChain(e, kind, vsteps);
+  }
   const steps: Step[] = [];
   // Muse gets one more try when it fails (a Muse call is cheap); there is no Haiku after it (it cost about 7 times a Muse call).
-  const askMuse = () => callMuse(e, { system, input, maxTokens, timeoutMs: 200_000, track: userId ? { userId, kind, label, ref } : undefined });
+  // Vocabulary and grammar comments think the least (minimal), 18/12/2026: they are the slowest parts and mostly spot errors.
+  const askMuse = () => callMuse(e, { system, input, maxTokens, timeoutMs: 200_000, effort: label === 'lr' || label === 'gra' ? 'minimal' : 'low', track: userId ? { userId, kind, label, ref } : undefined });
   const museStep: Step = { name: MUSE_MODEL, run: async () => ({ ...(await askMuse().catch((err) => { console.warn('ai_muse_retry', kind, err instanceof Error ? err.message : err); return askMuse(); })), model: MUSE_MODEL }) };
   // Grading goes to Muse alone for everyone (Gemini's comments were too weak, 12/2026). Without the Muse key the old route stays.
   const museKey = museConfigured(e);

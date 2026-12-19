@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { findStatement, type Statement } from '@/content/statements';
+import type { Statement } from '@/content/statements';
+import { findDrillStatement } from '@/content/drill';
 import { ProBeam } from '@/components/ui/pro-beam';
 import { MACROS } from '@/content/macros';
 import { Dot, TrialTrack } from './ChallengeTrack';
@@ -23,7 +24,7 @@ export function TrialHome({ run, done, admin, go }: { run: RunState; done: strin
   }, [seen]);
   const dismiss = () => { setNotice(false); try { localStorage.setItem(seen, '1'); } catch { /* private mode */ } };
 
-  const deck = useMemo(() => run.deck.map((id) => findStatement(id)).filter((x): x is Statement => !!x), [run]);
+  const deck = useMemo(() => run.deck.map((id) => findDrillStatement(id)).filter((x): x is Statement => !!x), [run]);
   const doneSet = useMemo(() => new Set(done), [done]);
   const P = trialProgress(run, doneSet);
 

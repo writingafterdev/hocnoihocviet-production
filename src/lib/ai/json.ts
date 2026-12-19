@@ -27,6 +27,11 @@ export function salvage(text: string, required: string[]): Record<string, unknow
  * trailing commas). A reply that stopped at max_tokens is salvaged when its top-level fields are complete.
  * Throws 'max_tokens' or 'invalid_json'.
  */
+/** A model sometimes drops a word of another script (Cyrillic, Chinese, Thai...) into a Vietnamese sentence: take it out. */
+export function stripStray(text: string): string {
+  return text.replace(/[ \t]*[\u0370-\u03FF\u0400-\u052F\u0590-\u06FF\u0900-\u097F\u0E00-\u0E7F\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF]+[ \t]*/g, ' ');
+}
+
 export function parseReply<T>(text: string, stop: string, required: string[]): T {
   if (stop === 'max_tokens') {
     const kept = salvage(text, required);

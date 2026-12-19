@@ -78,7 +78,10 @@ function localFix(sentence: string, offset: number, members: Placed[]): string {
  * has one). `sectionOrder` is the order of the essay's sections, so the items come out in reading order.
  */
 export function buildThreads(byCrit: Record<string, ReviewItem[]>, sectionOrder: string[]): Thread[] {
-  const all: Placed[] = ORDER.flatMap((crit) => (byCrit[crit] || []).map((item) => ({ crit, item })));
+  const every: Placed[] = ORDER.flatMap((crit) => (byCrit[crit] || []).map((item) => ({ crit, item })));
+  // A new sentence to add (no words struck) never joins the comments on its anchor sentence: it stays a comment of its own, right after that sentence.
+  const adds = every.filter((p) => p.item.add);
+  const all = every.filter((p) => !p.item.add);
   const loose: Placed[] = [];
   const clusters: Cluster[] = [];
   const ranged = all.map((p) => ({ p, r: rangeOf(p.item) })).filter((x): x is { p: Placed; r: [number, number] } => {
@@ -129,6 +132,10 @@ export function buildThreads(byCrit: Record<string, ReviewItem[]>, sectionOrder:
       unify: !cutAll && fixes >= 1 ? { id: item.key, sentence, reasons: reasons.map(({ crit, label, text, word, fix, cut }) => ({ crit, label, text, ...(word ? { word } : {}), ...(fix ? { fix } : {}), ...(cut ? { cut } : {}) })) } : undefined,
     };
   });
+  for (const p of adds) {
+    const q = p.item.quote || '', end = (p.item.snap || '').indexOf(q) + q.length;
+    threads.push({ placed: p, local: p.item.fix || '', cut: false, sec: Math.max(0, sectionOrder.indexOf(p.item.sectionId || '')), at: end + 0.5 });
+  }
   threads.sort((a, b) => a.sec - b.sec || a.at - b.at);
   const rest: Thread[] = loose.map((p) => ({ placed: p, local: p.item.fix || '', cut: !!p.item.cut }));
   return [...threads, ...rest];
@@ -150,4 +157,6 @@ export function applyUnify(threads: Thread[], out: UnifyOut[]): Placed[] {
 }
 
 /** Whether a comment is about this criterion (a thread is about each criterion it has a reason for). */
-export const touches = (it: ReviewItem, crit: string, own: string) => (it.reasons ? it.reasons.some((r) => r.crit === crit) : own === crit);
+export const touches = (it: ReviewItem, crit: string, own: string): boolean =>
+  // 'lg' is the tab that holds Lexical Resource and Grammar together; 'sum' (the overall comment) has no comments on the essay.
+  crit === 'sum' ? false : crit === 'lg' ? touches(it, 'lr', own) || touches(it, 'gra', own) : it.reasons ? it.reasons.some((r) => r.crit === crit) : own === crit;

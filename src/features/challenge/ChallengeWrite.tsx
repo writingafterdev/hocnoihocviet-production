@@ -2,8 +2,9 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { findPrompt, type Prompt } from '@/content/prompts';
-import { findStatement, type Statement } from '@/content/statements';
+import type { Prompt } from '@/content/prompts';
+import type { Statement } from '@/content/statements';
+import { drillPrompt, findDrillStatement } from '@/content/drill';
 import { WorkspaceHeader } from '@/components/shell/BrandHeader';
 import { DrillParagraph } from '../drill/DrillParagraph';
 
@@ -16,8 +17,8 @@ export function ChallengeWrite() {
     fetch('/api/challenge', { credentials: 'same-origin' }).then(async (r) => {
       if (!r.ok) return setSt('no');
       const d = await r.json();
-      const s = d.para ? findStatement(d.para.statementId) : null;
-      const prompt = s ? findPrompt(s.promptId) : null;
+      const s = d.para ? findDrillStatement(d.para.statementId) : null;
+      const prompt = s ? drillPrompt(s.promptId) : null;
       // Not there yet (the boxes are not all done): back to the home of the challenge.
       if (!d.run || !s || !prompt) return router.replace('/challenge');
       setData({ s, prompt, steps: d.para.steps }); setSt('ready');

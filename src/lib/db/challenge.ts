@@ -2,7 +2,8 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { dealDeck, dealTrial, pickSample } from '@/core/challenge/deal';
 import { challengeProgress, GIFT_DEADLINE, giftReady, trialProgress, TRIAL_GIFT_DAYS } from '@/core/challenge/progress';
-import { findStatement, plainSentence } from '@/content/statements';
+import { plainSentence } from '@/content/statements';
+import { findDrillStatement } from '@/content/drill';
 import { IP_SHARE } from '@/lib/ai/quota';
 import { addDrillAttempt } from '@/lib/db/drill';
 
@@ -86,7 +87,7 @@ export async function markParagraphReviewed(userId: string, promptId: string, se
   const run = await getRun(userId);
   if (!run) return false;
   const id = paragraphBoxId(run);
-  const st = id ? findStatement(id) : null;
+  const st = id ? findDrillStatement(id) : null;
   if (!st || st.promptId !== promptId || plainSentence(st.sentence).trim() !== sentence.trim()) return false;
   await (await db()).prepare('update "challenge_run" set "paraReviewed" = ? where "userId" = ?').bind(text, userId).run();
   return true;
@@ -243,7 +244,7 @@ const AI_USES = 150;
  */
 export async function challengeAiScope(userId: string, promptId: string): Promise<boolean> {
   const run = await getRun(userId);
-  if (!run || !run.deck.some((id) => findStatement(id)?.promptId === promptId)) return false;
+  if (!run || !run.deck.some((id) => findDrillStatement(id)?.promptId === promptId)) return false;
   const r = await (await db()).prepare('update "challenge_run" set "aiUses" = "aiUses" + 1 where "userId" = ? and "aiUses" < ?').bind(userId, AI_USES).run();
   return (r.meta?.changes || 0) > 0;
 }
@@ -255,7 +256,7 @@ export async function challengeBox(userId: string, promptId: string, start: stri
   const run = await getRun(userId);
   if (!run) return null;
   const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
-  return run.deck.find((id) => { const s = findStatement(id); return !!s && s.promptId === promptId && same(s.start, start) && same(s.end, end); }) || null;
+  return run.deck.find((id) => { const s = findDrillStatement(id); return !!s && s.promptId === promptId && same(s.start, start) && same(s.end, end); }) || null;
 }
 /** Counts one first Kiểm tra on the run (so it takes nothing from the free plan), up to a cap that can't be farmed. */
 export async function takeChallengeCheck(userId: string): Promise<boolean> {

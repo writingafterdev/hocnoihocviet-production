@@ -24,6 +24,8 @@ export function recapNotes(history: EssayState['history'], review: EssayReview |
     if (n) { n.times++; if (!n.fix && fix) { n.fix = fix; n.quote = quote; } } else m.set(key, { crit, label, text, quote, fix, times: 1 });
   };
   for (const h of history || []) for (const c of h.comments) add(c.crit, c.label, c.text, c.quote, c.fix);
+  // Chấm theo 5 tầng: the comments each layer had (layers 1–3 are Task Response, 4 Coherence, 5 vocabulary and grammar), with the sentence before and after.
+  for (const [layer, list] of Object.entries(review?.cascade?.notes || {})) for (const n of list) add(+layer <= 3 ? 'tr' : +layer === 4 ? 'cc' : 'lr', n.label, n.text, n.before || '', n.after || '');
   if (review && review.source === 'ai' && !review.partial && !review.failed) for (const g of review.groups) for (const it of g.items) add(g.id, it.label || '', it.text, it.quote || '', it.fix || '');
   return [...m.values()].sort((a, b) => b.times - a.times);
 }

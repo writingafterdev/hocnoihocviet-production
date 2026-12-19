@@ -1,4 +1,5 @@
-import { findStatement, plainSentence } from '@/content/statements';
+import { plainSentence } from '@/content/statements';
+import { findDrillStatement } from '@/content/drill';
 
 /** What the recap needs from the student's 8 mạch ý (from /api/challenge → recap). */
 export interface RecapItem { statementId: string; steps: string[]; errs: number; at?: number; notes?: { label: string; quote: string; fix: string }[] }
@@ -19,7 +20,7 @@ function place(start: string, end: string, steps: string[], notes: { label: stri
   return { marks, loose };
 }
 const view = (it: RecapItem): RecapChain | null => {
-  const s = findStatement(it.statementId);
+  const s = findDrillStatement(it.statementId);
   return s ? { start: s.start, end: s.end, steps: it.steps, sentence: plainSentence(s.sentence), ...place(s.start, s.end, it.steps, it.notes || []) } : null;
 };
 const LINKERS = ['because of this', 'as a result', 'which means', 'therefore', 'consequently', 'this leads to', 'this means', 'as a consequence', 'for this reason'];
@@ -29,7 +30,7 @@ export const callName = (full: string) => (full.trim().split(/\s+/).pop() || '')
 
 /** Everything the four pictures say, worked out from the student's own 8 chains. The look is picked by the run, so it stays the same on every visit. */
 export function buildRecap(items: RecapItem[], name = '', startedAt = 0): Recap {
-  const ok = items.map((i) => ({ ...i, steps: i.steps.filter((t) => t !== SKIP) })).filter((i) => i.steps.length > 0 && findStatement(i.statementId));
+  const ok = items.map((i) => ({ ...i, steps: i.steps.filter((t) => t !== SKIP) })).filter((i) => i.steps.length > 0 && findDrillStatement(i.statementId));
   const worked = [...ok].sort((a, b) => b.steps.length - a.steps.length || b.errs - a.errs)[0];
   const gaps = ok.reduce((n, i) => n + i.errs, 0);
   const longest = ok.reduce((n, i) => Math.max(n, i.steps.length), 0);

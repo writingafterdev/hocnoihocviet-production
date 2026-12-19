@@ -6,12 +6,13 @@ import type React from 'react';
  * Nuance; see src/lib/ai): band + TR / CC / LR / GRA, comments grouped by criterion, each quoting
  * the essay. `reviewEssay` holds the prototype's rule-based checks, used only when the AI is not configured.
  */
-import { parseReply } from '@/lib/ai/json';
+import { parseReply, stripStray } from '@/lib/ai/json';
 import { AiRequestError, postAi, postAiStream } from '../../shared/ai/request';
 import { toFlowItems, toItems, toScores, type SectionIn } from './essay-parse';
 import { CRITERIA } from '@/core/essay/criteria';
 import { hasVerdict } from '@/core/chain/model';
 import { applyUnify, buildThreads, type UnifyIn, type UnifyOut } from './threads';
+import { LAYER_COUNT, LAYER_CRITS } from './layers';
 import type { Chain, PromptSpec, ReviewItem } from '@/core/chain/types';
 import type { BandScores, EssayReview } from '@/core/essay/types';
 export type { BandScores, EssayReview };
@@ -135,7 +136,7 @@ type Crit = 'tr' | 'cc' | 'lr' | 'gra';
  * Where a grading stands: the target band and, on a Viết lại, the last grading's ticket and scores, and `fixed`: the places the
  * student rewrote in the fix round (their words before and after), which the AI is told about. The AI alone decides the bands.
  */
-export interface GradeGoal { target: number; prevTicket?: string; prev?: BandScores | null; fixed?: { before: string; after: string }[]; /** The comments of the earlier gradings, for the last call that drops new ones which contradict them. */ history?: { crit: string; quote: string; text: string; fix?: string }[]; resume?: EssayReview }
+export interface GradeGoal { target: number; prevTicket?: string; prev?: BandScores | null; fixed?: { before: string; after: string }[]; /** The comments of the earlier gradings, for the last call that drops new ones which contradict them. */ history?: { crit: string; quote: string; text: string; fix?: string }[]; resume?: EssayReview; /** Chấm theo 5 tầng: stop after the scores (the overall band and comment); the comments come layer by layer later. */ overall?: boolean }
 
 /** The essay's sections with the text that was graded. */
 const gradedSections = (sections: EssaySection[], drafts: Record<string, string>) => sections.map((x) => ({ id: x.id, label: x.label, text: drafts[x.id] || '' }));
@@ -153,7 +154,7 @@ const reviewBody = (spec: PromptSpec, sections: EssaySection[], drafts: Record<s
  * review back. Best effort: if it fails, the next send is simply graded again.
  */
 export function saveEssayReview(spec: PromptSpec, sections: EssaySection[], drafts: Record<string, string>, chains: Chain[], stance: string, review: EssayReview) {
-  if (review.source !== 'ai' || review.failed?.length || review.partial || !review.ticket || !review.target) return;
+  if (review.source !== 'ai' || review.failed?.length || review.partial || review.cascade || !review.ticket || !review.target) return;
   const { loading, ...rv } = review;
   void loading;
   postAi('essay-review', { ...reviewBody(spec, sections, drafts, chains, stance, review.target), part: 'save', ticket: review.ticket, review: rv }).catch(() => {});
@@ -198,8 +199,17 @@ export async function requestEssayReview(spec: PromptSpec, sections: EssaySectio
   // allowance (none for an early Viết lại). Each reply streams through the server and is parsed here.
   const stop = new AbortController();
   const call = (part: string, extra?: Record<string, unknown>, signal?: AbortSignal) => postAiStream('essay-review', { ...body, part, ticket, ...extra }, signal).then(({ text, stop }) => {
-    try { return parseReply<Record<string, unknown>>(text, stop, needs(part)); } catch { throw new AiRequestError('bad_output'); }
+    try { return parseReply<Record<string, unknown>>(stripStray(text), stop, needs(part)); } catch { throw new AiRequestError('bad_output'); }
   });
+  // A scores reply with a criterion missing would be saved as band 1 (a 3.0 overall seen on 18/12/2026): it counts as unreadable and is asked again once.
+  const whole = (o: Record<string, unknown>) => { const c = o.criteria as Record<string, { score?: unknown }> | undefined; return !!c && ['tr', 'cc', 'lr', 'gra'].every((k) => Number(c[k]?.score) >= 1); };
+  const scoresCall = async () => {
+    const first = await call('scores');
+    if (whole(first)) return first;
+    const again = await call('scores');
+    if (!whole(again)) throw new AiRequestError('bad_output');
+    return again;
+  };
   let head: ReturnType<typeof toScores> | null = goal.resume ? (goal.resume as unknown as ReturnType<typeof toScores>) : null;
   const got: Record<string, ReviewItem[]> = {};
   // Whether the flow call itself saw a different question. When only the scores call did, the flow's rewrites (CC too)
@@ -212,24 +222,48 @@ export async function requestEssayReview(spec: PromptSpec, sections: EssaySectio
   };
   // The scores come first: what they say it takes to reach the next band goes to the comment calls, so the comments lead to it
   // (run side by side, the card could ask for something no comment mentioned). A grading already at the target stops here.
-  const scoredValue = goal.resume ? (goal.resume as unknown as ReturnType<typeof toScores>) : toScores(await call('scores'), body.sections.map((s) => s.id));
+  const byCrit0 = (r: PromiseSettledResult<Record<string, ReviewItem[]>>, c: string) => (r.status === 'fulfilled' ? r.value[c] : undefined);
+  const scoredValue = goal.resume ? (goal.resume as unknown as ReturnType<typeof toScores>) : toScores(await scoresCall(), body.sections.map((s) => s.id));
   head = scoredValue;
-  if (!goal.resume && scoredValue.scores.band >= goal.target) {
+  // The band reached the target, but Task Response and Coherence still count most: while either is below the target their comments are written.
+  const unfinished = (c: string) => scoredValue.scores[c as 'tr'] < goal.target;
+  if (!goal.resume && scoredValue.scores.band >= goal.target && !unfinished('tr') && !unfinished('cc')) {
     const early: EssayReview = { ...scoredValue, key: draftsKey(drafts), source: 'ai', groups: CRITERIA.map(([id, title]) => ({ id, title, items: [] })), target: goal.target, ticket, rounds, capped, maxRounds, partial: true, sections: gradedSections(sections, drafts) };
     return early;
   }
+  // Chấm theo 5 tầng: only the overall band and comment now. The comments come layer by layer ("Sửa bài cùng mình").
+  if (goal.overall && !goal.resume) {
+    return { ...scoredValue, key: draftsKey(drafts), source: 'ai', groups: CRITERIA.map(([id, title]) => ({ id, title, items: [] })), target: goal.target, ticket, rounds, capped, maxRounds, cascade: { layer: 0, done: [], news: [], original: gradedSections(sections, drafts).map((x) => `${x.label}\n${x.text}`).join('\n\n'), first: { ...scoredValue.scores } }, sections: gradedSections(sections, drafts) };
+  }
   emit();
   const adviceFor = (crits: string[]) => ({ advice: adviceOfScores(scoredValue.criteria, crits) });
+  // A part runs only when one of its criteria is below the target (a criterion at the target has no comments).
+  const live = PARTS.filter(([, crits]) => crits.some(unfinished));
   const parts = await Promise.allSettled(
-    PARTS.map(([part, crits]) => call(part, adviceFor(crits), stop.signal).then((out) => { if (part === 'flow') flowWrong = (out.position as { wrong?: boolean } | undefined)?.wrong === true; return split(crits, out, body.sections, body.chains); }).then(
+    live.map(([part, crits]) => call(part, adviceFor(crits), stop.signal).then((out) => { if (part === 'flow') flowWrong = (out.position as { wrong?: boolean } | undefined)?.wrong === true; return split(crits, out, body.sections, body.chains); }).then(
       (r) => { Object.assign(got, r); emit(); return r; },
       (e) => { crits.forEach((c) => { got[c] = []; }); emit(); throw e; },
     )),
   );
+  // The score and the comments must agree: a criterion below the target with no comment at all gets its part asked again, once, with the
+  // reason; only that criterion's comments are taken from the second answer.
+  for (const [k, [part, crits]] of live.entries()) {
+    if (parts[k].status !== 'fulfilled') continue;
+    const missing = crits.filter((c) => scoredValue.scores[c as 'tr'] < goal.target && !(byCrit0(parts[k], c)?.length));
+    if (!missing.length) continue;
+    try {
+      const out = await call(part, { ...adviceFor(crits), must: missing }, stop.signal);
+      const again = split(crits, out, body.sections, body.chains);
+      const r = parts[k] as PromiseFulfilledResult<Record<string, ReviewItem[]>>;
+      for (const c of missing) if (again[c]?.length) r.value[c] = again[c];
+    } catch { /* the criterion stays without a comment */ }
+  }
   const scored = { value: scoredValue };
   const byCrit: Record<string, ReviewItem[]> = {};
-  PARTS.forEach(([, crits], k) => { const r = parts[k]; if (r.status === 'fulfilled') Object.assign(byCrit, r.value); });
-  const failed = PARTS.filter((_, k) => parts[k].status === 'rejected').flatMap(([, crits]) => crits);
+  live.forEach((_, k) => { const r = parts[k]; if (r.status === 'fulfilled') Object.assign(byCrit, r.value); });
+  // ...and a criterion that already reached the target has no comments left.
+  for (const c of ['tr', 'cc', 'lr', 'gra']) if (scoredValue.scores[c as 'tr'] >= goal.target) byCrit[c] = [];
+  const failed = live.filter((_, k) => parts[k].status === 'rejected').flatMap(([, crits]) => crits);
   // Every comment on the same sentence becomes one thread with one rewrite (one more call writes it where fixes meet). With a
   // part missing the comments stay as they came, per criterion, until it is retried.
   let placed: { crit: string; item: ReviewItem }[];
@@ -244,7 +278,13 @@ export async function requestEssayReview(spec: PromptSpec, sections: EssaySectio
         if (now.length) {
           const out = await call('reconcile', { recon: { history: goal.history.slice(-60), now } });
           const drop = new Set(((out.drops as { id?: unknown }[]) || []).map((d) => String(d?.id)));
-          if (drop.size < now.length) for (const [id] of CRITERIA) byCrit[id] = (byCrit[id] || []).filter((_, n) => !drop.has(id + ':' + n));
+          if (drop.size < now.length) {
+            for (const [id] of CRITERIA) {
+              const all = byCrit[id] || [], kept = all.filter((_, n) => !drop.has(id + ':' + n));
+              // The score and the comments must agree: a criterion below the target is never left with none, the first two it had stay.
+              byCrit[id] = kept.length || scoredValue.scores[id as 'tr'] >= goal.target ? kept : all.slice(0, 2);
+            }
+          }
           // A comment on a place the student already fixed, but about a different problem, opens with one friendly line (in the same block of text).
           const intro = new Map(((out.intros as { id?: unknown; intro?: unknown }[]) || []).filter((x) => typeof x?.intro === 'string' && (x.intro as string).trim().length > 0 && (x.intro as string).length <= 240).map((x) => [String(x.id), (x.intro as string).trim()]));
           for (const x of flat) { const line = intro.get(x.id); if (line && !drop.has(x.id)) x.item.text = line + ' ' + x.item.text; }
@@ -268,11 +308,111 @@ export async function requestEssayReview(spec: PromptSpec, sections: EssaySectio
   return review;
 }
 
+/**
+ * Chấm theo 5 tầng: works through the layers from the one the student is on. Each layer is one small call (layers 1–4 the sentence list cut to one kind of
+ * problem, layer 5 the LR and GRA comments); a layer where nothing is left to say is done, its criterion rises to the target, and the next layer is asked for
+ * at once. It stops at the first layer that still has comments (these are what the student fixes) or after the fifth. `onProgress` gets the review each time
+ * a layer is finished, so what was done is kept even if a later call fails.
+ */
+/** The sentences the student changed since the last grading, paired per section (removed sentence -> added sentence). */
+export function changedSentences(before: { id: string; label?: string; text: string }[] | undefined, drafts: Record<string, string>): { section: string; before: string; after: string }[] {
+  const split = (t: string) => t.split(/(?<=[.!?])\s+/).map((x) => x.trim()).filter(Boolean);
+  const out: { section: string; before: string; after: string }[] = [];
+  for (const sec of before || []) {
+    const was = split(sec.text), now = split(drafts[sec.id] || '');
+    const gone = was.filter((x) => !now.includes(x)), added = now.filter((x) => !was.includes(x));
+    // Each removed sentence is paired with the added one that shares the most words with it.
+    const words = (t: string) => new Set(t.toLowerCase().match(/[a-z']+/g) || []);
+    const left = [...added];
+    for (const g of gone) {
+      const wg = words(g);
+      let best = -1, bi = -1;
+      left.forEach((a, i) => { const wa = words(a); let hit = 0; wg.forEach((w) => { if (wa.has(w)) hit++; }); const sc = hit / (wg.size + wa.size - hit || 1); if (sc > best) { best = sc; bi = i; } });
+      out.push({ section: sec.label || sec.id, before: g, after: bi >= 0 && best > 0.15 ? left.splice(bi, 1)[0] : '' });
+    }
+    for (const a of left) out.push({ section: sec.label || sec.id, before: '', after: a });
+  }
+  return out.filter((x) => x.before || x.after).slice(0, 40);
+}
+
+export async function requestLayers(spec: PromptSpec, sections: EssayReview['sections'] & {}, drafts: Record<string, string>, chains: Chain[], stance: string, review: EssayReview, fixed?: GradeGoal['fixed'], onProgress?: (r: EssayReview) => void, again = false): Promise<EssayReview> {
+  const target = review.target || TARGET_DEFAULT;
+  const secs = sections as unknown as EssaySection[];
+  const base = reviewBody(spec, secs, drafts, chains, stance, target);
+  let ticket = review.ticket, rounds = review.rounds, capped = review.capped, maxRounds = review.maxRounds;
+  const done = new Set(review.cascade?.done || []);
+  const news: number[] = [];
+  const notes: Record<number, { label: string; text: string; before?: string; after?: string }[]> = { ...(review.cascade?.notes || {}) };
+  const scores: BandScores = { ...review.scores };
+  const skip = (n: number) => (n <= 3 ? scores.tr >= target : n === 4 ? scores.cc >= target : scores.lr >= target && scores.gra >= target);
+  const finish = (layer: number, groups: EssayReview['groups']): EssayReview => {
+    scores.band = bandOf(scores.tr, scores.cc, scores.lr, scores.gra);
+    return { ...review, key: draftsKey(drafts), groups, scores: { ...scores }, ticket, rounds, capped, maxRounds, sections: gradedSections(secs, drafts), rescore: undefined, loading: undefined, cascade: { layer, done: [...done].sort(), news: [...news], notes, original: review.cascade?.original, first: review.cascade?.first } };
+  };
+  const changed = changedSentences(review.sections as { id: string; label?: string; text: string }[] | undefined, drafts);
+  let layer = Math.min(Math.max(review.cascade?.layer || 1, 1), LAYER_COUNT);
+  for (; layer <= LAYER_COUNT; layer++) {
+    // A layer whose criterion already reached the target needs no call.
+    if (skip(layer)) { done.add(layer); continue; }
+    const started = await postAi<{ ticket?: string; rounds?: number; capped?: boolean; max?: number }>('essay-review', { ...base, layer, part: 'start', prevTicket: ticket, ...(again && layer === 5 ? { again: true } : {}), ...(fixed?.length && layer === (review.cascade?.layer || 1) ? { fixed: fixed.slice(0, 40) } : {}) });
+    if (!started.ticket) throw new AiRequestError('bad_output');
+    ticket = started.ticket; rounds = started.rounds; capped = started.capped; maxRounds = started.max;
+    // Every layer knows the essay as first graded and what the earlier layers already fixed (so it neither raises them again nor undoes them).
+    const past = Object.entries(notes).filter(([n]) => Number(n) < layer).flatMap(([n, list]) => list.filter((x) => x.before && x.after).map((x) => ({ layer: Number(n), label: x.label, before: x.before!, after: x.after! }))).slice(0, 40);
+    // The comments this layer gave last round (the student has just acted on them): it must not contradict itself.
+    const earlier = layer === (review.cascade?.layer || 1) ? review.groups.filter((g) => ((LAYER_CRITS[layer] || []) as string[]).includes(g.id)).flatMap((g) => g.items).map((it) => ({ label: it.label || '', quote: it.quote || '', text: it.text.replace(/\*\*/g, '').slice(0, 400) })).slice(0, 40) : [];
+    const body = { ...base, layer, ...(earlier.length ? { earlier } : {}), ...(changed.length ? { changed } : {}), ...(past.length ? { past } : {}), ...(review.cascade?.original ? { original: review.cascade.original } : {}), ...(fixed?.length && layer === (review.cascade?.layer || 1) ? { fixed: fixed.slice(0, 40) } : {}) };
+    const call = (part: string) => postAiStream('essay-review', { ...body, part, ticket }).then(({ text, stop }) => {
+      try { return parseReply<Record<string, unknown>>(stripStray(text), stop, needs(part)); } catch { throw new AiRequestError('bad_output'); }
+    });
+    const found: Record<string, ReviewItem[]> = {};
+    if (layer <= 4) {
+      const crit = layer === 4 ? 'cc' : 'tr';
+      Object.assign(found, split([crit], await call('flow'), base.sections, base.chains));
+    } else {
+      const parts = (['lr', 'gra'] as const).filter((c) => scores[c] < target);
+      const got = await Promise.allSettled(parts.map((c) => call(c).then((out) => split([c], out, base.sections, base.chains))));
+      // A failed part is an error for the whole layer: it is not done until both parts have answered.
+      for (const g of got) { if (g.status === 'rejected') throw g.reason; Object.assign(found, g.value); }
+      // From the second round on only real mistakes count (a known error type: wrong collocation, tense, article…); a style upgrade or a "repeated word" is not raised again.
+      if (earlier.length) for (const c of parts) found[c] = (found[c] || []).filter((it) => !!it.kind && it.kind !== 'lr-lap-tu');
+    }
+    const crits = layer <= 3 ? ['tr'] : layer === 4 ? ['cc'] : ['lr', 'gra'];
+    const items = crits.flatMap((c) => found[c] || []);
+    if (items.length) {
+      return finish(layer, CRITERIA.map(([id, title]) => ({ id, title, items: crits.includes(id) ? found[id] || [] : [] })));
+    }
+    // Nothing left in this layer: it is done and its criterion reaches the target. The comments it had (the ones just fixed) are kept to be read again.
+    if (layer === (review.cascade?.layer || 1)) {
+      const had = review.groups.filter((g) => crits.includes(g.id)).flatMap((g) => g.items).map((it) => { const f = fixed?.find((x) => x.before === it.quote) || changed.find((x) => x.after && it.quote && (x.before === it.quote || x.before.includes(it.quote))); return { label: it.label || '', text: it.text.replace(/\*\*/g, ''), ...(f && f.after && f.after !== f.before ? { before: f.before, after: f.after } : {}) }; }).filter((x) => x.text);
+      if (had.length) notes[layer] = had;
+    }
+    done.add(layer); news.push(layer);
+    for (const c of LAYER_CRITS[layer] || []) scores[c] = Math.max(scores[c], target);
+    onProgress?.(finish(Math.min(layer + 1, LAYER_COUNT + 1), CRITERIA.map(([id, title]) => ({ id, title, items: [] }))));
+  }
+  return finish(LAYER_COUNT + 1, CRITERIA.map(([id, title]) => ({ id, title, items: [] })));
+}
+
 /** "Tổng hợp những thứ cần nhớ": the AI's summary of the comments of every grading of the essay. */
 export async function requestEssayRecap(promptText: string, notes: { crit: string; label: string; text: string; quote: string; fix: string; times: number }[]) {
   const out = await postAi<{ things: { crit: 'tr' | 'cc' | 'lr' | 'gra'; title: string; note: string; bad: string; good: string }[] }>('essay-recap', { prompt: promptText, notes });
   if (!Array.isArray(out.things) || !out.things.length) throw new AiRequestError('bad_output');
   return { at: Date.now(), things: out.things };
+}
+
+/** Chấm theo 5 tầng: the essay finished every layer but is under the minimum length; returns sentences to put after existing ones. */
+export async function requestLengthen(promptText: string, sections: { id: string; label: string; text: string }[], need: number) {
+  const out = await postAi<{ adds: { section: string; after: string; text: string }[] }>('essay-extra', { kind: 'lengthen', prompt: promptText, sections, need });
+  if (!Array.isArray(out.adds)) throw new AiRequestError('bad_output');
+  return out.adds;
+}
+
+/** Chấm theo 5 tầng: a few words on what changed at each place that differs between the first and the last version. */
+export async function requestChangeExplain(changes: { i: number; before: string; after: string; labels: string[] }[]) {
+  const out = await postAi<{ items: { i: number; text: string }[] }>('essay-extra', { kind: 'explain', changes });
+  if (!Array.isArray(out.items)) throw new AiRequestError('bad_output');
+  return Object.fromEntries(out.items.map((x) => [x.i, x.text])) as Record<number, string>;
 }
 
 /**
@@ -283,7 +423,7 @@ export async function retryEssayPart(review: EssayReview, spec: PromptSpec, sect
   const body = reviewBody(spec, sections, drafts, chains, stance, review.target || TARGET_DEFAULT);
   const { text, stop } = await postAiStream('essay-review', { ...body, part, ticket: review.ticket, advice: adviceOfScores(review.criteria as never, part === 'flow' ? ['tr', 'cc'] : [part]) });
   let out: Record<string, unknown>;
-  try { out = parseReply<Record<string, unknown>>(text, stop, needs(part)); } catch { throw new AiRequestError('bad_output'); }
+  try { out = parseReply<Record<string, unknown>>(stripStray(text), stop, needs(part)); } catch { throw new AiRequestError('bad_output'); }
   const crits = part === 'flow' ? ['tr', 'cc'] : [part];
   const others = review.groups.filter((g) => !crits.includes(g.id)).flatMap((g) => g.items);
   const got = split(crits, out, body.sections, body.chains);

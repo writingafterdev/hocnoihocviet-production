@@ -78,9 +78,11 @@ export const BUDGET_MS: Record<AiKind, number> = { hint: 20_000, chain: 30_000, 
 export const vnDay = (ago = 0) => new Date(Date.now() + 7 * 3600_000 - ago * 86_400_000).toISOString().slice(0, 10);
 
 /** Viết lại rounds one essay gets after its Nộp bài (one session). */
-export const MAX_ROUNDS = 10;
+export const MAX_ROUNDS = 20;
 /** The same for a FREE account: its Nộp bài and this many Viết lại are one grading session (each round costs real money, see MONEY_LIMIT). */
 export const FREE_ROUNDS = 2;
 
 /** A Task 2 essay shorter than this is not graded (the grading is not worth its cost); IELTS asks for 250. */
 export const MIN_ESSAY_WORDS = 250;
+/** A Pro essay already being fixed layer by layer may shrink a little (long chained sentences get split and tightened), so it is regraded down to this many words. */
+export const MIN_LAYER_WORDS = 170;

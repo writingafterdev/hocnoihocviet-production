@@ -49,6 +49,12 @@ interface CloudflareEnv {
   GEMINI_MODELS?: string;
   /** Optional secret: OpenRouter key for admin-only grading on Muse Spark 1.3 Contributor (src/lib/ai/providers/muse.ts). Unset = admins grade like everyone else. */
   OPENROUTER_MUSE_KEY?: string;
+  /** Vilao (OpenAI-compatible gateway), admin-only grading trial: key, optional base URL and model (defaults in providers/vilao.ts). */
+  VILAO_API_KEY?: string;
+  VILAO_BASE_URL?: string;
+  VILAO_MODEL?: string;
+  /** Several Vilao models, comma-separated, tried in order (the first is the main one). Overrides VILAO_MODEL. */
+  VILAO_MODELS?: string;
   /** Optional: model for the last step of Task 2 grading (Haiku). Unset = Haiku 5.5 (anthropic/claude-haiku-5.5 on OpenRouter with the Muse key; with ANTHROPIC_API_KEY only, claude-haiku-5-5). */
   AI_GRADE_MODEL?: string;
   /** SePay (Pro payments): the key SePay sends with its webhook (`Authorization: Apikey <key>`). Unset = checkout answers 503 and the pricing page says payments are not open. */

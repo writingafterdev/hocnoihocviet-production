@@ -58,6 +58,7 @@ export async function limitsOf(userId: string) { return (await plan(userId)).lim
 /** True for a plain free account; false for Pro, an admin, an unlimited account, and everyone in local development. */
 export async function isFreeAccount(userId: string) { return (await plan(userId)).free; }
 
+
 /** Adds one to today's row only while the period's total is under the limit (one statement, so two calls can't both slip in). */
 const take = (DB: D1Database, table: 'ai_usage' | 'device_usage', who: string, day: string, kind: AiKind, from: string, limit: number) => {
   const col = table === 'ai_usage' ? 'userId' : 'device';
@@ -172,7 +173,8 @@ export async function remaining(userId: string): Promise<{ left: Record<AiKind, 
     const { results } = await DB.prepare(`select day, sum(count) n from ${table} where ${col} = ? and day >= ? and kind in (${POOL_IN}) group by day`).bind(who, weekFrom).all<{ day: string; n: number }>();
     return { day: results.filter((r) => r.day === t).reduce((a, r) => a + r.n, 0), week: results.reduce((a, r) => a + r.n, 0) };
   };
-  const shown = free || !pro;
+  // An admin who isn't on Pro sees the ring too (counted like a free account's). Not in local development, where nothing is limited: the ring would only get in the way of testing.
+  const shown = free || (!pro && process.env.NODE_ENV !== 'development');
   if (shown) {
     let used = await usedOf('ai_usage', userId);
     const device = await deviceId();
@@ -204,7 +206,8 @@ const TICKET_KEEP_MS = 60 * 24 * 3600_000;
  * (in `used`, as |root:…; and |round:n;); a session is one Nộp bài plus up to MAX_ROUNDS Viết lại, and only the Nộp bài takes a use.
  * A new session (no `prev`) on a Pro account is counted per prompt (`promptId`) and stops at the plan's sessions per prompt.
  */
-export async function startTicket(userId: string, kind: AiKind, prev?: string, promptId?: string) {
+/** `again`: the system reads the same round once more (layer 5 puts its own fixes in and re-reads), so it takes no round of the student's. */
+export async function startTicket(userId: string, kind: AiKind, prev?: string, promptId?: string, again = false) {
   const e = await env();
   const { DB } = e;
   if (!configured(e)) throw new AiError('not_configured');
@@ -218,8 +221,8 @@ export async function startTicket(userId: string, kind: AiKind, prev?: string, p
     const row = await DB.prepare('select id, used from ai_ticket where id = ? and userId = ? and kind = ?').bind(prev, userId, kind).first<{ id: string; used: string }>();
     if (row) {
       const root = /\|root:([^;]+);/.exec(row.used)?.[1] || row.id;
-      const round = Number(/\|round:(\d+);/.exec(row.used)?.[1] || 0) + 1;
-      if (capped && round > (pl.free ? FREE_ROUNDS : MAX_ROUNDS)) throw new AiError('limit', 'rounds');
+      const round = Number(/\|round:(\d+);/.exec(row.used)?.[1] || 0) + (again ? 0 : 1);
+      if (capped && !again && round > (pl.free ? FREE_ROUNDS : MAX_ROUNDS)) throw new AiError('limit', 'rounds');
       // A free account's Viết lại is paid for out of the same money budget as its Nộp bài.
       if (pl.free) {
         const spent = await spentOf(DB, userId);

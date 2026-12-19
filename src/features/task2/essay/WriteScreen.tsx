@@ -14,8 +14,10 @@ import { ClLabel, PromptText, toolbarBtn } from '@/features/shared/chain/primiti
 import { CoachGrid, SidePanel } from '@/features/task2/chain-coach/CoachGrid';
 import { TranslatorChat } from '@/features/task2/chain-coach/TranslatorChat';
 import { primaryBtn } from '@/features/task2/chain-coach/ui';
-import { CRITERION_STYLE, draftsKey, requestEssayRecap, requestEssayReview, retryEssayPart, saveEssayReview, wordCount, type EssayReview, type EssaySection, type GradeGoal } from '@/features/task2/grading/scoring';
+import { CRITERION_STYLE, draftsKey, requestEssayRecap, requestEssayReview, requestLayers, requestLengthen, retryEssayPart, saveEssayReview, wordCount, type EssayReview, type EssaySection, type GradeGoal } from '@/features/task2/grading/scoring';
 import { touches } from '@/features/task2/grading/threads';
+import { applyLayerFixes, applyLengthen, LAYER_COUNT, personalExamples, tabOfLayer } from '@/features/task2/grading/layers';
+import { usePro } from '@/lib/pro/plan';
 import { applyEdits } from './InlineFix';
 import { GuidedHeader, GuidedWriter, useGuidedPlan } from './GuidedWriter';
 import { MiniChain } from './MiniChain';
@@ -24,6 +26,7 @@ import { ThinkingLoader } from '@/components/ui/thinking-loader';
 import { ProBeam } from '@/components/ui/pro-beam';
 import { CommentBone, ReviewBone } from './write/bones';
 import { Versions, type Version } from './write/Versions';
+import { Compare } from './write/Compare';
 import { Marked, type Note } from './write/Marked';
 import { NoteCard } from './write/NoteCard';
 import { Recap, recapNotes } from './write/Recap';
@@ -32,7 +35,7 @@ import { ScoreCard } from './write/ScoreCard';
 import { bodiesText, freeSectionsFor, sectionsFor, withBodies } from './write/sections';
 import { SkeletonView } from './write/SkeletonView';
 import { fixKey, useFixRound } from './write/useFixRound';
-import { MAX_ROUNDS, MIN_ESSAY_WORDS } from '@/lib/ai/config';
+import { MAX_ROUNDS, MIN_ESSAY_WORDS, MIN_LAYER_WORDS } from '@/lib/ai/config';
 import { track, trackOnce } from '@/lib/track';
 
 export interface WriteProps {
@@ -55,7 +58,7 @@ export interface WriteProps {
 /** What the Các phiên bản view needs of a comment, without the bulky parts (hints, examples). */
 const compact = (it: ReviewItem): ReviewItem => ({
   key: it.key, where: it.where, text: it.text, sectionId: it.sectionId, quote: it.quote, word: it.word, label: it.label, kind: it.kind, fix: it.fix,
-  ...(it.cut ? { cut: true } : {}), ...(it.reasons ? { reasons: it.reasons } : {}),
+  ...(it.cut ? { cut: true } : {}), ...(it.add ? { add: true } : {}), ...(it.reasons ? { reasons: it.reasons } : {}),
 });
 const snapshot = (r: EssayReview) => ({
   at: Date.now(), key: r.key, scores: r.scores, target: r.target, summary: r.summary || '',
@@ -75,6 +78,7 @@ const mmss = (s: number) => String(Math.floor(s / 60)).padStart(2, '0') + ':' + 
 export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolbarLeft, chainsHref, free, stance = '' }: WriteProps) {
   const sections = free ? freeSectionsFor(essay.drafts) : sectionsFor(chains);
   const review = essay.review;
+  const pro = usePro();
   const editing = !review || !!essay.fixing;
   // The guided writer needs the room: the translator starts closed there.
   // Tự viết keeps the room for the essay (prompt, notes and essay side by side): the translator opens on "Dịch".
@@ -101,7 +105,9 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
   const [savingRecap, setSavingRecap] = useState(false);
   const [recapSaveFailed, setRecapSaveFailed] = useState(false);
   /** The criterion tab open in the feedback panel; the essay highlights only its comments. */
-  const [tab, setTab] = useState('tr');
+  const [tab, setTab] = useState(() => (review?.cascade ? (review.cascade.layer === 0 ? 'sum' : tabOfLayer(Math.min(review.cascade.layer, LAYER_COUNT))) : 'tr'));
+  /** Lexical Resource and Grammar share one tab ('lg'). */
+  const tabOf = (crit: string) => (crit === 'lr' || crit === 'gra' ? 'lg' : crit);
   /** What the feedback panel shows: the review, or while grading, what has arrived so far (null = all skeleton). */
   const panel = sending ? live : review;
   /** "Viết có hướng dẫn" is running: the middle panel writes one sentence at a time. */
@@ -157,7 +163,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
     const next = [...tasks.slice(at + 1), ...tasks.slice(0, Math.max(at, 0))].find((t) => !now.includes(t.item.key));
     const note = next && notes.find((n) => fixKey(n) === next.item.key);
     if (!note) return;
-    setOpenFix(null); setActive(note); setTab(note.crit);
+    setOpenFix(null); setActive(note); setTab(tabOf(note.crit));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [solvedKeys]);
   /** Every grading kept with the text it graded (the earlier ones, then this one), for the Các phiên bản view. */
@@ -167,6 +173,14 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
     const now = review && review.source === 'ai' && review.sections ? [{ target: review.target, scores: review.scores, sections: review.sections, items: review.groups.flatMap((g) => g.items.map((item) => ({ crit: g.id, item }))) }] : [];
     return [...past, ...now].map((v, i) => ({ id: 'v' + i, name: 'Bản ' + (i + 1), target: v.target, scores: v.scores, sections: v.sections, notes: v.items.map((x, k) => ({ item: x.item, crit: x.crit, n: k + 1 })) }));
   }, [essay.history, review]);
+  // Chấm theo 5 tầng keeps two versions only: the first handed in and the one now (the first grading's scores are the oldest history entry).
+  const cascadeOn = !!review?.cascade?.original && !!review.sections;
+  const cascadeNotes = useMemo(() => Object.values(review?.cascade?.notes || {}).flat(), [review?.cascade?.notes]);
+  const firstScores = review?.cascade?.first ?? (essay.history || []).find((h) => h.scores)?.scores ?? null;
+  const finalTexts = useMemo(() => Object.fromEntries((review?.sections || []).map((x) => [x.id, x.text])), [review?.sections]);
+  const changedFromFirst = cascadeOn && review!.cascade!.original!.length > 0 && (review!.sections || []).some((x) => !review!.cascade!.original!.includes(x.text));
+  /** Comments fixed in earlier rounds (kept per layer), so "Đã sửa" counts the whole fix and not just this round. */
+  const fixedBefore = review?.cascade ? cascadeNotes.length : 0;
   const tabNotes = notes.filter((n) => touches(n.item, tab, n.crit));
   const stale = !!review && review.key !== draftsKey(essay.drafts);
   const setDraft = (id: string, v: string) => setEssay((e) => ({ ...e, drafts: { ...e.drafts, [id]: v } }));
@@ -177,17 +191,20 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
     const drafts = override || essay.drafts;
     if (sending || !words) return false;
     const total = sections.reduce((n, s) => n + wordCount(drafts[s.id]), 0);
-    if (total < MIN_ESSAY_WORDS) { setError('Bài mới có ' + total + ' từ. Viết thêm cho đủ ' + MIN_ESSAY_WORDS + ' từ mình mới chấm được nha.'); return false; }
+    const layeredNow = review?.source === 'ai' && !!review.cascade && review.cascade.layer >= 1 && review.cascade.layer <= LAYER_COUNT;
+    if (total < (layeredNow ? MIN_LAYER_WORDS : MIN_ESSAY_WORDS)) { setError('Bài mới có ' + total + ' từ. Viết thêm cho đủ ' + (layeredNow ? MIN_LAYER_WORDS : MIN_ESSAY_WORDS) + ' từ mình mới chấm được nha.'); return false; }
+    // Chấm theo 5 tầng: once the essay has its overall grading, every Viết lại goes on with the layer the student is on.
+    if (review?.source === 'ai' && review.cascade && review.cascade.layer >= 1 && review.cascade.layer <= LAYER_COUNT && !stale0(review, aim)) return runLayers(drafts, fixed);
     setSending(true); setError(''); setActive(null); setLive(null); setChat(false); setTab('tr');
     try {
       // A Viết lại is graded again in full, toward the target, from the last scores; its early rounds are free.
       const last = review?.source === 'ai' ? review : null;
       track(last ? 'essay_rewrite' : 'essay_submit');
-      const r = await requestEssayReview(prompt, sections, drafts, chains, stance, { target: aim, prevTicket: last?.ticket, prev: last?.scores, fixed: last ? fixed : undefined, history: last ? pastAdvice(last) : undefined }, setLive);
+      const r = await requestEssayReview(prompt, sections, drafts, chains, stance, { target: aim, prevTicket: last?.ticket, prev: last?.scores, fixed: last ? fixed : undefined, history: last ? pastAdvice(last) : undefined, overall: !last || !!last.cascade }, setLive);
       if (!last) refreshAllowance();
       track('essay_graded', { band: r.scores?.band ?? 0, reached: !!r.target && (r.scores?.band ?? 0) >= r.target });
       setEssay((e) => ({ ...e, review: r, recap: null, fixing: false, fix: null, prevScores: e.review ? e.review.scores : null, target: aim, history: e.review?.source === 'ai' ? [...(e.history || []), snapshot(e.review)].slice(-8) : e.history }));
-      setTab('tr');
+      setTab(r.cascade ? 'sum' : 'tr');
       setChat(false);
     } catch (e) {
       if (e instanceof SignedOutError) { location.href = '/login?next=' + encodeURIComponent(location.pathname); return false; }
@@ -200,6 +217,71 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
     setSending(false);
     return true;
   };
+  /** Chấm theo 5 tầng: works through the layers from the one the student is on (the first layer on "Sửa bài cùng mình"); true when it came back. */
+  const runLayers = async (drafts0: Record<string, string>, fixed?: GradeGoal['fixed']): Promise<boolean> => {
+    let drafts = drafts0;
+    if (sending || !review || review.source !== 'ai') return false;
+    const total = sections.reduce((n, x) => n + wordCount(drafts[x.id]), 0);
+    if (total < MIN_LAYER_WORDS) { setError('Bài mới có ' + total + ' từ. Viết thêm cho đủ ' + MIN_LAYER_WORDS + ' từ mình mới chấm được nha.'); return false; }
+    const was = review;
+    const at = Math.min(Math.max(was.cascade?.layer || 1, 1), LAYER_COUNT);
+    const tabNow = tabOfLayer(at);
+    setSending(true); setError(''); setActive(null); setChat(false);
+    // The score card stays on screen while the layer is read; the open tab shows the loader.
+    setLive({ ...was, groups: was.groups.map((g) => ({ ...g, items: [] })), loading: tabNow === 'lg' ? ['lr', 'gra'] : [tabNow] });
+    setTab(tabNow);
+    try {
+      track(was.cascade && was.cascade.layer >= 1 ? 'essay_rewrite' : 'cascade_start');
+      let r = await requestLayers(prompt, sections as never, drafts, chains, stance, was, fixed);
+      // Vocabulary and grammar (layer 5) are fixed by the system: each comment's fix goes into the essay, then the layer reads it again, until nothing is left (or nothing more can be put in).
+      const settle = async (from: EssayReview): Promise<EssayReview> => {
+        let cur = from;
+        for (let pass = 0; pass < 6 && cur.cascade?.layer === LAYER_COUNT && cur.groups.some((g) => (g.id === 'lr' || g.id === 'gra') && g.items.length); pass++) {
+          const put = applyLayerFixes(drafts, cur.groups);
+          if (!put.fixed.length) break;
+          drafts = put.drafts;
+          const shown = cur;
+          setEssay((e) => ({ ...e, drafts: put.drafts }));
+          setLive({ ...shown, groups: shown.groups.map((g) => ({ ...g, items: [] })), loading: ['lr', 'gra'] });
+          cur = await requestLayers(prompt, sections as never, drafts, chains, stance, shown, put.fixed, undefined, true);
+        }
+        return cur;
+      };
+      r = await settle(r);
+      // Every layer is done but the essay is still under the minimum length: the AI adds a few sentences that develop what is already there, then vocabulary and grammar read it once more.
+      const have = () => sections.reduce((n, x) => n + wordCount(drafts[x.id]), 0);
+      if (r.cascade && r.cascade.layer > LAYER_COUNT && have() < MIN_ESSAY_WORDS) {
+        try {
+          const done = r;
+          setLive({ ...done, groups: done.groups.map((g) => ({ ...g, items: [] })), loading: ['lr', 'gra'] });
+          const adds = await requestLengthen(prompt.text, sections.map((x) => ({ id: x.id, label: x.label, text: drafts[x.id] || '' })), MIN_ESSAY_WORDS + 8 - have());
+          const put = applyLengthen(drafts, adds);
+          if (put.fixed.length) {
+            drafts = put.drafts;
+            setEssay((e) => ({ ...e, drafts: put.drafts }));
+            r = await settle(await requestLayers(prompt, sections as never, drafts, chains, stance, { ...done, cascade: { ...done.cascade!, layer: LAYER_COUNT } }, put.fixed, undefined, true));
+          }
+        } catch (e) {
+          if (e instanceof SignedOutError) throw e;
+          /* the layers are done; the essay just stays as it is */
+        }
+      }
+      setEssay((e) => ({ ...e, drafts, review: r, recap: null, fixing: false, fix: null, prevScores: e.review ? e.review.scores : null, history: e.review?.source === 'ai' && e.review.groups.some((g) => g.items.length) ? [...(e.history || []), snapshot(e.review)].slice(-8) : e.history }));
+      const next = Math.min(r.cascade?.layer || 1, LAYER_COUNT);
+      setTab(tabOfLayer(next));
+    } catch (e) {
+      if (e instanceof SignedOutError) { location.href = '/login?next=' + encodeURIComponent(location.pathname); return false; }
+      setError(aiErrorText(e));
+      setLive(null);
+      setSending(false);
+      return false;
+    }
+    setLive(null);
+    setSending(false);
+    return true;
+  };
+  /** The essay was changed after its grading and the ticket's essay no longer matches the target the student asked for (a new target is a new grading). */
+  const stale0 = (r: EssayReview, aim: number) => !!r.target && r.target !== aim;
   /** "Đổi mục tiêu" on the congrats card: keeps the higher band as the student's goal and grades the same essay toward it. */
   const aimHigher = (band: number) => {
     if (sending || band <= (review?.target || target)) return;
@@ -222,6 +304,16 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
     }
     setRecapping(false);
   };
+  // Chấm theo 5 tầng: once every layer is done the takeaways are written at once (no button), one try per essay.
+  const autoRecap = useRef('');
+  useEffect(() => {
+    const done = !!review?.cascade && review.cascade.layer > LAYER_COUNT;
+    if (!done || sending || essay.recap || recapping || autoRecap.current === prompt.id + ':' + review!.key) return;
+    if (!recapNotes(essay.history, review).length) return;
+    autoRecap.current = prompt.id + ':' + review!.key;
+    recap();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [review, sending, essay.recap]);
   /** "Lưu vào hồ sơ" under the summary: kept in the profile (one per essay, so saving again only refreshes it). */
   const saveRecap = async () => {
     const r = essay.recap;
@@ -259,7 +351,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
    */
   const openFixFor = (n: Note) => {
     const key = fixKey(n);
-    setOpenFix(key); setActive(n); setTab(n.crit); setFixError(''); setError('');
+    setOpenFix(key); setActive(n); setTab(tabOf(n.crit)); setFixError(''); setError('');
     if (essay.fix || !review) return;
     setEssay((e) => ({ ...e, fix: { view: 'fix', step: 0, solved: [], before: { ...e.drafts }, checks: {}, edits: {} } }));
   };
@@ -284,7 +376,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
   };
   /** The places the student rewrote in this round (their words before and after), which the grading is told about. */
   const fixedPlaces = (fix: NonNullable<typeof essay.fix>): GradeGoal['fixed'] =>
-    tasks.filter((t) => (fix.edits?.[t.item.key] || '').trim() && fix.solved.includes(t.item.key))
+    tasks.filter((t) => !t.item.add && (fix.edits?.[t.item.key] || '').trim() && fix.solved.includes(t.item.key))
       .map((t) => ({ before: (t.item.quote || t.item.word || '').slice(0, 300), after: (fix.edits![t.item.key] || '').trim().slice(0, 300) }))
       .filter((x) => x.before && x.after);
 
@@ -301,6 +393,16 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
   const finalOpen = !!review && !editing && !sending && tasks.length > 0 && solvedN === tasks.length && !!essay.fix;
   const finalText = (id: string) => essay.fix?.final?.[id] ?? applyEdits(essay.drafts[id] || '', tasks.filter((x) => x.item.sectionId === id), edits);
   const setFinal = (id: string, v: string) => setEssay((e) => (e.fix ? { ...e, fix: { ...e.fix, final: { ...(e.fix.final || {}), [id]: v } } } : e));
+  /** The word count in the header follows what the student sees: during the fix round the text is the drafts with the rewrites in place and the cut sentences gone (or their free edits), not the saved drafts. */
+  const shownWords = (() => {
+    const fix = essay.fix;
+    if (!fix) return words;
+    const isBody = (k: string) => /^body\d+$/.test(k);
+    const freeBodies = free && fix.final && Object.keys(fix.final).some(isBody);
+    const keep = sections.filter((x) => !(freeBodies && isBody(x.id)));
+    const bodies = freeBodies ? Object.entries(fix.final!).filter(([k]) => isBody(k)).reduce((n, [, t]) => n + wordCount(t), 0) : 0;
+    return keep.reduce((n, x) => n + wordCount(finalText(x.id)), 0) + bodies;
+  })();
 
   const paragraph = (s: EssaySection) => {
     const text = finalOpen ? finalText(s.id) : essay.drafts[s.id] || '';
@@ -390,13 +492,13 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {error && <span role="alert" style={{ fontFamily: CL.sans, fontSize: 12, color: CL.redText, marginRight: 4 }}>{error}</span>}
           {editing && !review && !sending && <LeftNote kind="essay" />}
-          {!sending && versions.length >= 2 && <button type="button" className="cl-btn" onClick={() => setVersionsOpen(true)} style={toolbarBtn(false)}>Các phiên bản<span style={{ marginLeft: 6, color: CL.yellowText, fontWeight: 600 }}>{versions.length}</span></button>}
+          {!sending && (cascadeOn ? changedFromFirst : versions.length >= 2) && <button type="button" className="cl-btn" onClick={() => setVersionsOpen(true)} style={toolbarBtn(false)}>{cascadeOn ? 'So sánh 2 bản' : 'Các phiên bản'}{!cascadeOn && <span style={{ marginLeft: 6, color: CL.yellowText, fontWeight: 600 }}>{versions.length}</span>}</button>}
           <button type="button" className="cl-btn" onClick={() => setChat(!chat)} aria-pressed={chat} style={toolbarBtn(chat)}>Dịch</button>
           {editing
             ? <ProBeam><button type="button" className="cl-btn cl-primary" onClick={() => (roundsOut ? setError(roundsMsg) : submit())} disabled={sending || !words || guidedOn || out} aria-disabled={roundsOut || undefined} title={roundsOut ? roundsMsg : undefined} style={{ ...primaryBtn, opacity: sending || !words || guidedOn || out || roundsOut ? 0.4 : 1 }}>{sending ? 'Đang chấm…' : review ? 'Viết lại' : 'Nộp bài'}</button></ProBeam>
             : sending ? <ProBeam><button type="button" className="cl-btn cl-primary" disabled style={{ ...primaryBtn, opacity: 0.45 }}>Đang chấm…</button></ProBeam>
             : tasks.length ? <>
-              <span style={{ fontFamily: CL.sans, fontSize: 12.5, color: CL.ink5, marginRight: 4 }}>Đã sửa <b style={{ color: CL.ink }}>{solvedN}</b> / {tasks.length}</span>
+              <span style={{ fontFamily: CL.sans, fontSize: 12.5, color: CL.ink5, marginRight: 4 }}>Đã sửa <b style={{ color: CL.ink }}>{fixedBefore + solvedN}</b> / {fixedBefore + tasks.length}</span>
               <ProBeam><button type="button" className="cl-btn cl-primary" onClick={() => (roundsOut ? setError(roundsMsg) : resubmitFix())} disabled={sending || solvedN < tasks.length} aria-disabled={roundsOut || undefined} title={roundsOut ? roundsMsg : undefined} style={{ ...primaryBtn, opacity: sending || solvedN < tasks.length || roundsOut ? 0.45 : 1 }}>{sending ? 'Đang chấm…' : 'Viết lại'}</button></ProBeam>
             </>
             : <ProBeam><button type="button" className="cl-btn cl-primary" onClick={startFix} style={primaryBtn}>Sửa bài</button></ProBeam>}
@@ -440,7 +542,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
               <span style={{ fontFamily: CL.sans, fontSize: 12, color: CL.ink5 }}>{editing ? '' : 'Bấm chỗ tô màu để xem nhận xét.'}{stale && editing ? 'Bạn đã sửa bài, nộp lại để chấm bản mới.' : ''}</span>
               {canResume && <button type="button" className="cl-btn" onClick={() => setEssay((e) => (e.guided ? { ...e, guided: { ...e.guided, done: false } } : e))}
                 style={{ marginLeft: 'auto', whiteSpace: 'nowrap', border: 'none', background: '#EEF3FC', borderRadius: 6, padding: '4px 10px', cursor: 'pointer', fontFamily: CL.sans, fontSize: 12.5, fontWeight: 500, color: '#2F62C4' }}>Quay lại viết có hướng dẫn</button>}
-              <span style={{ marginLeft: canResume ? 0 : 'auto', fontFamily: CL.sans, fontSize: 12, color: CL.ink5 }}>Số từ: <b style={{ color: words >= 250 ? CL.green : CL.ink }}>{words}</b> / 250</span>
+              <span style={{ marginLeft: canResume ? 0 : 'auto', fontFamily: CL.sans, fontSize: 12, color: CL.ink5 }}>Số từ: <b style={{ color: shownWords >= 250 ? CL.green : CL.ink }}>{shownWords}</b> / 250</span>
               </>}
             </div>
             {guidedOn
@@ -458,7 +560,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
             <SidePanel on={(!!review || sending) && !chat} grow={3}>
               <div className="cl-scroll" style={{ height: '100%', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 14, padding: '2px 2px 4px' }}>
           {sending && !scores && <ReviewBone />}
-          {panel && scores && <ScoreCard panel={panel} scores={scores} prevScores={essay.prevScores} tab={tab} onTab={(id) => { setTab(id); setActive(null); }} retry={retry} retrying={retrying} />}
+          {panel && scores && <ScoreCard panel={panel} scores={scores} prevScores={essay.prevScores} tab={tab} onTab={(id) => { setTab(id); setActive(null); }} retry={retry} retrying={retrying} pro={pro} onCascade={() => runLayers(essay.drafts)} busy={sending} personal={personalExamples(essay.drafts)} />}
           {panel?.partial && !sending && (
             <div style={{ borderRadius: 12, background: CL.mintSoft, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 12, fontFamily: CL.sans, fontSize: 13, lineHeight: 1.5, color: CL.ink7 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -484,10 +586,23 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
               </div>
             </div>
           )}
+          {panel?.cascade && panel.cascade.layer > LAYER_COUNT && !sending && (
+            <div style={{ borderRadius: 12, background: CL.mintSoft, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 12, fontFamily: CL.sans, fontSize: 13, lineHeight: 1.5, color: CL.ink7 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/illustrations/person-in-a-star-costume-running-happily-success-outstanding-employee-reward.svg" alt="" style={{ width: 52, height: 52, flexShrink: 0, objectFit: 'contain' }} />
+                <span><b style={{ fontWeight: 600, color: CL.greenText }}>Chúc mừng, bài của bạn đã đạt band {panel.target}!</b> Những thứ cần nhớ cho bài sau nằm ngay bên dưới nhé.</span>
+              </div>
+              {!essay.recap && recapping && <span style={{ alignSelf: 'flex-start' }}><ThinkingLoader size="sm" phases={['Đang gom lại những thứ cần nhớ']} timer /></span>}
+              {!essay.recap && !recapping && recapNotes(essay.history, review).length > 0 && autoRecap.current && (
+                <button type="button" className="cl-btn" onClick={recap} style={{ alignSelf: 'flex-start', padding: 0, fontSize: 12.5, textDecoration: 'underline', color: CL.ink6 }}>Tổng hợp lại những thứ cần nhớ</button>
+              )}
+            </div>
+          )}
           {essay.recap && !sending && <Recap data={essay.recap} saving={savingRecap} failed={recapSaveFailed} onSave={saveRecap} />}
-          {panel && !panel.partial && (panel.loading?.includes(tab)
+          {panel && !panel.partial && tab !== 'sum' && ((tab === 'lg' ? panel.loading?.some((x) => x === 'lr' || x === 'gra') : panel.loading?.includes(tab))
             ? <><span style={{ alignSelf: 'flex-start' }}><ThinkingLoader size="sm" phases={['Đang đọc lại bài', 'Đang chọn chỗ cần sửa', 'Đang viết nhận xét']} timer /></span><CommentBone /><CommentBone /></>
-            : <ClLabel>{tabNotes.length ? tabNotes.length + ' nhận xét' : 'Không có nhận xét'}</ClLabel>)}
+            : (tabNotes.length || !panel.cascade) && <ClLabel>{tabNotes.length ? tabNotes.length + ' nhận xét' : 'Không có nhận xét'}</ClLabel>)}
           {panel && !panel.partial && tabNotes.map((note) => {
             const on = active === note, t = taskOf(note), key = t?.item.key || '';
             return (
@@ -506,7 +621,8 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
           </>
         }
       />
-      {versionsOpen && versions.length >= 2 && <Versions versions={versions} onClose={() => setVersionsOpen(false)} />}
+      {versionsOpen && cascadeOn && changedFromFirst && <Compare original={review!.cascade!.original!} sections={review!.sections!} finalTexts={finalTexts} notes={cascadeNotes} first={firstScores} last={review!.scores} onClose={() => setVersionsOpen(false)} />}
+      {versionsOpen && !cascadeOn && versions.length >= 2 && <Versions versions={versions} onClose={() => setVersionsOpen(false)} />}
     </div>
   );
 }

@@ -46,6 +46,12 @@ export interface EssayReview {
    * under the score offers them ("Xem thêm lỗi"); `completeEssayReview` fetches them under `ticket`.
    */
   partial?: boolean;
+  /**
+   * Chấm theo 5 tầng: the grading gave only the overall band and comment, and the comments come layer by layer ("Sửa bài cùng mình", Pro).
+   * `layer` = the layer being worked on (0 = not started, 6 = all five done), `done` = the layers finished, `news` = those finished by the last call
+   * (shown once as congratulations).
+   */
+  cascade?: { layer: number; done: number[]; news: number[]; /** The essay as it was first graded, given to every later layer as context. */ original?: string; /** The scores of that first grading, for the two-version comparison. */ first?: { tr: number; cc: number; lr: number; gra: number; band: number }; /** The comments each finished layer had (label and text), kept so the student can read them again. */ notes?: Record<number, { label: string; text: string; before?: string; after?: string }[]> };
   /** The essay as it was graded, section by section: the Các phiên bản view shows each grading with its comments on this text. */
   sections?: { id: string; label: string; text: string }[];
   /** While grading (never saved): criteria whose comments haven't arrived yet. */
