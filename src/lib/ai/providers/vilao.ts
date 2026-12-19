@@ -3,7 +3,7 @@
  * anyone else uses it (see askStream). Secrets: VILAO_API_KEY (required), VILAO_BASE_URL and VILAO_MODEL (optional). Each call is logged to
  * ai_trial (the admin's "So sánh model") with provider 'vilao'; it is not counted in the student cost tables or the daily spend cap.
  */
-import { recordTrial } from './cost';
+import { recordCost, recordTrial } from './cost';
 
 export const VILAO_BASE = 'https://api.vilao.ai/v1';
 export const VILAO_DEFAULT_MODEL = 'chib/deepseek-v4.1-flash';
@@ -67,8 +67,13 @@ export function closeJson(text: string): string | null {
 
 export async function callVilao(e: CloudflareEnv, { system, input, maxTokens, timeoutMs, model, track }: { system: string; input: string; maxTokens: number; timeoutMs: number; model: string; track?: { userId: string; kind: string; label?: string; ref?: string } }) {
   const started = Date.now();
-  const log = (ok: boolean, status: string, u: { input?: number; cached?: number; output?: number } = {}, stop = '') =>
-    track ? recordTrial(e.DB, { userId: track.userId, kind: track.kind, model, ms: Date.now() - started, ok, status, usd: vilaoVnd(model, u) / VND_PER_USD, input: u.input || 0, cached: u.cached || 0, output: u.output || 0, stop, label: track.label, ref: track.ref, provider: 'vilao' }) : Promise.resolve();
+  const log = async (ok: boolean, status: string, u: { input?: number; cached?: number; output?: number } = {}, stop = '') => {
+    if (!track) return;
+    const usd = vilaoVnd(model, u) / VND_PER_USD;
+    await recordTrial(e.DB, { userId: track.userId, kind: track.kind, model, ms: Date.now() - started, ok, status, usd, input: u.input || 0, cached: u.cached || 0, output: u.output || 0, stop, label: track.label, ref: track.ref, provider: 'vilao' });
+    // What Vilao charged goes on the same meter as Muse's (ai_spend): a free account's grading is limited by it. A reply that came back (even one that was cut or unreadable) was paid for.
+    if (ok || status === 'cut' || status === 'bad_json') await recordCost(e.DB, track.userId, track.kind, { usd, input: u.input || 0, cached: u.cached || 0, output: u.output || 0 });
+  };
   let res: Response;
   try {
     res = await fetch((e.VILAO_BASE_URL || VILAO_BASE).replace(/\/$/, '') + '/chat/completions', {

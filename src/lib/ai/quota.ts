@@ -1,7 +1,7 @@
 /** AI allowances (ai_usage, one row per day and kind, summed over each kind's period) and tickets for requests sent in parts (ai_ticket). */
 import { AiError } from './errors';
 import { cookies, headers } from 'next/headers';
-import { FREE_LIMIT, FREE_ROUNDS, MAX_ROUNDS, MONEY_LIMIT, POOL_KINDS, BUYER_POOL_LIMIT, POOL_LIMIT, UNLIMITED, freeLimits, isGrading, isPoolKind, isUnlimitedUser, noLimits, periodStart, vnDay, type AiKind, type Period, type Usage } from './config';
+import { FREE_GRADINGS, FREE_LIMIT, FREE_ROUNDS, MAX_ROUNDS, MONEY_LIMIT, POOL_KINDS, BUYER_POOL_LIMIT, POOL_LIMIT, UNLIMITED, freeLimits, isGrading, isPoolKind, isUnlimitedUser, noLimits, periodStart, vnDay, type AiKind, type Period, type Usage } from './config';
 import { configured, env } from './env';
 import { proOf } from '@/lib/pro/orders';
 import { aiPaused } from '../db/settings';
@@ -51,7 +51,7 @@ async function plan(userId: string): Promise<{ limits: Record<AiKind, number>; f
   } catch { return { limits: freeLimits(), free: true, pro: false, ...base }; }
 }
 
-/** One essay's Viết lại rounds are capped per session; a Pro account also gets a number of sessions per prompt (a 3-month plan more than a 1-month one). */
+/** A Pro account has no limit on sessions (essays) per prompt; PRO_SESSIONS stays only as plan() data and is not enforced. */
 const PRO_SESSIONS = 3, PRO_SESSIONS_LONG = 10, PRO_LONG_MS = 45 * 86_400_000;
 
 export async function limitsOf(userId: string) { return (await plan(userId)).limits; }
@@ -67,12 +67,13 @@ const take = (DB: D1Database, table: 'ai_usage' | 'device_usage', who: string, d
 };
 
 const POOL_IN = POOL_KINDS.map((k) => `'${k}'`).join(',');
+const GRADING_IN = "'essay','task1'";
 /** Like `take`, for the shared pool: adds one only while the day's total AND the week's total over every pool kind are under their limits. */
-const takePool = (DB: D1Database, table: 'ai_usage' | 'device_usage', who: string, day: string, kind: AiKind, weekFrom: string, dayLimit: number, weekLimit: number) => {
+const takePool = (DB: D1Database, table: 'ai_usage' | 'device_usage', who: string, day: string, kind: AiKind, weekFrom: string, dayLimit: number, weekLimit: number, kindsIn = POOL_IN) => {
   const col = table === 'ai_usage' ? 'userId' : 'device';
   return DB.prepare(`insert into ${table} (${col}, day, kind, count) select ?1, ?2, ?3, 1
-    where (select coalesce(sum(count), 0) from ${table} where ${col} = ?1 and day = ?2 and kind in (${POOL_IN})) < ?4
-      and (select coalesce(sum(count), 0) from ${table} where ${col} = ?1 and day >= ?5 and kind in (${POOL_IN})) < ?6
+    where (select coalesce(sum(count), 0) from ${table} where ${col} = ?1 and day = ?2 and kind in (${kindsIn})) < ?4
+      and (select coalesce(sum(count), 0) from ${table} where ${col} = ?1 and day >= ?5 and kind in (${kindsIn})) < ?6
     on conflict (${col}, day, kind) do update set count = count + 1`).bind(who, day, kind, dayLimit, weekFrom, weekLimit).run();
 };
 
@@ -106,6 +107,21 @@ export async function reserve(userId: string, kind: AiKind) {
   if (free && isGrading(kind)) {
     const spent = await spentOf(DB, userId);
     if (spent.day >= MONEY_LIMIT.free.day || spent.week >= MONEY_LIMIT.free.week) throw new AiError('limit', kind);
+    // The browser's and the connection's share of gradings (a refund gives them back, see refundTicket).
+    const wk = periodStart('week');
+    const device = await deviceId();
+    if (device) {
+      const d = await takePool(DB, 'device_usage', device, day, kind, wk, FREE_GRADINGS.day, FREE_GRADINGS.week, GRADING_IN);
+      if (!d.meta.changes) throw new AiError('limit', kind);
+    }
+    const ip = await ipKey();
+    if (ip) {
+      const d = await takePool(DB, 'device_usage', ip, day, kind, wk, FREE_GRADINGS.day * IP_SHARE, FREE_GRADINGS.week * IP_SHARE, GRADING_IN);
+      if (!d.meta.changes) {
+        if (device) await DB.prepare('update device_usage set count = count - 1 where device = ? and day = ? and kind = ? and count > 0').bind(device, day, kind).run().catch(() => {});
+        throw new AiError('limit', kind);
+      }
+    }
   }
   if (!pooled) {
     const res = await take(DB, 'ai_usage', userId, day, kind, periodStart('month'), UNLIMITED);
@@ -204,7 +220,6 @@ const TICKET_KEEP_MS = 60 * 24 * 3600_000;
  * request, so each gets its own CPU budget). Returns a ticket; each part can be claimed with it once.
  * `prev` is the ticket of the essay's last grading, for a Viết lại: the round count travels with the tickets
  * (in `used`, as |root:…; and |round:n;); a session is one Nộp bài plus up to MAX_ROUNDS Viết lại, and only the Nộp bài takes a use.
- * A new session (no `prev`) on a Pro account is counted per prompt (`promptId`) and stops at the plan's sessions per prompt.
  */
 /** `again`: the system reads the same round once more (layer 5 puts its own fixes in and re-reads), so it takes no round of the student's. */
 export async function startTicket(userId: string, kind: AiKind, prev?: string, promptId?: string, again = false) {
@@ -233,11 +248,6 @@ export async function startTicket(userId: string, kind: AiKind, prev?: string, p
     }
   }
   if (!tags) {
-    if (pl.pro && pl.sessions && pid) {
-      const n = await DB.prepare("select count(*) n from ai_ticket where userId = ? and kind = ? and created >= ? and instr(used, '|sess;') > 0 and instr(used, ?) > 0 and instr(used, '|refunded') = 0")
-        .bind(userId, kind, pl.since ?? 0, '|p:' + pid + ';').first<{ n: number }>();
-      if ((n?.n || 0) >= pl.sessions) throw new AiError('limit', 'sessions');
-    }
     await reserve(userId, kind);
     tags = '|sess;' + (pid ? '|p:' + pid + ';' : '');
   }

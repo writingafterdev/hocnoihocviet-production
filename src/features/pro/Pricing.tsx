@@ -7,7 +7,6 @@ import { useSession } from '@/lib/auth-client';
 import { WaitLoader } from '@/components/ui/wait-loader';
 import { grantPro, refreshPro, usePro } from '@/lib/pro/plan';
 import { markProWelcome } from './welcome';
-import { MAX_ROUNDS } from '@/lib/ai/config';
 import './pricing.css';
 import { LoginLink } from '@/features/auth/LoginLink';
 
@@ -25,20 +24,20 @@ const FREE = [
 ];
 const MONTH = [
   <><b>Không giới hạn</b> phát triển ý, Gợi ý và Dịch</>,
-  <><b>Không giới hạn</b> luyện bao nhiêu đề cũng được, mỗi đề Task 2 luyện <b>3 lượt</b> (mỗi lượt Viết lại thoải mái, tối đa {MAX_ROUNDS} lần)</>,
+  <><b>Không giới hạn</b> luyện bao nhiêu đề cũng được, mỗi đề luyện bao nhiêu lần cũng được, Viết lại thoải mái</>,
   <><b>Không giới hạn</b> Viết có hướng dẫn</>,
   <><b>Tài liệu</b>: toàn bộ macro của missbacxiu, có bản tiếng Việt, và thêm nhiều trong tương lai</>,
   <>Các tính năng sắp tới như <b>SPEAKING...</b></>,
 ];
 const QUARTER = [
-  <><b>Mọi thứ của Pro</b>, trong 3 tháng, mỗi đề Task 2 luyện tới <b>10 lượt</b></>,
+  <><b>Mọi thứ của Pro</b>, trong 3 tháng</>,
   <>Quá nà nà nà <b>đủ</b> cho <b>một lộ trình ôn thi</b> trọn vẹn</>,
   <>Tiết kiệm <b>nhì</b>, sau gói miễn phí :&apos;)</>,
 ];
 const ROWS: [string, string, string, boolean?][] = [
   ['Hỗ trợ viết', 'Có hạn mức mỗi ngày và mỗi tuần', 'Không giới hạn'],
   ['Chấm Task 2 và Task 1', 'Có hạn mức mỗi tuần', 'Không giới hạn'],
-  ['Sửa bài cùng mình (Viết lại)', 'Không có', `Tối đa ${MAX_ROUNDS} lần mỗi bài`],
+  ['Sửa bài cùng mình (Viết lại)', 'Không có', 'Không giới hạn'],
   ['Viết có hướng dẫn', 'Trong hạn mức hỗ trợ viết', 'Không giới hạn'],
   ['Tài liệu bí mật...', 'Không có', 'Toàn bộ', true],
   ['Thiết bị', 'Các tài khoản trên một trình duyệt dùng chung lượt', '1 điện thoại và 1 máy tính'],

@@ -36,12 +36,16 @@ export const POOL_LIMIT = { day: 20, week: 100 };
 /** The same pool for someone who bought the macro document (the `buyer` table, migration 0037): a bit more room, since they are testing the app for us. Grading is the same for them as for everyone. */
 export const BUYER_POOL_LIMIT = { day: 45, week: 250 };
 /**
- * What a FREE account may spend on Muse for grading, as the point where no NEW run may start. A free grading is the overall band and
- * comment only (one Muse call, measured 20/12/2026 at about 25đ to 40đ), no Viết lại; so a day (about 120đ) lets a student grade about
- * 3 or 4 essays and a week (about 600đ) about 15. A run starts while the spent total is under the limit and may end a little over it.
- * The meter's 100% is this point, so the bar never shows room that can't be used. The day can't use more than the week.
+ * What a FREE account may spend on grading (Vilao's per-request model, a flat 12 dong a grading: the overall band and comment only, no Viết lại),
+ * as the point where no NEW run may start: the day's 0.0012$ (about 31 dong) lets 3 gradings start, the week's 0.0069$ (about 180 dong) 15.
+ * The meter's 100% is this point, so the bar never shows room that can't be used. The day can't use more than the week. Pro has no limit.
  */
-export const MONEY_LIMIT = { free: { day: 0.0046, week: 0.023 } };
+export const MONEY_LIMIT = { free: { day: 0.0012, week: 0.0069 } };
+/**
+ * A FREE account's gradings per day and per week, counted for the account, its browser and its connection (like the pool for small jobs), so a
+ * student with several Google accounts on one browser or one address doesn't get more gradings. The money meter above counts the account alone.
+ */
+export const FREE_GRADINGS = { day: 3, week: 15 };
 export const isGrading = (k: string) => (GRADING_KINDS as readonly string[]).includes(k);
 export const isPoolKind = (k: string) => (POOL_KINDS as readonly string[]).includes(k);
 export type AiKind = keyof typeof FREE_LIMIT;
@@ -78,7 +82,8 @@ export const BUDGET_MS: Record<AiKind, number> = { hint: 20_000, chain: 30_000, 
 export const vnDay = (ago = 0) => new Date(Date.now() + 7 * 3600_000 - ago * 86_400_000).toISOString().slice(0, 10);
 
 /** Viết lại rounds one essay gets after its Nộp bài (one session). */
-export const MAX_ROUNDS = 20;
+/** Not shown anywhere (Pro is "không giới hạn"): only a backstop against a script looping on one essay. */
+export const MAX_ROUNDS = 100;
 /** The same for a FREE account: none. Viết lại ("Sửa bài cùng mình", layer by layer) is Pro; a free grading is the overall band and comment only (see MONEY_LIMIT). */
 export const FREE_ROUNDS = 0;
 
