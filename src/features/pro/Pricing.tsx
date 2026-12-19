@@ -112,7 +112,7 @@ export function Pricing() {
 
   const action = (label: string, main: boolean, plan: string) => {
     if (isPending) return <span className="pr-btn mute" />;
-    if (pro) return <span className="pr-btn on">Bạn đang dùng Pro</span>;
+    if (pro) return <span className="pro-fill pro-block"><button type="button" className="pr-btn" tabIndex={-1} aria-disabled style={{ cursor: 'default' }}>Bạn đang dùng Pro</button></span>;
     if (gift && plan === 'month') return <span className="pro-fill"><button type="button" className="pr-btn" disabled={!!busy} onClick={claim}>{busy === 'gift' ? 'Đang nhận…' : `Nhận ${gift} ngày Pro miễn phí`}</button></span>;
     if (!signedIn) {
       const link = <LoginLink next="/pricing" className={'pr-btn' + (main ? '' : ' line')}>Đăng nhập để mua Pro</LoginLink>;

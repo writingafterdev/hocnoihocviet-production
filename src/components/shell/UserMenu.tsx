@@ -94,8 +94,8 @@ export function UpgradeButton() {
   const pro = usePro();
   if (!data || pro) return null;
   return (
-    <span className="pro-fill hnhv-upgrade">
-      <Link href="/pricing" style={{ display: 'inline-flex', alignItems: 'center', height: 32, padding: '0 12px', borderRadius: 8, fontFamily: 'var(--font-sans)', fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap' }}>Nâng cấp Pro</Link>
+    <span className="pro-ring" style={{ ['--pro-r' as string]: '10px', padding: 1.5 }}>
+      <Link href="/pricing" className="hnhv-upgrade" style={{ display: 'inline-flex', alignItems: 'center', flexShrink: 0, height: 32, padding: '0 12px', borderRadius: 8.5, fontFamily: 'var(--font-sans)', fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap' }}>Nâng cấp Pro</Link>
     </span>
   );
 }

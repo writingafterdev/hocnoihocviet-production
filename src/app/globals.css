@@ -390,6 +390,8 @@ a:hover { color: #404040; }
 .pro-sky.reveal { animation: pro-flow 16s ease-in-out infinite alternate, pro-reveal 1.8s cubic-bezier(.22, 1, .36, 1) both; }
 @media (prefers-reduced-motion: reduce) { .pro-sky, .pro-sky.reveal { animation: none; } }
 .pro-fill { display: inline-flex; flex-shrink: 0; }
+/* The header's "Nâng cấp Pro": a light wash of the brand colours (tomato, blush, blue) inside the same spinning brand-colour outline as the Pro ring, so it keeps its attention but sits in the white bar instead of floating over it. */
+.hnhv-upgrade { color: #171717; text-decoration: none; background: linear-gradient(120deg, #FFEDE4 0%, #FCE7F0 52%, #E6EEFC 100%); }
 /* A whole card in the Pro look (e.g. the Viết có hướng dẫn option): fills its cell. */
 .pro-fill.pro-block { display: flex; min-width: 0; }
 .pro-fill.pro-block > button { flex: 1; min-width: 0; }
