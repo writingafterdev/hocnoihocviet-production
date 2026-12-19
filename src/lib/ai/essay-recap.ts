@@ -3,7 +3,8 @@ import { ask } from './ask';
 import { env } from './env';
 import { parseReply } from './json';
 import { fixCjk } from './providers/cjk';
-import { callMuse, museConfigured } from './providers/muse';
+import { callVilaoChain } from './providers/vilao';
+import { vilaoConfigured } from './providers/vilao';
 import { reserve } from './quota';
 import { systemText } from './system';
 import { TERMS } from './prompts/method';
@@ -38,12 +39,12 @@ export async function aiEssayRecap(userId: string, promptText: string, notes: Re
   const input = 'ĐỀ BÀI: ' + cut(promptText, 600) + '\n\nNHẬN XÉT QUA CÁC LẦN CHẤM (' + notes.length + ' dòng)\n'
     + notes.map((n, i) => `${i + 1}. [${n.crit}] ${n.label} · ${n.text}${n.quote ? ' · gốc: ' + n.quote : ''}${n.fix ? ' · sửa: ' + n.fix : ''} · ${n.times} lần`).join('\n');
   let out: { things: unknown } | null = null;
-  // Muse first (the same model as the grading); if it is not set up or fails, the usual route (Gemini, GLM, Claude).
+  // Vilao first (the small jobs' provider); if it is not set up or fails, the usual route (Gemini, GLM, Claude).
   const e = await env();
-  if (museConfigured(e)) {
+  if (vilaoConfigured(e)) {
     const quota = await reserve(userId, 'assist');
     try {
-      const r = await callMuse(e, { system: systemText(RECAP_TASK, SCHEMA, false), input, maxTokens: 6000, timeoutMs: 120_000 });
+      const r = await callVilaoChain(e, false, { system: systemText(RECAP_TASK, SCHEMA, false), input, maxTokens: 6000, timeoutMs: 120_000 });
       out = parseReply<{ things: unknown }>(await fixCjk(e, 'assist', r.text), r.stop, ['things']);
       await quota.record({ input: r.input, output: r.output }).catch(() => {});
     } catch (err) {

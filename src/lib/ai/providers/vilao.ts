@@ -93,3 +93,22 @@ export async function callVilao(e: CloudflareEnv, { system, input, maxTokens, ti
   if (!res.ok || !text) throw new Error('vilao_http_' + res.status + (res.ok ? '_empty' : ''));
   return { text: json || text, stop, input: used.input, output: used.output, model };
 }
+
+/**
+ * The small jobs (everything but grading) run on Vilao: its models answer in turn, and the next one answers if a model fails, is cut off or writes
+ * Chinese, Japanese or Korean. Throws the last error when none answers.
+ */
+export async function callVilaoChain(e: CloudflareEnv, grading: boolean, o: { system: string; input: string; maxTokens: number; timeoutMs: number; track?: { userId: string; kind: string; label?: string; ref?: string } }) {
+  let last: unknown = new Error('vilao_not_configured');
+  // Grading: the per-request model first (a flat 12đ, measured 20/12/2026); a small job: the token-billed one first (a small call costs a few đ there, 12đ on the flat model).
+  const custom = !!(e.VILAO_MODELS || e.VILAO_MODEL);
+  const order = custom || grading ? vilaoModels(e) : [...vilaoModels(e)].reverse();
+  for (const model of order) {
+    try {
+      const r = await callVilao(e, { ...o, model });
+      if (/[㐀-鿿぀-ヿ가-힯]/.test(r.text)) { last = new Error('vilao_cjk'); continue; }
+      return r;
+    } catch (err) { last = err; }
+  }
+  throw last;
+}

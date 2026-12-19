@@ -36,12 +36,12 @@ export const POOL_LIMIT = { day: 20, week: 100 };
 /** The same pool for someone who bought the macro document (the `buyer` table, migration 0037): a bit more room, since they are testing the app for us. Grading is the same for them as for everyone. */
 export const BUYER_POOL_LIMIT = { day: 45, week: 250 };
 /**
- * What a FREE account may spend on Muse each week, grading and Viết lại alike, as the point where no NEW run may start: 300đ (0.0115$).
- * A run starts while the spent total is under it and is allowed to finish even if it ends over (a run costs about 115đ, 175đ with a
- * cold cache), so a week ends between about 345đ and 475đ. The meter's 100% is this point, so the bar never shows room that can't be used.
- * The day can't use more than the week.
+ * What a FREE account may spend on Muse for grading, as the point where no NEW run may start. A free grading is the overall band and
+ * comment only (one Muse call, measured 20/12/2026 at about 25đ to 40đ), no Viết lại; so a day (about 120đ) lets a student grade about
+ * 3 or 4 essays and a week (about 600đ) about 15. A run starts while the spent total is under the limit and may end a little over it.
+ * The meter's 100% is this point, so the bar never shows room that can't be used. The day can't use more than the week.
  */
-export const MONEY_LIMIT = { free: { day: 0.0115, week: 0.0115 } };
+export const MONEY_LIMIT = { free: { day: 0.0046, week: 0.023 } };
 export const isGrading = (k: string) => (GRADING_KINDS as readonly string[]).includes(k);
 export const isPoolKind = (k: string) => (POOL_KINDS as readonly string[]).includes(k);
 export type AiKind = keyof typeof FREE_LIMIT;
@@ -79,8 +79,8 @@ export const vnDay = (ago = 0) => new Date(Date.now() + 7 * 3600_000 - ago * 86_
 
 /** Viết lại rounds one essay gets after its Nộp bài (one session). */
 export const MAX_ROUNDS = 20;
-/** The same for a FREE account: its Nộp bài and this many Viết lại are one grading session (each round costs real money, see MONEY_LIMIT). */
-export const FREE_ROUNDS = 2;
+/** The same for a FREE account: none. Viết lại ("Sửa bài cùng mình", layer by layer) is Pro; a free grading is the overall band and comment only (see MONEY_LIMIT). */
+export const FREE_ROUNDS = 0;
 
 /** A Task 2 essay shorter than this is not graded (the grading is not worth its cost); IELTS asks for 250. */
 export const MIN_ESSAY_WORDS = 250;

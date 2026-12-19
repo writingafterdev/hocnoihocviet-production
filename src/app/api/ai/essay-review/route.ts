@@ -107,7 +107,7 @@ export async function POST(request: Request) {
       if (cached) return json({ cached });
       const t = await startTicket(r.userId, 'essay', typeof prevTicket === 'string' ? prevTicket.slice(0, 64) : undefined, r.prompt.id, layer === 5 && (r.body as { again?: unknown }).again === true);
       // Write the shared prompt + essay to the cache (about a second) before the browser sends the parts at once.
-      await warmCache(essayWarm(r.prompt, sections, chains, st, goal));
+      if (!(await isFreeAccount(r.userId).catch(() => true))) await warmCache(essayWarm(r.prompt, sections, chains, st, goal));
       return json({ ticket: t.id, rounds: t.rounds, capped: t.capped, max: t.max });
     }
     if (!PARTS.includes(part) || typeof ticket !== 'string') return json({ error: 'invalid' }, 400);
@@ -125,7 +125,9 @@ export async function POST(request: Request) {
       // Switched off 18/12/2026 (Muse for every part, LR and GRA at minimal thinking); the admin check stays for when the trial is back.
       // Switched off (19/12/2026): Muse for every part. Vilao stays unused; the admin check is kept for a later trial.
       const vilao = false && !!(await getAdmin(request).catch(() => null));
-      return await askStream({ userId: r.userId, label: part, ref: typeof ticket === 'string' ? ticket.slice(0, 64) : '', ...essayCall(part, r.prompt, sections, chains, st, goal, part === 'unify' ? (r.body.threads as UnifyThread[]) : undefined, part === 'reconcile' ? clipRecon(r.body.recon as Recon) : undefined, adviceOf((r.body as { advice?: unknown }).advice)), muse, vilao });
+      // A free account's grading (the overall band and comment) is Vilao alone: no Muse, no Gemini.
+      const vilaoOnly = await isFreeAccount(r.userId).catch(() => true);
+      return await askStream({ userId: r.userId, label: part, ref: typeof ticket === 'string' ? ticket.slice(0, 64) : '', ...essayCall(part, r.prompt, sections, chains, st, goal, part === 'unify' ? (r.body.threads as UnifyThread[]) : undefined, part === 'reconcile' ? clipRecon(r.body.recon as Recon) : undefined, adviceOf((r.body as { advice?: unknown }).advice)), muse, vilao, vilaoOnly });
     } catch (err) {
       // Without scores there is no review: give the use back. (A stream that breaks later can't be seen here.)
       if (part === 'scores') await refundTicket(r.userId, ticket).catch(() => {});

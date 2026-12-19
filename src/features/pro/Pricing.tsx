@@ -7,7 +7,7 @@ import { useSession } from '@/lib/auth-client';
 import { WaitLoader } from '@/components/ui/wait-loader';
 import { grantPro, refreshPro, usePro } from '@/lib/pro/plan';
 import { markProWelcome } from './welcome';
-import { FREE_ROUNDS, MAX_ROUNDS } from '@/lib/ai/config';
+import { MAX_ROUNDS } from '@/lib/ai/config';
 import './pricing.css';
 import { LoginLink } from '@/features/auth/LoginLink';
 
@@ -20,7 +20,7 @@ const Name = () => <h2 className="pr-name">{/* eslint-disable-next-line @next/ne
 
 const FREE = [
   <><b>Hỗ trợ viết</b> (Phát triển ý, Gợi ý, Sửa câu, Dịch) trong hạn mức mỗi ngày và mỗi tuần</>,
-  <><b>Chấm bài</b> Task 2 và Task 1 trong hạn mức mỗi tuần, mỗi bài <b>Viết lại {FREE_ROUNDS} lần</b></>,
+  <><b>Chấm bài</b> Task 2 và Task 1 trong hạn mức mỗi ngày và mỗi tuần: band và nhận xét tổng, <b>không có Viết lại</b></>,
   <><b>Viết có hướng dẫn</b> trong hạn mức hỗ trợ viết</>,
 ];
 const MONTH = [
@@ -38,7 +38,7 @@ const QUARTER = [
 const ROWS: [string, string, string, boolean?][] = [
   ['Hỗ trợ viết', 'Có hạn mức mỗi ngày và mỗi tuần', 'Không giới hạn'],
   ['Chấm Task 2 và Task 1', 'Có hạn mức mỗi tuần', 'Không giới hạn'],
-  ['Viết lại mỗi bài', `${FREE_ROUNDS} lần`, `${MAX_ROUNDS} lần`],
+  ['Sửa bài cùng mình (Viết lại)', 'Không có', `Tối đa ${MAX_ROUNDS} lần mỗi bài`],
   ['Viết có hướng dẫn', 'Trong hạn mức hỗ trợ viết', 'Không giới hạn'],
   ['Tài liệu bí mật...', 'Không có', 'Toàn bộ', true],
   ['Thiết bị', 'Các tài khoản trên một trình duyệt dùng chung lượt', '1 điện thoại và 1 máy tính'],

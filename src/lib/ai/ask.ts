@@ -14,7 +14,7 @@ import { systemText } from './system';
 import { callGemini, ESSAY_GRADE_MODELS, geminiKeys, GeminiError, GRADE_MODELS, LITE_GRADE_MODELS, logKindUse } from './providers/gemini';
 import { budgetAsk, type Budget } from './providers/glm';
 import { callMuse, museConfigured, MUSE_MODEL } from './providers/muse';
-import { callVilao, vilaoConfigured, vilaoModels, VILAO_TR_NOTE, VILAO_TONE_NOTE } from './providers/vilao';
+import { callVilao, callVilaoChain, vilaoConfigured, vilaoModels, VILAO_TR_NOTE, VILAO_TONE_NOTE } from './providers/vilao';
 import { recordTrial } from './providers/cost';
 import { streamChain, type Step } from './providers/chain';
 import { CJK, fixCjk } from './providers/cjk';
@@ -46,6 +46,8 @@ export interface Ask {
   muse?: boolean;
   /** Admin only (askStream): grade on Vilao first (providers/vilao.ts), to judge its quality; the normal route follows if it fails. Ignored when VILAO_API_KEY isn't set. */
   vilao?: boolean;
+  /** A free account's grading: Vilao alone for every part, no Muse or Gemini behind it. */
+  vilaoOnly?: boolean;
   /** For the model log (ai_trial): which part of the work this call is, and the grading's ticket, so one review can be traced to the model that wrote each part. */
   label?: string;
   ref?: string;
@@ -82,11 +84,11 @@ export function freeRoutes(e: CloudflareEnv, kind: AiKind, o: { system: string; 
   return routes;
 }
 
-async function askFree<T>(e: CloudflareEnv, userId: string, quota: { record: (u: { input: number; output: number }) => Promise<unknown> } | null, kind: AiKind, o: { task: string; input: string; schema?: Record<string, unknown>; grounded: boolean; effort: 'low' | 'medium' | 'high'; maxTokens: number; noLite?: boolean | 'last'; modelCapMs?: number }): Promise<T> {
+async function askFree<T>(e: CloudflareEnv, userId: string, quota: { record: (u: { input: number; output: number }) => Promise<unknown> } | null, kind: AiKind, o: { task: string; input: string; schema?: Record<string, unknown>; grounded: boolean; effort: 'low' | 'medium' | 'high'; maxTokens: number; noLite?: boolean | 'last'; modelCapMs?: number; limitMs?: number }): Promise<T> {
   const system = systemText(o.task, o.schema, o.grounded);
   const routes = freeRoutes(e, kind, { system, input: o.input, maxTokens: o.maxTokens, effort: o.effort, noLite: o.noLite, modelCapMs: o.modelCapMs });
   if (!routes.length) throw new AiError('not_configured');
-  const deadline = Date.now() + TIMEOUT_MS[kind];
+  const deadline = Date.now() + Math.min(TIMEOUT_MS[kind], o.limitMs ?? TIMEOUT_MS[kind]);
   let lastErr: unknown;
   for (let i = 0; Date.now() < deadline - 4000; i++) {
     const route = routes[i % routes.length];
@@ -121,11 +123,10 @@ export async function ask<T = string>({ userId, kind, task, input, schema, effor
   const { DB } = e;
   try {
     // Grading (Task 1 here, Task 2 in askStream) is answered by Muse for everyone: its cost, not a count of requests, is what limits it.
-    // Every other job: a free account never leaves Gemini and OpenCode's free models (loops until one answers, counted in requests);
-    // a paid one is answered by Muse first (below).
+    // Every other job: a free account is answered by Gemini first and by Muse only if Gemini can't (below);
+    // a paid one is answered by Muse first.
     const grading = kind === 'essay' || kind === 'task1';
     const free = !grading && await isFreeAccount(userId);
-    if (free) return await askFree<T>(e, userId, quota, kind, { task, input, schema, grounded, effort, maxTokens, noLite, modelCapMs });
     // Muse is the fallback for the small jobs (Gợi ý, Kiểm tra, Dịch, Sửa câu...) when Gemini can't answer: the GLM and Claude routes come after it.
     // Essay and Task 1 grading have their own routes. Every Muse call logs an ai_cost line.
     let museTried = false;
@@ -142,8 +143,43 @@ export async function ask<T = string>({ userId, kind, task, input, schema, effor
         return { v: parseReply<T>(r.text, r.stop, (schema.required as string[]) || []) };
       } catch (err) { console.warn('ai_muse_fallback_skip', kind, err instanceof Error ? err.message : err); return undefined; }
     };
-    // Paid accounts, and Task 1 grading for everyone: Muse (OpenRouter) first; Gemini and the rest below only if it can't answer.
-    const museFirst = await viaMuse();
+    // The small jobs' own provider (Vilao). Grading keeps Muse (viaMuse).
+    let vilaoTried = false;
+    const viaVilao = async (): Promise<{ v: T } | undefined> => {
+      if (!vilaoConfigured(e) || vilaoTried) return undefined;
+      vilaoTried = true;
+      try {
+        const r = await callVilaoChain(e, grading, { system: systemText(task, schema, grounded), input, maxTokens, timeoutMs: 60_000, track: { userId, kind } });
+        console.log('ai_call', kind, 'vilao', 'in=' + r.input, 'out=' + r.output, r.stop);
+        await logKindUse(e, kind, 'vilao');
+        await (quota ? quota.record({ input: r.input, output: r.output }) : recordTokens(DB, userId, kind, { input: r.input, output: r.output })).catch(() => {});
+        if (!schema) { if (r.stop === 'max_tokens') return undefined; return { v: r.text.trim() as T }; }
+        return { v: parseReply<T>(r.text, r.stop, (schema.required as string[]) || []) };
+      } catch (err) { console.warn('ai_vilao_skip', kind, err instanceof Error ? err.message : err); return undefined; }
+    };
+    // A paid account's small jobs: Vilao, then Muse. Grading: Muse.
+    const viaOwn = grading ? viaMuse : async () => (await viaVilao()) || (await viaMuse());
+    // A free account's grading (Task 1 here; Task 2's overall grading in askStream) is answered by Vilao alone: no Gemini (the essay text must not go to its free tier) and no Muse.
+    if (grading && await isFreeAccount(userId)) {
+      if (!vilaoConfigured(e)) throw new AiError('not_configured');
+      const v = await viaVilao();
+      if (v) return v.v;
+      throw new AiError('upstream');
+    }
+    // A free account: Gemini first, for as long as the kind's free time (FREE_MS) lasts, then Vilao if Gemini couldn't answer (never Muse, which is for grading). Without a Vilao key Gemini has the whole time limit.
+    if (free) {
+      const vilaoOn = vilaoConfigured(e);
+      try { return await askFree<T>(e, userId, quota, kind, { task, input, schema, grounded, effort, maxTokens, noLite, modelCapMs, limitMs: vilaoOn ? FREE_MS[kind] : undefined }); }
+      catch (err) {
+        if (!vilaoOn) throw err;
+        console.warn('ai_free_to_vilao', kind, err instanceof Error ? err.message : err);
+        const v = await viaVilao();
+        if (v) return v.v;
+        throw err;
+      }
+    }
+    // Paid accounts go straight to their own provider, not behind Gemini: Vilao then Muse (OpenRouter) for the small jobs, Muse for Task 1 grading. Gemini and the rest below only if it can't answer.
+    const museFirst = await viaOwn();
     if (museFirst) return museFirst.v;
     // 1. Gemini (Google AI Studio, free tier), rotating through models and keys as each one's allowance runs out. With a
     //    paid key set too, it gets FREE_MS and then the call goes on below; without one, it has the whole time limit.
@@ -164,13 +200,13 @@ export async function ask<T = string>({ userId, kind, task, input, schema, effor
         try { return parseReply<T>(r.text, r.stop, (schema.required as string[]) || []); }
         catch (err) { throw bad(err instanceof Error ? err.message : 'invalid_json'); }
       } catch (err) {
-        const m = await viaMuse();
+        const m = await viaOwn();
         if (m) return m.v;
         if (!paid && !(budget && e.AI_HINT_API_KEY)) throw err;
         console.warn('ai_free_fallback', kind, err instanceof Error ? err.message : err);
       }
     } else {
-      const m = await viaMuse();
+      const m = await viaOwn();
       if (m) return m.v;
     }
     // 2. Calls marked `budget`: the cheap route (GLM), then 3. the paid route (Claude through ANTHROPIC_API_KEY / AI_BASE_URL).
@@ -242,12 +278,14 @@ export async function warmCache({ kind, task, input, effort = 'medium', grounded
  * replies, which must stream: without bytes for about 100 s the provider's gateway drops the request (524).
  * The allowance is taken by the caller (ticket). Token counts aren't recorded: the Worker never reads the reply.
  */
-export async function askStream({ userId, kind, task, input, schema, effort = 'medium', maxTokens = 16000, grounded = true, tail, lite, muse, vilao, label, ref }: Omit<Ask, 'userId' | 'counted'> & { userId?: string }): Promise<Response> {
+export async function askStream({ userId, kind, task, input, schema, effort = 'medium', maxTokens = 16000, grounded = true, tail, lite, muse, vilao, vilaoOnly, label, ref }: Omit<Ask, 'userId' | 'counted'> & { userId?: string }): Promise<Response> {
   const e = await env();
   const system = systemText(task, schema, grounded, tail);
   // An admin's trial of Vilao: its DeepSeek models answer in turn (the next one if a model fails, is cut off or writes Chinese); Muse and Gemini are left out of this route.
   // Scores and the ideas/flow part stay on the normal route (Muse): DeepSeek graded them too leniently and with too few comments (18/12/2026); the rest goes to Vilao.
-  if (vilao && userId && vilaoConfigured(e) && label !== 'scores' && label !== 'flow') {
+  // vilaoOnly (a free account's grading): every part, the scores too, on Vilao alone; without its key the grading is not available.
+  if (vilaoOnly && !vilaoConfigured(e)) throw new AiError('not_configured');
+  if ((vilao || vilaoOnly) && userId && vilaoConfigured(e) && (vilaoOnly || (label !== 'scores' && label !== 'flow'))) {
     // Every part gets the voice reminder; Task Response is judged in the scores and in the ideas/flow comments, so those two also get the extra check.
     const vsystem = system + VILAO_TONE_NOTE + (label === 'scores' || label === 'flow' ? VILAO_TR_NOTE : '');
     const vsteps: Step[] = vilaoModels(e).map((model) => ({ name: 'vilao ' + model, run: () => callVilao(e, { system: vsystem, input, maxTokens, timeoutMs: 290_000, model, track: { userId, kind, label, ref } }) }));

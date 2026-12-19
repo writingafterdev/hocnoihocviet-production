@@ -3,25 +3,26 @@ import { ask } from './ask';
 import { env } from './env';
 import { parseReply } from './json';
 import { fixCjk } from './providers/cjk';
-import { callMuse, museConfigured } from './providers/muse';
+import { callVilaoChain } from './providers/vilao';
+import { vilaoConfigured } from './providers/vilao';
 import { reserve } from './quota';
 import { systemText } from './system';
 import { TERMS } from './prompts/method';
 
 const cut = (v: unknown, n: number) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 
-/** Muse first (the same model as the grading); if it is not set up or fails, the usual route (Gemini, GLM, Claude). */
+/** Vilao first (the small jobs' provider); if it is not set up or fails, the usual route (Gemini, GLM, Claude). */
 async function run<T extends Record<string, unknown>>(userId: string, task: string, schema: Record<string, unknown>, input: string, keys: string[]): Promise<T> {
   const e = await env();
-  if (museConfigured(e)) {
+  if (vilaoConfigured(e)) {
     const quota = await reserve(userId, 'assist');
     try {
-      const r = await callMuse(e, { system: systemText(task, schema, false), input, maxTokens: 6000, timeoutMs: 120_000 });
+      const r = await callVilaoChain(e, false, { system: systemText(task, schema, false), input, maxTokens: 6000, timeoutMs: 120_000 });
       const out = parseReply<T>(await fixCjk(e, 'assist', r.text), r.stop, keys);
       await quota.record({ input: r.input, output: r.output }).catch(() => {});
       return out;
     } catch (err) {
-      console.warn('essay_extra_muse_failed', err instanceof Error ? err.message : err);
+      console.warn('essay_extra_vilao_failed', err instanceof Error ? err.message : err);
       await quota.refund().catch(() => {});
     }
   }
