@@ -20,6 +20,14 @@ export async function deviceId() {
  * uses. The share is IP_SHARE times one account's, since a home or a school can have several real students on one address.
  */
 export const IP_SHARE = 3;
+/**
+ * The browser's fingerprint (cookie hnhv_fp, which DeviceTag works out again from the browser's own traits on every page load, so clearing cookies or
+ * opening a private window brings the same one back), or null. A free account also takes its uses from this key's share, like the connection's.
+ * Not a secret and not proof: anyone who edits the cookie by hand gets a new one.
+ */
+export async function fpKey() {
+  try { const v = (await cookies()).get('hnhv_fp')?.value; return v && /^[a-f0-9]{32}$/.test(v) ? 'fp:' + v : null; } catch { return null; }
+}
 export async function ipKey() {
   try {
     const ip = (await headers()).get('cf-connecting-ip');
@@ -114,13 +122,15 @@ export async function reserve(userId: string, kind: AiKind) {
       const d = await takePool(DB, 'device_usage', device, day, kind, wk, FREE_GRADINGS.day, FREE_GRADINGS.week, GRADING_IN);
       if (!d.meta.changes) throw new AiError('limit', kind);
     }
-    const ip = await ipKey();
-    if (ip) {
-      const d = await takePool(DB, 'device_usage', ip, day, kind, wk, FREE_GRADINGS.day * IP_SHARE, FREE_GRADINGS.week * IP_SHARE, GRADING_IN);
+    const taken: string[] = [];
+    for (const k of [await ipKey(), await fpKey()]) {
+      if (!k) continue;
+      const d = await takePool(DB, 'device_usage', k, day, kind, wk, FREE_GRADINGS.day * IP_SHARE, FREE_GRADINGS.week * IP_SHARE, GRADING_IN);
       if (!d.meta.changes) {
-        if (device) await DB.prepare('update device_usage set count = count - 1 where device = ? and day = ? and kind = ? and count > 0').bind(device, day, kind).run().catch(() => {});
+        for (const w of [device, ...taken]) if (w) await DB.prepare('update device_usage set count = count - 1 where device = ? and day = ? and kind = ? and count > 0').bind(w, day, kind).run().catch(() => {});
         throw new AiError('limit', kind);
       }
+      taken.push(k);
     }
   }
   if (!pooled) {
@@ -141,13 +151,15 @@ export async function reserve(userId: string, kind: AiKind) {
   }
   const undo = (who: string | null) => (who ? DB.prepare('update device_usage set count = count - 1 where device = ? and day = ? and kind = ? and count > 0').bind(who, day, kind).run() : Promise.resolve());
   const unDevice = () => undo(device);
-  // The connection's share: taken after the browser's, given back if anything after it refuses.
-  const ip = await ipKey();
-  if (ip) {
-    const d = await takePool(DB, 'device_usage', ip, day, kind, weekFrom, lim.day * IP_SHARE, lim.week * IP_SHARE);
-    if (!d.meta.changes) { await unDevice(); throw new AiError('limit', kind); }
+  // The connection's and the fingerprint's share: taken after the browser's, given back if anything after it refuses.
+  const sharedTaken: string[] = [];
+  for (const k of [await ipKey(), await fpKey()]) {
+    if (!k) continue;
+    const d = await takePool(DB, 'device_usage', k, day, kind, weekFrom, lim.day * IP_SHARE, lim.week * IP_SHARE);
+    if (!d.meta.changes) { await unDevice(); for (const t of sharedTaken) await undo(t); throw new AiError('limit', kind); }
+    sharedTaken.push(k);
   }
-  const unIp = () => undo(ip);
+  const unIp = () => Promise.all(sharedTaken.map((t) => undo(t)));
   const res = await takePool(DB, 'ai_usage', userId, day, kind, weekFrom, lim.day, lim.week);
   if (!res.meta.changes) { await unDevice(); await unIp(); throw new AiError('limit', kind); }
   return {
@@ -284,8 +296,7 @@ export async function refundTicket(userId: string, ticket: string) {
     await DB.prepare('update ai_usage set count = count - 1 where userId = ? and day = ? and kind = ? and count > 0').bind(userId, row.day, row.kind).run();
     const device = await deviceId();
     if (device) await DB.prepare('update device_usage set count = count - 1 where device = ? and day = ? and kind = ? and count > 0').bind(device, row.day, row.kind).run().catch(() => {});
-    const ip = await ipKey();
-    if (ip) await DB.prepare('update device_usage set count = count - 1 where device = ? and day = ? and kind = ? and count > 0').bind(ip, row.day, row.kind).run().catch(() => {});
+    for (const k of [await ipKey(), await fpKey()]) if (k) await DB.prepare('update device_usage set count = count - 1 where device = ? and day = ? and kind = ? and count > 0').bind(k, row.day, row.kind).run().catch(() => {});
   }
 }
 
