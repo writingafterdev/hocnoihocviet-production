@@ -11,6 +11,16 @@ const OPEN = ['/login', '/privacy', '/terms', '/refund', '/sap-mo', '/api/'];
  * only that a session cookie exists (fast, no database call). After launch it lets everything through.
  */
 export function middleware(request: NextRequest) {
+  // Plain http on the live site goes to https (308 keeps the method, so a webhook POST is not turned into a GET). Without this, signing in from an
+  // http address sends Google an http redirect address, which is not on its list ("redirect_uri_mismatch").
+  const host = request.headers.get('host') || request.nextUrl.host;
+  const proto = (request.headers.get('x-forwarded-proto') || request.nextUrl.protocol.replace(':', '')).split(',')[0].trim();
+  if (process.env.NODE_ENV === 'production' && proto === 'http' && !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host)) {
+    const to = request.nextUrl.clone();
+    to.protocol = 'https:';
+    to.port = '';
+    return NextResponse.redirect(to, 308);
+  }
   // Dev only: the cookie hnhv-guest=1 shows what a visitor without an account sees (see (app)/layout).
   const asGuest = process.env.NODE_ENV !== 'production' && request.cookies.get('hnhv-guest')?.value === '1';
   if (launched() || (getSessionCookie(request) && !asGuest)) return NextResponse.next();

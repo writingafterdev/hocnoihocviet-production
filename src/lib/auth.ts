@@ -55,7 +55,9 @@ export async function getAuth(request: Request) {
   // The public origin. Prefer the Host header in case the runtime rewrote request.url.
   const url = new URL(request.url);
   const host = request.headers.get('x-forwarded-host') || request.headers.get('host') || url.host;
-  const proto = request.headers.get('x-forwarded-proto') || url.protocol.replace(':', '');
+  const local = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host);
+  // The live site is https only (Google's list of redirect addresses has no http ones); only a local address may be http.
+  const proto = local ? (request.headers.get('x-forwarded-proto') || url.protocol.replace(':', '')) : 'https';
   const origin = proto + '://' + host;
   const key = [origin, url.origin, env.BETTER_AUTH_SECRET, env.GOOGLE_CLIENT_ID, env.GOOGLE_CLIENT_SECRET, env.ALLOWED_EMAILS, env.DEV_PASSWORD_LOGIN].join('\n');
   let auth = cache.get(key);
