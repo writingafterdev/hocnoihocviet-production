@@ -19,5 +19,5 @@ export async function GET(request: Request) {
   if (!allowed) return fail('forbidden', 403);
   const file = await env.DOCS.get('the-macros.pdf');
   if (!file) return fail('not_found', 404);
-  return new Response(file.body, { headers: { 'Content-Type': 'application/pdf', 'Content-Length': String(file.size), 'Content-Disposition': 'attachment; filename="missbacxiu-the-macros.pdf"', 'Cache-Control': 'private, no-store' } });
+  return new Response(file.body, { headers: { 'Content-Type': 'application/pdf', 'Content-Length': String(file.size), 'Content-Disposition': 'attachment; filename="the-hnhv-notebook.pdf"', 'Cache-Control': 'private, no-store' } });
 }
