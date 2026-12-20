@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { VerifiedBadge } from '@/components/ui/verified-badge';
+import { FrostCloud } from '@/components/brand/FrostCloud';
+import { isCloudColor } from '@/lib/cloud-colors';
 
 /** What the chat API sends (see src/lib/db/chat.ts). */
 export type Tag = 'idea' | 'bug' | 'thanks';
@@ -73,11 +75,14 @@ function GoldTick({ px }: { px: number }) {
 }
 
 /** Someone's picture as in their profile: their photo or cloud, a moving gradient ring and the Pro badge for Pro accounts. `hide` keeps the space but draws nothing (all but the last message of a group). */
-export function ChatAvatar({ id, a, px = 32, hide = false }: { id: string; a?: Author; px?: number; hide?: boolean }) {
+export function ChatAvatar({ id, a, px = 32, hide = false, live = false }: { id: string; a?: Author; px?: number; hide?: boolean; live?: boolean }) {
   const admin = !!a?.admin;
   const pro = !!a?.pro && !admin;
   const buyer = !!a?.buyer && !admin;
   const slot = px + 8;
+  // The badge sits half inside, half outside the circle, on its lower right edge (the 45° point).
+  const bs = px >= 64 ? 26 : px >= 32 ? 16 : 12;
+  const edge = (slot / 2) * (1 - Math.SQRT1_2) - bs / 2;
   return (
     <span aria-hidden="true" className="ch-av" style={{ width: slot, height: slot, flex: `0 0 ${slot}px`, visibility: hide ? 'hidden' : undefined }}>
       <span className={pro ? 'pro-ring' : buyer ? 'by-ring' : admin ? 'ch-admin-ring' : undefined} style={{ display: 'inline-flex', ['--pro-r' as string]: '50%', padding: pro || buyer || admin ? 2 : 0 }}>
@@ -86,16 +91,16 @@ export function ChatAvatar({ id, a, px = 32, hide = false }: { id: string; a?: A
             {a?.pic
               // eslint-disable-next-line @next/next/no-img-element
               ? <img src={`/api/chat/avatar/${id}`} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-              : <Cloud color={a?.cloud ?? null} />}
+              : live ? <FrostCloud crop background followPointer={false} color={isCloudColor(a?.cloud) ? a!.cloud as never : 'brand'} label="" /> : <Cloud color={a?.cloud ?? null} />}
           </span>
         </span>
       </span>
       {(pro || buyer) && (
-        <span className="ch-av-badge">
-          <VerifiedBadge decorative tone={pro ? 'pro' : 'buyer'} variant="shimmer" size={px >= 32 ? 16 : 12} />
+        <span className="ch-av-badge" style={{ right: edge, bottom: edge }}>
+          <VerifiedBadge decorative tone={pro ? 'pro' : 'buyer'} variant="shimmer" size={bs} />
         </span>
       )}
-      {admin && <span className="ch-av-badge" style={{ width: px >= 32 ? 14 : 11, height: px >= 32 ? 14 : 11, right: -2, bottom: -2 }}><GoldTick px={px >= 32 ? 14 : 11} /></span>}
+      {admin && <span className="ch-av-badge" style={{ width: bs - 2, height: bs - 2, right: edge + 1, bottom: edge + 1 }}><GoldTick px={bs - 2} /></span>}
     </span>
   );
 }

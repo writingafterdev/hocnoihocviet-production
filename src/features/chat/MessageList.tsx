@@ -5,12 +5,15 @@ import { CornerUpLeft, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Pictures, useZoom } from './Rich';
 import { ChatAvatar, ChatName, clock, type Authors, type Msg } from './shared';
+import { ProfileCard } from './ProfileCard';
 
 /** Messages in groups: the name above the first of someone's run, the picture beside the last, the time under it. Mine on the right in blue. Sticks to the bottom as new ones come. */
 export function MessageList({ messages, authors, meId, onDelete, ownOnly, onReply, onRetry, onDiscard, loading, empty }: { messages: Msg[]; authors: Authors; meId: string; onDelete?: (id: string) => void; ownOnly?: boolean; onReply?: (m: Msg) => void; onRetry?: (id: string) => void; onDiscard?: (id: string) => void; loading?: boolean; empty?: React.ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const [zoom, openZoom] = useZoom();
   const stick = useRef(true);
+  // Whose profile is open (their picture or name was pressed).
+  const [profile, setProfile] = useState<string | null>(null);
   // The message whose ✕ was pressed: deleting asks once more, right under it, before anything goes.
   const [asking, setAsking] = useState<string | null>(null);
   useEffect(() => {
@@ -32,6 +35,7 @@ export function MessageList({ messages, authors, meId, onDelete, ownOnly, onRepl
 
   return (
     <div ref={box} className="ch-list">
+      {profile && <ProfileCard id={profile} onClose={() => setProfile(null)} />}
       {loading && !messages.length && <Skeleton />}
       {!messages.length && empty}
       {runs.map((run) => {
@@ -42,9 +46,9 @@ export function MessageList({ messages, authors, meId, onDelete, ownOnly, onRepl
               const first = i === 0, last = i === run.length - 1;
               return (
                 <div key={m.id} className={'ch-row' + (mine ? ' mine' : '') + (first ? ' first' : '') + (m.pending ? ' ' + m.pending : '')}>
-                  {!mine && <ChatAvatar id={m.userId} a={a} hide={!last} />}
+                  {!mine && (last ? <button type="button" className="ch-who" aria-label={`Xem trang của ${a?.name ?? 'bạn này'}`} onClick={() => setProfile(m.userId)}><ChatAvatar id={m.userId} a={a} live /></button> : <ChatAvatar id={m.userId} a={a} hide />)}
                   <div className="ch-col">
-                    {first && !mine && <div className="ch-head"><ChatName a={a} /></div>}
+                    {first && !mine && <div className="ch-head"><button type="button" className="ch-who ch-who-name" onClick={() => setProfile(m.userId)}><ChatName a={a} /></button></div>}
                     {m.replyTo && (
                       <div className="ch-quote" aria-label="Trả lời tin nhắn">
                         <b>{m.reply ? (m.reply.userId === meId ? 'Bạn' : authors[m.reply.userId]?.name ?? 'Học viên') : ''}</b>

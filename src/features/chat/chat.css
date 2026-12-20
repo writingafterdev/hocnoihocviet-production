@@ -164,3 +164,18 @@
 
 /* The admins' room in the channel list: a lock where the other channels have a picture. */
 .ch-chan-i { flex: none; width: 20px; height: 20px; padding: 2px; box-sizing: border-box; color: #2F62C4; }
+
+/* Someone's profile, opened from their picture or name. */
+.ch-who { display: inline-flex; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; border-radius: 50%; }
+.ch-who-name { border-radius: 4px; text-align: left; }
+.ch-pf-back { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 16px; background: rgba(23,23,23,.42); backdrop-filter: blur(3px); }
+.ch-pf { position: relative; width: 100%; max-width: 380px; overflow: hidden; border-radius: 16px; background: #fff; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+.ch-pf-x { position: absolute; top: 10px; right: 10px; z-index: 2; display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 8px; background: rgba(255,255,255,.85); color: #171717; cursor: pointer; }
+.ch-pf-cover { height: 120px; background: linear-gradient(135deg, #DCE7F7, #EEF3FC 60%, #FFE9C2) center / cover no-repeat; }
+.ch-pf-in { padding: 0 24px 24px; }
+.ch-pf-av { margin-top: -48px; display: inline-flex; border-radius: 50%; background: #fff; }
+.ch-pf-name { margin: 8px 0 0; font-size: 20px; font-weight: 600; }
+.ch-pf-name .ch-name { font-size: 20px; }
+.ch-pf-handle { margin: 2px 0 0; font-size: 14px; color: #737373; }
+.ch-pf-since { margin: 14px 0 0; font-size: 13px; color: #737373; }
+.ch-pf-none { margin: 16px 0 0; font-size: 14px; color: #737373; }
