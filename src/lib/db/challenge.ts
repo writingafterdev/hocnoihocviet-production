@@ -1,6 +1,6 @@
 /** Thử thách (challenge_run): one run per student; a box is done when the student has a drill_attempt for it since the run began. */
 import { getCloudflareContext } from '@opennextjs/cloudflare';
-import { dealDeck, dealTrial, pickSample } from '@/core/challenge/deal';
+import { DECK, dealDeck, dealTrial, pickSample, TRIAL_BOX } from '@/core/challenge/deal';
 import { challengeProgress, GIFT_DEADLINE, giftReady, trialProgress, TRIAL_GIFT_DAYS } from '@/core/challenge/progress';
 import { plainSentence } from '@/content/statements';
 import { findDrillStatement } from '@/content/drill';
@@ -23,7 +23,20 @@ const parseDeck = (s: string): string[] => { try { const d = JSON.parse(s); retu
 
 export async function getRun(userId: string): Promise<ChallengeRun | null> {
   const r = await (await db()).prepare(`select ${COLS} from "challenge_run" where "userId" = ?`).bind(userId).first<Row>();
-  return r ? { ...r, deck: parseDeck(r.deck), passed: parseDeck(r.passed), trial: !!r.trial } : null;
+  return r ? fixedBoxes({ ...r, deck: parseDeck(r.deck), passed: parseDeck(r.passed), trial: !!r.trial }) : null;
+}
+
+/**
+ * Runs made before the boxes were fixed (20/12/2026) hold a random deck in the table. Everyone gets the fixed boxes: the stored deck is
+ * swapped on read (nothing in the table changes), and a box done at a position counts for the box at the same position, so nobody goes backwards.
+ */
+function fixedBoxes(run: ChallengeRun): ChallengeRun {
+  const fixed = run.trial ? [TRIAL_BOX] : [...DECK];
+  if (run.deck.length === fixed.length && run.deck.every((id, i) => id === fixed[i])) return run;
+  const swap = new Map<string, string>();
+  run.deck.forEach((id, i) => { const to = run.trial ? TRIAL_BOX : fixed[i]; if (to) swap.set(id, to); });
+  const passed = [...new Set(run.passed.map((id) => swap.get(id) ?? id).filter((id) => fixed.includes(id)))];
+  return { ...run, deck: fixed, passed };
 }
 
 /** The boxes of the run the AI check passed (set on the server when a Kiểm tra comes back clean, never by the browser). */

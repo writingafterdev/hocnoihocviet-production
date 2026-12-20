@@ -38,7 +38,11 @@ export function TrialHome({ run, done, admin, go }: { run: RunState; done: strin
         n: 1, text: 'Bạn đã mua tài liệu rồi, nên mình mở hết cho bạn nha', kao: KAO.box1,
         sub: 'Bạn thử giúp tụi mình vài tính năng rùi góp ý nheeeeee, xong tụi mình có quà cảm ơn bạn hi.',
         btn: (
-          <div className="ch-btns ch-wide" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+          <div className="ch-btns ch-wide" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, position: 'relative', marginTop: 54 }}>
+            <div className="ch-note" aria-hidden="true">
+              <span><img src="/assets/brand/wordmark.svg" alt="" /> notebook</span>
+              <svg width="30" height="26" viewBox="0 0 30 26" fill="none" stroke="#2F62C4" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2C10 9 12 15 17 22" /><path d="M9 16l8 6 4-9" /></svg>
+            </div>
             <a className="cl-btn" href="/api/challenge/doc" style={ghostBtn}>Tải bản in</a>
             <Link className="cl-btn" href={'/tai-lieu/' + MACROS[0].code} style={ghostBtn}>Mở bản số</Link>
             <ProBeam always><button type="button" className="cl-btn cl-primary" onClick={dismiss} style={heroBtn}>Tiếp tục dùng thử</button></ProBeam>
