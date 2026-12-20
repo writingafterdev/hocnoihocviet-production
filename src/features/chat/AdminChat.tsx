@@ -21,7 +21,7 @@ const post = (body: object) => fetch('/api/admin/chat', { method: 'POST', creden
 /** The admin's chat: the group, and one inbox with every private message students sent, each taggable as a suggestion, a bug or a thank-you. */
 /** `full`: fills the page like the student chat (Trò chiện); otherwise a card inside the admin page. */
 export function AdminChat({ onBoard, full }: { onBoard: () => void; full?: boolean }) {
-  const [view, setView] = useState<View>('inbox');
+  const [view, setView] = useState<View>('group');
   const [group, setGroup] = useState<Msg[]>([]);
   const [inbox, setInbox] = useState<Msg[]>([]);
   const [staff, setStaff] = useState<Msg[]>([]);
