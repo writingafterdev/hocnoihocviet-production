@@ -71,12 +71,10 @@ function Overlay() {
     track('login_click');
     try { localStorage.setItem('hnhv-consent', new Date().toISOString()); } catch { /* storage blocked: the server still has the sign-in */ }
     setBusy(true); setGoogling(true); setFailure(null);
-    try {
-      const { error: e } = await signIn.social({ provider: 'google', callbackURL: next, errorCallbackURL: '/?login=' + encodeURIComponent(next) });
-      if (e) { setBusy(false); setGoogling(false); setFailure((e.status ? e.status + ' · ' : '') + (e.message || e.statusText || 'unknown error')); }
-    } catch (err) {
-      setBusy(false); setGoogling(false); setFailure(err instanceof Error ? err.message : String(err));
-    }
+    // A plain page visit to our own address, which sends the browser on to Google: no background request that a phone or network could drop.
+    window.location.href = '/api/login/google?next=' + encodeURIComponent(next);
+    // If the browser comes back without leaving (blocked), let the button work again.
+    setTimeout(() => { setBusy(false); setGoogling(false); }, 15000);
   };
   /** Local development only: one shared test account, created on first use (the server refuses it on the live site). */
   const devLogin = async () => {
