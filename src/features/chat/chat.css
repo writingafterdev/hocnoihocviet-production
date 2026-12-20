@@ -1,5 +1,5 @@
 /* Trò chiện: the student page, and the pieces the admin chat and board share. */
-.ch { position: absolute; inset: 0; display: flex; flex-wrap: wrap; background: #fff; }
+.ch { position: absolute; inset: 0; display: flex; flex-wrap: nowrap; min-height: 0; background: #fff; }
 .ch-side { flex: 0 0 260px; width: 260px; box-sizing: border-box; border-right: 1px solid rgba(0,0,0,.08); padding: 16px; display: flex; flex-direction: column; gap: 4px; }
 .ch-chan { display: flex; align-items: center; justify-content: space-between; width: 100%; box-sizing: border-box; height: 36px; padding: 0 12px; border: 0; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 500; text-align: left; background: transparent; color: #171717; cursor: pointer; }
 .ch-chan[aria-pressed='true'] { background: #EEF3FC; color: #2F62C4; }
@@ -41,6 +41,7 @@
 .ch-av-pic { display: block; border-radius: 50%; overflow: hidden; }
 .ch-av-badge { position: absolute; right: -3px; bottom: -3px; display: block; line-height: 0; }
 @media (max-width: 720px) {
+  .ch { flex-direction: column; } .ch-main { flex: 1 1 0; }
   .ch-side { flex: 0 0 auto; width: 100%; flex-direction: row; border-right: 0; border-bottom: 1px solid rgba(0,0,0,.08); padding: 8px 12px; }
   .ch-chan { width: auto; flex: 1; }
   .ch-top { padding: 10px 16px; } .ch-top img { height: 56px; }
