@@ -18,7 +18,7 @@ export function overviewRows(DB: D1Database, { now, from, week, today }: { now: 
   ]);
 }
 
-export interface StudentRow { id: string; name: string; email: string; createdAt: string; lastAttempt: number | null; lastSession: string | null; essays: number; chains: number; vocab: number; usedToday: number; usedWeek: number; aiUsd: number }
+export interface StudentRow { id: string; name: string; email: string; createdAt: string; lastAttempt: number | null; lastSession: string | null; essays: number; chains: number; vocab: number; usedToday: number; usedWeek: number; aiUsd: number; proSource: string | null; proUntil: number | null; macro: number }
 
 /** One page of students with their activity; `filter` is all | active | limit | idle. */
 export async function studentsPage(DB: D1Database, { q, filter, limit, offset, now, today, week }: { q: string; filter: string | null; limit: number; offset: number; now: number; today: string; week: string }) {
@@ -33,14 +33,17 @@ export async function studentsPage(DB: D1Database, { q, filter, limit, offset, n
       (select count(*) from vocab_custom v where v.userId = u.id) as vocab,
       (select coalesce(sum(count), 0) from ai_usage x where x.userId = u.id and x.kind in (${POOL_IN}) and x.day = ?1) as usedToday,
       (select coalesce(sum(count), 0) from ai_usage x where x.userId = u.id and x.day >= ?2) as usedWeek,
-      (select coalesce(sum(usd), 0) from ai_cost c where c.userId = u.id and c.month = ?7) as aiUsd
+      (select coalesce(sum(usd), 0) from ai_cost c where c.userId = u.id and c.month = ?7) as aiUsd,
+      (select p.source from pro p where p.userId = u.id and (p.until is null or p.until > ?8)) as proSource,
+      (select p.until from pro p where p.userId = u.id and (p.until is null or p.until > ?8)) as proUntil,
+      exists (select 1 from buyer b where b.email = lower(u.email)) as macro
     from "user" u where (u.name like ?3 escape '\\' or u.email like ?3 escape '\\')
-  ) where ${filter === 'active' ? '(usedWeek > 0 or coalesce(lastAttempt, 0) > ?4)' : filter === 'limit' ? 'usedToday >= ?4' : filter === 'idle' ? 'essays + chains = 0 and usedWeek = 0' : '?4 is not null'}`;
+  ) where ${filter === 'active' ? '(usedWeek > 0 or coalesce(lastAttempt, 0) > ?4)' : filter === 'limit' ? 'usedToday >= ?4' : filter === 'idle' ? 'essays + chains = 0 and usedWeek = 0' : filter === 'pro' ? 'proSource is not null' : filter === 'macro' ? 'macro = 1' : filter === 'free' ? 'proSource is null and macro = 0' : '?4 is not null'}`;
   const arg4 = filter === 'active' ? now - 7 * 86_400_000 : filter === 'limit' ? POOL_LIMIT.day : 0;
   const like = '%' + q + '%';
   await ensureCostTable(DB);
   const month = costMonth();
-  const total = await DB.prepare(`select count(*) as n from (${base})`).bind(today, week, like, arg4, 0, 0, month).first<{ n: number }>();
-  const { results } = await DB.prepare(`${base} order by max(coalesce(lastAttempt, 0), coalesce(strftime('%s', lastSession) * 1000, 0)) desc, createdAt desc limit ?5 offset ?6`).bind(today, week, like, arg4, limit, offset, month).all<StudentRow>();
+  const total = await DB.prepare(`select count(*) as n from (${base})`).bind(today, week, like, arg4, 0, 0, month, now).first<{ n: number }>();
+  const { results } = await DB.prepare(`${base} order by max(coalesce(lastAttempt, 0), coalesce(strftime('%s', lastSession) * 1000, 0)) desc, createdAt desc limit ?5 offset ?6`).bind(today, week, like, arg4, limit, offset, month, now).all<StudentRow>();
   return { total, results };
 }

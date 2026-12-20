@@ -11,7 +11,7 @@ export async function GET(request: Request) {
   const { env } = await getCloudflareContext({ async: true });
   const sp = new URL(request.url).searchParams;
   const q = (sp.get('q') || '').trim().slice(0, 60).replace(/[\\%_]/g, (c) => '\\' + c);
-  const filter = ['active', 'limit', 'idle'].includes(sp.get('filter') || '') ? sp.get('filter') : 'all';
+  const filter = ['active', 'limit', 'idle', 'pro', 'macro', 'free'].includes(sp.get('filter') || '') ? sp.get('filter') : 'all';
   const limit = Math.min(50, Math.max(1, Number(sp.get('limit')) || 10));
   const offset = Math.max(0, Number(sp.get('offset')) || 0);
   const now = Date.now(), today = vnDay(0), week = vnDay(6);
@@ -24,6 +24,7 @@ export async function GET(request: Request) {
       id: r.id, name: r.name || '(chưa đặt tên)', email: maskEmail(r.email), joined: r.createdAt,
       lastActive: Math.max(r.lastAttempt || 0, r.lastSession ? Date.parse(r.lastSession) || 0 : 0) || null,
       essays: r.essays, chains: r.chains, vocab: r.vocab, usedToday: r.usedToday, aiUsd: r.aiUsd,
+      plan: r.proSource ? 'pro' : r.macro ? 'macro' : 'free', proSource: r.proSource, proUntil: r.proUntil,
     })),
   });
 }
