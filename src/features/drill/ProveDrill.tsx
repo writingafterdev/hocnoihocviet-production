@@ -254,7 +254,7 @@ export function ProveDrill() {
           : para && s && prompt ? <DrillParagraph key={s.id + para} s={s} prompt={prompt} steps={steps} guided={para === 'guided'} onReviewed={onReviewed} onBack={() => setPara(null)} onNext={() => { nextAfter.current = true; setPara(null); }}
           saved={drafts.current.get([s.id, para, ...steps.map((x) => x.trim()).filter(Boolean)].join('|'))}
           onSave={(d) => drafts.current.set([s.id, para, ...steps.map((x) => x.trim()).filter(Boolean)].join('|'), d)} /> : <>
-        <div className="tb-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, minHeight: 42, paddingBottom: 12 }}>
+        <div className="tb-row pv-bar" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, minHeight: 42, paddingBottom: 12 }}>
           <div className="tb-left" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             {s && <button type="button" className="cl-btn" onClick={() => (challenge ? router.push('/challenge') : backToPick())} disabled={rolling} style={{ ...toolbarBtn(false), opacity: rolling ? 0.5 : 1 }}>{challenge ? 'Thử thách' : run ? 'Danh sách mạch' : 'Thư viện'}</button>}
             {runMacro && deck
@@ -333,7 +333,8 @@ export function ProveDrill() {
               </SidePanel>
               <SidePanel on={showNotes && !chat} grow={2}>
                 {showNotes && (
-                  <div className="cl-scroll" style={{ height: '100%', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 10, padding: '2px 2px 4px' }}>
+                  <div className="cl-scroll ws-notes" style={{ height: '100%', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 10, padding: '2px 2px 4px' }}>
+                    <button type="button" className="cl-btn ws-sheet-x" onClick={() => setActive(null)} aria-label="Đóng nhận xét"><span aria-hidden="true" />Xong</button>
                     {liveNotes.length > 0 && <ClLabel>{liveNotes.length} nhận xét</ClLabel>}
                     {liveNotes.map((n, k) => {
                       return <NoteCard key={noteKey(n)} note={n} k={k} on={active === k} faded={false} onPick={() => setActive(active === k ? null : k)} delay={noteDelay(k)} />;

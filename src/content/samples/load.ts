@@ -4,7 +4,7 @@ import { SAMPLE_IDS } from './index';
 
 export interface SampleFile { promptId: string; source: 'book' | 'hocnoihocviet'; note?: string; paragraphs: GuidedSample['paragraphs'] }
 
-/** The Chép mẫu sample for a prompt (server side, so only that one essay ships to the page), or null. */
+/** The Chép sample sample for a prompt (server side, so only that one essay ships to the page), or null. */
 export async function loadSample(promptId: string): Promise<(GuidedSample & { source: SampleFile['source'] }) | null> {
   const p = findPrompt(promptId);
   if (!p || !SAMPLE_IDS.has(promptId)) return null;

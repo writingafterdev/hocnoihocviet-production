@@ -274,9 +274,9 @@ export function ChainEditor(p: ChainEditorProps) {
       </li>}
 
       {p.hint && (
-        <li key={p.hint.q} style={{ display: 'flex', gap: 18, paddingBottom: 8 }}>
+        <li key={p.hint.q} className="pv-hint-li" style={{ display: 'flex', gap: 18, paddingBottom: 8 }}>
           <Rail center={CENTER.sugg} track={false} dot={<span style={{ width: DOT, height: DOT, borderRadius: 999, border: '2px dashed #B5B5AE', background: '#fff' }} />} />
-          <div className="co-unfold" style={{ flex: 1, minWidth: 0, borderRadius: 12, border: '1.5px dashed #77A1DD', background: '#FFFCF0', padding: '10px 14px', display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <div className="co-unfold pv-sheet" style={{ flex: 1, minWidth: 0, borderRadius: 12, border: '1.5px dashed #77A1DD', background: '#FFFCF0', padding: '10px 14px', display: 'flex', flexDirection: 'column', gap: 4 }}>
             <span style={{ fontFamily: CL.sans, fontSize: 13, fontWeight: 700, lineHeight: 1.45, color: '#B33A1A' }}>{p.hint.q}</span>
             {p.hint.why && <span style={{ fontFamily: CL.sans, fontSize: 11.5, lineHeight: 1.45, color: CL.ink4 }}>{p.hint.why}</span>}
             <span style={{ display: 'flex', gap: 6, marginTop: 6, flexWrap: 'wrap' }}>

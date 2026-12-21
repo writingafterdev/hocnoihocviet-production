@@ -117,7 +117,7 @@ export function ChallengeHome() {
       : <button type="button" className="cl-btn cl-primary" onClick={() => nextClosed && flip(nextClosed.id)} style={heroBtn}>Mở một hộp</button>;
     switch (P.step) {
       case 1: return { n: 1, text: P.firstDone === 0 ? 'Mở 4 hộp bạn thích' : 'Mở thêm ' + left + ' hộp nữa', kao: KAO.box1, btn: <ProBeam>{boxBtn}</ProBeam> };
-      case 2: return { n: 2, text: 'Chép một bài mẫu', kao: KAO.copy, btn: <ProBeam><Link className="cl-btn cl-primary" href="/challenge/copy" style={heroBtn}>Chép mẫu</Link></ProBeam> };
+      case 2: return { n: 2, text: 'Chép một bài mẫu', kao: KAO.copy, btn: <ProBeam><Link className="cl-btn cl-primary" href="/challenge/copy" style={heroBtn}>Chép sample</Link></ProBeam> };
       case 3: return { n: 3, text: P.secondDone === 0 ? 'Mở 4 hộp còn lại' : 'Mở thêm ' + left + ' hộp nữa', kao: KAO.box2, btn: <ProBeam>{boxBtn}</ProBeam> };
       case 4: return { n: 4, text: 'Viết một đoạn', kao: KAO.write, btn: <ProBeam><Link className="cl-btn cl-primary" href="/challenge/write" style={heroBtn}>Viết đoạn</Link></ProBeam> };
       case 5: return { n: 5, text: 'Tải recap, chia sẻ lên Threads', kao: KAO.share, btn: <ProBeam><Link className="cl-btn cl-primary" href="/challenge/share" style={heroBtn}>Tải recap</Link></ProBeam> };

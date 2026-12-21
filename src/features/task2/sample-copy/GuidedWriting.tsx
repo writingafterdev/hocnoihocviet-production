@@ -122,10 +122,10 @@ export interface GuidedWritingProps {
 }
 
 /**
- * Chép mẫu: rebuild a sample essay one sentence at a time from the Vietnamese meaning,
+ * Chép sample: rebuild a sample essay one sentence at a time from the Vietnamese meaning,
  * the first letter of every word and the tool chip. Wrong words turn red; no score.
  */
-export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel = 'Thư viện đề', label = 'Chép mẫu', textLabel = 'Bài mẫu', onNext, nextLabel, onFinish, saveKey, taskLabel = 'Writing Task 2', onlyParagraph, passAfter }: GuidedWritingProps) {
+export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel = 'Thư viện đề', label = 'Chép sample', textLabel = 'Bài mẫu', onNext, nextLabel, onFinish, saveKey, taskLabel = 'Writing Task 2', onlyParagraph, passAfter }: GuidedWritingProps) {
   const flat = useMemo(() => sample.paragraphs.flatMap((p, pi) => p.map((s, si) => ({ ...s, pi, si }))), [sample]);
   const start = onlyParagraph == null ? 0 : Math.max(0, flat.findIndex((x) => x.pi === onlyParagraph));
   const end = onlyParagraph == null ? flat.length : start + (sample.paragraphs[onlyParagraph]?.length || 0);
@@ -186,7 +186,7 @@ export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel =
     } catch { setSaved(false); }
   }, [storeKey, loaded, sig, cur, shown, typed, done]);
   useEffect(() => { if ((done || passed) && onFinish) onFinish(); }, [done, passed]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Where the sentence-by-sentence writing is left: started, halfway, finished (Chép mẫu and the Từ vựng paragraphs).
+  // Where the sentence-by-sentence writing is left: started, halfway, finished (Chép sample and the Từ vựng paragraphs).
   const kind = saveKey ? 'copy' : 'vocab';
   useEffect(() => {
     trackOnce(kind + ':' + sample.id + ':start', kind + '_start');

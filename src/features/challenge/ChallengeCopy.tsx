@@ -6,7 +6,7 @@ import { WorkspaceHeader } from '@/components/shell/BrandHeader';
 import type { GuidedSample } from '@/core/essay/guided-data';
 import { GuidedWriting } from '@/features/task2/sample-copy/GuidedWriting';
 
-/** Step 2: Chép mẫu from the top of the sample: the intro and the first body are enough to pass (so the student has the context), the rest of the essay is optional; a buyer's "Dùng thử" needs only the intro. */
+/** Step 2: Chép sample from the top of the sample: the intro and the first body are enough to pass (so the student has the context), the rest of the essay is optional; a buyer's "Dùng thử" needs only the intro. */
 
 export function ChallengeCopy({ sample }: { sample: GuidedSample & { source: string } }) {
   const router = useRouter();

@@ -6,11 +6,11 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
  * "Học Nói Học Viết có gìiii?": a hands-on demo of three screens, faked locally (no account, no AI calls).
  * ① Phát triển ý: write steps between two given ends, ask for one Gợi ý, Kiểm tra.
  * ② Luyện viết: an essay with two notes; fix each with the first-letter hints (same matching as the app's InlineFix).
- * ③ Chép mẫu: type the English sentence over masked word chips.
+ * ③ Chép sample: type the English sentence over masked word chips.
  */
 
 const CONFETTI = '/illustrations/lettering-new-with-confetti-and-stars.svg';
-const TABS = [['idea', 'Phát triển ý'], ['loop', 'Luyện viết'], ['copy', 'Chép mẫu']] as const;
+const TABS = [['idea', 'Phát triển ý'], ['loop', 'Luyện viết'], ['copy', 'Chép sample']] as const;
 type Tab = (typeof TABS)[number][0];
 
 const PROMPT = 'Caring for children is an important responsibility. Some people believe that all parents should be required to take childcare training courses. To what extent do you agree or disagree?';
@@ -367,7 +367,7 @@ function Loop() {
   );
 }
 
-/* ③ Chép mẫu */
+/* ③ Chép sample */
 
 const SAMPLE = 'However, applying the rule to every parent ignores paediatricians, nursery teachers and experienced parents, who would mostly be taught what they already know.';
 const mask = (w: string) => { const m = w.match(/^(.*?)([.,]?)$/)!; const core = m[1], n = core.length, keep = n > 9 ? 3 : n > 6 ? 2 : 1; return core.slice(0, keep) + '*'.repeat(Math.max(0, n - keep)) + m[2]; };
@@ -391,7 +391,7 @@ function Copy() {
 
   return (
     <>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 12 }}><span style={{ fontSize: 13, fontWeight: 500, color: '#737373' }}>← Chép mẫu</span><span style={{ fontSize: 12, color: '#737373' }}>Câu <b style={{ color: '#171717' }}>7</b> / 12</span></div>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 12 }}><span style={{ fontSize: 13, fontWeight: 500, color: '#737373' }}>← Chép sample</span><span style={{ fontSize: 12, color: '#737373' }}>Câu <b style={{ color: '#171717' }}>7</b> / 12</span></div>
       <div style={{ display: 'flex', gap: 6, marginBottom: 16 }}>
         <span style={{ flex: 1, height: 4, borderRadius: 999, background: '#77A1DD' }} /><span style={{ flex: 1, height: 4, borderRadius: 999, background: '#77A1DD' }} /><span style={{ flex: 1, height: 4, borderRadius: 999, background: 'linear-gradient(90deg, #77A1DD 50%, #F0F0F0 50%)' }} /><span style={{ flex: 1, height: 4, borderRadius: 999, background: '#F0F0F0' }} />
       </div>

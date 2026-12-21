@@ -35,6 +35,7 @@ import { Remembered, RECAPS_CHANGED } from './write/Remembered';
 import { ScoreCard } from './write/ScoreCard';
 import { bodiesText, freeSectionsFor, sectionsFor, withBodies } from './write/sections';
 import { SkeletonView } from './write/SkeletonView';
+import { PhoneFold } from './PhoneFold';
 import { fixKey, useFixRound } from './write/useFixRound';
 import { MAX_ROUNDS, MIN_ESSAY_WORDS, MIN_LAYER_WORDS } from '@/lib/ai/config';
 import { track, trackOnce } from '@/lib/track';
@@ -76,20 +77,6 @@ const mmss = (s: number) => String(Math.floor(s / 60)).padStart(2, '0') + ':' + 
  * ② Viết bài, in three panels: the prompt and the chains (the essay's skeleton) on the left, the essay in the middle,
  * and the translator or, after "Nộp bài", the band, scores and comments on the right. Comments point at the essay and the chain.
  */
-/** On a phone the part inside is a dropdown, closed to start with; on a laptop it is just shown (see .ws-fold in globals.css). */
-function PhoneFold({ label, children }: { label: string; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="ws-fold" data-open={open || undefined}>
-      <button type="button" className="cl-btn ws-fold-btn" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <span>{label}</span>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .3s' }}><path d="m6 9 6 6 6-6" /></svg>
-      </button>
-      <div className="ws-fold-body"><div className="ws-fold-in">{children}</div></div>
-    </div>
-  );
-}
-
 export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolbarLeft, chainsHref, free, stance = '' }: WriteProps) {
   const sections = free ? freeSectionsFor(essay.drafts) : sectionsFor(chains);
   const review = essay.review;

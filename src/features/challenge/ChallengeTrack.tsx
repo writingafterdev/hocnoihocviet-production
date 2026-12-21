@@ -3,7 +3,7 @@
 import type { Progress, TrialProgress } from '@/core/challenge/progress';
 import './challenge.css';
 
-export const STEP_NAMES = ['Mở 4 hộp', 'Chép mẫu', 'Mở 4 hộp còn lại', 'Viết một đoạn', 'Tải recap, đăng Threads'];
+export const STEP_NAMES = ['Mở 4 hộp', 'Chép sample', 'Mở 4 hộp còn lại', 'Viết một đoạn', 'Tải recap, đăng Threads'];
 
 export const Tick = ({ size = 16, anim = false }: { size?: number; anim?: boolean }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={anim ? 'ch-tick' : undefined}><path d="M5 12l5 5 9-10" pathLength={1} /></svg>
@@ -57,7 +57,7 @@ export function ChallengeTrack({ P, go }: { P: Progress; go?: (key: TrackKey) =>
   );
 }
 
-export const TRIAL_STEP_NAMES = ['Làm một mạch ý', 'Chép mẫu', 'Viết một đoạn', 'Góp ý'];
+export const TRIAL_STEP_NAMES = ['Làm một mạch ý', 'Chép sample', 'Viết một đoạn', 'Góp ý'];
 /** The progress line of "Dùng thử cùng mình": four steps and the gift. `go` (admin only) passes the steps before the one clicked. */
 export function TrialTrack({ P, go }: { P: TrialProgress; go?: (step: number) => void }) {
   const st = P.dots;

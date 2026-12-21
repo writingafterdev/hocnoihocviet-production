@@ -18,6 +18,7 @@ import { Chip } from '@/components/ui/badges/chip';
 import { ProBeam } from '@/components/ui/pro-beam';
 import { ThinkingLoader } from '@/components/ui/thinking-loader';
 import { refreshAllowance, useLeft } from '../../pro/allowance';
+import { PhoneFold } from './PhoneFold';
 import { LimitCard } from '../../pro/LimitCard';
 import { aiErrorText, postAi } from '../../shared/ai/request';
 import { ENDS } from '@/features/task2/chain-coach/ends';
@@ -428,7 +429,7 @@ export function BuildScreen({ prompt, chains, setChains, checks, setCheck, toolb
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', width: '100%', maxWidth: 1560, margin: '0 auto', padding: '24px 32px 24px' }}>
-      <div className="tb-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, minHeight: 42, paddingBottom: 12 }}>
+      <div className="tb-row bd-bar" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, minHeight: 42, paddingBottom: 12 }}>
         {toolbarLeft}
         <div className="tb-right tb-split" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <button type="button" className="cl-btn" onClick={() => setChat(!chat)} aria-pressed={chat} style={toolbarBtn(chat)}>Dịch</button>
@@ -447,8 +448,11 @@ export function BuildScreen({ prompt, chains, setChains, checks, setCheck, toolb
         <main className="co-col co-write3" style={{ minWidth: 0 }}>
           <aside aria-label="Đề bài và khung bài" style={{ minHeight: 0, display: 'flex', flexDirection: 'column', borderRadius: 12, border: '1px solid ' + CL.border, background: '#fff', overflow: 'hidden' }}>
             <PromptText text={prompt.text} reqs={prompt.reqs} style={{ padding: '18px 20px 16px', borderBottom: '1px solid ' + CL.ink1 }} />
+            {/* Phone: closed to start with, showing only the body in hand, so its mạch ý is right under the prompt. */}
+            <PhoneFold label="Khung bài của bạn" closeOn={idx}
+              peek={chains[idx] && <FrameCard chain={chains[idx]} num={idx + 1} state="now" onOpen={() => {}} />}>
             <div className="cl-scroll" style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '14px 16px 18px', display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <ClLabel>Khung bài của bạn</ClLabel>
+              <span className="ws-fold-label"><ClLabel>Khung bài của bạn</ClLabel></span>
               <div style={{ flexShrink: 0, borderRadius: 10, border: '1px dashed ' + CL.ink2, padding: '9px 12px', fontFamily: CL.sans, fontSize: 12, color: CL.ink4 }}>Mở bài · không cần mạch ý</div>
               {chains.map((c, i) => <FrameCard key={c.id} chain={c} num={i + 1} state={i === idx ? 'now' : isReady(c) ? 'done' : 'later'} locked={lockedAt(i)} onOpen={() => { if (!lockedAt(i)) setAt(i); }} />)}
             </div>
@@ -456,6 +460,7 @@ export function BuildScreen({ prompt, chains, setChains, checks, setCheck, toolb
               <div style={{ flexShrink: 0, borderRadius: 10, border: '1px dashed ' + CL.ink2, padding: '9px 12px', fontFamily: CL.sans, fontSize: 12, color: CL.ink4 }}>Kết bài · không cần mạch ý</div>
               {addExtra && chains.length < MAX_BODIES && <button type="button" className="cl-btn cl-add" onClick={() => { addExtra(); setAt(chains.length); }} style={{ ...addBtn, alignSelf: 'flex-start' }}><ClIcon name="plus" size={11} />Thêm mạch ý</button>}
             </div>
+            </PhoneFold>
           </aside>
           <div className="cl-scroll" style={{ minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 12, paddingBottom: 24 }}>
             <div role="group" aria-label="Tiến độ" style={{ flexShrink: 0, display: 'flex', gap: 6 }}>

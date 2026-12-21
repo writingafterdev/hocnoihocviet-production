@@ -57,7 +57,7 @@ const Empty = ({ children }: { children: React.ReactNode }) => <p className="m-0
 const PRACTICE: { label: string; href: string; icon: NavIconName }[] = [
   { label: 'Phát triển ý', href: '/prove', icon: 'drill' },
   { label: 'Luyện viết', href: '/writing', icon: 'write' },
-  { label: 'Chép mẫu', href: '/copy', icon: 'copy' },
+  { label: 'Chép sample', href: '/copy', icon: 'copy' },
   { label: 'Từ vựng theo chủ đề', href: '/vocab', icon: 'vocab' },
 ];
 

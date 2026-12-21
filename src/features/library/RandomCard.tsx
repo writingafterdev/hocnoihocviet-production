@@ -4,7 +4,7 @@ import { RiShuffleLine } from '@remixicon/react';
 import { usePro } from '@/lib/pro/plan';
 
 /**
- * The "random pick" card at the top of every library (Luyện viết, Chép mẫu, Phát triển ý, Nghĩ ý): the app's blue, or
+ * The "random pick" card at the top of every library (Luyện viết, Chép sample, Phát triển ý, Nghĩ ý): the app's blue, or
  * the Pro look for Pro accounts (.pro-fill: the moving brand gradient under a fine grain), with the treasure-chest drawing on a white tile.
  */
 export function RandomCard({ label, sub, onClick, disabled }: { label: string; sub?: string; onClick: () => void; disabled?: boolean }) {

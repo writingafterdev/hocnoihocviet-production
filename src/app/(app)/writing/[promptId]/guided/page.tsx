@@ -5,7 +5,7 @@ export function generateStaticParams() {
   return PROMPTS.map((p) => ({ promptId: p.id }));
 }
 
-/** Chép mẫu moved to its own section; old links land there. */
+/** Chép sample moved to its own section; old links land there. */
 export default async function Page({ params }: { params: Promise<{ promptId: string }> }) {
   const { promptId } = await params;
   if (!findPrompt(promptId)) notFound();

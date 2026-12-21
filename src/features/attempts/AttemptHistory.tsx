@@ -25,6 +25,9 @@ const bandOf = (a: Attempt) => a.essay.review?.scores.band ?? null;
 const isEmpty = (a: Attempt) => !wordsOf(a) && !a.chains.some((c) => (c.steps || []).slice(1).some((x) => x.trim()));
 const T1_STEP = { compare: 'Đang tìm điểm nổi bật', plan: 'Đang chia đoạn', write: 'Chưa viết chữ nào' } as const;
 const TASKS = ['Task 1', 'Task 2'];
+/** "Đang viết" shows its newest few; the rest slide open under them. */
+const DRAFTS_SHOWN = 4;
+const draftGrid = { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(340px, 100%), 1fr))', gap: 12 };
 
 /** One attempt as the list shows it, whichever task it belongs to. */
 export interface Item { id: string; task: 'Task 1' | 'Task 2'; promptId: string; text: string; category: string; topic?: string; img: string | ((size: number) => ReactNode); mode: string; words: number; band: number | null; note: string; updatedAt: number; href: string }
@@ -60,6 +63,7 @@ export function AttemptHistory() {
   /** "Viết lại đề này" opens the start popup for that prompt. */
   const [again, setAgain] = useState<Item | null>(null);
   const [open, setOpen] = useState<string[]>([]);
+  const [allDrafts, setAllDrafts] = useState(false);
   const [status, setStatus] = useState<string[]>([]);
   const [cats, setCats] = useState<string[]>([]);
   const [topics, setTopics] = useState<string[]>([]);
@@ -100,6 +104,20 @@ export function AttemptHistory() {
   const catOptions = [...CATEGORIES_TASK2, ...CATEGORIES_TASK1].filter((c) => all.some((x) => x.category === c));
   const topicOptions = TOPICS_TASK2.filter((t) => all.some((x) => x.topic === t));
 
+  const draftCard = ({ a, n }: { a: Item; n: number }) => (
+    <div key={a.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 14px 8px 8px', borderRadius: 12, background: '#fff', boxShadow: '0 0 0 1px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.05)' }}>
+      <span style={{ width: 56, height: 56, flexShrink: 0, borderRadius: 8, background: '#F5F5F5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {typeof a.img === 'string' ? <img src={'/illustrations/' + a.img + '.svg'} alt="" style={{ width: 44, height: 44, objectFit: 'contain', mixBlendMode: 'multiply' }} /> : a.img(44)}
+      </span>
+      <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
+        <span style={{ fontSize: 13.5, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{a.text}</span>
+        <span style={{ fontSize: 12, color: '#737373' }}>{hasT1 ? a.task + ' · ' : ''}{a.mode} · {a.words ? a.words + ' từ' : a.note} · {dayMonth(a.updatedAt)}{n > 1 ? ' · ' + n + ' bản nháp' : ''}</span>
+      </span>
+      <Link href={a.href} onClick={() => markFromHistory(a.id)} style={smallLink}>Viết tiếp</Link>
+    </div>
+  );
+
   const sample = (
     <button type="button" onClick={() => start('sample', startSampleAttempt)} disabled={!!busy} className="pl-card" style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '10px 20px 10px 10px', textAlign: 'left', fontFamily: 'inherit', color: '#171717', background: '#fff', border: 'none', cursor: 'pointer', borderRadius: 12, boxShadow: '0 0 0 1px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.05)' }}>
       <span style={{ width: 120, height: 72, borderRadius: 8, background: '#F5F5F5', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -137,23 +155,16 @@ export function AttemptHistory() {
             {showDrafts && (
               <div>
                 <SectionTitle>Đang viết</SectionTitle>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: 12 }}>
-                  {drafts.map(({ a, n }) => {
-                    return (
-                      <div key={a.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 14px 8px 8px', borderRadius: 12, background: '#fff', boxShadow: '0 0 0 1px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.05)' }}>
-                        <span style={{ width: 56, height: 56, flexShrink: 0, borderRadius: 8, background: '#F5F5F5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          {typeof a.img === 'string' ? <img src={'/illustrations/' + a.img + '.svg'} alt="" style={{ width: 44, height: 44, objectFit: 'contain', mixBlendMode: 'multiply' }} /> : a.img(44)}
-                        </span>
-                        <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
-                          <span style={{ fontSize: 13.5, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{a.text}</span>
-                          <span style={{ fontSize: 12, color: '#737373' }}>{hasT1 ? a.task + ' · ' : ''}{a.mode} · {a.words ? a.words + ' từ' : a.note} · {dayMonth(a.updatedAt)}{n > 1 ? ' · ' + n + ' bản nháp' : ''}</span>
-                        </span>
-                        <Link href={a.href} onClick={() => markFromHistory(a.id)} style={smallLink}>Viết tiếp</Link>
-                      </div>
-                    );
-                  })}
-                </div>
+                <div style={draftGrid}>{drafts.slice(0, DRAFTS_SHOWN).map(draftCard)}</div>
+                {drafts.length > DRAFTS_SHOWN && (
+                  <>
+                    {/* The cards' outline is drawn just outside them, so the fold keeps 2px around it. */}
+                    <div className="co-fold" data-open={allDrafts || undefined} inert={!allDrafts} style={{ margin: '0 -2px' }}>
+                      <div style={{ minHeight: 0, overflow: 'hidden' }}><div style={{ ...draftGrid, padding: '12px 2px 2px' }}>{drafts.slice(DRAFTS_SHOWN).map(draftCard)}</div></div>
+                    </div>
+                    <button type="button" aria-expanded={allDrafts} onClick={() => setAllDrafts(!allDrafts)} style={{ marginTop: 10, padding: '6px 0', border: 'none', background: 'none', font: 'inherit', fontSize: 13, fontWeight: 500, color: '#2F62C4', cursor: 'pointer' }}>{allDrafts ? 'Thu gọn' : 'Xem thêm ' + (drafts.length - DRAFTS_SHOWN) + ' bài'}</button>
+                  </>
+                )}
               </div>
             )}
             {showGraded && (
@@ -169,7 +180,7 @@ export function AttemptHistory() {
                         meta={tries.length + ' lần viết · ' + (tries.length > 1 ? 'gần nhất ' : '') + dayMonth(tries[0].updatedAt)}
                         right={<span style={{ flexShrink: 0, minWidth: 64, textAlign: 'center', fontSize: 30, fontWeight: 600, letterSpacing: '-0.02em', color: '#2F62C4', fontVariantNumeric: 'tabular-nums' }}>{tries[0].band!.toFixed(1)}</span>}>
                         {tries.map((a, k) => (
-                          <div key={a.id} style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '8px 0', borderBottom: '1px solid #F0F0F0', fontSize: 13.5 }}>
+                          <div key={a.id} className="hs-try" style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '8px 0', borderBottom: '1px solid #F0F0F0', fontSize: 13.5 }}>
                             <span style={{ width: 56, fontWeight: 600 }}>Lần {tries.length - k}</span>
                             <span style={{ width: 64, color: '#525252' }}>{dayMonth(a.updatedAt)}</span>
                             <span style={{ width: 128, color: '#525252', whiteSpace: 'nowrap' }}>{a.mode}</span>

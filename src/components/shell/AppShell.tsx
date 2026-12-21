@@ -23,11 +23,11 @@ const writing = (task1: boolean): { label: string; items: Item[] }[] => [
   { label: 'Task 2', items: [
     { label: 'Phát triển ý', href: '/prove', match: ['/prove'], icon: 'drill' },
     { label: 'Luyện viết', href: '/writing', match: ['/writing', '/write'], icon: 'write' },
-    { label: 'Chép mẫu', href: '/copy', match: ['/copy'], icon: 'copy' },
+    { label: 'Chép sample', href: '/copy', match: ['/copy'], icon: 'copy' },
   ] },
   { label: 'Task 1', items: [
     { label: 'Luyện viết', href: '/task1', match: ['/task1'], icon: 'write', soon: !task1 },
-    { label: 'Chép mẫu', href: '/copy', match: [], icon: 'copy', soon: true },
+    { label: 'Chép sample', href: '/copy', match: [], icon: 'copy', soon: true },
   ] },
 ];
 const BEFORE: Item[] = [
@@ -176,12 +176,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="col-start-3 flex items-center gap-3 justify-self-end">
           {/* Narrow screens: everything in one menu. */}
           <div ref={small.ref} className="relative lg:hidden">
-            <button type="button" onClick={() => small.setOpen(!small.open)} aria-haspopup="true" aria-expanded={small.open}
-              className="flex h-9 cursor-pointer items-center gap-1.5 rounded-[10px] border border-line bg-white px-3 font-sans text-sm font-medium text-ink">
-              Menu<Chevron up={small.open} />
+            <button type="button" onClick={() => small.setOpen(!small.open)} aria-haspopup="true" aria-expanded={small.open} aria-label={small.open ? 'Đóng menu' : 'Mở menu'} data-tour="menu"
+              className="flex size-9 cursor-pointer items-center justify-center rounded-[10px] border-none bg-transparent p-0 text-ink">
+              {/* Three lines that turn into a cross while the menu is open. */}
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <path d="M4 6h16" style={{ transformBox: 'view-box', transformOrigin: 'center', transition: 'transform var(--duration-fast) var(--ease-smooth-out), opacity var(--duration-fast)', transform: small.open ? 'rotate(45deg) translateY(6px)' : 'none' }} />
+                <path d="M4 12h16" style={{ transformBox: 'view-box', transformOrigin: 'center', transition: 'transform var(--duration-fast) var(--ease-smooth-out), opacity var(--duration-fast)', opacity: small.open ? 0 : 1 }} />
+                <path d="M4 18h16" style={{ transformBox: 'view-box', transformOrigin: 'center', transition: 'transform var(--duration-fast) var(--ease-smooth-out), opacity var(--duration-fast)', transform: small.open ? 'rotate(-45deg) translateY(-6px)' : 'none' }} />
+              </svg>
             </button>
             {small.open && (
-              <div className="t-modal absolute right-0 top-11 flex w-[280px] flex-col gap-0.5 rounded-xl border border-line bg-white p-2 shadow-[0_1px_2px_rgba(0,0,0,.05),0_12px_32px_rgba(20,20,19,.10)]">
+              <div className="t-modal absolute right-0 top-11 flex w-[280px] max-sm:fixed max-sm:left-3 max-sm:right-3 max-sm:top-[60px] max-sm:w-auto max-sm:max-h-[calc(100dvh-72px)] max-sm:overflow-y-auto flex-col gap-0.5 rounded-xl border border-line bg-white p-2 shadow-[0_1px_2px_rgba(0,0,0,.05),0_12px_32px_rgba(20,20,19,.10)]">
                 {before.map((it) => <MenuLink key={it.href} it={it} path={path} onPick={() => small.setOpen(false)} dot={dotOf(it)} />)}
                 {groups.map((g) => (
                   <div key={g.label} className="flex flex-col gap-0.5 border-t border-[#F0F0F0] pt-1.5 mt-1">

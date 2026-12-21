@@ -84,7 +84,7 @@ export async function markFeedbackDone(userId: string): Promise<boolean> {
   return (r.meta?.changes || 0) > 0;
 }
 
-/** Chép mẫu finished (once). */
+/** Chép sample finished (once). */
 export async function markCopyDone(userId: string) {
   await (await db()).prepare('update "challenge_run" set "copyDoneAt" = ? where "userId" = ? and "copyDoneAt" is null').bind(Date.now(), userId).run();
 }

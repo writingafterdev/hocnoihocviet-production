@@ -8,7 +8,7 @@ import { ViToggle } from '@/features/docs/ViToggle';
 import { ProLock } from '@/features/pro/ProLock';
 import { visitorCanReadDocs } from '@/lib/pro/server';
 
-// Pro, or a finished Chép mẫu in the challenge, so each request checks who is reading.
+// Pro, or a finished Chép sample in the challenge, so each request checks who is reading.
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: Promise<{ code: string }> }): Promise<Metadata> {

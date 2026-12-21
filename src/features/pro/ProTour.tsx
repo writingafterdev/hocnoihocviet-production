@@ -117,8 +117,8 @@ export function ProTour() {
         <h3 className="pt-more">Và còn nhiều thứ nữa nè (ﾉ◕ヮ◕)ﾉ*:･ﾟ✧</h3>
         <div className="pt-two even">
           <div className="pt-col">
-            <b className="pt-big">Muốn hiểu người viết giỏi nghĩ gì? Chép mẫu của họ ٩(◕‿◕)۶</b>
-            <Shot src="copy.jpg" alt="Chép mẫu: câu tiếng Việt, các từ gợi ý và bài mẫu hiện dần" />
+            <b className="pt-big">Muốn hiểu người viết giỏi nghĩ gì? Chép sample của họ ٩(◕‿◕)۶</b>
+            <Shot src="copy.jpg" alt="Chép sample: câu tiếng Việt, các từ gợi ý và bài mẫu hiện dần" />
           </div>
           <div className="pt-col">
             <b className="pt-big">Task 1: nhìn biểu đồ mà không biết lấy gì ra viết? <span className="pt-soon">Sắp có</span></b>

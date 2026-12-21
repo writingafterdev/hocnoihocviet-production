@@ -65,7 +65,7 @@ export function AdminChallenge() {
     { label: 'Đăng ký', value: t.joined, text: fmt(t.joined), color: 'rgba(47,98,196,.2)' },
     { label: 'Mở hộp đầu tiên', value: t.opened, text: fmt(t.opened) + ' · ' + pct(t.opened), color: 'rgba(47,98,196,.2)' },
     { label: 'Xong 4 mạch ý', value: t.half, text: fmt(t.half) + ' · ' + pct(t.half), color: 'rgba(45,136,26,.2)' },
-    { label: 'Xong Chép mẫu', value: t.copied, text: fmt(t.copied) + ' · ' + pct(t.copied), color: 'rgba(45,136,26,.2)' },
+    { label: 'Xong Chép sample', value: t.copied, text: fmt(t.copied) + ' · ' + pct(t.copied), color: 'rgba(45,136,26,.2)' },
     { label: 'Xong 8 mạch ý', value: t.all, text: fmt(t.all) + ' · ' + pct(t.all), color: 'rgba(45,136,26,.2)' },
     { label: 'Xong viết đoạn', value: t.paragraphs, text: fmt(t.paragraphs) + ' · ' + pct(t.paragraphs), color: 'rgba(242,176,30,.28)' },
     { label: 'Nộp link Threads', value: t.threads, text: fmt(t.threads) + ' · ' + pct(t.threads), color: 'rgba(232,112,154,.25)' },

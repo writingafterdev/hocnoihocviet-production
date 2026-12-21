@@ -7,6 +7,7 @@ import { SignedOutError } from '../attempts/store';
 import { CL } from '@/core/chain/constants';
 import { Filter } from '../library/PromptLibrary';
 import { RandomCard } from '../library/RandomCard';
+import { FilterFold } from '@/features/task2/essay/PhoneFold';
 import { ModePickerDialog } from '../library/ModePickerModal';
 import { PageHeader } from '@/components/shell/BrandHeader';
 import { CATEGORIES_TASK1 } from '@/content/prompts';
@@ -75,7 +76,9 @@ export function Task1Library() {
         <div style={{ borderBottom: '1px solid rgba(0,0,0,0.1)', marginBottom: 24 }} />
         <div className="pl-grid" style={{ display: 'flex', alignItems: 'flex-start', gap: 32 }}>
           <aside className="cl-scroll" style={{ width: 260, flexShrink: 0, position: 'sticky', top: 24, alignSelf: 'flex-start', maxHeight: 'calc(100vh - 104px)', overflowY: 'auto' }}>
-            <Filter title="Dạng đề" options={CATEGORIES_TASK1} selected={cats} onToggle={(v) => setCats((c) => (c.includes(v) ? c.filter((x) => x !== v) : [...c, v]))} />
+            <FilterFold>
+              <Filter title="Dạng đề" options={CATEGORIES_TASK1} selected={cats} onToggle={(v) => setCats((c) => (c.includes(v) ? c.filter((x) => x !== v) : [...c, v]))} />
+            </FilterFold>
           </aside>
           <div style={{ flex: 1, minWidth: 0, width: '100%', display: 'flex', flexDirection: 'column', gap: 12 }}>
             {filtered.length > 0 && (

@@ -1,4 +1,4 @@
-/** Word matching for Chép mẫu: how much of the target sentence the student has typed correctly. */
+/** Word matching for Chép sample: how much of the target sentence the student has typed correctly. */
 
 import RANK_LIST from './word-rank.json';
 

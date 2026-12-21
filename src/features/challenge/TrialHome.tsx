@@ -13,7 +13,7 @@ import './challenge.css';
 
 /**
  * "Dùng thử cùng mình": what someone who bought the macro document sees in place of Thử thách. One mạch ý (a plain task, not a box to
- * flip), Chép mẫu, one paragraph, a feedback form, then a gift. On the first visit the step card says the document is open for them, with the PDF, the web version and
+ * flip), Chép sample, one paragraph, a feedback form, then a gift. On the first visit the step card says the document is open for them, with the PDF, the web version and
  * "Tiếp tục dùng thử".
  */
 export function TrialHome({ run, done, admin, go }: { run: RunState; done: string[]; admin: boolean; go: (step: number) => void }) {
@@ -52,7 +52,7 @@ export function TrialHome({ run, done, admin, go }: { run: RunState; done: strin
     }
     switch (P.step) {
       case 1: return { n: 1, text: 'Làm một mạch ý', kao: KAO.box1, sub: '', btn: <ProBeam always><Link className="cl-btn cl-primary" href={chain ? '/prove?s=' + encodeURIComponent(chain.id) + '&c=1' : '/challenge'} style={heroBtn}>Làm mạch ý</Link></ProBeam> };
-      case 2: return { n: 2, text: 'Chép một bài mẫu', kao: KAO.copy, sub: '', btn: <ProBeam always><Link className="cl-btn cl-primary" href="/challenge/copy" style={heroBtn}>Chép mẫu</Link></ProBeam> };
+      case 2: return { n: 2, text: 'Chép một bài mẫu', kao: KAO.copy, sub: '', btn: <ProBeam always><Link className="cl-btn cl-primary" href="/challenge/copy" style={heroBtn}>Chép sample</Link></ProBeam> };
       case 3: return { n: 3, text: 'Viết một đoạn', kao: KAO.write, sub: '', btn: <ProBeam always><Link className="cl-btn cl-primary" href="/challenge/write" style={heroBtn}>Viết đoạn</Link></ProBeam> };
       case 4: return { n: 4, text: 'Góp ý giúp tụi mình', kao: '(੭ˊᵕˋ)੭*:･ﾟ✧', sub: 'Cuối đường có bất ngờ cho bạn nha.', btn: <ProBeam always><Link className="cl-btn cl-primary" href="/challenge/feedback" style={heroBtn}>Góp ý</Link></ProBeam> };
       default: return { n: 4, text: 'Hộp quà Pro đang chờ bạn', kao: KAO.gift, sub: '', btn: <ProBeam always><Link className="cl-btn cl-primary" href="/challenge/gift" style={heroBtn}>Mở hộp quà</Link></ProBeam> };
@@ -74,7 +74,7 @@ export function TrialHome({ run, done, admin, go }: { run: RunState; done: strin
           </div>
           {hero.btn}
         </div>
-        {/* The mạch ý, Chép mẫu, Viết một đoạn and Góp ý stay here as cards, each with its own button, until the feedback is sent. */}
+        {/* The mạch ý, Chép sample, Viết một đoạn and Góp ý stay here as cards, each with its own button, until the feedback is sent. */}
         {P.step < 5 && chain && (
           <div className="ch-tiles" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 12 }}>
             <ChainCard s={chain} done={doneSet.has(chain.id)} />

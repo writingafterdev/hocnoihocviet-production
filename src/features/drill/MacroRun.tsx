@@ -9,7 +9,7 @@ import { primaryBtn } from '@/features/task2/chain-coach/ui';
 /** A macro's code in its section's colours (A tomato, B blue, C green). */
 export function MacroChip({ m, size = 12 }: { m: Pick<Macro, 'code' | 'section'>; size?: number }) {
   const c = SECTION_COLOR[m.section];
-  return <span style={{ flexShrink: 0, borderRadius: 5, padding: '3px 7px', background: c.bg, color: c.fg, fontFamily: CL.sans, fontSize: size, fontWeight: 700 }}>{m.code}</span>;
+  return <span className="tb-chip" style={{ flexShrink: 0, borderRadius: 5, padding: '3px 7px', background: c.bg, color: c.fg, fontFamily: CL.sans, fontSize: size, fontWeight: 700 }}>{m.code}</span>;
 }
 
 /** Where the student is in a macro's run: a thin bar and "Mạch 2/3". */

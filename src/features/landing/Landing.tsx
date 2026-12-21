@@ -121,7 +121,7 @@ function Bento() {
                 <div style={{ marginTop: 14, height: 6, background: '#EEF1F6', borderRadius: 3, overflow: 'hidden' }}><div style={{ width: '42%', height: '100%', background: '#2D881A' }} /></div>
               </div>
               <div>
-                <h3>Chép mẫu</h3>
+                <h3>Chép sample</h3>
                 <p>Viết lại bài luận band 8 để con số 8 trở thành của bạn, 88888888</p>
               </div>
             </article>
@@ -276,7 +276,7 @@ function End() {
             <img src={WORDMARK} alt="Học Nói Học Viết" style={{ height: 40, width: 'auto', display: 'block' }} />
             <p style={{ margin: '14px 0 0', fontSize: 15, color: '#5B6170', lineHeight: 1.55, maxWidth: 300 }}>be creative, be original</p>
           </div>
-          <nav aria-label="Task 2"><b>Task 2</b><Link href="/prove">Phát triển ý</Link><Link href="/writing">Luyện viết</Link><Link href="/copy">Chép mẫu</Link></nav>
+          <nav aria-label="Task 2"><b>Task 2</b><Link href="/prove">Phát triển ý</Link><Link href="/writing">Luyện viết</Link><Link href="/copy">Chép sample</Link></nav>
           <nav aria-label="Học thêm"><b>Học thêm</b><Link href="/tai-lieu">Tài liệu</Link><Link href="/task1">Task 1</Link><Link href="/vocab">Từ vựng</Link><Link href="/tro-chien">Trò chiện</Link></nav>
           <nav aria-label="Pháp lý"><b>Pháp lý</b><Link href="/privacy">Quyền riêng tư</Link><Link href="/terms">Điều khoản</Link><Link href="/refund">Thanh toán, giao nhận và hoàn trả</Link></nav>
         </div>

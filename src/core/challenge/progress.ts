@@ -9,10 +9,10 @@ export interface RunState {
 }
 export type Dot = 'done' | 'cur' | 'lock';
 export interface Progress {
-  /** 1 first 4 boxes (any four) · 2 Chép mẫu · 3 the other 4 boxes · 4 Viết đoạn · 5 share · 6 link waiting for review · 7 approved (gift). */
+  /** 1 first 4 boxes (any four) · 2 Chép sample · 3 the other 4 boxes · 4 Viết đoạn · 5 share · 6 link waiting for review · 7 approved (gift). */
   step: 1 | 2 | 3 | 4 | 5 | 6 | 7;
   firstDone: number; secondDone: number; copyDone: boolean;
-  /** How far the green line runs, in columns of the 7 on the track (1 = Chép mẫu, 3 = the last 4 boxes, 6 = the gift). */
+  /** How far the green line runs, in columns of the 7 on the track (1 = Chép sample, 3 = the last 4 boxes, 6 = the gift). */
   p: number;
   dots: [Dot, Dot, Dot, Dot, Dot];
 }
@@ -37,7 +37,7 @@ export const GIFT_DEADLINE_TEXT = '31/1';
 
 /** How many mạch ý a buyer must finish to move on (runs made when there were 3 boxes keep their 3; one is enough). */
 export const TRIAL_BOXES_NEEDED = 1;
-/** Where a buyer is in "Dùng thử cùng mình": 1 one mạch ý · 2 Chép mẫu · 3 Viết một đoạn · 4 Góp ý · 5 the gift. */
+/** Where a buyer is in "Dùng thử cùng mình": 1 one mạch ý · 2 Chép sample · 3 Viết một đoạn · 4 Góp ý · 5 the gift. */
 export interface TrialProgress {
   step: 1 | 2 | 3 | 4 | 5;
   boxesDone: number;

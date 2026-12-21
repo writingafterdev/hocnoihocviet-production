@@ -48,7 +48,7 @@ export function cleanDetail(x: any): VocabDetail | null {
   return d.deep || d.ex.length ? d : null;
 }
 
-/** A phrase picked out of a sentence (Chép mẫu) has no meaning yet: the model also writes its Vietnamese meaning, from the sentence it came from. */
+/** A phrase picked out of a sentence (Chép sample) has no meaning yet: the model also writes its Vietnamese meaning, from the sentence it came from. */
 const MEANING = `
 Extra field, because this phrase has no Vietnamese meaning yet:
 - "vi": the phrase's meaning in natural Vietnamese, as it is used in the sentence given as context (a short phrase, not a translation of the whole sentence). Under 12 words.`;

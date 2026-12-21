@@ -43,8 +43,11 @@
 @media (max-width: 720px) {
   .ch { flex-direction: column; } .ch-main { flex: 1 1 0; }
   .ch-side { flex: 0 0 auto; width: 100%; flex-direction: row; border-right: 0; border-bottom: 1px solid rgba(0,0,0,.08); padding: 8px 12px; }
-  .ch-chan { width: auto; flex: 1; }
-  .ch-top { padding: 10px 16px; } .ch-top img { height: 56px; }
+  .ch-chan { width: auto; flex: 1 1 auto; justify-content: center; gap: 6px; padding: 0 8px; font-size: 13px; white-space: nowrap; }
+  /* The admin's three channels fit on one line without their icons. */
+  .ch-adm .ch-chan-l > :is(img, .ch-chan-i) { display: none; }
+  /* The tab above already names the channel; only the inbox keeps its row, for the filters. */
+  .ch-top:not(.ch-filters), .ch-filters h1 { display: none; } .ch-top { padding: 10px 16px; }
   .ch-list { padding: 4px 16px 16px; } .ch-form { padding: 10px 16px 16px; } .ch-note { padding: 8px 16px 0; }
 }
 

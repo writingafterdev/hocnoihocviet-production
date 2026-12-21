@@ -4,7 +4,7 @@ import { findPrompt, PROMPTS } from '@/content/prompts';
 import { loadSample } from '@/content/samples/load';
 import { GuidedFlow } from '@/features/task2/sample-copy/GuidedFlow';
 
-export const metadata: Metadata = { title: 'Chép mẫu · hocnoihocviet' };
+export const metadata: Metadata = { title: 'Chép sample · hocnoihocviet' };
 
 export function generateStaticParams() {
   return PROMPTS.map((p) => ({ promptId: p.id }));

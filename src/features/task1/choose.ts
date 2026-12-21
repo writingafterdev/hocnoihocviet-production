@@ -88,7 +88,7 @@ export function deriveChoose(pr: T1Prompt, set: ResolvedChoose, st: ChooseState)
 }
 export type Derived = ReturnType<typeof deriveChoose>;
 
-/** Viết thành câu: one tile per word, the first letter until the word is typed right (as in Chép mẫu). */
+/** Viết thành câu: one tile per word, the first letter until the word is typed right (as in Chép sample). */
 const norm = (w: string) => w.toLowerCase().replace(/[^a-z0-9%.$,–'-]/g, '').replace(/[.,]$/, '');
 export function tilesOf(o: T1Opt, typed: string) {
   const words = o.en.split(/\s+/).filter(Boolean), got = typed.split(/\s+/).filter(Boolean);

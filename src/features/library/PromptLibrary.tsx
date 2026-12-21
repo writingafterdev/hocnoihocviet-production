@@ -10,6 +10,7 @@ import { ModePickerModal } from './ModePickerModal';
 import { CATEGORIES_TASK1, CATEGORIES_TASK2, PROMPTS, TOPIC_ILLUSTRATION, TOPICS_TASK2, type Prompt, type Task } from '@/content/prompts';
 import { attemptHref, startAttempt } from '../attempts/start';
 import { RandomCard } from './RandomCard';
+import { FilterFold } from '@/features/task2/essay/PhoneFold';
 import { SAMPLE_IDS } from '@/content/samples';
 import { formatExamDate } from '@/content/exam-dates';
 import { clearFromHistory } from '../attempts/origin';
@@ -154,7 +155,7 @@ export function PromptLibrary({ mode = 'write' }: { mode?: 'write' | 'copy' }) {
           </div>
           <div style={{ paddingTop: 4 }}>
             <p style={{ fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 500, color: '#737373', margin: '0 0 12px' }}>Nghị luận xã hội</p>
-            <h1 style={{ fontFamily: 'var(--font-sans)', fontSize: 32, fontWeight: 600, letterSpacing: '-0.01em', color: '#171717', margin: 0 }}>{mode === 'copy' ? 'Chép mẫu' : 'Thư viện đề thi'}</h1>
+            <h1 style={{ fontFamily: 'var(--font-sans)', fontSize: 32, fontWeight: 600, letterSpacing: '-0.01em', color: '#171717', margin: 0 }}>{mode === 'copy' ? 'Chép sample' : 'Thư viện đề thi'}</h1>
           </div>
         </div>
 
@@ -162,15 +163,17 @@ export function PromptLibrary({ mode = 'write' }: { mode?: 'write' | 'copy' }) {
 
         <div className="pl-grid" style={{ display: 'flex', alignItems: 'flex-start', gap: 32 }}>
           <aside className="cl-scroll" style={{ width: 260, flexShrink: 0, position: 'sticky', top: 24, alignSelf: 'flex-start', maxHeight: 'calc(100vh - 104px)', overflowY: 'auto' }}>
-            {task === 'task2' && mode === 'write' && (
-              <>
-                <Filter title="Đề thi thật" options={EXAM_OPTIONS} selected={exams} onToggle={(v) => toggle(exams, setExams, v)} labels={EXAM_LABELS} icons={EXAM_ICONS} />
-                <div style={{ height: 1, background: 'rgba(0,0,0,0.05)', marginBottom: 32 }} />
-              </>
-            )}
-            <Filter title="Dạng đề" options={task === 'task1' ? CATEGORIES_TASK1 : CATEGORIES_TASK2} selected={cats} onToggle={(v) => toggle(cats, setCats, v)} />
-            <div style={{ height: 1, background: 'rgba(0,0,0,0.05)', marginBottom: 32 }} />
-            {task === 'task2' && <Filter title="Chủ đề" options={TOPICS_TASK2} selected={topics} onToggle={(v) => toggle(topics, setTopics, v)} />}
+            <FilterFold>
+              {task === 'task2' && mode === 'write' && (
+                <>
+                  <Filter title="Đề thi thật" options={EXAM_OPTIONS} selected={exams} onToggle={(v) => toggle(exams, setExams, v)} labels={EXAM_LABELS} icons={EXAM_ICONS} />
+                  <div style={{ height: 1, background: 'rgba(0,0,0,0.05)', marginBottom: 32 }} />
+                </>
+              )}
+              <Filter title="Dạng đề" options={task === 'task1' ? CATEGORIES_TASK1 : CATEGORIES_TASK2} selected={cats} onToggle={(v) => toggle(cats, setCats, v)} />
+              <div style={{ height: 1, background: 'rgba(0,0,0,0.05)', marginBottom: 32 }} />
+              {task === 'task2' && <Filter title="Chủ đề" options={TOPICS_TASK2} selected={topics} onToggle={(v) => toggle(topics, setTopics, v)} />}
+            </FilterFold>
           </aside>
           <div style={{ flex: 1, minWidth: 0, width: '100%', display: 'flex', flexDirection: 'column', gap: 12 }}>
             {filtered.length > 0 && (
@@ -180,7 +183,7 @@ export function PromptLibrary({ mode = 'write' }: { mode?: 'write' | 'copy' }) {
                 <RandomCard label="Đề ngẫu nhiên" sub="Để mình chọn một đề cho bạn, theo bộ lọc đang chọn." onClick={randomize} disabled={!!reel} />
               </>
             )}
-            {filtered.slice(page * PAGE, (page + 1) * PAGE).map((p) => <PromptCard key={p.id} prompt={p} label={mode === 'copy' ? 'Chép mẫu' : 'Viết bài'} onWrite={() => pick(p)} />)}
+            {filtered.slice(page * PAGE, (page + 1) * PAGE).map((p) => <PromptCard key={p.id} prompt={p} label={mode === 'copy' ? 'Chép sample' : 'Viết bài'} onWrite={() => pick(p)} />)}
             {filtered.length > PAGE && pager('mt-5')}
             {filtered.length === 0 && (
               <div style={{ borderRadius: 10, border: '1px dashed #E5E5E5', padding: '48px 24px', textAlign: 'center' }}>

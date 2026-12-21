@@ -1,5 +1,5 @@
 /**
- * Chép mẫu types and styles. The sample essays themselves live in src/content/samples/<promptId>.json
+ * Chép sample types and styles. The sample essays themselves live in src/content/samples/<promptId>.json
  * (checked by scripts/check-samples.mjs); `charity` below is the prototype's original sample.
  */
 

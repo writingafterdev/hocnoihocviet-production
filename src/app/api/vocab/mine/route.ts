@@ -17,7 +17,7 @@ export async function GET(request: Request) {
 
 /**
  * { en, vi, skill?, topic? } → saved phrase. 409 "full" when the book has CUSTOM_MAX phrases.
- * { en, ctx } without vi (a phrase tapped out of a Chép mẫu sentence): the AI writes the meaning from the sentence first.
+ * { en, ctx } without vi (a phrase tapped out of a Chép sample sentence): the AI writes the meaning from the sentence first.
  */
 export async function POST(request: Request) {
   const user = await getUser(request);

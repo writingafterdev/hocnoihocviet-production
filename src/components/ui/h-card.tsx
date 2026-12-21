@@ -3,7 +3,7 @@ import Link from 'next/link';
 const INK = 'var(--ink-900)', INK2 = 'var(--ink-700)', INK3 = 'var(--ink-500)', SANS = 'var(--font-sans)';
 
 /**
- * A card laid out like the prompt cards of Luyện viết and Chép mẫu: the drawing on the left, the text beside it.
+ * A card laid out like the prompt cards of Luyện viết and Chép sample: the drawing on the left, the text beside it.
  * No hover motion. A `href` makes it a link (usable from a server page); `onClick` makes it a button.
  */
 export function HCard({ drawing, tint, title, desc, meta, onClick, href, photo }: { drawing: string; tint: string; title: string; desc?: string; meta: string; onClick?: () => void; href?: string; /** A photo (a path under /) in place of the drawing, filling the tile. */ photo?: string }) {

@@ -46,9 +46,9 @@ export function Tile({ i, s, mode, open, onFlip }: { i: number; s: Statement; mo
 }
 
 
-/** The steps after the boxes, as cards under them: where to go for Chép mẫu, Viết một đoạn and Góp ý. */
+/** The steps after the boxes, as cards under them: where to go for Chép sample, Viết một đoạn and Góp ý. */
 export const STEP_CARDS = [
-  { title: 'Chép mẫu', button: 'Chép mẫu', href: '/challenge/copy', accent: '#2F62C4' },
+  { title: 'Chép sample', button: 'Chép sample', href: '/challenge/copy', accent: '#2F62C4' },
   { title: 'Viết một đoạn', button: 'Viết đoạn', href: '/challenge/write', accent: '#2F62C4' },
   { title: 'Góp ý', button: 'Góp ý', href: '/challenge/feedback', accent: '#2F62C4' },
 ];

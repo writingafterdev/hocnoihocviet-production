@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { FilterFold } from '@/features/task2/essay/PhoneFold';
 import { Skeleton } from '@/components/ui/skeleton/skeleton';
 
 /** Pieces shared by "Bài đã viết" and "Mạch ý đã chứng minh": the page header, the chips and the card that opens in place. */
@@ -39,34 +40,34 @@ const EASE = 'cubic-bezier(.22,1,.36,1)';
 export function HistoryCard({ img, chips, title, meta, right, open, onToggle, children }: { img: string | ReactNode; chips: ReactNode; title: ReactNode; meta: ReactNode; right?: ReactNode; open: boolean; onToggle: () => void; children: ReactNode }) {
   return (
     <div style={{ borderRadius: 12, background: '#fff', overflow: 'hidden', boxShadow: '0 0 0 1px ' + (open ? '#DCE7F7' : 'rgba(0,0,0,0.1)') + ', 0 1px 2px rgba(0,0,0,0.05)', transition: 'box-shadow .3s ease' }}>
-      <button type="button" onClick={onToggle} aria-expanded={open} style={{ all: 'unset', boxSizing: 'border-box', width: '100%', display: 'flex', alignItems: 'center', gap: 16, padding: '10px 20px 10px 10px', cursor: 'pointer', fontFamily: 'var(--font-sans)', color: '#171717' }}>
-        <span style={{ width: 120, height: 96, flexShrink: 0, borderRadius: 8, background: '#F5F5F5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <button type="button" className="hs-head" onClick={onToggle} aria-expanded={open} style={{ all: 'unset', boxSizing: 'border-box', width: '100%', display: 'flex', alignItems: 'center', gap: 16, padding: '10px 20px 10px 10px', cursor: 'pointer', fontFamily: 'var(--font-sans)', color: '#171717' }}>
+        <span className="hs-img" style={{ width: 120, height: 96, flexShrink: 0, borderRadius: 8, background: '#F5F5F5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {typeof img === 'string' ? <img src={'/illustrations/' + img + '.svg'} alt="" style={{ width: 84, height: 84, objectFit: 'contain', mixBlendMode: 'multiply' }} /> : img}
         </span>
-        <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{chips}</span>
-          <span style={{ fontSize: 14.5, fontWeight: 500, lineHeight: 1.5, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{title}</span>
-          <span style={{ fontSize: 12, color: '#737373' }}>{meta}</span>
+        <span className="hs-body" style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <span className="hs-chips" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{chips}</span>
+          <span className="hs-title" style={{ fontSize: 14.5, fontWeight: 500, lineHeight: 1.5, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{title}</span>
+          <span className="hs-meta" style={{ fontSize: 12, color: '#737373' }}>{meta}</span>
         </span>
-        {right}
-        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style={{ flexShrink: 0, transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .3s ' + EASE }}><path d="M4 6l4 4 4-4" fill="none" stroke="#737373" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        {right && <span className="hs-right" style={{ flexShrink: 0 }}>{right}</span>}
+        <svg className="hs-chev" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style={{ flexShrink: 0, transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .3s ' + EASE }}><path d="M4 6l4 4 4-4" fill="none" stroke="#737373" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </button>
       <div style={{ display: 'grid', gridTemplateRows: open ? '1fr' : '0fr', transition: 'grid-template-rows .34s ' + EASE }}>
         {/* Closed: out of the tab order and hidden from screen readers, though still there to animate. */}
         <div inert={!open} aria-hidden={!open} style={{ minHeight: 0, overflow: 'hidden', opacity: open ? 1 : 0, transition: 'opacity .26s ease' }}>
-          <div style={{ borderTop: '1px solid #F0F0F0', background: '#FAFAFA', padding: '12px 20px 16px 146px', display: 'flex', flexDirection: 'column', gap: 12 }}>{children}</div>
+          <div className="hs-panel" style={{ borderTop: '1px solid #F0F0F0', background: '#FAFAFA', padding: '12px 20px 16px 146px', display: 'flex', flexDirection: 'column', gap: 12 }}>{children}</div>
         </div>
       </div>
     </div>
   );
 }
 
-/** Filters in a left column beside the list (they stack above it on a narrow screen). */
+/** Filters in a left column beside the list (on a phone: a dropdown above it). */
 export function HistoryLayout({ filters, children }: { filters: ReactNode; children: ReactNode }) {
   return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 32, alignItems: 'flex-start' }}>
-      <aside aria-label="Lọc" style={{ flex: '1 1 220px', maxWidth: 260 }}>{filters}</aside>
+    <div className="hs-layout" style={{ display: 'flex', flexWrap: 'wrap', gap: 32, alignItems: 'flex-start' }}>
+      <aside aria-label="Lọc" style={{ flex: '1 1 220px', maxWidth: 260 }}><FilterFold>{filters}</FilterFold></aside>
       <section style={{ flex: '999 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 28 }}>{children}</section>
     </div>
   );

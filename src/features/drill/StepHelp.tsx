@@ -156,7 +156,7 @@ export function useStepHelp(promptId: string, base: Omit<ChainIn, 'steps'>, step
       if (sc.load.state === 'sample') {
         if (!sc.phrases.length) return null;
         return (
-          <div className="co-unfold" style={{ ...panel, gap: 0 }}>
+          <div className="co-unfold pv-card" style={{ ...panel, gap: 0 }}>
             {head('Từ vựng cho bước này', open ? closeBtn : openBtn(() => toggle(true)))}
             {/* Always mounted: the body slides open and closed (height and fade), like the rewording card. */}
             <div className="co-fold" data-open={open || undefined}>
@@ -171,7 +171,7 @@ export function useStepHelp(promptId: string, base: Omit<ChainIn, 'steps'>, step
       if (sc.load.state !== 'done') {
         const load = sc.load;
         return (
-          <div className="co-unfold" style={{ ...panel, gap: 8 }}>
+          <div className="co-unfold pv-card" style={{ ...panel, gap: 8 }}>
             {head('Cách diễn đạt hay hơn', load.state === 'loading' ? null : openBtn(() => { toggle(true); runScan(cardKey, i); }, load.state === 'error' ? 'Thử lại' : 'Mở'))}
             {load.state === 'loading' && <ThinkingLoader size="sm" phases={SCAN_PHASES} interval={1800} />}
             {load.state === 'error' && <span style={{ ...label, color: CL.redText }}>{load.error}</span>}
@@ -182,7 +182,7 @@ export function useStepHelp(promptId: string, base: Omit<ChainIn, 'steps'>, step
       const isUsed = (p: Phrase) => d.used.some((u) => u.toLowerCase() === p.en.toLowerCase());
       const usedPhrases = sc.phrases.filter(isUsed), restPhrases = sc.phrases.filter((p) => !isUsed(p));
       return (
-        <div className="co-unfold" style={{ ...panel, gap: 0 }}>
+        <div className="co-unfold pv-card" style={{ ...panel, gap: 0 }}>
           {head('Cách diễn đạt hay hơn' + (!open && d.parts.length ? ' · ' + d.parts.length + ' chỗ' : ''), open ? closeBtn : openBtn(() => toggle(true)))}
           <div className="co-fold" data-open={open || undefined}>
           <div style={{ minHeight: 0, overflow: 'hidden' }}>
@@ -231,7 +231,7 @@ export function useStepHelp(promptId: string, base: Omit<ChainIn, 'steps'>, step
     if (v.state === 'loading') return <ThinkingLoader phases={VOCAB_PHASES} interval={1800} />;
     if (v.state === 'error') return <div style={card}><span style={{ ...label, color: CL.redText }}>{v.error}</span></div>;
     return (
-      <div className="co-unfold" style={card}>
+      <div className="co-unfold pv-sheet" style={card}>
         <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={label}>Từ vựng cho bước này</span>
           {v.data.phrases.some((p) => saved[p.en] !== 'saved') && <button type="button" className="cl-btn" style={linkBtn} onClick={() => saveAll(v.data.phrases)}>Lưu cả</button>}

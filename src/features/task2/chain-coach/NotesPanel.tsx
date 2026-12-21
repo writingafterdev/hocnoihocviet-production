@@ -17,7 +17,7 @@ export function CheckSummary({ checking }: { result?: CheckResult | null; fresh?
 export function NoteCard({ note, k, on, faded, onPick, delay, done, busy, miss }: { note: PlacedNote; k: number; on: boolean; faded: boolean; onPick: () => void; delay: string; done?: boolean; busy?: boolean; miss?: string }) {
   const st = NOTE_STYLE[note.type];
   return (
-    <button type="button" className={'cl-btn t-reveal co-note' + (done ? ' done' : '')} disabled={faded || done} onClick={onPick} aria-pressed={on}
+    <button type="button" className={'cl-btn t-reveal co-note' + (done ? ' done' : '')} disabled={faded || done} onClick={onPick} aria-pressed={on} data-on={on || undefined}
       style={{ ['--d' as string]: delay, width: '100%', textAlign: 'left', display: 'flex', flexDirection: 'column', padding: '12px 14px', borderRadius: 12, border: '1px solid ' + CL.ink1, background: on && !done ? CL.panel : '#fff', opacity: faded ? 0.55 : 1, transition: 'background-color .2s, opacity .2s', cursor: faded || done ? 'default' : 'pointer' } as React.CSSProperties}>
       <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <span className="co-note-badge" style={{ minWidth: 22, height: 20, padding: '0 6px', borderRadius: 5, background: done ? CL.mintSoft : st.bg, color: done ? CL.greenText : st.fg, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontFamily: CL.sans, fontSize: 10.5, fontWeight: 700 }}>{done ? '✓' : k + 1}</span>

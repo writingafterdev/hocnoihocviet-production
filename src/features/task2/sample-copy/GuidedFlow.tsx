@@ -6,7 +6,7 @@ import { WorkspaceHeader } from '@/components/shell/BrandHeader';
 import type { GuidedSample } from '@/core/essay/guided-data';
 import { GuidedWriting } from '@/features/task2/sample-copy/GuidedWriting';
 
-/** Chép mẫu route shell: the prompt's sample essay, or a note when it has none yet. */
+/** Chép sample route shell: the prompt's sample essay, or a note when it has none yet. */
 export function GuidedFlow({ sample }: { sample: (GuidedSample & { source: 'book' | 'hocnoihocviet' }) | null }) {
   const router = useRouter();
   return (
@@ -14,7 +14,7 @@ export function GuidedFlow({ sample }: { sample: (GuidedSample & { source: 'book
       <WorkspaceHeader />
       <div style={{ flex: 1, minHeight: 0 }}>
         {sample ? (
-          <GuidedWriting sample={sample} saveKey={sample.id} textLabel={sample.source === 'book' ? 'Bài mẫu · từ sách' : 'Bài mẫu'} onBack={() => router.push('/copy')} backLabel="Chép mẫu" />
+          <GuidedWriting sample={sample} saveKey={sample.id} textLabel={sample.source === 'book' ? 'Bài mẫu · từ sách' : 'Bài mẫu'} onBack={() => router.push('/copy')} backLabel="Chép sample" />
         ) : (
           <main style={{ maxWidth: 520, margin: '96px auto 0', padding: '0 24px', fontFamily: 'var(--font-sans)', color: '#171717' }}>
             <h1 style={{ fontSize: 22, fontWeight: 600, margin: '0 0 10px' }}>Đề này chưa có bài mẫu</h1>

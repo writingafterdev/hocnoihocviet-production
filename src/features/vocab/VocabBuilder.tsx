@@ -2,7 +2,7 @@
 
 import { Trash2, Volume2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 /** The detail card fits the part of the screen below it, so its own scrollbar is always on screen (it follows the page scroll and the window size). */
 function fitBelow(el: HTMLElement | null) {
@@ -135,10 +135,35 @@ interface MinePhrase { id: string; skill: string; topic: string; en: string; vi:
 const asItem = (m: MinePhrase): VocabItem => ({ en: m.en, vi: m.vi, ipa: '', pos: '', deep: '', colls: [], ex: [], ...(m.detail || {}) });
 
 /**
+ * The phrase in full. On a laptop: the column beside the list. On one column (a phone or tablet): a sheet that slides up
+ * when a phrase is tapped; the list behind it still scrolls, so another phrase can be tapped while it is open.
+ */
+function DetailCard({ id, open, onClose, children }: { id: string; open: boolean; onClose: () => void; children: ReactNode }) {
+  const box = useRef<HTMLElement | null>(null);
+  useEffect(() => fitBelow(box.current), []);
+  useEffect(() => {
+    if (box.current) box.current.scrollTop = 0;
+    if (!open || innerWidth > 980) return;
+    // Keep the tapped phrase in view above the sheet.
+    const row = document.querySelector('.vb-row[aria-current]');
+    const at = row?.getBoundingClientRect();
+    if (row && at && (at.bottom > innerHeight * 0.4 || at.top < 60)) row.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }, [id, open]);
+  return (
+    <aside ref={box} aria-live="polite" className="vb-detail cl-scroll" data-open={open || undefined} style={{ position: 'sticky', top: 16, minWidth: 0, overflowY: 'auto', overscrollBehavior: 'contain', borderRadius: 12, border: '1px solid ' + VB.border, background: '#fff' }}>
+      <button type="button" className="cl-btn vb-x" onClick={onClose}>Xong</button>
+      {children}
+    </aside>
+  );
+}
+
+/**
  * "Từ đã lưu" of one skill: phrases saved from the translator, laid out like a topic page (the list on the left,
  * the phrase in full on the right). The topic filter sits above the list; the topic of a phrase is changed on its card.
  */
 function SavedList({ skill, items, loaded, focus, picked, count, bar, onPick, onPickAll, onFocus, onTopic, onDelete, onEnrich, onAdd }: { skill: VocabSkill; items: MinePhrase[]; loaded: boolean; focus: string | undefined; picked: string[]; count: Record<string, number>; bar: ReactNode; onPick: (en: string) => void; onPickAll: (ens: string[], on: boolean) => void; onFocus: (id: string) => void; onTopic: (id: string, topic: string) => void; onDelete: (id: string) => void; onEnrich: (id: string) => Promise<boolean>; onAdd: (en: string) => Promise<string | null> }) {
+  /** Phone: the detail sheet is up. */
+  const [sheet, setSheet] = useState(false);
   const [topic, setTopic] = useState<string>('');
   const [draft, setDraft] = useState('');
   /** The phrase the AI is still filling in: it shows at the top of the list as soon as it is sent. */
@@ -172,17 +197,20 @@ function SavedList({ skill, items, loaded, focus, picked, count, bar, onPick, on
   return (
     <div className="vb-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 440px', gap: 22, alignItems: 'start' }}>
       <section aria-label="Từ đã lưu" style={{ minWidth: 0, borderRadius: 12, border: '1px solid ' + VB.border, background: '#fff' }}>
-        <form onSubmit={(e) => { e.preventDefault(); add(); }} style={{ display: 'flex', gap: 8, padding: '12px 14px', borderBottom: '1px solid ' + VB.line }}>
+        <form className="vb-add" onSubmit={(e) => { e.preventDefault(); add(); }} style={{ display: 'flex', gap: 8, padding: '12px 14px', borderBottom: '1px solid ' + VB.line }}>
           <input value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={100} placeholder="Thêm từ của bạn, ví dụ: bridge the gap" aria-label="Thêm từ của bạn" style={{ flex: 1, minWidth: 0, height: 38, borderRadius: 8, border: '1px solid ' + VB.border, background: '#fff', padding: '0 12px', fontFamily: VB.sans, fontSize: 14, color: VB.ink, outline: 'none' }} />
           <button type="submit" className="cl-btn" disabled={!draft.trim() || !!adding} style={{ height: 38, borderRadius: 8, border: 'none', background: '#2F62C4', color: '#fff', padding: '0 18px', fontFamily: VB.sans, fontSize: 14, fontWeight: 600, cursor: draft.trim() && !adding ? 'pointer' : 'default', opacity: draft.trim() && !adding ? 1 : 0.5 }}>Thêm</button>
         </form>
         {items.length > 0 && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '11px 14px 11px 18px', borderBottom: '1px solid ' + VB.line, borderRadius: '12px 12px 0 0', background: '#FAFAFA' }}>
+          <div className="vb-filter" style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '11px 14px 11px 18px', borderBottom: '1px solid ' + VB.line, borderRadius: '12px 12px 0 0', background: '#FAFAFA' }}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10, marginRight: 8, fontFamily: VB.sans, fontSize: 12.5, fontWeight: 600, color: VB.ink2 }}>
               <CheckBox on={allPicked} label="Chọn tất cả" onClick={() => onPickAll(shown.map((it) => it.en), !allPicked)} />Chọn tất cả
             </span>
+            {/* Phone: the topics share one line that scrolls sideways. */}
+            <span className="vb-chips">
             {chip('', 'Tất cả', items.length)}
             {[...counts.keys()].sort((a, b) => topics.indexOf(a) - topics.indexOf(b)).map((t) => chip(t, t, counts.get(t) || 0))}
+            </span>
             {items.length > 8 && <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm trong từ đã lưu…" aria-label="Tìm trong từ đã lưu" style={{ marginLeft: 'auto', width: 220, height: 32, borderRadius: 8, border: '1px solid ' + VB.border, background: '#fff', padding: '0 10px', fontFamily: VB.sans, fontSize: 13, outline: 'none' }} />}
           </div>
         )}
@@ -201,7 +229,7 @@ function SavedList({ skill, items, loaded, focus, picked, count, bar, onPick, on
               </li>
             )}
             {shown.map((it) => (
-              <li key={it.id} className="vb-row" onClick={() => onFocus(it.id)} aria-current={focused === it || undefined} style={{ display: 'grid', gridTemplateColumns: '28px minmax(0,1fr) auto', alignItems: 'center', gap: 12, padding: '12px 12px 12px 10px', borderRadius: 12, cursor: 'pointer', background: focused === it ? '#FAFAFA' : 'transparent', transition: 'background-color .2s' }}>
+              <li key={it.id} className="vb-row" onClick={() => { onFocus(it.id); setSheet(true); }} aria-current={focused === it || undefined} style={{ display: 'grid', gridTemplateColumns: '28px minmax(0,1fr) auto', alignItems: 'center', gap: 12, padding: '12px 12px 12px 10px', borderRadius: 12, cursor: 'pointer', background: focused === it ? '#FAFAFA' : 'transparent', transition: 'background-color .2s' }}>
                 <span onClick={(e) => e.stopPropagation()}><CheckBox on={picked.includes(it.en)} label={'Chọn ' + it.en} onClick={() => onPick(it.en)} /></span>
                 <span style={{ minWidth: 0 }}>
                   <span style={{ display: 'block', fontFamily: 'var(--font-sans)', fontSize: 17, fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.35, color: VB.ink, overflowWrap: 'anywhere' }}>{it.en}</span>
@@ -218,7 +246,7 @@ function SavedList({ skill, items, loaded, focus, picked, count, bar, onPick, on
         {loaded && items.length > 0 && bar}
       </section>
       {focused && (
-        <aside ref={fitBelow} aria-live="polite" className="vb-detail cl-scroll" style={{ position: 'sticky', top: 16, minWidth: 0, overflowY: 'auto', overscrollBehavior: 'contain', borderRadius: 12, border: '1px solid ' + VB.border, background: '#fff' }}>
+        <DetailCard id={focused.id} open={sheet} onClose={() => setSheet(false)}>
           <PhraseCard item={asItem(focused)} drawing={drawingOf(skill.id, 'saved')} tint={skill.pillar}>
             {!focused.detail && (state === 'busy'
               ? <div aria-busy="true"><span role="status" className="sr-only">Đang viết</span><SkeletonText lines={4} lineClassName="h-3" /></div>
@@ -230,10 +258,10 @@ function SavedList({ skill, items, loaded, focus, picked, count, bar, onPick, on
               <select value={focused.topic} onChange={(e) => onTopic(focused.id, e.target.value)} aria-label={'Chủ đề của ' + focused.en} style={{ flex: 1, minWidth: 0, height: 36, borderRadius: 8, border: '1px solid ' + VB.border, background: '#fff', padding: '0 10px', fontFamily: VB.sans, fontSize: 14, color: VB.ink2 }}>
                 {(topics.includes(focused.topic) ? topics : [...topics, focused.topic]).map((t) => <option key={t} value={t}>{t}</option>)}
               </select>
-              <button type="button" className="cl-btn vb-say" onClick={() => onDelete(focused.id)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 36, borderRadius: 8, border: '1px solid ' + VB.border, background: '#fff', padding: '0 12px', fontFamily: VB.sans, fontSize: 14, fontWeight: 500, color: VB.ink2 }}><Trash2 size={15} strokeWidth={2} />Xoá</button>
+              <button type="button" className="cl-btn vb-say" onClick={() => { setSheet(false); onDelete(focused.id); }} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 36, borderRadius: 8, border: '1px solid ' + VB.border, background: '#fff', padding: '0 12px', fontFamily: VB.sans, fontSize: 14, fontWeight: 500, color: VB.ink2 }}><Trash2 size={15} strokeWidth={2} />Xoá</button>
             </div>
           </PhraseCard>
-        </aside>
+        </DetailCard>
       )}
     </div>
   );
@@ -307,7 +335,7 @@ function PhraseCard({ item, drawing, tint, children }: { item: VocabItem; drawin
 
 /**
  * Vocab builder: skill cards → topic rail + phrase table → tick phrases → "Ôn từ"
- * → rewrite the sample paragraph from hints (Chép mẫu engine).
+ * → rewrite the sample paragraph from hints (Chép sample engine).
  * Practice counts are stored per student (/api/vocab); phrases saved from the translator are listed under "Đã lưu" (/api/vocab/mine). Practice paragraphs are written by
  * the AI from the ticked phrases (/api/ai/vocab-paragraph); the pre-written ones are the fallback.
  */
@@ -331,6 +359,8 @@ export function VocabBuilder({ skillId, topicId }: { skillId: VocabSkillId | nul
   const [count, setCount] = useKept('count', {} as Record<string, number>);
   /** The paragraph being practised; `groups` are the paragraph-sized groups of the ticked phrases, `at` the current one. */
   const [practice, setPractice] = useState<{ sample: GuidedSample; topic: string; phrases: string[]; groups: { name: string; phrases: string[] }[]; at: number } | null>(null);
+  /** Phone: the detail sheet is up. */
+  const [sheet, setSheet] = useState(false);
   const [round, setRound] = useState(0);
   const [making, setMaking] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -549,7 +579,7 @@ export function VocabBuilder({ skillId, topicId }: { skillId: VocabSkillId | nul
             </div>
             {rows.length ? (
               <ul key={key} className="vb-list" style={{ listStyle: 'none', margin: 0, padding: 6, display: 'flex', flexDirection: 'column' }}>
-                {rows.map(({ it, t: tp }) => <PhraseRow key={tp.id + it.en} item={it} selected={picked.includes(it.en)} focused={focused === it} practiced={count[it.en] || 0} onSelect={() => toggle(it.en)} onFocus={() => setFocus((f) => ({ ...f, [key]: it.en }))} />)}
+                {rows.map(({ it, t: tp }) => <PhraseRow key={tp.id + it.en} item={it} selected={picked.includes(it.en)} focused={focused === it} practiced={count[it.en] || 0} onSelect={() => toggle(it.en)} onFocus={() => { setFocus((f) => ({ ...f, [key]: it.en })); setSheet(true); }} />)}
               </ul>
             ) : (
               <div style={{ padding: '40px 24px 48px', fontSize: 14, color: VB.ink3 }}>Chủ đề này chưa có cụm nào.</div>
@@ -557,7 +587,7 @@ export function VocabBuilder({ skillId, topicId }: { skillId: VocabSkillId | nul
             {bar}
           </section>
           {focused && (
-            <aside ref={fitBelow} aria-live="polite" className="vb-detail cl-scroll" style={{ position: 'sticky', top: 16, minWidth: 0, overflowY: 'auto', overscrollBehavior: 'contain', borderRadius: 12, border: '1px solid ' + VB.border, background: '#fff' }}>
+            <DetailCard id={focused.en} open={sheet} onClose={() => setSheet(false)}>
               <PhraseCard item={focused} drawing={drawingOf(skill.id, topicId)} tint={skill.pillar}>
                 {(() => {
                   const have = savedItems.find((m) => m.en.toLowerCase() === focused.en.toLowerCase());
@@ -568,11 +598,11 @@ export function VocabBuilder({ skillId, topicId }: { skillId: VocabSkillId | nul
                   );
                 })()}
               </PhraseCard>
-            </aside>
+            </DetailCard>
           )}
         </div>
       )}
-      <style>{'.vb-row:hover{background:#FBFBFA}.vb-say:hover{border-color:#171717!important;color:#171717!important}.vb-card-in>*{animation:vb-rise .45s cubic-bezier(.22,1,.36,1) both}.vb-card-in>*:nth-child(2){animation-delay:.04s}.vb-card-in>*:nth-child(3){animation-delay:.08s}.vb-card-in>*:nth-child(4){animation-delay:.12s}.vb-card-in>*:nth-child(5){animation-delay:.16s}.vb-list{animation:vb-rise .45s cubic-bezier(.22,1,.36,1)}@keyframes vb-rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media (max-width:980px){.vb-grid{grid-template-columns:minmax(0,1fr)!important}.vb-detail{position:static!important;max-height:none!important;overflow:visible!important}}@media (prefers-reduced-motion:reduce){.vb-card-in>*,.vb-list{animation:none!important}}'}</style>
+      <style>{'.vb-x{display:none}.vb-chips{display:contents}.vb-row:hover{background:#FBFBFA}.vb-say:hover{border-color:#171717!important;color:#171717!important}.vb-card-in>*{animation:vb-rise .45s cubic-bezier(.22,1,.36,1) both}.vb-card-in>*:nth-child(2){animation-delay:.04s}.vb-card-in>*:nth-child(3){animation-delay:.08s}.vb-card-in>*:nth-child(4){animation-delay:.12s}.vb-card-in>*:nth-child(5){animation-delay:.16s}.vb-list{animation:vb-rise .45s cubic-bezier(.22,1,.36,1)}@keyframes vb-rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media (max-width:980px){.vb-grid{grid-template-columns:minmax(0,1fr)!important}.vb-grid:has(.vb-detail[data-open]){padding-bottom:60dvh}.vb-row{scroll-margin-top:12px}.vb-detail{position:fixed!important;top:auto!important;left:0;right:0;bottom:0;z-index:60;max-height:60dvh;border:0!important;border-radius:16px 16px 0 0!important;box-shadow:0 -10px 36px rgba(20,20,19,.18);transform:translateY(105%);visibility:hidden;transition:transform .38s cubic-bezier(.22,1,.36,1),visibility 0s .38s}.vb-detail[data-open]{transform:none;visibility:visible;transition:transform .38s cubic-bezier(.22,1,.36,1)}.vb-x{display:flex!important;position:sticky;top:0;z-index:1;width:100%;align-items:center;justify-content:flex-end;height:38px;padding:0 20px;border:0;background:#fff;font-size:13px;font-weight:600;color:#2F62C4}.vb-detail>:not(.vb-x):has(+.vb-card-in){display:none!important}.vb-card-in{padding-top:4px!important}}@media (max-width:700px){.vb-add{padding:6px 8px 6px 6px!important}.vb-add>input{border-color:transparent!important}.vb-add>button{height:34px!important;align-self:center;background:none!important;color:#2F62C4!important;padding:0 10px!important}.vb-add>button:disabled{display:none}.vb-filter{padding:8px 12px 10px 16px!important;background:#fff!important;border-radius:0!important}.vb-filter>span:first-child{font-weight:500!important}.vb-filter>input{flex:1 1 0;width:auto!important;min-width:0;background:#F7F7F7!important;border-color:transparent!important}.vb-chips{display:flex;order:3;flex:0 0 calc(100% + 28px);margin:0 -12px 0 -16px;padding:0 12px 0 10px;gap:2px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}.vb-chips::-webkit-scrollbar{display:none}.vb-chips>button{flex-shrink:0;box-shadow:none!important;font-weight:500!important;padding:5px 9px!important}.vb-chips>button[aria-pressed=false]{background:none!important;color:#737373!important}}@media (prefers-reduced-motion:reduce){.vb-card-in>*,.vb-list{animation:none!important}.vb-detail{transition:none!important}}'}</style>
     </div>
   );
 }

@@ -10,6 +10,7 @@ import { useDrillAccess } from './access';
 import { sentenceParts, STATEMENTS, type Statement, type StatementKind } from '@/content/statements';
 import { Filter } from '../library/PromptLibrary';
 import { RandomCard } from '../library/RandomCard';
+import { FilterFold } from '@/features/task2/essay/PhoneFold';
 import { kindChip } from './kind';
 import { MacroChip } from './MacroRun';
 
@@ -115,11 +116,13 @@ export function StatementLibrary({ view, setView, done, onOpen, onRandom, times,
 
       <div className="pl-grid" style={{ display: 'flex', alignItems: 'flex-start', gap: 32 }}>
         <aside className="cl-scroll" style={{ width: 260, flexShrink: 0, position: 'sticky', top: 0, alignSelf: 'flex-start' }}>
-          <SourceFilter sections={SECTIONS} src={src} setSrc={(v) => setView({ ...view, macro: undefined, src: v, page: 0 })} />
-          <div style={{ height: 1, background: 'rgba(0,0,0,0.05)', marginBottom: 32 }} />
-          <Filter title="Chủ đề" options={TOPICS} selected={topics} onToggle={(v) => toggle('topics', v)} />
-          <div style={{ height: 1, background: 'rgba(0,0,0,0.05)', marginBottom: 32 }} />
-          <Filter title="Tiến độ" options={STATUS} labels={STATUS_LABEL} icons={STATUS_ICON} selected={status} onToggle={(v) => toggle('status', v)} />
+          <FilterFold>
+            <SourceFilter sections={SECTIONS} src={src} setSrc={(v) => setView({ ...view, macro: undefined, src: v, page: 0 })} />
+            <div style={{ height: 1, background: 'rgba(0,0,0,0.05)', marginBottom: 32 }} />
+            <Filter title="Chủ đề" options={TOPICS} selected={topics} onToggle={(v) => toggle('topics', v)} />
+            <div style={{ height: 1, background: 'rgba(0,0,0,0.05)', marginBottom: 32 }} />
+            <Filter title="Tiến độ" options={STATUS} labels={STATUS_LABEL} icons={STATUS_ICON} selected={status} onToggle={(v) => toggle('status', v)} />
+          </FilterFold>
         </aside>
         <div style={{ flex: 1, minWidth: 0, width: '100%', display: 'flex', flexDirection: 'column', gap: 12 }}>
           {!access.docs && <BoughtNote style={{ margin: 0, maxWidth: 'none', textAlign: 'left' }} />}

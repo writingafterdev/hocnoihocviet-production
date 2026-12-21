@@ -4,7 +4,7 @@ import { doneBoxes, getRun } from '@/lib/db/challenge';
 import { proOf } from '@/lib/pro/orders';
 import { fail } from '@/lib/http';
 
-/** The macros PDF lives in a private R2 bucket; this route hands it to Pro students and to anyone who earned it in Thử thách: the first four boxes passed the AI check (kept on the server), then Chép mẫu. */
+/** The macros PDF lives in a private R2 bucket; this route hands it to Pro students and to anyone who earned it in Thử thách: the first four boxes passed the AI check (kept on the server), then Chép sample. */
 export async function GET(request: Request) {
   const user = await getUser(request);
   if (!user) return fail('unauthorized', 401);
