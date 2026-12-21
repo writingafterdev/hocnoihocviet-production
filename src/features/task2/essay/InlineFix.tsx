@@ -157,6 +157,19 @@ export function FixCard({ task, where, comment, open, onOpen, edit, setEdit, sol
  * rewrite's Vietnamese meaning, then the first letter of each word); then the box for the new words and "Kiểm tra" (both gone once fixed). `preparing`: the AI's
  * questions and hints are still on their way (the comment's own text stands in until then).
  */
+/** One row of the suggestion: a title that slides its body open and closed (only one row of the card is open at a time). */
+function HelpRow({ open, onToggle, title, children }: { open: boolean; onToggle: () => void; title: string; children: ReactNode }) {
+  return (
+    <span style={{ display: 'flex', flexDirection: 'column', borderTop: '1px solid #EEF3FC' }}>
+      <button type="button" className="cl-btn" onClick={onToggle} aria-expanded={open} style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', padding: '8px 0', border: 0, background: 'transparent', cursor: 'pointer', textAlign: 'left', fontFamily: CL.sans, fontSize: 13, fontWeight: 600, lineHeight: 1.45, color: open ? CL.ink : CL.ink7 }}>
+        <span style={{ flex: 1 }}>{title}</span>
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style={{ flex: 'none', transition: 'transform .3s cubic-bezier(.22,1,.36,1)', transform: open ? 'rotate(180deg)' : 'none' }}><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      </button>
+      <span className="co-fold" data-open={open || undefined}><span style={{ minHeight: 0, overflow: 'hidden', display: 'block' }}><span style={{ display: 'block', paddingBottom: 9 }}>{children}</span></span></span>
+    </span>
+  );
+}
+
 export function FixBody({ task, edit, setEdit, solved, verdict, checking, error, onCheck, onHelp, preparing, onClose }: {
   task: FixTask; edit: string; setEdit: (v: string) => void; solved: boolean; verdict?: CheckOut; checking: boolean; error: string; onCheck: () => void; preparing?: boolean;
   /** "Gợi ý", only when pressed: collocations and sentence frames for the next sentence. Where given it replaces the Vietnamese-meaning and first-letter steps. */
@@ -172,12 +185,14 @@ export function FixBody({ task, edit, setEdit, solved, verdict, checking, error,
   /** In the Task 2 essay (where "Gợi ý" is on offer) a struck sentence may be left blank: that cuts it, and "Kiểm tra" judges whether the cut fits. */
   const canBlank = !!onHelp && !task.item.add;
   const [help, setHelp] = useState<HelpOut | null>(null);
+  /** The one group of the suggestion that is open (the phrases or the sentence frames); the other is folded. */
+  const [row, setRow] = useState('p');
   const [helping, setHelping] = useState(false);
   const [helpFailed, setHelpFailed] = useState(false);
   const askHelp = async () => {
     if (!onHelp || helping) return;
     setHelping(true); setHelpFailed(false);
-    try { setHelp(await onHelp()); } catch { setHelpFailed(true); }
+    try { setHelp(await onHelp()); setRow('p'); } catch { setHelpFailed(true); }
     setHelping(false);
   };
   // The model rewrite: from the AI's plan, or from the comment itself (a written-in task, or its "Sửa:" text).
@@ -206,16 +221,19 @@ export function FixBody({ task, edit, setEdit, solved, verdict, checking, error,
           ? <span style={{ fontFamily: CL.sans, fontSize: 13.5, fontWeight: 600, lineHeight: 1.45, color: CL.ink }}><span style={{ fontWeight: 500, color: CL.ink5 }}>Cách sửa: </span>{task.how}</span>
           : task.ask[0] && <span style={{ fontFamily: CL.sans, fontSize: 13.5, fontWeight: 600, lineHeight: 1.45, color: CL.ink }}>{task.ask[0]}</span>}
         {help && (
-          <span className="co-unfold" style={{ display: 'flex', flexDirection: 'column', gap: 8, borderRadius: 8, background: '#fff', border: '1px solid #DCE7F7', padding: '9px 11px' }}>
-            {help.move && <span style={{ fontFamily: CL.sans, fontSize: 13, fontWeight: 600, lineHeight: 1.5, color: CL.ink }}>{help.move}</span>}
-            {help.phrases.length > 0 && <span style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <span style={label}>Cụm hay dùng</span>
-              {help.phrases.map((x, i) => <span key={i} style={{ fontFamily: CL.sans, fontSize: 13, lineHeight: 1.5, color: CL.ink7 }}><b style={{ fontFamily: CL.serif, fontWeight: 600, color: CL.ink }}>{x.en}</b>{x.vi ? ' · ' + x.vi : ''}</span>)}
-            </span>}
-            {help.frames.length > 0 && <span style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <span style={label}>Khung câu</span>
-              {help.frames.map((x, i) => <span key={i} style={{ fontFamily: CL.sans, fontSize: 13, lineHeight: 1.5, color: CL.ink7 }}><b style={{ fontFamily: CL.serif, fontWeight: 600, color: CL.ink }}>{x.en}</b>{x.vi ? ' · ' + x.vi : ''}</span>)}
-            </span>}
+          <span className="co-unfold" style={{ display: 'flex', flexDirection: 'column' }}>
+            <span style={{ display: 'flex', flexDirection: 'column' }}>
+              {help.phrases.length > 0 && <HelpRow open={row === 'p'} onToggle={() => setRow(row === 'p' ? '' : 'p')} title="Cụm hay dùng">
+                <span style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                  {help.phrases.map((x, i) => <span key={i} style={{ fontFamily: CL.sans, fontSize: 13, lineHeight: 1.5, color: CL.ink7 }}><b style={{ fontFamily: CL.serif, fontWeight: 600, color: CL.ink }}>{x.en}</b>{x.vi ? ' · ' + x.vi : ''}</span>)}
+                </span>
+              </HelpRow>}
+              {help.frames.length > 0 && <HelpRow open={row === 'f'} onToggle={() => setRow(row === 'f' ? '' : 'f')} title="Khung câu">
+                <span style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  {help.frames.map((x, i) => <span key={i} style={{ fontFamily: CL.sans, fontSize: 13, lineHeight: 1.5, color: CL.ink7 }}><b style={{ fontFamily: CL.serif, fontWeight: 600, color: CL.ink }}>{x.en}</b>{x.vi ? ' · ' + x.vi : ''}</span>)}
+                </span>
+              </HelpRow>}
+            </span>
           </span>
         )}
         {level >= 1 && !onHelp && vi && <span className="co-unfold" style={{ fontFamily: CL.sans, fontSize: 13, lineHeight: 1.45, color: CL.ink7 }}>{vi}</span>}
@@ -247,7 +265,7 @@ export function FixBody({ task, edit, setEdit, solved, verdict, checking, error,
       )}
       {error && <span role="alert" style={{ fontFamily: CL.sans, fontSize: 12.5, color: CL.redText }}>{error}</span>}
       {/* Fixed: nothing left to do here. Help comes one step at a time: the suggestion, then its Vietnamese meaning, then the first-letter hints. */}
-      {!solved && <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+      {!solved && <span style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
         {onClose && <button type="button" className="cl-btn" onClick={onClose} style={smallBtn}>Để sau</button>}
         {onHelp && !help && (helping
           ? <span style={{ display: 'inline-flex' }}><ThinkingLoader size="sm" phases={['Đang chọn cụm từ', 'Đang nghĩ khung câu']} interval={1800} /></span>
@@ -255,7 +273,7 @@ export function FixBody({ task, edit, setEdit, solved, verdict, checking, error,
         {!onHelp && model && level < 2 && <button type="button" className="cl-btn" onClick={() => setLevel(level === 0 && vi ? 1 : 2)} style={smallBtn}>{level === 0 && vi ? 'Xem nghĩa tiếng Việt' : 'Gợi ý chữ cái'}</button>}
         {checking
           ? <span style={{ marginLeft: 'auto' }}><ThinkingLoader phases={['Đang đọc câu bạn sửa', 'Đang so với nhận xét', 'Đang xem đã ổn chưa']} interval={1800} /></span>
-          : <button type="button" className="cl-btn cl-primary" onClick={onCheck} disabled={!edit.trim() && !canBlank} style={{ ...primaryBtn, height: 32, fontSize: 13, marginLeft: 'auto', opacity: !edit.trim() && !canBlank ? 0.45 : 1 }}>{!edit.trim() && canBlank ? 'Kiểm tra việc bỏ' : 'Kiểm tra'}</button>}
+          : <button type="button" className="cl-btn cl-primary" onClick={onCheck} disabled={!edit.trim() && !canBlank} style={{ ...primaryBtn, height: 32, fontSize: 13, marginLeft: 'auto', flex: 'none', whiteSpace: 'nowrap', opacity: !edit.trim() && !canBlank ? 0.45 : 1 }}>{!edit.trim() && canBlank ? 'Kiểm tra việc bỏ' : 'Kiểm tra'}</button>}
       </span>}
     </>
   );
