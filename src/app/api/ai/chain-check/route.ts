@@ -1,6 +1,7 @@
 import { aiChainCheck, NOTE_TYPES, type NoteType, type PrevCheck } from '@/lib/ai/chain-coach';
+import { AiError } from '@/lib/ai/errors';
 import { coachRoute } from '@/lib/ai/http';
-import { challengeBox, passBox, takeChallengeCheck } from '@/lib/db/challenge';
+import { challengeBox, logChallengeCheck, passBox, stopsBox, takeChallengeCheck } from '@/lib/db/challenge';
 
 /** The last check's steps and notes, when the browser sends them with "Kiểm tra lại"; anything malformed is ignored. */
 function readPrev(x: unknown): PrevCheck | null {
@@ -20,10 +21,20 @@ function readPrev(x: unknown): PrevCheck | null {
 export const POST = coachRoute('chain-check', async (r) => {
   const trusted = Array.isArray(r.body.trusted) ? r.body.trusted.filter((i): i is number => Number.isInteger(i)).slice(0, 12) : [];
   const prev = readPrev(r.body.prev);
-  // A box of the student's Thử thách: its first Kiểm tra doesn't take one of the free plan's weekly mạch ý, and the box counts as done only when a check comes back clean.
+  // A box of the student's Thử thách: its first Kiểm tra doesn't take one of the free plan's weekly mạch ý, and the box counts as done when a check comes back without a note that stops it.
   const box = await challengeBox(r.userId, r.prompt.id, r.chain.start, r.chain.end).catch(() => null);
   const free = !!box && !prev && (await takeChallengeCheck(r.userId).catch(() => false));
-  const out = await aiChainCheck(r.userId, r.prompt, r.chain, prev, trusted, !free);
-  if (box && out.notes.length === 0) await passBox(r.userId, box).catch(() => {});
+  const started = Date.now();
+  let out;
+  try { out = await aiChainCheck(r.userId, r.prompt, r.chain, prev, trusted, !free); }
+  catch (e) {
+    if (box) await logChallengeCheck(r.userId, box, { first: free, ms: Date.now() - started, types: [], passed: false, error: e instanceof AiError ? e.code : 'upstream' });
+    throw e;
+  }
+  // The box counts as done unless a note still stops it (a jump, a repeat or an overclaim); a hint about a trait or a detail is advice, not a block.
+  const types = out.notes.map((n) => n.type);
+  const passed = !!box && !stopsBox(types);
+  if (box && passed) await passBox(r.userId, box).catch(() => {});
+  if (box) await logChallengeCheck(r.userId, box, { first: free, ms: Date.now() - started, types, passed });
   return out;
 });

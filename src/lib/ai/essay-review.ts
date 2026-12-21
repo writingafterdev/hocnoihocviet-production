@@ -222,7 +222,7 @@ const LR_GRA_SPLIT = `
 Lần gọi viết nhận xét cho tiêu chí kia không thấy nhận xét của bạn, nên mỗi lỗi chỉ được nêu ở ĐÚNG MỘT tiêu chí:
 - Lexical Resource: chọn từ sai nghĩa hoặc chưa chính xác, collocation, chính tả, cấu tạo từ (word form), văn phong không trang trọng.
 - Grammar: hoà hợp chủ ngữ và động từ, mạo từ, thì, số ít / số nhiều, từ chỉ lượng với danh từ đếm được và không đếm được (less / fewer, much / many), cấu trúc câu, dấu câu.
-Chỉ nêu lỗi thuộc tiêu chí của lần gọi này. Lexical Resource KHÔNG BAO GIỜ nêu: thiếu hay thừa -s số nhiều ("many student"), thiếu mạo từ ("economy is growing" thiếu "the"), less / fewer, is / are; đó là việc của Grammar. Sửa chính tả thì chỉ sửa chữ cái, không thêm -s, không đổi từ ("enviroment" → "environment", không phải "environments"). quote chỉ gồm những chữ của đúng lỗi đó, ngắn nhất có thể. Nếu trong quote có sẵn một lỗi thuộc tiêu chí kia (vd một từ sai chính tả nằm trong cụm bạn sửa ngữ pháp), fix vẫn viết đúng luôn từ đó nhưng giữ nguyên nghĩa, số ít / số nhiều và thì của nó.`;
+Chỉ nêu lỗi thuộc tiêu chí của lần gọi này. Lexical Resource KHÔNG BAO GIỜ nêu: thiếu hay thừa -s số nhiều ("many student"), thiếu mạo từ ("economy is growing" thiếu "the"), less / fewer, is / are; đó là việc của Grammar. Chính tả Anh và Mỹ đều đúng (behaviour / behavior, organise / organize, centre / center, travelled / traveled): KHÔNG báo là lỗi chính tả và không đổi từ kiểu này sang kiểu kia. Sửa chính tả thì chỉ sửa chữ cái, không thêm -s, không đổi từ ("enviroment" → "environment", không phải "environments"). quote chỉ gồm những chữ của đúng lỗi đó, ngắn nhất có thể. Nếu trong quote có sẵn một lỗi thuộc tiêu chí kia (vd một từ sai chính tả nằm trong cụm bạn sửa ngữ pháp), fix vẫn viết đúng luôn từ đó nhưng giữ nguyên nghĩa, số ít / số nhiều và thì của nó.`;
 
 /**
  * Each comment is fixed where it stands: the student rewrites the quoted words, with the fix hidden behind first-letter
@@ -452,7 +452,7 @@ export function essayWarm(prompt: Prompt, sections: SectionIn[], chains: Chain[]
 }
 
 /** Bumped whenever the grading prompts change, so essays graded under the old ones are graded again. */
-const GRADING_VERSION = 27;
+const GRADING_VERSION = 28;
 
 /**
  * What decides a grading, as one fingerprint (and the grading prompts' version): the prompt, the target band, each section's text with its spacing evened

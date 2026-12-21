@@ -3,6 +3,20 @@
 import { Trash2, Volume2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
+
+/** The detail card fits the part of the screen below it, so its own scrollbar is always on screen (it follows the page scroll and the window size). */
+function fitBelow(el: HTMLElement | null) {
+  if (!el) return;
+  const fit = () => {
+    if (innerWidth <= 980) { el.style.maxHeight = ''; return; }
+    el.style.maxHeight = Math.max(240, innerHeight - el.getBoundingClientRect().top - 16) + 'px';
+  };
+  fit();
+  addEventListener('resize', fit);
+  document.addEventListener('scroll', fit, true);
+  const off = new MutationObserver(() => { if (!el.isConnected) { removeEventListener('resize', fit); document.removeEventListener('scroll', fit, true); off.disconnect(); } });
+  off.observe(document.body, { childList: true, subtree: true });
+}
 import { PageHeader } from '@/components/shell/BrandHeader';
 import { toast } from '@/components/ui/toast';
 import { Checkbox } from '@/components/ui/checkbox/checkbox';
@@ -204,7 +218,7 @@ function SavedList({ skill, items, loaded, focus, picked, count, bar, onPick, on
         {loaded && items.length > 0 && bar}
       </section>
       {focused && (
-        <aside aria-live="polite" className="vb-detail" style={{ position: 'sticky', top: 16, minWidth: 0, borderRadius: 12, border: '1px solid ' + VB.border, background: '#fff', overflow: 'hidden' }}>
+        <aside ref={fitBelow} aria-live="polite" className="vb-detail cl-scroll" style={{ position: 'sticky', top: 16, minWidth: 0, overflowY: 'auto', overscrollBehavior: 'contain', borderRadius: 12, border: '1px solid ' + VB.border, background: '#fff' }}>
           <PhraseCard item={asItem(focused)} drawing={drawingOf(skill.id, 'saved')} tint={skill.pillar}>
             {!focused.detail && (state === 'busy'
               ? <div aria-busy="true"><span role="status" className="sr-only">Đang viết</span><SkeletonText lines={4} lineClassName="h-3" /></div>
@@ -543,7 +557,7 @@ export function VocabBuilder({ skillId, topicId }: { skillId: VocabSkillId | nul
             {bar}
           </section>
           {focused && (
-            <aside aria-live="polite" className="vb-detail" style={{ position: 'sticky', top: 16, minWidth: 0, borderRadius: 12, border: '1px solid ' + VB.border, background: '#fff', overflow: 'hidden' }}>
+            <aside ref={fitBelow} aria-live="polite" className="vb-detail cl-scroll" style={{ position: 'sticky', top: 16, minWidth: 0, overflowY: 'auto', overscrollBehavior: 'contain', borderRadius: 12, border: '1px solid ' + VB.border, background: '#fff' }}>
               <PhraseCard item={focused} drawing={drawingOf(skill.id, topicId)} tint={skill.pillar}>
                 {(() => {
                   const have = savedItems.find((m) => m.en.toLowerCase() === focused.en.toLowerCase());
@@ -558,7 +572,7 @@ export function VocabBuilder({ skillId, topicId }: { skillId: VocabSkillId | nul
           )}
         </div>
       )}
-      <style>{'.vb-row:hover{background:#FBFBFA}.vb-say:hover{border-color:#171717!important;color:#171717!important}.vb-card-in>*{animation:vb-rise .45s cubic-bezier(.22,1,.36,1) both}.vb-card-in>*:nth-child(2){animation-delay:.04s}.vb-card-in>*:nth-child(3){animation-delay:.08s}.vb-card-in>*:nth-child(4){animation-delay:.12s}.vb-card-in>*:nth-child(5){animation-delay:.16s}.vb-list{animation:vb-rise .45s cubic-bezier(.22,1,.36,1)}@keyframes vb-rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media (max-width:980px){.vb-grid{grid-template-columns:minmax(0,1fr)!important}.vb-detail{position:static!important}}@media (prefers-reduced-motion:reduce){.vb-card-in>*,.vb-list{animation:none!important}}'}</style>
+      <style>{'.vb-row:hover{background:#FBFBFA}.vb-say:hover{border-color:#171717!important;color:#171717!important}.vb-card-in>*{animation:vb-rise .45s cubic-bezier(.22,1,.36,1) both}.vb-card-in>*:nth-child(2){animation-delay:.04s}.vb-card-in>*:nth-child(3){animation-delay:.08s}.vb-card-in>*:nth-child(4){animation-delay:.12s}.vb-card-in>*:nth-child(5){animation-delay:.16s}.vb-list{animation:vb-rise .45s cubic-bezier(.22,1,.36,1)}@keyframes vb-rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media (max-width:980px){.vb-grid{grid-template-columns:minmax(0,1fr)!important}.vb-detail{position:static!important;max-height:none!important;overflow:visible!important}}@media (prefers-reduced-motion:reduce){.vb-card-in>*,.vb-list{animation:none!important}}'}</style>
     </div>
   );
 }

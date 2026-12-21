@@ -276,6 +276,19 @@ export async function takeChallengeCheck(userId: string): Promise<boolean> {
   const r = await (await db()).prepare('update "challenge_run" set "freeChecks" = "freeChecks" + 1 where "userId" = ? and "freeChecks" < ?').bind(userId, FREE_CHECKS).run();
   return (r.meta?.changes || 0) > 0;
 }
+/** Notes of these kinds stop a box (a jump, a repeat, an overclaim); a hint about a trait or a detail does not. */
+export const stopsBox = (types: string[]) => types.some((t) => t === 'jump' || t === 'repeat' || t === 'overclaim');
+/** How one Kiểm tra on a Thử thách box went (never the student's text), kept 60 days. Best effort. */
+export async function logChallengeCheck(userId: string, box: string, r: { first: boolean; ms: number; types: string[]; passed: boolean; error?: string }) {
+  try {
+    const DB = await db();
+    await DB.batch([
+      DB.prepare('delete from "challenge_check" where "at" < ?').bind(Date.now() - 60 * 86_400_000),
+      DB.prepare('insert into "challenge_check" ("userId", "at", "box", "first", "ms", "notes", "types", "passed", "error") values (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(userId, Date.now(), box, r.first ? 1 : 0, Math.round(r.ms), r.types.length, r.types.join(','), r.passed ? 1 : 0, r.error ?? null),
+    ]);
+  } catch { /* logging must never break a check */ }
+}
 /** The AI check of this box came back clean: it counts as done (once). */
 export async function passBox(userId: string, statementId: string) {
   const run = await getRun(userId);

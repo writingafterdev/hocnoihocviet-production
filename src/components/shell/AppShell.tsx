@@ -136,7 +136,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const chatDot = useChatDot(path.startsWith('/tro-chien'));
 
   return (
-    <div className="flex h-screen flex-col bg-white">
+    <div className="flex h-screen h-dvh flex-col overflow-hidden bg-white">
       <header className={`relative z-30 grid h-[60px] shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 border-b border-line px-6 ${sky ? 'bg-white/40 backdrop-blur-sm' : 'bg-white'}`}>
         <Link href="/home?stay=1" aria-label="hocnoihocviet · Trang chủ" className="flex items-center justify-self-start"><Logo /></Link>
 
