@@ -9,6 +9,7 @@ import { grantPro, refreshPro, usePro } from '@/lib/pro/plan';
 import { markProWelcome } from './welcome';
 import './pricing.css';
 import { LoginLink } from '@/features/auth/LoginLink';
+import { ProTour } from './ProTour';
 
 const WORDMARK = '/assets/brand/wordmark.svg';
 const ART = '/illustrations/person-reaching-for-star-on-podium-using-books-achievement-through-education-personal-growth-and-learning-motivation.svg';
@@ -207,6 +208,8 @@ export function Pricing() {
           <input id="pr-agree" type="checkbox" checked={agreed} onChange={(e) => { setAgreed(e.target.checked); if (e.target.checked) setFailed(''); }} />
           <span>Mình đồng ý với <Link href="/terms" target="_blank">Điều khoản sử dụng</Link>, <Link href="/refund" target="_blank">Chính sách thanh toán, giao nhận và hoàn trả</Link> và <Link href="/privacy" target="_blank">Chính sách quyền riêng tư</Link>.</span>
         </label>
+
+        <ProTour />
 
         <section className="pr-cmp">
           <h2>So sánh hai gói</h2>

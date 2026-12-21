@@ -203,9 +203,9 @@ function AutoText({ value, onChange, style, ...rest }: { value: string; onChange
 /* ② Luyện viết (matching copied from the app's InlineFix / guided matching) */
 
 type NoteId = 1 | 2;
-const NOTES: Record<NoteId, { title: string; where: string; why: string; how: string; model: string; vi: string; old: string }> = {
-  1: { title: 'Câu chung chung, không thêm bước', where: 'Thân bài 1', old: 'It is very important for children.', why: 'Câu “It is very important for children” chỉ nói lại điều ai cũng biết, mạch ý chưa đi thêm bước nào.', how: 'nói rõ bố mẹ đi học rồi thì tránh được những lỗi gì với em bé.', model: 'Because of this, parents who join a course make fewer dangerous mistakes in the first year.', vi: 'Nhờ vậy, bố mẹ đi học sẽ ít mắc lỗi nguy hiểm hơn trong năm đầu.' },
-  2: { title: 'Chỉ là cảm nghĩ, chưa có lý do', where: 'Thân bài 2', old: 'It is a waste of time.', why: '“It is a waste of time” mới là cảm nghĩ thôi, chưa nói vì sao lại phí thời gian.', how: 'nói rõ khoá học bắt họ nghe lại điều gì họ đã làm mỗi ngày.', model: 'For them, a compulsory course would only repeat what they already do every day.', vi: 'Với họ, khoá học bắt buộc chỉ lặp lại những gì họ làm mỗi ngày.' },
+const NOTES: Record<NoteId, { title: string; where: string; why: string; how: string; model: string; vi: string; old: string; phrases: [string, string][]; frames: [string, string][] }> = {
+  1: { title: 'Câu chung chung, không thêm bước', where: 'Thân bài 1', old: 'It is very important for children.', why: 'Câu “It is very important for children” chỉ nói lại điều ai cũng biết, mạch ý chưa đi thêm bước nào.', how: 'nói rõ bố mẹ đi học rồi thì tránh được những lỗi gì với em bé.', model: 'Because of this, parents who join a course make fewer dangerous mistakes in the first year.', vi: 'Nhờ vậy, bố mẹ đi học sẽ ít mắc lỗi nguy hiểm hơn trong năm đầu.', phrases: [['make fewer mistakes', 'ít mắc lỗi hơn'], ['in the first year', 'trong năm đầu'], ['dangerous mistakes', 'những lỗi nguy hiểm']], frames: [['Because of this, ___ who ___ make fewer ___.', 'Nêu kết quả của việc đi học.'], ['___ learn how to ___, so ___ is less likely to ___.', 'Đi từ điều học được tới điều tránh được.']] },
+  2: { title: 'Chỉ là cảm nghĩ, chưa có lý do', where: 'Thân bài 2', old: 'It is a waste of time.', why: '“It is a waste of time” mới là cảm nghĩ thôi, chưa nói vì sao lại phí thời gian.', how: 'nói rõ khoá học bắt họ nghe lại điều gì họ đã làm mỗi ngày.', model: 'For them, a compulsory course would only repeat what they already do every day.', vi: 'Với họ, khoá học bắt buộc chỉ lặp lại những gì họ làm mỗi ngày.', phrases: [['repeat what they already do', 'lặp lại điều họ đã làm'], ['every day', 'mỗi ngày'], ['a compulsory course', 'khoá học bắt buộc']], frames: [['For ___, a ___ would only repeat ___.', 'Nêu điều khoá học chỉ lặp lại.'], ['___ already ___ every day, so ___ adds nothing.', 'Vì họ đã làm rồi nên khoá học thừa.']] },
 };
 const nrm = (w: string) => w.toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9'/-]/g, '');
 const wsplit = (t: string) => t.split(/\s+/).filter(Boolean);
@@ -222,7 +222,6 @@ function wordStates(target: string, typed: string): WS[] {
   }
   return out;
 }
-const hintW = (w: string) => { const L = nrm(w).replace(/[^a-z]/g, '').length, n = L < 5 ? 1 : L < 8 ? 2 : 3; let k = 0; return w.replace(/[A-Za-z0-9'’/-]/g, (c) => (k++ < n ? c : '*')); };
 
 function Loop() {
   const [open, setOpen] = useState<NoteId | 0>(1);
@@ -230,7 +229,8 @@ function Loop() {
   const [msg, setMsg] = useState('');
   const [fixed, setFixed] = useState<Partial<Record<NoteId, string>>>({});
   const [folded, setFolded] = useState<Partial<Record<NoteId, boolean>>>({});
-  const [peek, setPeek] = useState<Partial<Record<NoteId, Record<number, boolean>>>>({});
+  const [help, setHelp] = useState<Partial<Record<NoteId, boolean>>>({});
+  const [row, setRow] = useState<Partial<Record<NoteId, string>>>({});
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach((t) => clearTimeout(t)), []);
   const fixedN = Object.keys(fixed).length;
@@ -240,7 +240,7 @@ function Loop() {
     const n = open, d = draft.trim(); if (!n || !d) return;
     const N = NOTES[n], states = wordStates(N.model, d + ' ');
     const match = states.filter((x) => x === 'ok').length / wsplit(N.model).length >= 0.75;
-    if (!match && wsplit(d).length < 8) { setMsg('câu này mới đổi chữ thôi, chưa thêm được bước nào nè. Nhìn chữ cái đầu ở trên mà viết theo nhé.'); return; }
+    if (!match && wsplit(d).length < 8) { setMsg('câu này mới đổi chữ thôi, chưa thêm được bước nào nè. Bấm Gợi ý để xem cụm từ và khung câu nhé.'); return; }
     setFixed((f) => ({ ...f, [n]: d.replace(/^\w/, (c) => c.toUpperCase()) })); setMsg('');
     timers.current.push(window.setTimeout(() => { setFolded((f) => ({ ...f, [n]: true })); setOpen((o) => (o === n ? 0 : o)); }, 1800));
   };
@@ -320,8 +320,7 @@ function Loop() {
                 <button type="button" onClick={() => openNote(n)} style={{ marginLeft: 'auto', height: 30, padding: '0 12px', borderRadius: 10, border: '1px solid rgba(0,0,0,.12)', background: '#fff', boxShadow: '0 1px 2px rgba(0,0,0,.05)', fontSize: 13, fontWeight: 500, color: '#171717' }}>Sửa</button>
               </div>
             );
-            const toks = wsplit(N.model), states = isOpen ? wordStates(N.model, draft) : [], seen = peek[n] || {};
-            const okN = states.filter((x) => x === 'ok').length;
+            const rowOpen = row[n] ?? 'p';
             return (
               <div key={n} style={{ flexShrink: 0, borderRadius: 12, background: '#fff', display: 'flex', flexDirection: 'column', border: '1px solid ' + (active ? '#2F62C4' : 'rgba(0,0,0,.1)'), padding: active ? 14 : '12px 14px' }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -334,19 +333,29 @@ function Loop() {
                     <span style={{ fontSize: 13, lineHeight: 1.55, color: '#404040' }}>{N.why}</span>
                     <div style={{ borderRadius: 10, background: '#F7F9FD', border: '1px solid #DCE7F7', padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
                       <span style={{ fontSize: 13.5, fontWeight: 600, lineHeight: 1.45 }}><span style={{ fontWeight: 500, color: '#737373' }}>Cách sửa: </span>{N.how}</span>
-                      <span className="ld-cap" style={{ display: 'flex' }}>Gợi ý cách viết<span style={{ marginLeft: 'auto' }}>bấm một từ để xem · {okN}/{toks.length} từ đúng</span></span>
-                      <span style={{ fontSize: 13, lineHeight: 1.45, color: '#404040' }}>{N.vi}</span>
-                      <span style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                        {toks.map((w, i) => {
-                          const st = states[i] === 'ok' ? 'ok' : states[i] === 'bad' ? 'bad' : seen[i] ? 'seen' : '';
-                          return <button key={i} type="button" className="ld-chip-m" data-s={st} onClick={() => setPeek((p) => ({ ...p, [n]: { ...(p[n] || {}), [i]: true } }))}>{st === 'ok' || st === 'seen' ? w : hintW(w)}</button>;
-                        })}
-                      </span>
+                      {help[n] && !solved && (
+                        <span style={{ display: 'flex', flexDirection: 'column', borderRadius: 8, background: '#fff', border: '1px solid #DCE7F7', padding: '0 11px' }}>
+                          {([['p', 'Cụm hay dùng'], ['f', 'Khung câu']] as const).map(([id, title], k) => (
+                            <span key={id} style={{ display: 'flex', flexDirection: 'column', borderTop: k ? '1px solid #EEF3FC' : undefined }}>
+                              <button type="button" aria-expanded={rowOpen === id} onClick={() => setRow((r) => ({ ...r, [n]: rowOpen === id ? '' : id }))} style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', padding: '8px 0', border: 0, background: 'transparent', cursor: 'pointer', textAlign: 'left', fontSize: 13, fontWeight: 600, color: '#404040' }}>
+                                <span style={{ flex: 1 }}>{title}</span>
+                                <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style={{ flex: '0 0 auto', transition: 'transform .3s cubic-bezier(.22,1,.36,1)', transform: rowOpen === id ? 'rotate(180deg)' : 'none' }}><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                              </button>
+                              <span className="co-fold" data-open={rowOpen === id ? '' : undefined}><span style={{ minHeight: 0, overflow: 'hidden', display: 'block' }}><span style={{ display: 'flex', flexDirection: 'column', gap: 5, paddingBottom: 9, fontSize: 13, lineHeight: 1.5, color: '#404040' }}>
+                                {(id === 'p' ? N.phrases : N.frames).map(([en, vi]) => <span key={en}><b style={{ color: '#171717' }}>{en}</b> · {vi}</span>)}
+                              </span></span></span>
+                            </span>
+                          ))}
+                        </span>
+                      )}
                       {!solved && <textarea rows={2} aria-label="Câu thay thế" value={draft} onChange={(e) => { setDraft(e.target.value); setMsg(''); }} placeholder="Gõ câu thay cho chỗ bị gạch…" style={{ resize: 'none', boxSizing: 'border-box', border: '1px solid #77A1DD', borderRadius: 8, boxShadow: '0 0 0 3px #EEF3FC', outline: 'none', padding: '8px 12px', fontSize: 14, lineHeight: 1.55, color: '#171717', background: '#fff' }} />}
                     </div>
                     {solved && <span style={{ borderRadius: 10, background: '#EDF7EA', padding: '9px 12px', fontSize: 13, lineHeight: 1.5, color: '#2D6E1E' }}>Đã sửa xong chỗ này.</span>}
                     {!solved && msg && <span style={{ borderRadius: 10, background: '#F5F5F5', padding: '9px 12px', fontSize: 13, lineHeight: 1.5, color: '#404040' }}>Chưa được: {msg}</span>}
-                    {!solved && <span style={{ display: 'flex' }}><button type="button" className="ld-pri" disabled={!draft.trim()} onClick={saveFix} style={{ height: 32, fontSize: 13, marginLeft: 'auto' }}>Kiểm tra</button></span>}
+                    {!solved && <span style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                      {!help[n] && <span className="pro-fill"><button type="button" className="ld-pri" onClick={() => setHelp((h) => ({ ...h, [n]: true }))} style={{ height: 32, fontSize: 13 }}>Gợi ý</button></span>}
+                      <button type="button" className="ld-pri" disabled={!draft.trim()} onClick={saveFix} style={{ height: 32, fontSize: 13, marginLeft: 'auto', flex: 'none', whiteSpace: 'nowrap' }}>Kiểm tra</button>
+                    </span>}
                   </span>
                 )}
               </div>
