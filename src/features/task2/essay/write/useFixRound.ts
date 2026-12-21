@@ -5,7 +5,7 @@ import { aiErrorText } from '../../../shared/ai/request';
 import type { Chain } from '@/core/chain/types';
 import type { EssayReview } from '@/features/task2/grading/scoring';
 import { passes, type FixTask } from '../FixFlow';
-import { checkFix } from '../fix-api';
+import { checkFix, helpFix } from '../fix-api';
 import { applyEdits, CUT, matchesFix } from '../InlineFix';
 import type { Note } from './Marked';
 
@@ -48,19 +48,21 @@ export function useFixRound({ notes, sending, essay, setEssay, review, prompt, c
     const fix = essay.fix;
     if (!fix || checkingFix) return;
     const sec = t.item.sectionId!, before = essay.drafts[sec] || '';
-    const after = applyEdits(before, [t], edits);
     const key = t.item.key;
-    const verdict = (v: { solved: boolean; reply: string; ask: string }) => setEssay((e) => (e.fix ? { ...e, fix: { ...e.fix, checks: { ...e.fix.checks, [key]: v }, solved: v.solved ? [...e.fix.solved.filter((x) => x !== key), key] : e.fix.solved.filter((x) => x !== key) } } : e));
-    // A sentence to cut: "Bỏ câu này" takes it out; nothing to check.
-    if (t.item.cut) {
+    // The box left blank on a struck sentence means "take it out": "Kiểm tra" still judges whether cutting it fits.
+    const blank = !t.item.add && !(edits[key] || '').trim();
+    const after = applyEdits(before, [t], blank ? { ...edits, [key]: CUT } : edits);
+    const verdict = (v: { solved: boolean; reply: string; ask: string }) => setEssay((e) => (e.fix ? { ...e, fix: { ...e.fix, ...(blank && v.solved ? { edits: { ...e.fix.edits, [key]: CUT } } : {}), checks: { ...e.fix.checks, [key]: v }, solved: v.solved ? [...e.fix.solved.filter((x) => x !== key), key] : e.fix.solved.filter((x) => x !== key) } } : e));
+    // A sentence to cut, outside an AI review: "Bỏ câu này" takes it out; nothing to check. In an AI review it is the normal box (blank = cut, or a rewrite) and "Kiểm tra" judges it.
+    if (t.item.cut && review?.source !== 'ai') {
       setEssay((e) => (e.fix ? { ...e, fix: { ...e.fix, edits: { ...e.fix.edits, [key]: CUT }, checks: { ...e.fix.checks, [key]: { solved: true, reply: 'Đã bỏ câu này.', ask: '' } }, solved: [...e.fix.solved.filter((x) => x !== key), key] } } : e));
       return;
     }
     // Written along the hidden fix (the first-letter hints): solved at once, nothing to ask the AI.
-    if (matchesFix(t, edits[key] || '')) { verdict({ solved: true, reply: 'Đã sửa đúng chỗ này.', ask: '' }); return; }
+    if (!blank && matchesFix(t, edits[key] || '')) { verdict({ solved: true, reply: 'Đã sửa đúng chỗ này.', ask: '' }); return; }
     // Anything else, in an AI review, the AI judges: ideas and flow against the comment, and a vocabulary or grammar fix
     // in the student's own words on whether it is correct (the suggested fix is only one right way).
-    const task = (review?.source === 'ai' ? { sectionId: sec, criterion: t.crit as 'tr' | 'cc' | 'lr' | 'gra', quote: t.item.quote!.slice(0, 600), title: t.title.slice(0, 100), ask: t.ask.slice(0, 3).map((q) => q.slice(0, 400)), how: t.item.add ? ('Học sinh THÊM một câu mới ngay sau câu trích (câu trích được giữ nguyên, không bị thay). ' + (t.how || '')).slice(0, 480) : t.how, starter: (t.starter || '').slice(0, 200), aim: t.item.text.replace(/\*\*/g, '').slice(0, 800), ...(t.model && (t.crit === 'lr' || t.crit === 'gra') ? { model: t.model.slice(0, 800) } : {}) } : null);
+    const task = (review?.source === 'ai' ? { sectionId: sec, criterion: t.crit as 'tr' | 'cc' | 'lr' | 'gra', quote: t.item.quote!.slice(0, 600), title: t.title.slice(0, 100), ask: t.ask.slice(0, 3).map((q) => q.slice(0, 400)), how: t.item.add ? ('Học sinh THÊM một câu mới ngay sau câu trích (câu trích được giữ nguyên, không bị thay). ' + (t.how || '')).slice(0, 480) : t.how, starter: (t.starter || '').slice(0, 200), aim: t.item.text.replace(/\*\*/g, '').replace(/\n*GHI NHỚ:[\s\S]*$/, '').slice(0, 800), ...(t.model && (t.crit === 'lr' || t.crit === 'gra') ? { model: t.model.slice(0, 800) } : {}) } : null);
     if (!task) {
       const ok = passes(t, after, before);
       verdict({ solved: ok, reply: ok ? t.ok : 'Câu mới còn ngắn quá. Làm theo cách sửa ở trên thay vì chỉ xoá câu cũ.', ask: '' });
@@ -72,5 +74,12 @@ export function useFixRound({ notes, sending, essay, setEssay, review, prompt, c
     setCheckingFix(null);
   };
 
-  return { tasks, taskOf, edits, solvedN, fixing, setEdit, checkTask, openFix, setOpenFix, checkingFix, fixError, setFixError };
+  /** "Gợi ý", only when asked: collocations and sentence frames for the next sentence of this comment's paragraph. */
+  const helpTask = (t: FixTask) => {
+    const sec = t.item.sectionId!;
+    const task = { sectionId: sec, criterion: t.crit as 'tr' | 'cc' | 'lr' | 'gra', quote: (t.item.quote || '').slice(0, 600), title: t.title.slice(0, 100), ask: t.ask.slice(0, 3).map((q) => q.slice(0, 400)), how: t.item.add ? ('Học sinh THÊM một câu mới ngay sau câu trích (câu trích được giữ nguyên, không bị thay). ' + (t.how || '')).slice(0, 480) : t.how, starter: (t.starter || '').slice(0, 200), aim: t.item.text.replace(/\*\*/g, '').slice(0, 800) };
+    return helpFix(prompt, chains, task, essay.drafts[sec] || '');
+  };
+
+  return { tasks, taskOf, edits, solvedN, fixing, setEdit, checkTask, helpTask, openFix, setOpenFix, checkingFix, fixError, setFixError };
 }

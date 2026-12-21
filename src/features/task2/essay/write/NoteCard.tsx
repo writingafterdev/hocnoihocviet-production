@@ -5,18 +5,29 @@ import { CRITERION_STYLE } from '@/features/task2/grading/scoring';
 import type { FixTask } from '../FixFlow';
 import { Clamp } from '../Clamp';
 import { DoneTick, FixBody, Folded } from '../InlineFix';
+import type { HelpOut } from '../fix-api';
 import type { Note } from './Marked';
 import { CRIT_SHORT } from './ScoreCard';
 
 type Verdict = { solved: boolean; reply: string; ask: string };
 
+/** A comment's explanation ends with a "GHI NHỚ: …" line, a takeaway for other essays: split off to show it in green. */
+const takeaway = (text: string) => {
+  const clean = text.replace(/\*\*/g, ''), at = clean.search(/\n*\s*GHI NHỚ:/);
+  if (at < 0) return { body: clean, note: '' };
+  return { body: clean.slice(0, at).trim(), note: clean.slice(at).replace(/^\s*GHI NHỚ:\s*/, '').trim() };
+};
+const Takeaway = ({ note }: { note: string }) => note ? (
+  <span style={{ display: 'block', borderRadius: 8, background: CL.mintSoft, padding: '8px 10px', fontFamily: CL.sans, fontSize: 13, lineHeight: 1.55, fontWeight: 700, color: CL.greenText }}>Ghi nhớ: {note}</span>
+) : null;
+
 /**
  * One comment in the feedback panel. Picking it highlights its words in the essay; "Sửa" opens its fix inside the card.
  * Once fixed, everything below the title folds away.
  */
-export function NoteCard({ note, on, onPick, reasonAt, onReason, task: t, open, solved, editing, sending, stale, edit, setEdit, verdict, checking, fixError, onCheck, onOpenFix, onCloseFix }: {
+export function NoteCard({ note, on, onPick, reasonAt, onReason, task: t, open, solved, editing, sending, stale, edit, setEdit, verdict, checking, fixError, onCheck, onHelp, onOpenFix, onCloseFix }: {
   note: Note; on: boolean; onPick: () => void; reasonAt: number | null; onReason: (i: number) => void; task: FixTask | null; open: boolean; solved: boolean; editing: boolean; sending: boolean; stale: boolean;
-  edit: string; setEdit: (v: string) => void; verdict?: Verdict; checking: boolean; fixError: string; onCheck: () => void; onOpenFix: () => void; onCloseFix: () => void;
+  edit: string; setEdit: (v: string) => void; verdict?: Verdict; checking: boolean; fixError: string; onCheck: () => void; onHelp?: () => Promise<HelpOut>; onOpenFix: () => void; onCloseFix: () => void;
 }) {
   const st = CRITERION_STYLE[note.crit];
   const card = useRef<HTMLDivElement>(null);
@@ -57,20 +68,20 @@ export function NoteCard({ note, on, onPick, reasonAt, onReason, task: t, open, 
                   </button>
                   <span className="co-fold" data-open={sh ? '' : undefined}>
                     <span inert={!sh} style={{ minHeight: 0, overflow: 'hidden' }}>
-                      {r.text && <span style={{ display: 'block', paddingBottom: 10, fontFamily: CL.sans, fontSize: 13.5, lineHeight: 1.65, color: CL.ink7 }}>{r.text.replace(/\*\*/g, '')}</span>}
+                      {r.text && (() => { const tk = takeaway(r.text); return <span style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingBottom: 10 }}><span style={{ fontFamily: CL.sans, fontSize: 13.5, lineHeight: 1.65, color: CL.ink7 }}>{tk.body}</span><Takeaway note={tk.note} /></span>; })()}
                     </span>
                   </span>
                 </span>
               );
             })}
           </span>
-        ) : <Clamp lines={4} style={{ fontFamily: CL.sans, fontSize: 13.5, lineHeight: 1.65, color: CL.ink7 }}>{note.item.text.replace(/\*\*/g, '')}</Clamp>}
+        ) : (() => { const tk = takeaway(note.item.text); return <><Clamp lines={4} style={{ fontFamily: CL.sans, fontSize: 13.5, lineHeight: 1.65, color: CL.ink7 }}>{tk.body}</Clamp><Takeaway note={tk.note} /></>; })()}
         {/* The fix is the answer to type: hidden here, shown only as first-letter hints inside "Sửa". */}
         {note.item.fix && !t && <span style={{ fontFamily: CL.sans, fontSize: 13.5, lineHeight: 1.6, color: CL.greenText }}>Sửa: <i style={{ fontFamily: CL.serif }}>{note.item.fix}</i></span>}
         {note.item.example && !t && <span style={{ fontFamily: CL.sans, fontSize: 13.5, lineHeight: 1.6, color: CL.greenText }}>Ví dụ: <i style={{ fontFamily: CL.serif }}>{note.item.example}</i></span>}
         {t && !editing && (open ? (
           <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} style={{ display: 'flex', flexDirection: 'column', gap: 9, cursor: 'default', marginTop: 2 }}>
-            <FixBody task={t} edit={edit} setEdit={setEdit} solved={solved} verdict={verdict} checking={checking} error={fixError} onCheck={onCheck} onClose={onCloseFix} />
+            <FixBody task={t} edit={edit} setEdit={setEdit} solved={solved} verdict={verdict} checking={checking} error={fixError} onCheck={onCheck} onHelp={onHelp} onClose={onCloseFix} />
           </div>
         ) : (
           <span style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 2 }}>

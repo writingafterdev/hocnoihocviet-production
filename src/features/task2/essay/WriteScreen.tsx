@@ -18,7 +18,8 @@ import { CRITERION_STYLE, draftsKey, requestEssayRecap, requestEssayReview, requ
 import { touches } from '@/features/task2/grading/threads';
 import { applyLayerFixes, applyLengthen, LAYER_COUNT, personalExamples, tabOfLayer } from '@/features/task2/grading/layers';
 import { usePro } from '@/lib/pro/plan';
-import { applyEdits } from './InlineFix';
+import { getTrialModel, setTrialModel, TRIAL_MODELS } from '@/features/task2/grading/trial-model';
+import { applyEdits, CUT } from './InlineFix';
 import { GuidedHeader, GuidedWriter, useGuidedPlan } from './GuidedWriter';
 import { MiniChain } from './MiniChain';
 import { ScanText, wordCount as scanWords } from '@/components/ui/scan-text';
@@ -87,6 +88,13 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
   const [focus, setFocus] = useState<string | null>(null);
   const paraRefs = useRef<Record<string, HTMLElement | null>>({});
   const [sending, setSending] = useState(false);
+  // Admin only: the model to try for the next grading, chosen above the grading button.
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [trial, setTrial] = useState('');
+  useEffect(() => {
+    setTrial(getTrialModel());
+    fetch('/api/admin/me', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((d) => setIsAdmin(!!d?.admin)).catch(() => {});
+  }, []);
   // A first Nộp bài needs a grading left this month (a Viết lại doesn't count).
   const out = useLeft('essay') === 0 && !review;
   /** The session's Viết lại rounds are used up (accounts with a cap only): the button greys out. */
@@ -139,7 +147,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
     let n = 0;
     return panel.groups.flatMap((g) => g.items.map((item) => ({ item, crit: g.id, n: ++n })));
   }, [panel]);
-  const { tasks, taskOf, edits, solvedN, fixing, setEdit, checkTask, openFix, setOpenFix, checkingFix, fixError, setFixError } = useFixRound({ notes, sending, essay, setEssay, review, prompt, chains });
+  const { tasks, taskOf, edits, solvedN, fixing, setEdit, checkTask, helpTask, openFix, setOpenFix, checkingFix, fixError, setFixError } = useFixRound({ notes, sending, essay, setEssay, review, prompt, chains });
   // The Sửa bài steps: the first comment fixed, and every comment fixed.
   useEffect(() => {
     const round = prompt.id + ':' + (review?.ticket || '');
@@ -375,10 +383,18 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
     if (!(await submit(drafts, fixedPlaces(fix)))) setEssay((e) => ({ ...e, drafts: before.drafts, fix: before.fix }));
   };
   /** The places the student rewrote in this round (their words before and after), which the grading is told about. */
-  const fixedPlaces = (fix: NonNullable<typeof essay.fix>): GradeGoal['fixed'] =>
-    tasks.filter((t) => !t.item.add && (fix.edits?.[t.item.key] || '').trim() && fix.solved.includes(t.item.key))
-      .map((t) => ({ before: (t.item.quote || t.item.word || '').slice(0, 300), after: (fix.edits![t.item.key] || '').trim().slice(0, 300) }))
-      .filter((x) => x.before && x.after);
+  const fixedPlaces = (fix: NonNullable<typeof essay.fix>): GradeGoal['fixed'] => {
+    const layer = review?.cascade?.layer || 1;
+    return tasks.filter((t) => fix.solved.includes(t.item.key) && (t.crit === 'tr' || t.crit === 'cc'))
+      .map((t) => {
+        const raw = (fix.edits?.[t.item.key] || '').trim(), cut = raw === CUT || (!!t.item.cut && (!raw || review?.source !== 'ai'));
+        const after = cut ? '' : raw.slice(0, 300), before = t.item.add ? '' : (t.item.quote || t.item.word || '').slice(0, 300);
+        // What passed, for the rest of the grading: the problem, the rewrite, and why "Kiểm tra" passed it (the AI must not reopen it or contradict itself).
+        const settled = { layer, label: (t.title || '').slice(0, 80), problem: t.item.text.replace(/\*\*/g, '').replace(/\n*GHI NHỚ:[\s\S]*$/, '').slice(0, 300), reply: (fix.checks?.[t.item.key]?.reply || '').slice(0, 200) };
+        return { before, after, settled };
+      })
+      .filter((x) => x.before || x.after);
+  };
 
   const hitFor = (c: Chain) => (gNow ? (gNow.section === c.id && gNow.step >= 0 ? { at: gNow.step, bg: '#EEF3FC' } : null)
     : active && active.item.chainId === c.id ? { at: active.item.at ?? null, bg: CRITERION_STYLE[active.crit].soft } : null);
@@ -494,6 +510,12 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
           {editing && !review && !sending && <LeftNote kind="essay" />}
           {!sending && (cascadeOn ? changedFromFirst : versions.length >= 2) && <button type="button" className="cl-btn" onClick={() => setVersionsOpen(true)} style={toolbarBtn(false)}>{cascadeOn ? 'So sánh 2 bản' : 'Các phiên bản'}{!cascadeOn && <span style={{ marginLeft: 6, color: CL.yellowText, fontWeight: 600 }}>{versions.length}</span>}</button>}
           <button type="button" className="cl-btn" onClick={() => setChat(!chat)} aria-pressed={chat} style={toolbarBtn(chat)}>Dịch</button>
+          {isAdmin && (
+            <select aria-label="Model chấm bài" value={trial} disabled={sending} onChange={(e) => { setTrial(e.target.value); setTrialModel(e.target.value); }}
+              style={{ height: 32, padding: '0 8px', borderRadius: 10, border: '1px solid ' + (trial ? '#2F62C4' : 'rgba(0,0,0,.12)'), background: '#fff', fontFamily: CL.sans, fontSize: 13, fontWeight: 500, color: trial ? '#2F62C4' : CL.ink }}>
+              {TRIAL_MODELS.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
+            </select>
+          )}
           {editing
             ? <ProBeam><button type="button" className="cl-btn cl-primary" onClick={() => (roundsOut ? setError(roundsMsg) : submit())} disabled={sending || !words || guidedOn || out} aria-disabled={roundsOut || undefined} title={roundsOut ? roundsMsg : undefined} style={{ ...primaryBtn, opacity: sending || !words || guidedOn || out || roundsOut ? 0.4 : 1 }}>{sending ? 'Đang chấm…' : review ? 'Viết lại' : 'Nộp bài'}</button></ProBeam>
             : sending ? <ProBeam><button type="button" className="cl-btn cl-primary" disabled style={{ ...primaryBtn, opacity: 0.45 }}>Đang chấm…</button></ProBeam>
@@ -610,7 +632,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
                 onReason={(i) => { if (!on) { setActive(note); setReason({ note, i }); } else setReason(reasonAt === i ? null : { note, i }); }} task={t}
                 open={!!t && openFix === key && !editing} solved={!!t && !!essay.fix?.solved.includes(key)} editing={editing} sending={sending} stale={stale}
                 edit={edits[key] || ''} setEdit={(v) => setEdit(key, v)} verdict={essay.fix?.checks?.[key]} checking={checkingFix === key} fixError={fixError}
-                onCheck={() => t && checkTask(t)} onOpenFix={() => openFixFor(note)} onCloseFix={() => { setOpenFix(null); setFixError(''); }} />
+                onCheck={() => t && checkTask(t)} onHelp={t ? () => helpTask(t) : undefined} onOpenFix={() => openFixFor(note)} onCloseFix={() => { setOpenFix(null); setFixError(''); }} />
             );
           })}
               </div>

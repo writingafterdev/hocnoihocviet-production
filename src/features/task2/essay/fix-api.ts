@@ -13,3 +13,10 @@ export function checkFix(prompt: Prompt, chains: Chain[], task: PlanTask, before
   return postAi<CheckOut>('essay-fix', { ...base(prompt, chains), action: 'check', task, before, after });
 }
 
+
+export interface HelpItem { en: string; vi: string }
+export interface HelpOut { move: string; phrases: HelpItem[]; frames: HelpItem[] }
+/** "Gợi ý", on demand: collocations and sentence frames for the next sentence (never the idea). */
+export function helpFix(prompt: Prompt, chains: Chain[], task: PlanTask, paragraph: string): Promise<HelpOut> {
+  return postAi<HelpOut>('essay-fix', { ...base(prompt, chains), action: 'help', task, paragraph });
+}

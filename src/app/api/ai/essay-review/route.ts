@@ -84,6 +84,8 @@ export async function POST(request: Request) {
     if (Array.isArray(earlier)) goal.earlier = (earlier as { label?: unknown; quote?: unknown; text?: unknown }[]).slice(0, 40).filter((x) => typeof x?.text === 'string').map((x) => ({ label: String(x.label || '').slice(0, 80), quote: String(x.quote || '').slice(0, 300), text: String(x.text).slice(0, 400) }));
     const changed = (r.body as { changed?: unknown }).changed;
     if (Array.isArray(changed)) goal.changed = (changed as { section?: unknown; before?: unknown; after?: unknown }[]).slice(0, 40).filter((x) => typeof x?.before === 'string' && typeof x?.after === 'string').map((x) => ({ section: String(x.section || '').slice(0, 40), before: String(x.before).slice(0, 300), after: String(x.after).slice(0, 300) }));
+    const settled = (r.body as { settled?: unknown }).settled;
+    if (Array.isArray(settled)) goal.settled = (settled as { label?: unknown; problem?: unknown; before?: unknown; after?: unknown; reply?: unknown }[]).slice(0, 40).filter((x) => typeof x?.after === 'string' || typeof x?.before === 'string').map((x) => ({ label: String(x.label || '').slice(0, 80), problem: String(x.problem || '').slice(0, 300), before: String(x.before || '').slice(0, 300), after: String(x.after || '').slice(0, 300), reply: String(x.reply || '').slice(0, 200) }));
     const original = (r.body as { original?: unknown }).original;
     if (typeof original === 'string') goal.original = original.slice(0, 6000);
   }
@@ -126,8 +128,11 @@ export async function POST(request: Request) {
       // Switched off (19/12/2026): Muse for every part. Vilao stays unused; the admin check is kept for a later trial.
       const vilao = false && !!(await getAdmin(request).catch(() => null));
       // A free account's grading (the overall band and comment) is Vilao alone: no Muse, no Gemini.
-      const vilaoOnly = await isFreeAccount(r.userId).catch(() => true);
-      return await askStream({ userId: r.userId, label: part, ref: typeof ticket === 'string' ? ticket.slice(0, 64) : '', ...essayCall(part, r.prompt, sections, chains, st, goal, part === 'unify' ? (r.body.threads as UnifyThread[]) : undefined, part === 'reconcile' ? clipRecon(r.body.recon as Recon) : undefined, adviceOf((r.body as { advice?: unknown }).advice)), muse, vilao, vilaoOnly });
+      // Admin only: a model chosen above the grading button (to compare models on the same essay). Anyone else's choice is ignored.
+      const asked = (r.body as { model?: unknown }).model;
+      const trial = typeof asked === 'string' && ['mistral-nano', 'vilao', 'muse-glimmer', 'deepseek'].includes(asked) && (await getAdmin(request).catch(() => null)) ? asked : '';
+      const vilaoOnly = trial === 'vilao' || (!trial && (await isFreeAccount(r.userId).catch(() => true)));
+      return await askStream({ userId: r.userId, label: part, ref: typeof ticket === 'string' ? ticket.slice(0, 64) : '', ...essayCall(part, r.prompt, sections, chains, st, goal, part === 'unify' ? (r.body.threads as UnifyThread[]) : undefined, part === 'reconcile' ? clipRecon(r.body.recon as Recon) : undefined, adviceOf((r.body as { advice?: unknown }).advice)), muse, vilao, vilaoOnly, ...(trial && trial !== 'vilao' ? { trialModel: trial } : {}) });
     } catch (err) {
       // Without scores there is no review: give the use back. (A stream that breaks later can't be seen here.)
       if (part === 'scores') await refundTicket(r.userId, ticket).catch(() => {});

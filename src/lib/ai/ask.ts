@@ -278,9 +278,14 @@ export async function warmCache({ kind, task, input, effort = 'medium', grounded
  * replies, which must stream: without bytes for about 100 s the provider's gateway drops the request (524).
  * The allowance is taken by the caller (ticket). Token counts aren't recorded: the Worker never reads the reply.
  */
-export async function askStream({ userId, kind, task, input, schema, effort = 'medium', maxTokens = 16000, grounded = true, tail, lite, muse, vilao, vilaoOnly, label, ref }: Omit<Ask, 'userId' | 'counted'> & { userId?: string }): Promise<Response> {
+export async function askStream({ userId, kind, task, input, schema, effort = 'medium', maxTokens = 16000, grounded = true, tail, lite, muse, vilao, vilaoOnly, label, ref, trialModel }: Omit<Ask, 'userId' | 'counted'> & { userId?: string; /** Admin only: answer on this model alone (no fallback), to compare models. */ trialModel?: string }): Promise<Response> {
   const e = await env();
   const system = systemText(task, schema, grounded, tail);
+  const TRIAL: Record<string, string> = { 'mistral-nano': 'mistralai/mistral-5-nano', 'muse-glimmer': 'meta/muse-glimmer-1.5', deepseek: 'deepseek/deepseek-v4.1-flash-1214' };
+  if (trialModel && TRIAL[trialModel] && museConfigured(e)) {
+    const model = TRIAL[trialModel];
+    return streamChain(e, kind, [{ name: model, run: async () => ({ ...(await callMuse(e, { system, input, maxTokens, timeoutMs: 200_000, effort: 'low', model, cheapest: trialModel === 'deepseek', track: userId ? { userId, kind, label, ref } : undefined })), model }) }]);
+  }
   // An admin's trial of Vilao: its DeepSeek models answer in turn (the next one if a model fails, is cut off or writes Chinese); Muse and Gemini are left out of this route.
   // Scores and the ideas/flow part stay on the normal route (Muse): DeepSeek graded them too leniently and with too few comments (18/12/2026); the rest goes to Vilao.
   // vilaoOnly (a free account's grading): every part, the scores too, on Vilao alone; without its key the grading is not available.

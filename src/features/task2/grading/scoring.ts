@@ -14,7 +14,8 @@ import { hasVerdict } from '@/core/chain/model';
 import { applyUnify, buildThreads, type UnifyIn, type UnifyOut } from './threads';
 import { LAYER_COUNT, LAYER_CRITS } from './layers';
 import type { Chain, PromptSpec, ReviewItem } from '@/core/chain/types';
-import type { BandScores, EssayReview } from '@/core/essay/types';
+import { getTrialModel } from './trial-model';
+import type { BandScores, EssayReview, SettledFix } from '@/core/essay/types';
 export type { BandScores, EssayReview };
 
 export interface EssaySection {
@@ -136,7 +137,9 @@ type Crit = 'tr' | 'cc' | 'lr' | 'gra';
  * Where a grading stands: the target band and, on a Viết lại, the last grading's ticket and scores, and `fixed`: the places the
  * student rewrote in the fix round (their words before and after), which the AI is told about. The AI alone decides the bands.
  */
-export interface GradeGoal { target: number; prevTicket?: string; prev?: BandScores | null; fixed?: { before: string; after: string }[]; /** The comments of the earlier gradings, for the last call that drops new ones which contradict them. */ history?: { crit: string; quote: string; text: string; fix?: string }[]; resume?: EssayReview; /** Chấm theo 5 tầng: stop after the scores (the overall band and comment); the comments come layer by layer later. */ overall?: boolean }
+/** A place the student rewrote (words before and after; empty `after` = cut, empty `before` = added), with, when its fix passed, what the passing means for later rounds. */
+export interface FixedPlace { before: string; after: string; settled?: { layer: number; label: string; problem: string; reply: string } }
+export interface GradeGoal { target: number; prevTicket?: string; prev?: BandScores | null; fixed?: FixedPlace[]; /** The comments of the earlier gradings, for the last call that drops new ones which contradict them. */ history?: { crit: string; quote: string; text: string; fix?: string }[]; resume?: EssayReview; /** Chấm theo 5 tầng: stop after the scores (the overall band and comment); the comments come layer by layer later. */ overall?: boolean }
 
 /** The essay's sections with the text that was graded. */
 const gradedSections = (sections: EssaySection[], drafts: Record<string, string>) => sections.map((x) => ({ id: x.id, label: x.label, text: drafts[x.id] || '' }));
@@ -147,6 +150,7 @@ const reviewBody = (spec: PromptSpec, sections: EssaySection[], drafts: Record<s
   chains: chains.map(({ check, ...c }) => c),
   stance,
   target,
+  ...(getTrialModel() ? { model: getTrialModel() } : {}),
 });
 
 /**
@@ -335,19 +339,22 @@ export function changedSentences(before: { id: string; label?: string; text: str
   return out.filter((x) => x.before || x.after).slice(0, 40);
 }
 
-export async function requestLayers(spec: PromptSpec, sections: EssayReview['sections'] & {}, drafts: Record<string, string>, chains: Chain[], stance: string, review: EssayReview, fixed?: GradeGoal['fixed'], onProgress?: (r: EssayReview) => void, again = false): Promise<EssayReview> {
+export async function requestLayers(spec: PromptSpec, sections: EssayReview['sections'] & {}, drafts: Record<string, string>, chains: Chain[], stance: string, review: EssayReview, fixed?: FixedPlace[], onProgress?: (r: EssayReview) => void, again = false): Promise<EssayReview> {
   const target = review.target || TARGET_DEFAULT;
   const secs = sections as unknown as EssaySection[];
   const base = reviewBody(spec, secs, drafts, chains, stance, target);
   let ticket = review.ticket, rounds = review.rounds, capped = review.capped, maxRounds = review.maxRounds;
   const done = new Set(review.cascade?.done || []);
+  // Fixes that "Kiểm tra" passed stay passed: they are kept for every later round of the grading, told to the AI as done, and no new comment may reopen those very words.
+  const newlySettled: SettledFix[] = (fixed || []).flatMap((f) => (f.settled ? [{ ...f.settled, before: f.before, after: f.after }] : []));
+  const settled: SettledFix[] = [...(review.cascade?.settled || []), ...newlySettled.filter((n) => !(review.cascade?.settled || []).some((o) => o.layer === n.layer && o.before === n.before && o.after === n.after))].slice(-60);
   const news: number[] = [];
   const notes: Record<number, { label: string; text: string; before?: string; after?: string }[]> = { ...(review.cascade?.notes || {}) };
   const scores: BandScores = { ...review.scores };
   const skip = (n: number) => (n <= 3 ? scores.tr >= target : n === 4 ? scores.cc >= target : scores.lr >= target && scores.gra >= target);
   const finish = (layer: number, groups: EssayReview['groups']): EssayReview => {
     scores.band = bandOf(scores.tr, scores.cc, scores.lr, scores.gra);
-    return { ...review, key: draftsKey(drafts), groups, scores: { ...scores }, ticket, rounds, capped, maxRounds, sections: gradedSections(secs, drafts), rescore: undefined, loading: undefined, cascade: { layer, done: [...done].sort(), news: [...news], notes, original: review.cascade?.original, first: review.cascade?.first } };
+    return { ...review, key: draftsKey(drafts), groups, scores: { ...scores }, ticket, rounds, capped, maxRounds, sections: gradedSections(secs, drafts), rescore: undefined, loading: undefined, cascade: { layer, done: [...done].sort(), news: [...news], notes, ...(settled.length ? { settled } : {}), original: review.cascade?.original, first: review.cascade?.first } };
   };
   const changed = changedSentences(review.sections as { id: string; label?: string; text: string }[] | undefined, drafts);
   let layer = Math.min(Math.max(review.cascade?.layer || 1, 1), LAYER_COUNT);
@@ -361,7 +368,7 @@ export async function requestLayers(spec: PromptSpec, sections: EssayReview['sec
     const past = Object.entries(notes).filter(([n]) => Number(n) < layer).flatMap(([n, list]) => list.filter((x) => x.before && x.after).map((x) => ({ layer: Number(n), label: x.label, before: x.before!, after: x.after! }))).slice(0, 40);
     // The comments this layer gave last round (the student has just acted on them): it must not contradict itself.
     const earlier = layer === (review.cascade?.layer || 1) ? review.groups.filter((g) => ((LAYER_CRITS[layer] || []) as string[]).includes(g.id)).flatMap((g) => g.items).map((it) => ({ label: it.label || '', quote: it.quote || '', text: it.text.replace(/\*\*/g, '').slice(0, 400) })).slice(0, 40) : [];
-    const body = { ...base, layer, ...(earlier.length ? { earlier } : {}), ...(changed.length ? { changed } : {}), ...(past.length ? { past } : {}), ...(review.cascade?.original ? { original: review.cascade.original } : {}), ...(fixed?.length && layer === (review.cascade?.layer || 1) ? { fixed: fixed.slice(0, 40) } : {}) };
+    const body = { ...base, layer, ...(earlier.length ? { earlier } : {}), ...(changed.length ? { changed } : {}), ...(past.length ? { past } : {}), ...(settled.some((x) => x.layer === layer) ? { settled: settled.filter((x) => x.layer === layer).map(({ label, problem, before, after, reply }) => ({ label, problem, before, after, reply })) } : {}), ...(review.cascade?.original ? { original: review.cascade.original } : {}), ...(fixed?.length && layer === (review.cascade?.layer || 1) ? { fixed: fixed.slice(0, 40) } : {}) };
     const call = (part: string) => postAiStream('essay-review', { ...body, part, ticket }).then(({ text, stop }) => {
       try { return parseReply<Record<string, unknown>>(stripStray(text), stop, needs(part)); } catch { throw new AiRequestError('bad_output'); }
     });
@@ -378,7 +385,10 @@ export async function requestLayers(spec: PromptSpec, sections: EssayReview['sec
       if (earlier.length) for (const c of parts) found[c] = (found[c] || []).filter((it) => !!it.kind && it.kind !== 'lr-lap-tu');
     }
     const crits = layer <= 3 ? ['tr'] : layer === 4 ? ['cc'] : ['lr', 'gra'];
-    const items = crits.flatMap((c) => found[c] || []);
+    // A rewrite that passed is closed for this layer: a new comment on those very words (still in the essay as the student wrote them) is dropped.
+    const locked = settled.filter((x) => x.layer === layer && x.after.trim().length > 8);
+    const inLocked = (it: ReviewItem) => !!it.quote && locked.some((x) => (drafts[it.sectionId || ''] || '').includes(x.after.trim()) && (x.after.includes(it.quote!) || it.quote!.includes(x.after.trim())));
+    const items = crits.flatMap((c) => found[c] || []).filter((it) => !inLocked(it));
     if (items.length) {
       return finish(layer, CRITERIA.map(([id, title]) => ({ id, title, items: crits.includes(id) ? found[id] || [] : [] })));
     }

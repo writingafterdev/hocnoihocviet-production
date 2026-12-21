@@ -51,7 +51,7 @@ export interface EssayReview {
    * `layer` = the layer being worked on (0 = not started, 6 = all five done), `done` = the layers finished, `news` = those finished by the last call
    * (shown once as congratulations).
    */
-  cascade?: { layer: number; done: number[]; news: number[]; /** The essay as it was first graded, given to every later layer as context. */ original?: string; /** The scores of that first grading, for the two-version comparison. */ first?: { tr: number; cc: number; lr: number; gra: number; band: number }; /** The comments each finished layer had (label and text), kept so the student can read them again. */ notes?: Record<number, { label: string; text: string; before?: string; after?: string }[]> };
+  cascade?: { layer: number; /** The fixes already checked and passed, kept for the rest of the grading so no later round raises them again. */ settled?: SettledFix[]; done: number[]; news: number[]; /** The essay as it was first graded, given to every later layer as context. */ original?: string; /** The scores of that first grading, for the two-version comparison. */ first?: { tr: number; cc: number; lr: number; gra: number; band: number }; /** The comments each finished layer had (label and text), kept so the student can read them again. */ notes?: Record<number, { label: string; text: string; before?: string; after?: string }[]> };
   /** The essay as it was graded, section by section: the Các phiên bản view shows each grading with its comments on this text. */
   sections?: { id: string; label: string; text: string }[];
   /** While grading (never saved): criteria whose comments haven't arrived yet. */
@@ -59,3 +59,6 @@ export interface EssayReview {
 }
 
 export interface CheckOut { solved: boolean; reply: string; ask: string }
+
+/** One fix the student made that "Kiểm tra" passed: the problem, the words before and after, and why it passed. Later gradings treat it as done. */
+export interface SettledFix { layer: number; label: string; problem: string; before: string; after: string; reply: string }

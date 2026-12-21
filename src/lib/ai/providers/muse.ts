@@ -9,7 +9,7 @@ export const MUSE_MODEL = 'meta/muse-ember-1.1';
 export const museConfigured = (e: CloudflareEnv) => !!e.OPENROUTER_MUSE_KEY;
 
 /** One chat completion on OpenRouter with the OPENROUTER_MUSE_KEY key (Muse by default; Haiku is the last step of grading). With `track`, every call is also logged to ai_trial (model, time, cost, tokens) to compare models. */
-export async function callMuse(e: CloudflareEnv, { system, input, maxTokens, timeoutMs, model = MUSE_MODEL, effort = 'low', track }: { system: string; input: string; maxTokens: number; timeoutMs: number; model?: string; effort?: 'minimal' | 'low'; track?: { userId: string; kind: string; label?: string; ref?: string } }) {
+export async function callMuse(e: CloudflareEnv, { system, input, maxTokens, timeoutMs, model = MUSE_MODEL, effort = 'low', cheapest = false, track }: { system: string; input: string; maxTokens: number; timeoutMs: number; model?: string; effort?: 'minimal' | 'low'; /** Let OpenRouter pick the cheapest provider of the model (a model trial). */ cheapest?: boolean; track?: { userId: string; kind: string; label?: string; ref?: string } }) {
   const started = Date.now();
   let provider = '';
   const log = (ok: boolean, status: string, u: { usd?: number; input?: number; cached?: number; output?: number } = {}, stop = '') =>
@@ -20,7 +20,7 @@ export async function callMuse(e: CloudflareEnv, { system, input, maxTokens, tim
       method: 'POST',
       headers: { authorization: 'Bearer ' + e.OPENROUTER_MUSE_KEY, 'content-type': 'application/json' },
       signal: AbortSignal.timeout(timeoutMs),
-      body: JSON.stringify({ model, max_tokens: maxTokens, reasoning: { effort }, usage: { include: true }, messages: [{ role: 'system', content: system }, { role: 'user', content: input }] }),
+      body: JSON.stringify({ model, ...(cheapest ? { provider: { sort: 'price' } } : {}), max_tokens: maxTokens, reasoning: { effort }, usage: { include: true }, messages: [{ role: 'system', content: system }, { role: 'user', content: input }] }),
     });
   } catch (err) { await log(false, err instanceof Error && err.name === 'TimeoutError' ? 'timeout' : 'network'); throw err; }
   const j = (await res.json().catch(() => ({}))) as { choices?: { message?: { content?: string }; finish_reason?: string }[]; usage?: { prompt_tokens?: number; completion_tokens?: number; cost?: number; prompt_tokens_details?: { cached_tokens?: number } }; id?: string; provider?: string; error?: unknown };
