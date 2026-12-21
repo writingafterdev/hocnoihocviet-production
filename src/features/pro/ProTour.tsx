@@ -44,7 +44,7 @@ export function ProTour() {
       <img className="pt-deco d" src={ILL + 'person-with-archery-bow-hitting-bullseye.svg'} alt="" loading="lazy" />
 
       <div className="pt-title">
-        <span className="pr-badge">PRO</span>
+        <span className="pt-logo">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/assets/brand/wordmark.svg" alt="hocnoihocviet" /><span className="pr-badge">PRO</span></span>
         <h2>Có gìiiii?</h2>
       </div>
 
