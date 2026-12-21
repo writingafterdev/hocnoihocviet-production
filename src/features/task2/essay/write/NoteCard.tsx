@@ -42,7 +42,7 @@ export function NoteCard({ note, on, onPick, reasonAt, onReason, task: t, open, 
   }, [on, reasonAt, open]);
   return (
     <Folded solved={solved} peek={on}>{(folded) => (
-      <div ref={card} role="button" tabIndex={0} aria-pressed={on} className={'cl-btn co-note' + (folded ? ' done' : '') + (sending ? ' co-skel-in' : '')}
+      <div ref={card} data-on={on || undefined} role="button" tabIndex={0} aria-pressed={on} className={'cl-btn co-note' + (folded ? ' done' : '') + (sending ? ' co-skel-in' : '')}
         onClick={onPick} onKeyDown={(e) => { if (e.key === 'Enter' && e.target === e.currentTarget) onPick(); }}
         style={{ flexShrink: 0, scrollMarginTop: 16, textAlign: 'left', cursor: 'pointer', padding: '14px 16px', display: 'flex', flexDirection: 'column', borderRadius: 12, border: '1px solid ' + (open ? '#2F62C4' : CL.ink1), background: on && !open ? CL.panel : '#fff', opacity: stale && !open ? 0.6 : 1, transition: 'background-color .2s, border-color .2s' }}>
         <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>

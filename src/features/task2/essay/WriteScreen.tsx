@@ -76,6 +76,20 @@ const mmss = (s: number) => String(Math.floor(s / 60)).padStart(2, '0') + ':' + 
  * ② Viết bài, in three panels: the prompt and the chains (the essay's skeleton) on the left, the essay in the middle,
  * and the translator or, after "Nộp bài", the band, scores and comments on the right. Comments point at the essay and the chain.
  */
+/** On a phone the part inside is a dropdown, closed to start with; on a laptop it is just shown (see .ws-fold in globals.css). */
+function PhoneFold({ label, children }: { label: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="ws-fold" data-open={open || undefined}>
+      <button type="button" className="cl-btn ws-fold-btn" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span>{label}</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .3s' }}><path d="m6 9 6 6 6-6" /></svg>
+      </button>
+      <div className="ws-fold-body"><div className="ws-fold-in">{children}</div></div>
+    </div>
+  );
+}
+
 export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolbarLeft, chainsHref, free, stance = '' }: WriteProps) {
   const sections = free ? freeSectionsFor(essay.drafts) : sectionsFor(chains);
   const review = essay.review;
@@ -84,6 +98,13 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
   // The guided writer needs the room: the translator starts closed there.
   // Tự viết keeps the room for the essay (prompt, notes and essay side by side): the translator opens on "Dịch".
   const [chat, setChat] = useState(!review && !free && !(essay.guided && !essay.guided.done));
+  // On a phone the translator slides out before the review comes back: for a moment after closing it is still a (shut) drawer.
+  const [closing, setClosing] = useState(false);
+  const wasChat = useRef(chat);
+  useEffect(() => {
+    if (wasChat.current && !chat) { setClosing(true); const t = setTimeout(() => setClosing(false), 450); wasChat.current = chat; return () => clearTimeout(t); }
+    wasChat.current = chat;
+  }, [chat]);
   /** The body paragraph being written (its chain is highlighted on the left). */
   const [focus, setFocus] = useState<string | null>(null);
   const paraRefs = useRef<Record<string, HTMLElement | null>>({});
@@ -498,14 +519,14 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
   const shell = { height: '100%', display: 'flex', flexDirection: 'column', width: '100%', maxWidth: 1560, margin: '0 auto', padding: '24px 32px 24px' } as const;
 
   return (
-    <div style={shell}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, minHeight: 42, paddingBottom: 12 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
+    <div className="ws-shell" style={shell}>
+      <div className="ws-bar" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, minHeight: 42, paddingBottom: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px 18px' }}>
           {toolbarLeft}
           <span style={{ width: 1, height: 18, background: CL.ink2 }} />
           <span style={{ fontFamily: CL.sans, fontSize: 12.5, color: CL.ink5 }}>Thời gian <b style={{ color: CL.ink, fontSize: 15, marginLeft: 4, fontVariantNumeric: 'tabular-nums' }}>{mmss(essay.seconds || 0)}</b></span>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
           {error && <span role="alert" style={{ fontFamily: CL.sans, fontSize: 12, color: CL.redText, marginRight: 4 }}>{error}</span>}
           {editing && !review && !sending && <LeftNote kind="essay" />}
           {!sending && (cascadeOn ? changedFromFirst : versions.length >= 2) && <button type="button" className="cl-btn" onClick={() => setVersionsOpen(true)} style={toolbarBtn(false)}>{cascadeOn ? 'So sánh 2 bản' : 'Các phiên bản'}{!cascadeOn && <span style={{ marginLeft: 6, color: CL.yellowText, fontWeight: 600 }}>{versions.length}</span>}</button>}
@@ -530,16 +551,19 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
       {editing && !review && !sending && <LimitCard kind="essay" style={{ marginBottom: 12 }} />}
       <CoachGrid
         wide
-        open={chat || !!review || sending}
+        drawer={chat || closing}
+        open={chat || (!closing && (!!review || sending))}
         main={
         <main className="co-col co-write3" style={{ minWidth: 0 }}>
           <aside aria-label={free ? 'Đề bài và ghi chú' : 'Dàn bài'} style={{ minHeight: 0, display: 'flex', flexDirection: 'column', borderRadius: 12, border: '1px solid ' + CL.border, background: '#fff', overflow: 'hidden' }}>
             <PromptText text={prompt.text} reqs={prompt.reqs} style={{ padding: '18px 20px 16px', borderBottom: '1px solid ' + CL.ink1 }} />
             <Remembered before={!review} />
             {free ? (panel?.skeleton ? (
-              <div className="cl-scroll" style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '14px 16px 18px', display: 'flex', flexDirection: 'column', gap: 12 }}>
-                <SkeletonView skeleton={panel.skeleton} sections={sections} onOpen={openPara} />
-              </div>
+              <PhoneFold label="Khung bài của bạn">
+                <div className="cl-scroll" style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '14px 16px 18px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+                  <SkeletonView skeleton={panel.skeleton} sections={sections} onOpen={openPara} />
+                </div>
+              </PhoneFold>
             ) : (
               <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', padding: '14px 16px 16px', gap: 8 }}>
                 <label htmlFor="essay-notes" style={{ fontFamily: CL.sans, fontSize: 12, fontWeight: 500, color: CL.ink5 }}>Ghi chú</label>
@@ -625,6 +649,8 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
           {panel && !panel.partial && tab !== 'sum' && ((tab === 'lg' ? panel.loading?.some((x) => x === 'lr' || x === 'gra') : panel.loading?.includes(tab))
             ? <><span style={{ alignSelf: 'flex-start' }}><ThinkingLoader size="sm" phases={['Đang đọc lại bài', 'Đang chọn chỗ cần sửa', 'Đang viết nhận xét']} timer /></span><CommentBone /><CommentBone /></>
             : (tabNotes.length || !panel.cascade) && <ClLabel>{tabNotes.length ? tabNotes.length + ' nhận xét' : 'Không có nhận xét'}</ClLabel>)}
+          <div className="ws-notes">
+          <button type="button" className="cl-btn ws-sheet-x" onClick={() => setActive(null)} aria-label="Đóng nhận xét"><span aria-hidden="true" />Xong</button>
           {panel && !panel.partial && tabNotes.map((note) => {
             const on = active === note, t = taskOf(note), key = t?.item.key || '';
             return (
@@ -635,6 +661,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
                 onCheck={() => t && checkTask(t)} onHelp={t ? () => helpTask(t) : undefined} onOpenFix={() => openFixFor(note)} onCloseFix={() => { setOpenFix(null); setFixError(''); }} />
             );
           })}
+          </div>
               </div>
             </SidePanel>
             <SidePanel on={chat} grow={2}>

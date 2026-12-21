@@ -22,7 +22,7 @@ Mỗi chỗ:
 - why: 1–2 câu tiếng Việt ngắn, nói thẳng chỗ này SAI ở đâu và vì sao người đọc bị hụt (vd "Câu này nhảy từ 'mua xe' sang 'kẹt đường' mà chưa nói người đi làm lái xe đó ra đường mỗi sáng, nên người đọc không thấy vì sao đường đông hơn."). Chỉ trích lại vài chữ của học sinh nếu cần, không chép cả câu. Không gợi ý cách sửa ở đây.
 - how: CÁCH SỬA. MỘT câu chỉ dẫn tiếng Việt, viết thường ở đầu, bắt đầu bằng động từ ("viết lại…", "thêm…", "nói rõ…", "bỏ…"), nói đúng ý cần có trong phần thay cho quote, về người thật, việc thật trong đoạn (vd "viết lại cụm bị gạch, nói những người mới mua xe lái xe đi làm vào cùng giờ cao điểm."). Không đặt câu hỏi, không chép sẵn câu tiếng Anh.
 - starter: 3–8 chữ tiếng Anh để mở câu sửa, không chứa sẵn ý trả lời.
-- aim: một câu tiếng Việt nói CỤ THỂ đoạn văn sau khi sửa phải có điều gì thì coi là xong (học sinh không thấy).
+- aim: một câu tiếng Việt nói CỤ THỂ đoạn văn sau khi sửa phải có điều gì thì coi là xong (học sinh không thấy). Nói việc phải LÀM, không đặt giới hạn số lần một từ hay một ý được nhắc (không viết "không nhắc hai lần", "chỉ nhắc một lần").
 - model: phần tiếng Anh band 8 đến 9 thay THẲNG cho quote (quote là một cụm thì model cũng chỉ là một cụm, ghép vào chỗ cũ là câu đọc trôi), đọc liền mạch với phần trước và sau, làm xong đúng điều aim yêu cầu, bám chữ và ý của học sinh; dài bao nhiêu tuỳ chỗ cần sửa.
 - vi: nghĩa tiếng Việt tự nhiên của model.
 

@@ -11,10 +11,10 @@ import { backLinkStyle, ClIcon, ClLabel, toolbarBtn } from '@/features/shared/ch
 import { TranslatorChat } from '@/features/task2/chain-coach/TranslatorChat';
 import { primaryBtn } from '@/features/task2/chain-coach/ui';
 import { wordCount } from '@/features/task2/grading/scoring';
-import { checkFix, type CheckOut, type PlanTask } from '../task2/essay/fix-api';
+import { checkFix, helpFix, type CheckOut, type PlanTask } from '../task2/essay/fix-api';
 import { planTasks, type FixTask } from '../task2/essay/FixFlow';
 import { GuidedHeader, GuidedWriter, useGuidedPlan } from '../task2/essay/GuidedWriter';
-import { applyEdits, FixCard, FixParagraph, matchesFix } from '../task2/essay/InlineFix';
+import { applyEdits, CUT, FixCard, FixParagraph, matchesFix } from '../task2/essay/InlineFix';
 import { Chip } from '@/components/ui/badges/chip';
 import { ScanText } from '@/components/ui/scan-text';
 import { ThinkingLoader } from '@/components/ui/thinking-loader';
@@ -74,16 +74,20 @@ export function DrillParagraph({ s, prompt, steps, guided: startGuided, onBack, 
 
   const check = async (t: FixTask) => {
     if (!review || !t.plan || checking) return;
-    const key = t.item.key, after = applyEdits(text, [t], review.edits);
-    // Written along the hidden fix (the first-letter hints): solved at once, nothing to ask the AI.
-    if (matchesFix(t, review.edits[key] || '')) {
+    const key = t.item.key;
+    // The box left blank on a struck sentence means "take it out": "Kiểm tra" still judges whether cutting it fits.
+    const blank = !(review.edits[key] || '').trim();
+    const edits = blank ? { ...review.edits, [key]: CUT } : review.edits;
+    const after = applyEdits(text, [t], edits);
+    // Typed the same as the hidden rewrite: solved at once, nothing to ask the AI.
+    if (!blank && matchesFix(t, review.edits[key] || '')) {
       setReview((r) => (r ? { ...r, checks: { ...r.checks, [key]: { solved: true, reply: 'Đã sửa đúng chỗ này.', ask: '' } }, solved: [...r.solved.filter((x) => x !== key), key] } : r));
       return;
     }
     setChecking(key); setFixError('');
     try {
       const v = await checkFix(prompt, [chain], t.plan, text, after);
-      setReview((r) => (r ? { ...r, checks: { ...r.checks, [key]: v }, solved: v.solved ? [...r.solved.filter((x) => x !== key), key] : r.solved.filter((x) => x !== key) } : r));
+      setReview((r) => (r ? { ...r, ...(blank && v.solved ? { edits: { ...r.edits, [key]: CUT } } : {}), checks: { ...r.checks, [key]: v }, solved: v.solved ? [...r.solved.filter((x) => x !== key), key] : r.solved.filter((x) => x !== key) } : r));
     } catch (e) { setFixError(aiErrorText(e)); }
     setChecking(null);
   };
@@ -180,7 +184,8 @@ export function DrillParagraph({ s, prompt, steps, guided: startGuided, onBack, 
                   <FixCard key={t.item.key} task={t} where="Đoạn văn" open={open === t.item.key} onOpen={() => { setOpen(t.item.key); setFixError(''); }}
                     edit={review.edits[t.item.key] || ''} setEdit={(v) => setReview((r) => (r ? { ...r, edits: { ...r.edits, [t.item.key]: v } } : r))}
                     solved={review.solved.includes(t.item.key)} verdict={review.checks[t.item.key]}
-                    checking={checking === t.item.key} error={open === t.item.key ? fixError : ''} onCheck={() => check(t)} />
+                    checking={checking === t.item.key} error={open === t.item.key ? fixError : ''} onCheck={() => check(t)}
+                    onHelp={t.plan ? () => helpFix(prompt, [chain], t.plan!, text) : undefined} onClose={() => { setOpen(null); setFixError(''); }} />
                 ))}
               </> : (
                 <section style={{ ...card, padding: '16px 18px', gap: 6 }}>

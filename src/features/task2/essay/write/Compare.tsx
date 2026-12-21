@@ -61,7 +61,7 @@ type Explained = Record<number, string> | 'loading' | 'failed';
 /** The comment in the column to the right, level with the place that was clicked: what the difference between the two versions is and why it was made. */
 function Why({ text, state, top }: { text: string; state: 'ok' | 'loading' | 'failed'; top: number }) {
   return (
-    <div role="note" aria-label="Chỗ đã đổi" onClick={(e) => e.stopPropagation()} style={{ position: 'absolute', left: 0, right: 0, top, background: '#fff', border: '1px solid ' + CL.border, borderRadius: 12, boxShadow: '0 4px 18px rgba(0,0,0,.08)', padding: '16px 18px', fontFamily: CL.sans, fontSize: 14, lineHeight: 1.7, color: CL.ink7 }}>
+    <div role="note" aria-label="Chỗ đã đổi" className="cmp-why" onClick={(e) => e.stopPropagation()} style={{ position: 'absolute', left: 0, right: 0, top, background: '#fff', border: '1px solid ' + CL.border, borderRadius: 12, boxShadow: '0 4px 18px rgba(0,0,0,.08)', padding: '16px 18px', fontFamily: CL.sans, fontSize: 14, lineHeight: 1.7, color: CL.ink7 }}>
       {state === 'ok' ? plain(text) : state === 'failed' ? 'Mình chưa viết được lời giải thích cho chỗ này nha.' : 'Mình đang xem hai bản khác nhau ở đâu...'}
     </div>
   );
@@ -130,16 +130,16 @@ export function Compare({ original, sections, finalTexts, notes, first, last, on
   }, [built]);
   return (
     <div role="dialog" aria-label="So sánh bài ban đầu và bài đã sửa" onClick={() => setOpen(null)} style={{ position: 'fixed', top: 60, left: 0, right: 0, bottom: 0, zIndex: 20, background: '#fff', overflowY: 'auto' }}>
-      <div style={{ display: 'flex', alignItems: 'center', minHeight: 42, padding: '18px 28px 12px' }}>
+      <div className="cmp-top" style={{ display: 'flex', alignItems: 'center', minHeight: 42, padding: '18px 28px 12px' }}>
         <button type="button" className="cl-btn" onClick={onClose} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'transparent', border: 'none', fontFamily: CL.sans, fontSize: 13, fontWeight: 500, color: CL.ink5, cursor: 'pointer', padding: 0 }}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
           Quay lại bài viết
         </button>
       </div>
-      <div style={{ display: 'flex', gap: 20, padding: '4px 28px 60px', alignItems: 'flex-start' }}>
+      <div className="cmp-row" style={{ display: 'flex', gap: 20, padding: '4px 28px 60px', alignItems: 'flex-start' }}>
         <Side side="left" title="Bài ban đầu" scores={first} pieces={built.left} open={open} onOpen={(g, top) => setOpen(open && open.side === 'left' && open.group === g ? null : { group: g, side: 'left', top })} />
         <Side side="right" title="Bài đã sửa" scores={last} pieces={built.right} open={open} onOpen={(g, top) => setOpen(open && open.side === 'right' && open.group === g ? null : { group: g, side: 'right', top })} />
-        <div style={{ position: 'relative', width: 320, flexShrink: 0, alignSelf: 'stretch' }}>
+        <div className="cmp-why-col" style={{ position: 'relative', width: 320, flexShrink: 0, alignSelf: 'stretch' }}>
           {open && <Why top={Math.max(0, open.top - 14)} state={typeof why === 'object' ? (why[open.group] ? 'ok' : 'failed') : why} text={typeof why === 'object' ? why[open.group] || '' : ''} />}
         </div>
       </div>

@@ -37,7 +37,7 @@ export function Marked({ text, notes, active, onPick, reasonAt = null, fixing = 
   const gapEl = (g: { note: Note; at: number }) => {
     const n = g.note, key = keyOf ? keyOf(n) : '', fx = fixing[key], on = active === n, edit = fx ? shownEdit(fx.edit) : '';
     const lit = on || !!fx?.open;
-    const scroll = lit ? (el: HTMLElement | null) => el?.scrollIntoView({ block: 'center', behavior: 'smooth' }) : undefined;
+    const scroll = lit ? (el: HTMLElement | null) => el?.scrollIntoView({ block: innerWidth <= 700 ? 'start' : 'center', behavior: 'smooth' }) : undefined;
     if (edit) {
       return <span key={'g' + key + g.at} ref={scroll} role="button" tabIndex={0} title="Sửa câu vừa thêm" onClick={() => onFix?.(n)} onKeyDown={(e) => { if (e.key === 'Enter') onFix?.(n); }} style={{ cursor: 'pointer' }}>{' '}<span style={{ borderRadius: 3, padding: '1px 3px', background: CL.mintSoft, color: CL.greenText, boxShadow: lit ? '0 0 0 2px #2F62C4' : 'none', boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' }}>{edit}</span></span>;
     }
@@ -68,7 +68,7 @@ export function Marked({ text, notes, active, onPick, reasonAt = null, fixing = 
       const edit = shownEdit(fx.edit);
       out.push(
         <span key={'f' + k} role="button" tabIndex={0} title="Viết lại chỗ này" onClick={() => onFix?.(s.note)} onKeyDown={(e) => { if (e.key === 'Enter') onFix?.(s.note); }} style={{ cursor: 'pointer' }}>
-          <s ref={fx.open || on ? (el) => el?.scrollIntoView({ block: 'center', behavior: 'smooth' }) : undefined} style={{ borderRadius: 3, padding: '1px 2px', background: CL.redSoft, color: CL.redText, textDecorationColor: CL.red, boxShadow: fx.open || on ? '0 0 0 2px #2F62C4' : 'none', boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone', transition: 'box-shadow .15s' }}>{text.slice(s.at, s.end)}</s>
+          <s ref={fx.open || on ? (el) => el?.scrollIntoView({ block: innerWidth <= 700 ? 'start' : 'center', behavior: 'smooth' }) : undefined} style={{ borderRadius: 3, padding: '1px 2px', background: CL.redSoft, color: CL.redText, textDecorationColor: CL.red, boxShadow: fx.open || on ? '0 0 0 2px #2F62C4' : 'none', boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone', transition: 'box-shadow .15s' }}>{text.slice(s.at, s.end)}</s>
           {edit && <>{' '}<span style={{ borderRadius: 3, padding: '1px 3px', background: CL.mintSoft, color: CL.greenText, boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' }}>{edit}</span></>}
         </span>,
       );
@@ -88,11 +88,11 @@ export function Marked({ text, notes, active, onPick, reasonAt = null, fixing = 
       const parts: ReactNode[] = at >= 0 && r?.word
         ? [...(at > 0 ? [mk('a', sentence.slice(0, at), false)] : []), mk('w', r.word, true), ...(at + r.word.length < sentence.length ? [mk('z', sentence.slice(at + r.word.length), false)] : [])]
         : [mk('s', sentence, on)];
-      out.push(<span key={'m' + k} ref={on ? (el) => el?.scrollIntoView({ block: 'center', behavior: 'smooth' }) : undefined} onClick={() => onPick(s.note)}>{parts}</span>);
+      out.push(<span key={'m' + k} ref={on ? (el) => el?.scrollIntoView({ block: innerWidth <= 700 ? 'start' : 'center', behavior: 'smooth' }) : undefined} onClick={() => onPick(s.note)} style={{ scrollMarginTop: 150 }}>{parts}</span>);
       last = s.end; flush(s.end);
       return;
     }
-    out.push(<mark key={'m' + k} ref={on ? (el) => el?.scrollIntoView({ block: 'center', behavior: 'smooth' }) : undefined} onClick={() => onPick(s.note)} style={{ ...markStyle(s.note.crit, on, !!active && !on), cursor: 'pointer' }}>{text.slice(s.at, s.end)}</mark>);
+    out.push(<mark key={'m' + k} ref={on ? (el) => el?.scrollIntoView({ block: innerWidth <= 700 ? 'start' : 'center', behavior: 'smooth' }) : undefined} onClick={() => onPick(s.note)} style={{ ...markStyle(s.note.crit, on, !!active && !on), cursor: 'pointer', scrollMarginTop: 150 }}>{text.slice(s.at, s.end)}</mark>);
     last = s.end; flush(s.end);
   });
   plain(last, text.length, 'end');

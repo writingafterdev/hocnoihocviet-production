@@ -105,9 +105,11 @@ export const DoneTick = () => (
  * One comment that is fixed where it stands: "Sửa" opens it; the guiding question sits on top, "Gợi ý cách viết"
  * shows the model rewrite's meaning and the first letter of each word, the student types the new words, "Kiểm tra".
  */
-export function FixCard({ task, where, comment, open, onOpen, edit, setEdit, solved, verdict, checking, error, onCheck }: {
+export function FixCard({ task, where, comment, open, onOpen, edit, setEdit, solved, verdict, checking, error, onCheck, onHelp, onClose }: {
   task: FixTask; where: string; comment?: string; open: boolean; onOpen: () => void;
   edit: string; setEdit: (v: string) => void; solved: boolean; verdict?: CheckOut; checking: boolean; error: string; onCheck: () => void;
+  /** "Gợi ý" and "Để sau": where given, the fix works like the essay's (a blank box cuts the struck words). */
+  onHelp?: () => Promise<HelpOut>; onClose?: () => void;
 }) {
   const st = CRITERION_STYLE[task.crit] || CRITERION_STYLE.tr;
   // A fixed card is folded to its crossed-off title; a click on it opens it again to read (until another card is picked).
@@ -143,7 +145,7 @@ export function FixCard({ task, where, comment, open, onOpen, edit, setEdit, sol
             <span style={{ display: 'flex', flexDirection: 'column', gap: 9, paddingTop: 9 }}>
               {/* Why it's wrong first (the struck words are already marked in the paragraph, so no quote here), then the fix. */}
               {(comment || task.plan?.why) && <span style={{ fontFamily: CL.sans, fontSize: 13, lineHeight: 1.55, color: CL.ink7 }}>{comment || task.plan?.why}</span>}
-              <FixBody task={task} edit={edit} setEdit={setEdit} solved={solved} verdict={verdict} checking={checking} error={error} onCheck={onCheck} />
+              <FixBody task={task} edit={edit} setEdit={setEdit} solved={solved} verdict={verdict} checking={checking} error={error} onCheck={onCheck} onHelp={onHelp} onClose={onClose} />
             </span>
           </span>
         </span>
@@ -273,7 +275,7 @@ export function FixBody({ task, edit, setEdit, solved, verdict, checking, error,
         {!onHelp && model && level < 2 && <button type="button" className="cl-btn" onClick={() => setLevel(level === 0 && vi ? 1 : 2)} style={smallBtn}>{level === 0 && vi ? 'Xem nghĩa tiếng Việt' : 'Gợi ý chữ cái'}</button>}
         {checking
           ? <span style={{ marginLeft: 'auto' }}><ThinkingLoader phases={['Đang đọc câu bạn sửa', 'Đang so với nhận xét', 'Đang xem đã ổn chưa']} interval={1800} /></span>
-          : <button type="button" className="cl-btn cl-primary" onClick={onCheck} disabled={!edit.trim() && !canBlank} style={{ ...primaryBtn, height: 32, fontSize: 13, marginLeft: 'auto', flex: 'none', whiteSpace: 'nowrap', opacity: !edit.trim() && !canBlank ? 0.45 : 1 }}>{!edit.trim() && canBlank ? 'Kiểm tra việc bỏ' : 'Kiểm tra'}</button>}
+          : <button type="button" className="cl-btn cl-primary" onClick={onCheck} disabled={!edit.trim() && !canBlank} style={{ ...primaryBtn, height: 32, fontSize: 13, marginLeft: 'auto', flex: 'none', whiteSpace: 'nowrap', opacity: !edit.trim() && !canBlank ? 0.45 : 1 }}>Kiểm tra</button>}
       </span>}
     </>
   );
