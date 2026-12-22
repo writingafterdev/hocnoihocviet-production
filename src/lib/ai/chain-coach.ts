@@ -5,6 +5,7 @@
  * Used by "Phát triển ý" (a ready-made statement) and by ① Dựng mạch (one chain per body paragraph).
  * A chain is read as positions: 0 = starting point, 1…n = the student's middle steps, n+1 = ending point.
  */
+import { STEP_MAX } from '@/core/chain/limits';
 import type { Prompt } from '@/content/prompts';
 import { ask } from './ask';
 import { CHECK_BUDGET, RECHECK_BUDGET } from './budget-rules';
@@ -220,7 +221,7 @@ export async function aiChainCheck(userId: string, prompt: Prompt, chain: ChainI
   // A step that held several things comes back split (full check only): taken when it is a sane list (no step lost, none empty,
   // not too many); then the notes count in it, and the app's sample steps are found again by their text.
   const got = (!prev || !prev.notes.length) && Array.isArray(out.steps) ? out.steps.map((x) => String(x ?? '').trim()).filter(Boolean) : [];
-  const cut = got.length >= pre.length && got.length <= 12 && got.every((x) => x.length <= 600) ? got : pre;
+  const cut = got.length >= pre.length && got.length <= 12 && got.every((x) => x.length <= STEP_MAX) ? got : pre;
   const split = cut.length > orig.length || cut.some((x, i) => x !== orig[i]) ? cut : null;
   const m = (split || pre).length;
   const okNow = split ? new Set(split.map((x, i) => (trustedText.has(x) ? i + 1 : 0)).filter((i) => i > 0)) : ok;
@@ -246,7 +247,7 @@ export function readChain(x: unknown): ChainIn | null {
   const kind = c.kind === 'cause' || c.kind === 'impact' || c.kind === 'solution' ? c.kind : null;
   const start = str(c.start, 600), end = str(c.end, 600);
   if (!kind || start === null || end === null || !Array.isArray(c.steps) || c.steps.length > 12) return null;
-  const steps = c.steps.map((s) => str(s, 600));
+  const steps = c.steps.map((s) => str(s, STEP_MAX));
   if (steps.some((s) => s === null)) return null;
   return {
     kind, start, end, steps: steps as string[],

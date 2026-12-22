@@ -1,13 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Prompt } from '@/content/prompts';
 import { plainSentence, type Statement } from '@/content/statements';
 import type { EssayState } from '../attempts/store';
 import { aiErrorText, postAi } from '../shared/ai/request';
 import { CL } from '@/core/chain/constants';
 import type { Chain } from '@/core/chain/types';
-import { backLinkStyle, ClIcon, ClLabel, toolbarBtn } from '@/features/shared/chain/primitives';
+import { ClIcon, ClLabel, toolbarBtn } from '@/features/shared/chain/primitives';
 import { TranslatorChat } from '@/features/task2/chain-coach/TranslatorChat';
 import { primaryBtn } from '@/features/task2/chain-coach/ui';
 import { wordCount } from '@/features/task2/grading/scoring';
@@ -15,7 +15,9 @@ import { checkFix, helpFix, type CheckOut, type PlanTask } from '../task2/essay/
 import { planTasks, type FixTask } from '../task2/essay/FixFlow';
 import { GuidedHeader, GuidedWriter, useGuidedPlan } from '../task2/essay/GuidedWriter';
 import { applyEdits, CUT, FixCard, FixParagraph, matchesFix } from '../task2/essay/InlineFix';
-import { Chip } from '@/components/ui/badges/chip';
+import { CoachGrid, SidePanel, useSheet } from '@/features/task2/chain-coach/CoachGrid';
+import { PhoneFold } from '../task2/essay/PhoneFold';
+import { isPhone } from '@/lib/phone';
 import { ScanText } from '@/components/ui/scan-text';
 import { ThinkingLoader } from '@/components/ui/thinking-loader';
 import { ProBeam } from '@/components/ui/pro-beam';
@@ -39,7 +41,9 @@ export function DrillParagraph({ s, prompt, steps, guided: startGuided, onBack, 
   const sentence = plainSentence(s.sentence);
   const [essay, setEssay] = useState<EssayState>(saved?.essay || { bodies: [], drafts: { para: '' }, seconds: 0, review: null, guided: startGuided ? { plan: null, at: 0, level: 'frame' } : null });
   const plan = useGuidedPlan(prompt, [chain], essay, setEssay, sentence);
-  const [chat, setChat] = useState(!startGuided);
+  // On a phone the translator covers the page, so it only opens on "Dịch"; closing, it stays a drawer until it has slid out.
+  const [chat, setChat] = useState(() => !startGuided && !saved?.review && !isPhone());
+  const closing = useSheet(chat);
   const [review, setReview] = useState<Review | null>(saved?.review || null);
   // Kept for "Về mạch ý" and back: the draft, the guided round and the comments with their rewrites.
   useEffect(() => { onSave?.({ essay, review }); }, [essay, review]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -48,6 +52,14 @@ export function DrillParagraph({ s, prompt, steps, guided: startGuided, onBack, 
   const [open, setOpen] = useState<string | null>(null);
   const [checking, setChecking] = useState<string | null>(null);
   const [fixError, setFixError] = useState('');
+
+  // On a phone the comment is a sheet over the bottom of the page: the words it is about scroll up above it.
+  const pageRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!open || !isPhone()) return;
+    const t = setTimeout(() => pageRef.current?.querySelector<HTMLElement>('[data-fix-on]')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 80);
+    return () => clearTimeout(t);
+  }, [open]);
 
   const text = essay.drafts.para || '';
   const guidedOn = !!essay.guided && !essay.guided.done;
@@ -98,15 +110,12 @@ export function DrillParagraph({ s, prompt, steps, guided: startGuided, onBack, 
 
   return (
     <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, minHeight: 42, paddingBottom: 12 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
-          <button type="button" className="cl-btn cl-link" onClick={onBack} style={backLinkStyle}><ClIcon name="left" size={14} />{challenge ? 'Thử thách' : 'Về mạch ý'}</button>
-          <Chip variant="subtle" color="blue">Phát triển ý</Chip>
-          <span style={{ fontFamily: CL.sans, fontSize: 12.5, color: CL.ink5 }}>Viết đoạn văn từ mạch ý</span>
+      <div className="tb-row pv-bar" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, minHeight: 42, paddingBottom: 12 }}>
+        <div className="tb-left" style={{ display: 'flex', alignItems: 'center' }}>
+          <button type="button" className="cl-btn pv-back" aria-label={challenge ? 'Thử thách' : 'Về mạch ý'} onClick={onBack} style={toolbarBtn(false)}><ClIcon name="left" size={15} /><span className="ph-hide">{challenge ? 'Thử thách' : 'Về mạch ý'}</span></button>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div className="tb-right tb-stack" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {error && <span role="alert" style={{ fontFamily: CL.sans, fontSize: 12, color: CL.redText, marginRight: 4 }}>{error}</span>}
-          {review && review.tasks.length > 0 && <span style={{ fontFamily: CL.sans, fontSize: 12.5, color: CL.ink5, marginRight: 4 }}>Đã sửa <b style={{ color: CL.ink }}>{solvedN}</b> / {review.tasks.length}</span>}
           <button type="button" className="cl-btn" onClick={() => setChat(!chat)} aria-pressed={chat} style={toolbarBtn(chat)}>Dịch</button>
           {/* Once every comment is fixed (or there were none), "Câu tiếp" leads; before that it's there to move on anyway. */}
           {review && (allFixed
@@ -118,14 +127,19 @@ export function DrillParagraph({ s, prompt, steps, guided: startGuided, onBack, 
         </div>
       </div>
 
-      <div style={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: '300px minmax(0,1fr)' + (chat || review || reviewing ? ' 360px' : ''), gap: 18 }}>
+      <CoachGrid
+        drawer={chat || closing}
+        open={chat || (!closing && (!!review || reviewing))}
+        main={
+        <main className="co-col dp-main" style={{ minWidth: 0 }}>
         <aside style={card}>
           <div style={{ padding: '16px 18px', borderBottom: '1px solid ' + CL.ink1, display: 'flex', flexDirection: 'column', gap: 6 }}>
             <ClLabel>Câu chủ đề</ClLabel>
             <span style={{ fontFamily: CL.sans, fontSize: 14, lineHeight: 1.5, color: CL.ink }}>{sentence}</span>
           </div>
+          <PhoneFold label="Mạch ý của bạn">
           <div className="cl-scroll" style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '14px 12px' }}>
-            <span style={{ ...label, display: 'block', padding: '0 6px 6px' }}>Mạch ý của bạn</span>
+            <span className="ph-hide" style={{ ...label, display: 'block', padding: '0 6px 6px' }}>Mạch ý của bạn</span>
             <ol style={{ position: 'relative', listStyle: 'none', margin: 0, padding: 0 }}>
               <span aria-hidden="true" style={{ position: 'absolute', left: 11.5, top: 14, bottom: 14, width: 1, background: CL.ink2 }} />
               {thread.map((x, k) => {
@@ -139,16 +153,17 @@ export function DrillParagraph({ s, prompt, steps, guided: startGuided, onBack, 
               })}
             </ol>
           </div>
+          </PhoneFold>
         </aside>
 
-        <section style={card}>
+        <section ref={pageRef} className="dp-page" style={card}>
           <div style={{ minHeight: 50, padding: '0 20px', borderBottom: '1px solid ' + CL.ink1, background: CL.panel, display: 'flex', alignItems: 'center', gap: 10 }}>
             <b style={{ fontFamily: CL.sans, fontSize: 13.5, fontWeight: 600, color: CL.ink }}>Đoạn văn</b>
             {guidedOn
               ? <GuidedHeader essay={essay} setEssay={setEssay} total={essay.guided?.plan?.length || 0} />
               : <>
-                {review && <span style={label}>Bấm chỗ bị gạch để viết lại.</span>}
-                <span style={{ ...label, marginLeft: 'auto' }}>{wordCount(text)} từ</span>
+                {review && review.tasks.length > 0 && !allFixed && <span style={label}>Bấm chỗ bị gạch để viết lại.</span>}
+                <span style={{ ...label, marginLeft: 'auto', whiteSpace: 'nowrap' }}>{review && review.tasks.length > 0 ? <>Đã sửa <b style={{ color: CL.ink }}>{solvedN}</b> / {review.tasks.length}</> : wordCount(text) + ' từ'}</span>
               </>}
           </div>
           {guidedOn
@@ -161,7 +176,7 @@ export function DrillParagraph({ s, prompt, steps, guided: startGuided, onBack, 
                   : review
                   ? <p style={{ margin: 0, whiteSpace: 'pre-wrap', fontFamily: CL.serif, fontSize: 15, lineHeight: 1.8, color: CL.ink8 }}><FixParagraph text={text} tasks={review.tasks} edits={review.edits} open={open} onOpen={setOpen} /></p>
                   : <textarea className="co-ta" autoFocus value={text} readOnly={reviewing} onChange={(e) => { const v = e.target.value; setEssay((x) => ({ ...x, drafts: { para: v } })); }} aria-label="Đoạn văn"
-                    placeholder="Câu chủ đề, rồi đi theo mạch ý bên trái, lần lượt từng bước."
+                    placeholder="Câu chủ đề, rồi đi theo mạch ý, lần lượt từng bước."
                     style={{ display: 'block', width: '100%', minHeight: 240, resize: 'none', border: 'none', outline: 'none', background: 'transparent', padding: 0, fontFamily: CL.serif, fontSize: 15.5, lineHeight: 1.8, color: CL.ink8, fieldSizing: 'content' } as React.CSSProperties} />}
               </div>
             )}
@@ -173,29 +188,40 @@ export function DrillParagraph({ s, prompt, steps, guided: startGuided, onBack, 
           )}
         </section>
 
-        {(chat || review || reviewing) && (
-          <aside className="cl-scroll" style={{ minHeight: 0, overflowY: chat ? 'hidden' : 'auto', display: 'flex', flexDirection: 'column', gap: 12, padding: 2 }}>
-            {chat ? <TranslatorChat onClose={() => setChat(false)} />
-              : reviewing ? (
-                <section style={{ ...card, padding: '18px 20px', gap: 12, alignItems: 'flex-start' }}><ClLabel color={CL.ink}>Nhận xét</ClLabel><ThinkingLoader phases={['Đang đọc đoạn văn', 'Đang so với mạch ý', 'Đang tìm chỗ cần sửa', 'Đang viết nhận xét']} interval={2400} /></section>
-              ) : review && (review.tasks.length ? <>
-                <ClLabel>{review.tasks.length} nhận xét về lập luận và độ mạch lạc</ClLabel>
-                {review.tasks.map((t) => (
-                  <FixCard key={t.item.key} task={t} where="Đoạn văn" open={open === t.item.key} onOpen={() => { setOpen(t.item.key); setFixError(''); }}
-                    edit={review.edits[t.item.key] || ''} setEdit={(v) => setReview((r) => (r ? { ...r, edits: { ...r.edits, [t.item.key]: v } } : r))}
-                    solved={review.solved.includes(t.item.key)} verdict={review.checks[t.item.key]}
-                    checking={checking === t.item.key} error={open === t.item.key ? fixError : ''} onCheck={() => check(t)}
-                    onHelp={t.plan ? () => helpFix(prompt, [chain], t.plan!, text) : undefined} onClose={() => { setOpen(null); setFixError(''); }} />
-                ))}
-              </> : (
-                <section style={{ ...card, padding: '16px 18px', gap: 6 }}>
-                  <ClLabel color={CL.ink}>Nhận xét</ClLabel>
-                  <span style={{ fontFamily: CL.sans, fontSize: 13.5, lineHeight: 1.55, color: CL.greenText }}>Đoạn văn đi liền theo mạch ý, không có chỗ cần sửa về ý và mạch.</span>
-                </section>
-              ))}
-          </aside>
-        )}
-      </div>
+        </main>
+        }
+        side={
+          <>
+            <SidePanel on={(!!review || reviewing) && !chat}>
+              <div className="cl-scroll" style={{ height: '100%', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 12, padding: 2 }}>
+                {reviewing ? (
+                  <section style={{ ...card, flexShrink: 0, padding: '18px 20px', gap: 12, alignItems: 'flex-start' }}><ClLabel color={CL.ink}>Nhận xét</ClLabel><ThinkingLoader phases={['Đang đọc đoạn văn', 'Đang so với mạch ý', 'Đang tìm chỗ cần sửa', 'Đang viết nhận xét']} interval={2400} /></section>
+                ) : review && !review.tasks.length && (
+                  <section style={{ ...card, flexShrink: 0, padding: '16px 18px', gap: 6 }}>
+                    <ClLabel color={CL.ink}>Nhận xét</ClLabel>
+                    <span style={{ fontFamily: CL.sans, fontSize: 13.5, lineHeight: 1.55, color: CL.greenText }}>Đoạn văn đi liền theo mạch ý, không có chỗ cần sửa về ý và mạch.</span>
+                  </section>
+                )}
+                {/* Phone: the comment being fixed is a sheet at the bottom, opened from the struck words (see .ws-notes). */}
+                <div className="ws-notes" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                  <button type="button" className="cl-btn ws-sheet-x" onClick={() => { setOpen(null); setFixError(''); }} aria-label="Đóng nhận xét">Xong</button>
+                  {!reviewing && review && review.tasks.length > 0 && <ClLabel>{review.tasks.length} nhận xét về lập luận và độ mạch lạc</ClLabel>}
+                  {!reviewing && review?.tasks.map((t) => (
+                    <FixCard key={t.item.key} task={t} open={open === t.item.key} onOpen={() => { setOpen(t.item.key); setFixError(''); }}
+                      edit={review.edits[t.item.key] || ''} setEdit={(v) => setReview((r) => (r ? { ...r, edits: { ...r.edits, [t.item.key]: v } } : r))}
+                      solved={review.solved.includes(t.item.key)} verdict={review.checks[t.item.key]}
+                      checking={checking === t.item.key} error={open === t.item.key ? fixError : ''} onCheck={() => check(t)}
+                      onHelp={t.plan ? () => helpFix(prompt, [chain], t.plan!, text) : undefined} onClose={() => { setOpen(null); setFixError(''); }} />
+                  ))}
+                </div>
+              </div>
+            </SidePanel>
+            <SidePanel on={chat}>
+              <TranslatorChat onClose={() => setChat(false)} />
+            </SidePanel>
+          </>
+        }
+      />
     </div>
   );
 }

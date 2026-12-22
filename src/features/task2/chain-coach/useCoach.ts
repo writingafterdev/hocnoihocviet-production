@@ -1,5 +1,6 @@
 'use client';
 
+import { STEP_MAX } from '@/core/chain/limits';
 import { useState } from 'react';
 import type { ChainCheckOut, ChainIn, ChainNote } from '@/lib/ai/chain-coach';
 import { SignedOutError } from '@/features/attempts/store';
@@ -116,8 +117,18 @@ export function useCoach(promptId: string, chain: ChainIn, initial?: CheckResult
   const fresh = !!result && result.snap === snap;
   const filled = chain.steps.filter((s) => s.trim()).length;
 
+  /** A step longer than the server reads: says which one, instead of a refusal that explains nothing. */
+  const tooLong = () => {
+    const i = chain.steps.findIndex((s) => s.length > STEP_MAX);
+    if (i < 0) return false;
+    const say = `Bước ${i + 1} dài quá nè (${chain.steps[i].length}/${STEP_MAX} ký tự). Bạn tách ra thành vài bước rồi bấm lại nha.`;
+    // Cleared first, so pressing again shows it again.
+    setError(''); setTimeout(() => setError(say));
+    return true;
+  };
+
   const askHint = async () => {
-    if (asking) return;
+    if (asking || tooLong()) return;
     setAsking(true); setError('');
     try {
       const h = await postAi<Hint>('chain-hint', { promptId, chain, asked });
@@ -128,7 +139,7 @@ export function useCoach(promptId: string, chain: ChainIn, initial?: CheckResult
 
   /** `trusted`: positions of steps that are the app's own sample sentences, retyped (the check takes them as right). */
   const runCheck = async (trusted: number[] = []) => {
-    if (checking) return;
+    if (checking || tooLong()) return;
     track('chain_check');
     setChecking(true); setError('');
     try {

@@ -1,3 +1,4 @@
+import { STEP_MAX } from '@/core/chain/limits';
 import { aiChainCheck, NOTE_TYPES, type NoteType, type PrevCheck } from '@/lib/ai/chain-coach';
 import { AiError } from '@/lib/ai/errors';
 import { coachRoute } from '@/lib/ai/http';
@@ -7,7 +8,7 @@ import { challengeBox, logChallengeCheck, passBox, stopsBox, takeChallengeCheck 
 function readPrev(x: unknown): PrevCheck | null {
   const p = x as { steps?: unknown; notes?: unknown } | null;
   if (!p || !Array.isArray(p.steps) || !Array.isArray(p.notes) || p.steps.length > 12 || p.notes.length > 20) return null;
-  const steps = p.steps.filter((s): s is string => typeof s === 'string' && s.length <= 600);
+  const steps = p.steps.filter((s): s is string => typeof s === 'string' && s.length <= STEP_MAX);
   const notes = p.notes.map((n) => n as { type?: unknown; at?: unknown; text?: unknown; fix?: unknown })
     .filter((n) => NOTE_TYPES.includes(n.type as NoteType) && Number.isInteger(n.at) && typeof n.text === 'string' && n.text.length <= 1000)
     .map((n) => ({ type: n.type as NoteType, at: n.at as number, text: n.text as string, fix: typeof n.fix === 'string' ? n.fix.slice(0, 1000) : '' }));

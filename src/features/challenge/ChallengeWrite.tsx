@@ -32,7 +32,7 @@ export function ChallengeWrite() {
   return (
     <div style={{ height: '100%', background: '#fff', display: 'flex', flexDirection: 'column' }}>
       <WorkspaceHeader />
-      <div style={{ flex: 1, minHeight: 0, width: '100%', maxWidth: 1560, margin: '0 auto', padding: '24px 32px 24px', display: 'flex', flexDirection: 'column' }}>
+      <div className="ws-shell" style={{ flex: 1, minHeight: 0, width: '100%', maxWidth: 1560, margin: '0 auto', padding: '24px 32px 24px', display: 'flex', flexDirection: 'column' }}>
         <DrillParagraph s={data.s} prompt={data.prompt} steps={data.steps} guided={false} challenge onBack={() => router.push('/challenge')} onNext={() => router.push('/challenge')} onReviewed={reviewed} />
       </div>
     </div>

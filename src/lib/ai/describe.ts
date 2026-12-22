@@ -1,4 +1,5 @@
 /** Plain-text views of the student's work, as the AI reviewers read it. */
+import { STEP_MAX } from '@/core/chain/limits';
 import type { Prompt } from '@/content/prompts';
 import { CL_SHAPE_LABEL } from '@/core/chain/constants';
 import { levelOf, shapeOf, sidesOf, upstreamSteps } from '@/core/chain/model';
@@ -43,5 +44,5 @@ export function describeChains(p: Prompt, chains: Chain[], stance: string) {
 
 /** Rough guard against oversized or malformed chain input. */
 export function validChains(chains: unknown): chains is Chain[] {
-  return Array.isArray(chains) && chains.length <= 24 && chains.every((c) => c && typeof c.id === 'string' && Array.isArray(c.steps) && c.steps.length <= 30 && c.steps.every((s: unknown) => typeof s === 'string' && s.length <= 600) && Array.isArray(c.findings));
+  return Array.isArray(chains) && chains.length <= 24 && chains.every((c) => c && typeof c.id === 'string' && Array.isArray(c.steps) && c.steps.length <= 30 && c.steps.every((s: unknown) => typeof s === 'string' && s.length <= STEP_MAX) && Array.isArray(c.findings));
 }

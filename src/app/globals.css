@@ -240,6 +240,10 @@ a:hover { color: #404040; }
 }
 
 /* Coach screens (Phát triển ý, ① Dựng mạch, ② Viết bài) */
+.ph-only { display: none; }
+/* Phát triển ý, the paragraph: the topic sentence and mạch ý beside the page being written; one column when it is narrow. */
+.dp-main { display: grid !important; grid-template-columns: 300px minmax(0, 1fr); gap: 18px; }
+@media (max-width: 1100px) { .dp-main { display: flex !important; } }
 .ws-fold { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .ws-fold-btn, .ws-fold-peek { display: none; }
 .ws-sheet-x { display: none; }
@@ -527,6 +531,7 @@ a:hover { color: #404040; }
  */
 @media (max-width: 700px) {
   .ph-hide { display: none !important; }
+  .ph-only { display: inline-flex !important; }
   /* Home: the prompt gets the whole width, the two buttons sit side by side under it. */
   .ph-card { flex-direction: column; }
   .ph-card p { -webkit-line-clamp: 8; }
@@ -550,7 +555,26 @@ a:hover { color: #404040; }
   .tb-stack > .cl-primary { grid-column: 1 / -1; grid-row: 3; width: 100%; justify-content: center; }
   /* Phát triển ý: one quiet row, so the writing area gets the attention. */
   .tb-row.pv-bar { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 8px !important; min-height: 0 !important; padding-bottom: 8px !important; }
-  .pv-bar > .tb-left { flex: 1 1 auto; flex-wrap: nowrap; gap: 8px; grid-row: auto; }
+  .pv-bar > .tb-left { flex: 1 1 auto; flex-wrap: nowrap !important; gap: 8px; grid-row: auto; align-self: center !important; }
+  /* Going back is an arrow, so the whole bar fits one line. */
+  .pv-bar .cl-btn.pv-back { width: 34px !important; padding: 0 !important; }
+  .pv-chain { padding: 18px 14px 16px 16px !important; }
+  /* Viết có hướng dẫn: the hint and "Câu tiếp" share a line, the way out sits under them. */
+  .gd-foot { flex-wrap: wrap; }
+  .gd-foot > .gd-own { order: 3; flex-basis: 100%; justify-content: center; text-align: center; }
+  .gd-foot > .gd-own:first-child { flex: 0 1 auto; order: 0; }
+  .pv-foot { padding: 12px 14px !important; gap: 6px !important; }
+  .pv-foot > span:first-child:not(:only-child) { flex-basis: 100%; }
+  .pv-foot .cl-btn { height: 34px !important; padding: 0 9px !important; font-size: 13px !important; }
+  .co-grid:has(.ws-notes):not(.drawer) > .co-side > .co-side-in { padding-top: 0; }
+  .dp-main .ws-fold-btn { border-top: 0; padding: 13px 18px; }
+  .dp-main .dp-page > div { padding-left: 18px !important; padding-right: 18px !important; }
+  .co-grid:has(.dp-main) .co-stack > .cl-scroll { padding: 0 !important; }
+  .dp-page { min-height: 46dvh; }
+  .dp-page [data-fix-on] { scroll-margin-top: 48px; }
+  /* A comment with a box to write in is taller, so the box and its buttons are both in view. */
+  .ws-notes:has([data-on] textarea) { max-height: 54dvh !important; }
+  .co-grid:has(.ws-notes [data-on] textarea) { padding-bottom: 56dvh !important; }
   .pv-bar .tb-chip, .pv-bar .tb-prog span[aria-hidden] { display: none; }
   .pv-bar .tb-prog { flex-basis: auto; }
   .pv-bar .tb-stack { display: flex !important; gap: 6px; margin-left: auto; }
@@ -576,6 +600,15 @@ a:hover { color: #404040; }
 
     /* Tự viết: less padding around the page, and the side panel never wider than the screen. */
   .ws-shell { padding: 14px 12px 16px !important; }
+  /* "Đã lưu" keeps to the thin strip above the buttons. */
+  .ws-status { top: 1px !important; right: 14px !important; line-height: 12px !important; }
+  .ws-status > * { font-size: 10.5px !important; line-height: 12px !important; }
+  /* Tự viết: back, the clock and the buttons share one line. */
+  .ws-bar { min-height: 0 !important; gap: 8px !important; padding-bottom: 10px !important; }
+  .ws-bar > div { gap: 8px !important; }
+  .ws-bar > div:last-child { margin-left: auto; justify-content: flex-end; }
+  .ws-bar .cl-btn { height: 34px !important; padding: 0 10px !important; font-size: 13px !important; }
+  .ws-bar .ws-back { width: 34px; height: 34px; box-sizing: border-box; justify-content: center; border: 1px solid var(--color-border-button-default); border-radius: 10px; box-shadow: var(--shadow-xs); color: #404040 !important; }
   .co-grid.drawer .co-side > .co-side-in, .co-grid.wide.drawer .co-side-in { width: 100%; }
   /* Feedback on a phone: the score and the overall comment come first, then the essay; a tapped comment opens as a sheet at the bottom
      (its card is the same as on a laptop, so the fix grows inside it as the student types). */
@@ -583,10 +616,12 @@ a:hover { color: #404040; }
   .co-grid:has(.ws-notes) .co-stack { min-height: 0; }
   .co-grid:has(.ws-notes) .co-stack > .cl-scroll { height: auto !important; overflow: visible !important; }
   .ws-notes > :not(.ws-sheet-x):not([data-on]):not(:has([data-on])) { display: none !important; }
-  .ws-notes:has([data-on]) { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; max-height: 44dvh; overflow-y: auto; overscroll-behavior: contain; padding: 6px 12px 14px; background: #fff; border-radius: 16px 16px 0 0; box-shadow: 0 -10px 36px rgba(20, 20, 19, .18); animation: co-sheet-in .38s cubic-bezier(.22,1,.36,1) both; }
-  .ws-notes:has([data-on]) [data-on] { border-color: transparent !important; background: #fff !important; padding-left: 4px !important; padding-right: 4px !important; }
+  .ws-notes:has([data-on]) { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; max-height: 44dvh; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; display: flex; flex-direction: column; gap: 0 !important; padding: 16px 16px 20px !important; background: #fff; border-radius: 16px 16px 0 0; box-shadow: 0 -10px 36px rgba(20, 20, 19, .18); animation: co-sheet-in .38s cubic-bezier(.22,1,.36,1) both; }
+  .ws-notes:has([data-on]) [data-on] { border: 0 !important; background: #fff !important; padding: 0 !important; scroll-margin-top: 16px !important; }
+  /* The card's title line leaves room for "Xong", which sits on that same line. */
+  .ws-notes:has([data-on]) [data-on] > span:first-child { min-height: 24px; padding-right: 56px; }
   @keyframes co-sheet-in { from { transform: translateY(100%); } to { transform: none; } }
-  .ws-sheet-x { display: flex !important; align-items: center; justify-content: flex-end; width: 100%; height: 30px; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: #2F62C4; cursor: pointer; }
+  .ws-sheet-x { display: flex !important; position: sticky; top: 0; z-index: 1; flex-shrink: 0; align-self: flex-end; align-items: center; height: 24px; margin-bottom: -24px; padding: 0 0 0 10px; border: 0; background: #fff; font: inherit; font-size: 13px; font-weight: 600; color: #2F62C4; cursor: pointer; }
   .ws-notes:not(:has([data-on])) > .ws-sheet-x { display: none !important; }
   .ws-notes:has([data-on]) { height: auto !important; }
   /* Phát triển ý on a phone: the hint and the wording card open as a sheet from the bottom, like the comments. */
@@ -609,21 +644,34 @@ a:hover { color: #404040; }
   .ws-fold[data-open] .ws-fold-peek { grid-template-rows: 0fr; opacity: 0; }
   .ws-fold-in { min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
   .ws-fold-in > div { overflow: visible !important; }
-  /* The translator, as a panel from the right. */
+  /* The translator, as a sheet from the bottom like the others; the page above it still scrolls and takes typing. */
   /* Notes under the chain: the page scrolls down to them. */
   .co-grid:not(.drawer) > .co-side { flex: none; overflow: visible; }
   .co-grid.drawer, .co-grid.drawer.shut { display: flex; flex-direction: column; overflow-y: auto; }
-  .co-grid.drawer .co-side { position: fixed; top: 0; right: 0; bottom: 0; z-index: 70; width: min(92vw, 420px); display: block !important; overflow: hidden;
-    background: #fff; box-shadow: -14px 0 40px rgba(20, 20, 19, .16); transform: none; transition: transform var(--duration-slow) var(--co-ease), box-shadow var(--duration-slow) var(--co-ease); }
-  .co-grid.drawer.shut .co-side { transform: translateX(110%); box-shadow: none; }
+  .co-grid.drawer .co-side { position: fixed; top: auto; left: 0; right: 0; bottom: 0; z-index: 70; width: auto; height: 58dvh; display: block !important; overflow: hidden;
+    background: #fff; border-radius: 16px 16px 0 0; box-shadow: 0 -10px 36px rgba(20, 20, 19, .18); transform: none; transition: transform var(--duration-slow) var(--co-ease), box-shadow var(--duration-slow) var(--co-ease), bottom .25s var(--co-ease), height .25s var(--co-ease); }
+  .co-grid.drawer.shut .co-side { transform: translateY(105%); box-shadow: none; }
+  .co-grid.drawer:not(.shut) { padding-bottom: 60dvh; }
   .co-grid.drawer .co-side > .co-side-in { width: 100%; height: 100%; padding: 14px; box-sizing: border-box; }
   .co-grid.drawer.shut .co-side-in { opacity: 1; transform: none; }
   .co-grid.drawer .co-stack { flex: 1 1 0 !important; min-height: 0; margin-top: 0 !important; }
-  /* The drawer is the panel itself: no card inside a card. It slides in from the right when it opens. */
+  /* The drawer is the panel itself: no card inside a card. It slides up when it opens. */
   .co-grid.drawer .co-side > .co-side-in, .co-grid.wide.drawer .co-side-in { padding: 0; }
   .co-grid.drawer section[aria-label='Dịch'] { border: 0 !important; border-radius: 0 !important; }
-  .co-grid.drawer:not(.shut) .co-side { animation: co-drawer-in .42s cubic-bezier(.22,1,.36,1) both; }
-  @keyframes co-drawer-in { from { transform: translateX(110%); } to { transform: none; } }
+  .co-grid.drawer:not(.shut) .co-side { animation: co-sheet-in .42s cubic-bezier(.22,1,.36,1) both; }
+
+  /* Words scrolling under "Xong" don't show through it. */
+  .ws-sheet-x { background: #fff !important; box-shadow: 0 0 0 6px #fff; }
+
+  /* The keyboard is up (KeyboardWatch): every sheet stands on it and shrinks to what is left above it. */
+  .ws-notes, .pv-sheet, .pv-card { transition: bottom .25s cubic-bezier(.22,1,.36,1); }
+  html[data-kb] :is(.pv-sheet, .pv-card:has(.co-fold[data-open]), .ws-notes:has([data-on])) { bottom: var(--kb); max-height: calc(var(--vvh) * .42) !important; }
+  html[data-kb] .ws-notes textarea, html[data-kb] .pv-sheet textarea, html[data-kb] .pv-card textarea { scroll-margin-bottom: 64px; }
+  html[data-kb]:root body :is(.pv-sheet, .pv-card:has(.co-fold[data-open]), .ws-notes:has([data-on])):focus-within { max-height: calc(var(--vvh) * .8) !important; }
+  html[data-kb] .co-grid.drawer:not(.shut) .co-side { bottom: var(--kb); height: calc(var(--vvh) * .42); }
+  html[data-kb] .co-grid.drawer section[aria-label='Dịch'] .h-32 { display: none; }
+  html[data-kb] .co-grid.drawer:not(.shut) .co-side:focus-within { height: calc(var(--vvh) * .72); }
+  html[data-kb] .co-grid:is(.drawer:not(.shut), :has(.pv-sheet, .pv-card .co-fold[data-open], .ws-notes [data-on])) { padding-bottom: calc(var(--kb) + var(--vvh) * .42 + 24px) !important; }
 
   /* Chép sample: one column. */
   .gw-grid { display: flex !important; flex-direction: column; gap: 16px !important; overflow-y: auto; }
@@ -671,4 +719,9 @@ a:hover { color: #404040; }
   .hs-try > :nth-child(-n+4):not(:first-child) { grid-row: 2; font-size: 12px; color: #737373 !important; }
   .hs-try > :nth-child(5) { grid-area: 1 / 4 / 3 / 5; font-size: 15px; margin-right: 4px; }
   .hs-try > :nth-child(6) { grid-area: 1 / 5 / 3 / 6; }
+}
+
+/* iOS zooms the whole page in when a box with text under 16px is tapped, and stays zoomed. Every touch screen, so an iPhone turned sideways too. */
+@media (pointer: coarse) {
+  textarea, select, input:not([type='checkbox']):not([type='radio']) { font-size: 16px !important; }
 }

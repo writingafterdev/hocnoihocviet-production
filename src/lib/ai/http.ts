@@ -26,7 +26,7 @@ export interface CoachRequest { userId: string; prompt: Prompt; chain: ChainIn; 
 
 /** Signed-in user + a known prompt + one valid chain; or the error response. */
 export async function readCoachRequest(request: Request): Promise<CoachRequest | Response> {
-  const r = await readJson(request, { maxBytes: 40 * 1024 });
+  const r = await readJson(request, { maxBytes: 120 * 1024 });
   if (r instanceof Response) return r;
   const chain = readChain(r.body.chain);
   const id = typeof r.body.promptId === 'string' ? r.body.promptId : '';

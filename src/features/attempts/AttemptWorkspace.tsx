@@ -156,8 +156,8 @@ export function AttemptWorkspace({ attemptId }: { attemptId: string }) {
   const free = modeOf(attempt) === 'free';
   const freeLeft = (
     <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
-      <Link href={libHref} className="cl-link" style={backLinkStyle}><ClIcon name="left" size={14} />{libLabel}</Link>
-      <span style={{ borderRadius: 6, padding: '2px 8px', background: '#F5F5F5', color: '#404040', fontFamily: 'var(--font-sans)', fontSize: 12, fontWeight: 500 }}>{MODE_LABEL.free}</span>
+      <Link href={libHref} className="cl-link ws-back" aria-label={libLabel} style={backLinkStyle}><ClIcon name="left" size={14} /><span className="ph-hide">{libLabel}</span></Link>
+      <span className="ph-hide" style={{ borderRadius: 6, padding: '2px 8px', background: '#F5F5F5', color: '#404040', fontFamily: 'var(--font-sans)', fontSize: 12, fontWeight: 500 }}>{MODE_LABEL.free}</span>
     </div>
   );
   const left = (back: string, label: string, k: number) => (

@@ -11,7 +11,8 @@ import { aiErrorText } from '../../shared/ai/request';
 import { CL } from '@/core/chain/constants';
 import type { Chain, ReviewItem } from '@/core/chain/types';
 import { ClLabel, PromptText, toolbarBtn } from '@/features/shared/chain/primitives';
-import { CoachGrid, SidePanel } from '@/features/task2/chain-coach/CoachGrid';
+import { isPhone } from '@/lib/phone';
+import { CoachGrid, SidePanel, useSheet } from '@/features/task2/chain-coach/CoachGrid';
 import { TranslatorChat } from '@/features/task2/chain-coach/TranslatorChat';
 import { primaryBtn } from '@/features/task2/chain-coach/ui';
 import { CRITERION_STYLE, draftsKey, requestEssayRecap, requestEssayReview, requestLayers, requestLengthen, retryEssayPart, saveEssayReview, wordCount, type EssayReview, type EssaySection, type GradeGoal } from '@/features/task2/grading/scoring';
@@ -84,14 +85,9 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
   const editing = !review || !!essay.fixing;
   // The guided writer needs the room: the translator starts closed there.
   // Tự viết keeps the room for the essay (prompt, notes and essay side by side): the translator opens on "Dịch".
-  const [chat, setChat] = useState(!review && !free && !(essay.guided && !essay.guided.done));
+  const [chat, setChat] = useState(() => !isPhone() && !review && !free && !(essay.guided && !essay.guided.done));
   // On a phone the translator slides out before the review comes back: for a moment after closing it is still a (shut) drawer.
-  const [closing, setClosing] = useState(false);
-  const wasChat = useRef(chat);
-  useEffect(() => {
-    if (wasChat.current && !chat) { setClosing(true); const t = setTimeout(() => setClosing(false), 450); wasChat.current = chat; return () => clearTimeout(t); }
-    wasChat.current = chat;
-  }, [chat]);
+  const closing = useSheet(chat);
   /** The body paragraph being written (its chain is highlighted on the left). */
   const [focus, setFocus] = useState<string | null>(null);
   const paraRefs = useRef<Record<string, HTMLElement | null>>({});
@@ -510,8 +506,8 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
       <div className="ws-bar" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, minHeight: 42, paddingBottom: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px 18px' }}>
           {toolbarLeft}
-          <span style={{ width: 1, height: 18, background: CL.ink2 }} />
-          <span style={{ fontFamily: CL.sans, fontSize: 12.5, color: CL.ink5 }}>Thời gian <b style={{ color: CL.ink, fontSize: 15, marginLeft: 4, fontVariantNumeric: 'tabular-nums' }}>{mmss(essay.seconds || 0)}</b></span>
+          <span className="ph-hide" style={{ width: 1, height: 18, background: CL.ink2 }} />
+          <span style={{ fontFamily: CL.sans, fontSize: 12.5, color: CL.ink5 }}><span className="ph-hide">Thời gian </span><b style={{ color: CL.ink, fontSize: 15, marginLeft: 4, fontVariantNumeric: 'tabular-nums' }}>{mmss(essay.seconds || 0)}</b></span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
           {error && <span role="alert" style={{ fontFamily: CL.sans, fontSize: 12, color: CL.redText, marginRight: 4 }}>{error}</span>}
@@ -519,7 +515,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
           {!sending && (cascadeOn ? changedFromFirst : versions.length >= 2) && <button type="button" className="cl-btn" onClick={() => setVersionsOpen(true)} style={toolbarBtn(false)}>{cascadeOn ? 'So sánh 2 bản' : 'Các phiên bản'}{!cascadeOn && <span style={{ marginLeft: 6, color: CL.yellowText, fontWeight: 600 }}>{versions.length}</span>}</button>}
           <button type="button" className="cl-btn" onClick={() => setChat(!chat)} aria-pressed={chat} style={toolbarBtn(chat)}>Dịch</button>
           {isAdmin && (
-            <select aria-label="Model chấm bài" value={trial} disabled={sending} onChange={(e) => { setTrial(e.target.value); setTrialModel(e.target.value); }}
+            <select className="ph-hide" aria-label="Model chấm bài" value={trial} disabled={sending} onChange={(e) => { setTrial(e.target.value); setTrialModel(e.target.value); }}
               style={{ height: 32, padding: '0 8px', borderRadius: 10, border: '1px solid ' + (trial ? '#2F62C4' : 'rgba(0,0,0,.12)'), background: '#fff', fontFamily: CL.sans, fontSize: 13, fontWeight: 500, color: trial ? '#2F62C4' : CL.ink }}>
               {TRIAL_MODELS.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
             </select>

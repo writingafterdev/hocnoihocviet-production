@@ -15,7 +15,7 @@ import { CL } from '@/core/chain/constants';
 import { ClIcon, ClLabel, toolbarBtn } from '@/features/shared/chain/primitives';
 import { ChainEditor, noteDelay } from '@/features/task2/chain-coach/ChainEditor';
 import { NoteCard } from '@/features/task2/chain-coach/NotesPanel';
-import { CoachGrid, SidePanel } from '@/features/task2/chain-coach/CoachGrid';
+import { CoachGrid, SidePanel, useSheet } from '@/features/task2/chain-coach/CoachGrid';
 import { isPhone } from '@/lib/phone';
 import { TranslatorChat } from '@/features/task2/chain-coach/TranslatorChat';
 import { checkedSteps, noteKey, place, useCoach } from '@/features/task2/chain-coach/useCoach';
@@ -75,6 +75,7 @@ export function ProveDrill() {
   const [steps, setSteps] = useState<string[]>(['']);
   const [active, setActive] = useState<number | null>(null);
   const [chat, setChat] = useState(() => !isPhone());
+  const closing = useSheet(chat);
   /** "Viết mạch ý này thành một đoạn văn": the paragraph screen, written alone or guided. */
   const [para, setPara] = useState<'free' | 'guided' | null>(null);
   /** Paragraphs in progress, per statement, chain and way of writing: going back to the chain and returning resumes them. */
@@ -248,7 +249,7 @@ export function ProveDrill() {
   return (
     <div style={{ height: '100%', background: '#fff', display: 'flex', flexDirection: 'column' }}>
       <WorkspaceHeader />
-      <div style={{ flex: 1, minHeight: 0, width: '100%', maxWidth: 1560, margin: '0 auto', padding: '24px 32px 24px', display: 'flex', flexDirection: 'column' }}>
+      <div className={deck ? 'ws-shell' : undefined} style={{ flex: 1, minHeight: 0, width: '100%', maxWidth: 1560, margin: '0 auto', padding: '24px 32px 24px', display: 'flex', flexDirection: 'column' }}>
         {!deck ? <StatementLibrary view={view} setView={setView} done={done} onOpen={open} onRandom={choose} times={times} onMacro={startRun} />
           : finished && run ? <RunDone code={run} total={deck.length} onNext={startRun} onReread={runChart ? () => router.push('/tai-lieu/' + runChart.code) : undefined} onLibrary={() => backToPick(false)} />
           : para && s && prompt ? <DrillParagraph key={s.id + para} s={s} prompt={prompt} steps={steps} guided={para === 'guided'} onReviewed={onReviewed} onBack={() => setPara(null)} onNext={() => { nextAfter.current = true; setPara(null); }}
@@ -256,7 +257,7 @@ export function ProveDrill() {
           onSave={(d) => drafts.current.set([s.id, para, ...steps.map((x) => x.trim()).filter(Boolean)].join('|'), d)} /> : <>
         <div className="tb-row pv-bar" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, minHeight: 42, paddingBottom: 12 }}>
           <div className="tb-left" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            {s && <button type="button" className="cl-btn" onClick={() => (challenge ? router.push('/challenge') : backToPick())} disabled={rolling} style={{ ...toolbarBtn(false), opacity: rolling ? 0.5 : 1 }}>{challenge ? 'Thử thách' : run ? 'Danh sách mạch' : 'Thư viện'}</button>}
+            {s && <button type="button" className="cl-btn pv-back" aria-label={challenge ? 'Thử thách' : run ? 'Danh sách mạch' : 'Thư viện'} onClick={() => (challenge ? router.push('/challenge') : backToPick())} disabled={rolling} style={{ ...toolbarBtn(false), opacity: rolling ? 0.5 : 1 }}><span className="ph-only"><ClIcon name="left" size={15} /></span><span className="ph-hide">{challenge ? 'Thử thách' : run ? 'Danh sách mạch' : 'Thư viện'}</span></button>}
             {runMacro && deck
               ? <><MacroChip m={runMacro} /><span className="tb-prog"><RunProgress at={Math.min(i + 1, deck.length)} total={deck.length} /></span></>
               : challenge ? null : <button type="button" className="cl-btn" onClick={() => go()} disabled={rolling || !s} style={{ ...toolbarBtn(false), opacity: rolling || !s ? 0.5 : 1 }}><span className={'co-dice' + (rolling ? ' on' : '')} aria-hidden="true">⟳</span> Đổi câu</button>}
@@ -264,20 +265,20 @@ export function ProveDrill() {
           <div className="tb-right tb-stack" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <button type="button" className="cl-btn" onClick={toggleSound} aria-pressed={sound} aria-label={sound ? 'Tắt âm thanh' : 'Bật âm thanh'} title={sound ? 'Tắt âm thanh' : 'Bật âm thanh'} style={{ ...toolbarBtn(false), width: 36, padding: 0, color: sound ? CL.ink7 : CL.ink4 }}>{sound ? <Volume2 size={16} strokeWidth={1.75} /> : <VolumeX size={16} strokeWidth={1.75} />}</button>
             <button type="button" className="cl-btn" onClick={() => setChat(!chat)} aria-pressed={chat} style={toolbarBtn(chat)}>Dịch</button>
-            {(challenge ? clean : checked) && <button type="button" className="cl-btn cl-primary" onClick={challenge ? finishChallenge : next} disabled={rolling} style={primaryBtn}>{challenge ? 'Hoàn thành' : run ? (lastOfRun ? 'Hoàn thành' : 'Mạch tiếp theo') : 'Câu tiếp'}{!challenge && <ClIcon name="right" size={13} />}</button>}
+            {(challenge ? clean : checked) && <button type="button" className="cl-btn cl-primary" onClick={challenge ? finishChallenge : next} disabled={rolling} style={primaryBtn}>{challenge ? 'Hoàn thành' : run ? (lastOfRun ? 'Hoàn thành' : <><span className="ph-only">Tiếp</span><span className="ph-hide">Mạch tiếp theo</span></>) : 'Câu tiếp'}{!challenge && <ClIcon name="right" size={13} />}</button>}
           </div>
         </div>
 
-        {/* Phone: the translator slides in from the right; the notes after Kiểm tra stay on the page under the chain. */}
+        {/* Phone: the translator is a sheet from the bottom; the notes after Kiểm tra stay on the page under the chain. */}
         <CoachGrid
-          drawer={chat}
-          open={chat || showNotes}
+          drawer={chat || closing}
+          open={chat || (!closing && showNotes)}
           main={
             <main className="co-col" style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {s && chip && prompt ? (
                   <>
                     {/* The statement: its own card, always the same height. */}
-                    <section key={'st' + s.id} className="relative px-[34px] py-[22px]" style={{ flexShrink: 0, boxSizing: 'border-box', overflow: 'hidden', borderRadius: 12, border: '1px solid ' + CL.border, background: '#fff', display: 'flex', flexDirection: 'column', gap: 12 }}>
+                    <section key={'st' + s.id} className="relative px-[34px] py-[22px] max-[700px]:px-[18px] max-[700px]:py-[18px]" style={{ flexShrink: 0, boxSizing: 'border-box', overflow: 'hidden', borderRadius: 12, border: '1px solid ' + CL.border, background: '#fff', display: 'flex', flexDirection: 'column', gap: 12 }}>
                       <span style={{ display: 'flex', alignItems: 'center', gap: 10, perspective: 400 }}>
                         <ClLabel>Chứng minh câu này</ClLabel>
                         <span key={s.id} className={landed ? 'co-flip' : ''} style={{ display: 'inline-block', borderRadius: 5, padding: '4px 8px', background: chip.bg, color: chip.fg, fontFamily: CL.sans, fontSize: 12, fontWeight: 500 }}>{chip.label}</span>
@@ -294,7 +295,7 @@ export function ProveDrill() {
                       )}
                     </section>
                     <section style={{ flex: '1 1 0', minHeight: 0, display: 'flex', flexDirection: 'column', borderRadius: 12, border: '1px solid ' + CL.border, background: '#fff', overflow: 'hidden' }}>
-                    <div key={'b' + s.id} className={'cl-scroll' + (landed ? ' co-rise' : '')} style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '20px 32px 16px 34px', opacity: rolling ? 0 : 1, transform: rolling ? 'translateY(6px)' : 'none', transition: 'opacity .5s ease, transform .5s ease' }}>
+                    <div key={'b' + s.id} className={'cl-scroll pv-chain' + (landed ? ' co-rise' : '')} style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '20px 32px 16px 34px', opacity: rolling ? 0 : 1, transform: rolling ? 'translateY(6px)' : 'none', transition: 'opacity .5s ease, transform .5s ease' }}>
                       <ChainEditor
                         start={s.start} end={s.end} startLabel={ENDS[s.kind].start + ' · đề cho'} endLabel={ENDS[s.kind].end + ' · đề cho'}
                         steps={steps} setSteps={setSteps}
@@ -310,7 +311,7 @@ export function ProveDrill() {
                     </div>
                     {/* The bottom of the chain: Kiểm tra where the student finishes writing; once checked, the paragraph comes next. */}
                     {!rolling && (
-                      <div style={{ borderTop: '1px solid ' + CL.ink1, background: CL.panel, padding: '12px 22px', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                      <div className="pv-foot" style={{ borderTop: '1px solid ' + CL.ink1, background: CL.panel, padding: '12px 22px', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                         {checked && !challenge && <>
                           <span style={{ marginRight: 'auto', fontFamily: CL.sans, fontSize: 14, fontWeight: 600, color: CL.ink }}>Viết mạch ý này thành một đoạn văn</span>
                           <button type="button" className="cl-btn" onClick={() => setPara('free')} style={toolbarBtn(false)}>Tự viết</button>

@@ -1,3 +1,4 @@
+import { STEP_MAX } from '@/core/chain/limits';
 import { getUser } from '@/lib/auth';
 import { findMbxPrompt } from '@/content/missbacxiu';
 import { findDrillStatement } from '@/content/drill';
@@ -22,7 +23,7 @@ export async function POST(request: Request) {
   const sid = str(r.body.statementId, 80);
   // A Phát triển ý statement (ours or a chain of her macros), or one of missbacxiu's prompts done in Nghĩ ý.
   if (!findDrillStatement(sid) && !findMbxPrompt(sid)) return fail('invalid', 400);
-  const steps = Array.isArray(r.body.steps) ? r.body.steps.slice(0, 12).map((x) => str(x, 600)).filter(Boolean) : [];
+  const steps = Array.isArray(r.body.steps) ? r.body.steps.slice(0, 12).map((x) => str(x, STEP_MAX)).filter(Boolean) : [];
   return json({ id: await addDrillAttempt(r.user.id, sid, steps, errsOf(r.body.errs)) });
 }
 
