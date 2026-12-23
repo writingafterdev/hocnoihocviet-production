@@ -114,7 +114,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
   const out = useLeft('essay') === 0 && !review;
   /** The session's Viết lại rounds are used up (accounts with a cap only): the button greys out. */
   const roundsOut = !!review?.capped && (review.rounds ?? 0) >= (review.maxRounds ?? MAX_ROUNDS);
-  const roundsMsg = 'Bạn đã dùng hết ' + (review?.maxRounds ?? MAX_ROUNDS) + ' lần Viết lại của bài này rồi nha.';
+  const roundsMsg = 'Bạn đã dùng hết ' + (review?.maxRounds ?? MAX_ROUNDS) + ' lần chấm lại của bài này rồi nha.';
   /** While grading: the review so far (scores first, then each criterion's comments as they land). Never saved. */
   const [live, setLive] = useState<EssayReview | null>(null);
   const [error, setError] = useState('');
@@ -688,11 +688,11 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
             </select>
           )}
           {editing
-            ? <ProBeam><button type="button" className="cl-btn cl-primary" onClick={() => (roundsOut ? setError(roundsMsg) : submit())} disabled={sending || !words || guidedOn || out || unchanged} aria-disabled={roundsOut || undefined} title={roundsOut ? roundsMsg : undefined} style={{ ...primaryBtn, opacity: sending || !words || guidedOn || out || unchanged || roundsOut ? 0.4 : 1 }}>{sending ? 'Đang chấm…' : review ? 'Viết lại' : 'Nộp bài'}</button></ProBeam>
+            ? <ProBeam><button type="button" className="cl-btn cl-primary" onClick={() => (roundsOut ? setError(roundsMsg) : submit())} disabled={sending || !words || guidedOn || out || unchanged} aria-disabled={roundsOut || undefined} title={roundsOut ? roundsMsg : undefined} style={{ ...primaryBtn, opacity: sending || !words || guidedOn || out || unchanged || roundsOut ? 0.4 : 1 }}>{sending ? 'Đang chấm…' : review ? 'Chấm lại' : 'Nộp bài'}</button></ProBeam>
             : sending ? <ProBeam><button type="button" className="cl-btn cl-primary" disabled style={{ ...primaryBtn, opacity: 0.45 }}>Đang chấm…</button></ProBeam>
             : tasks.length ? <>
               <span style={{ fontFamily: CL.sans, fontSize: 12.5, color: CL.ink5, marginRight: 4 }}>Đã sửa <b style={{ color: CL.ink }}>{fixedBefore + solvedN}</b> / {fixedBefore + tasks.length}</span>
-              <ProBeam><button type="button" className="cl-btn cl-primary" onClick={() => (roundsOut ? setError(roundsMsg) : resubmitFix())} disabled={sending || !canResend} aria-disabled={roundsOut || undefined} title={roundsOut ? roundsMsg : undefined} style={{ ...primaryBtn, opacity: sending || !canResend || roundsOut ? 0.45 : 1 }}>{sending ? 'Đang chấm…' : 'Viết lại'}</button></ProBeam>
+              <ProBeam><button type="button" className="cl-btn cl-primary" onClick={() => (roundsOut ? setError(roundsMsg) : resubmitFix())} disabled={sending || !canResend} aria-disabled={roundsOut || undefined} title={roundsOut ? roundsMsg : undefined} style={{ ...primaryBtn, opacity: sending || !canResend || roundsOut ? 0.45 : 1 }}>{sending ? 'Đang chấm…' : 'Chấm lại'}</button></ProBeam>
             </>
             : <ProBeam><button type="button" className="cl-btn cl-primary" onClick={startFix} style={primaryBtn}>Sửa bài</button></ProBeam>}
         </div>
@@ -735,7 +735,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
             <div style={{ display: 'flex', alignItems: 'center', gap: 14, minHeight: 56, padding: '0 24px', borderBottom: '1px solid ' + CL.ink1, background: CL.panel }}>
               <ClLabel color={CL.ink}>Bài viết</ClLabel>
               {guidedOn ? <GuidedHeader essay={essay} setEssay={setEssay} total={gPlan?.length || 0} /> : <>
-              <span style={{ fontFamily: CL.sans, fontSize: 12, color: CL.ink5 }}>{showChanges ? 'Bấm chỗ tô màu để xem vì sao đổi.' : editing || finalOpen ? '' : 'Bấm chỗ tô màu để xem nhận xét, bấm chỗ khác để sửa cả bài.'}{stale && editing && !showChanges ? 'Bạn đã sửa bài, bấm Viết lại để chấm bản mới nha.' : ''}</span>
+              <span style={{ fontFamily: CL.sans, fontSize: 12, color: CL.ink5 }}>{showChanges ? 'Bấm chỗ tô màu để xem vì sao đổi.' : editing || finalOpen ? '' : 'Bấm chỗ tô màu để xem nhận xét, bấm chỗ khác để sửa cả bài.'}{stale && editing && !showChanges ? 'Bạn đã sửa bài, bấm Chấm lại để xem điểm mới nha.' : ''}</span>
               {typing && changes.some((c) => c.at) && !sending && <button type="button" className="cl-btn" onClick={() => setTyping(false)}
                 style={{ marginLeft: 'auto', whiteSpace: 'nowrap', border: 'none', background: '#EEF3FC', borderRadius: 6, padding: '4px 10px', cursor: 'pointer', fontFamily: CL.sans, fontSize: 12.5, fontWeight: 500, color: '#2F62C4' }}>Xem chỗ đã sửa</button>}
               {canResume && <button type="button" className="cl-btn" onClick={() => setEssay((e) => (e.guided ? { ...e, guided: { ...e.guided, done: false } } : e))}

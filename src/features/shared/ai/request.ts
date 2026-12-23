@@ -5,7 +5,7 @@ import { markOut } from '../../pro/allowance';
 import { isCardKind, LIMIT_LINE } from '../../pro/LimitCard';
 import { track } from '@/lib/track';
 
-export type AiErrorCode = 'not_configured' | 'limit' | 'refused' | 'bad_output' | 'upstream' | 'network' | 'invalid' | 'timeout' | 'guest' | 'rate';
+export type AiErrorCode = 'not_configured' | 'limit' | 'refused' | 'bad_output' | 'upstream' | 'network' | 'invalid' | 'timeout' | 'guest' | 'rate' | 'locked';
 
 export class AiRequestError extends Error {
   /** `kind`: for "limit", which allowance ran out (chain, essay, translate…). */
@@ -27,7 +27,8 @@ function failed(data: { error?: string; detail?: string } | null) {
 export function aiErrorText(e: unknown): string {
   if (!(e instanceof AiRequestError)) return AI_ERROR_TEXT.network;
   if (e.code === 'limit' && e.kind) return isCardKind(e.kind) ? '' : LIMIT_LINE[e.kind as keyof typeof LIMIT_LINE] || AI_ERROR_TEXT.limit;
-  return AI_ERROR_TEXT[e.code];
+  // A code without a line of its own still says something, so a button never fails in silence.
+  return AI_ERROR_TEXT[e.code] || AI_ERROR_TEXT.upstream;
 }
 
 /** What to tell the student when a call fails. */
@@ -41,6 +42,7 @@ export const AI_ERROR_TEXT: Record<AiErrorCode, string> = {
   invalid: 'Dữ liệu gửi đi chưa hợp lệ. Tải lại trang rồi thử lại.',
   timeout: 'AI mất quá lâu để trả lời. Thử lại nhé (lượt này không bị tính).',
   rate: 'Bạn bấm nhanh quá, đợi một chút rồi thử lại nhé.',
+  locked: 'Câu này chỉ mở cho bạn đã mua tài liệu hoặc đã mua Pro nha.',
   guest: 'Phần này cần AI nên bạn đăng nhập để dùng nhé.',
 };
 

@@ -18,7 +18,7 @@ export const LIMIT_CARD: Record<CardKind, { title: string; text: string }> = {
 /** Out-of-uses line for the other small jobs (text only: the ring in the header says when the allowance starts again). */
 const FULL = 'Hạn mức hỗ trợ viết của bạn đã đầy rồi, vòng tròn ở góc trên cho bạn biết lúc nào đặt lại nha.';
 export const LIMIT_LINE: Partial<Record<AiKind | 'rounds' | 'sessions' | 'recap', string>> = {
-  rounds: `Bài này bạn đã Viết lại hết lượt rồi nè. Viết bài mới hoặc nộp lại từ đầu để chấm tiếp nha.`,
+  rounds: `Bài này bạn đã dùng hết lượt chấm lại rồi nè. Viết bài mới hoặc nộp lại từ đầu để chấm tiếp nha.`,
   recap: 'Tổng hợp những thứ cần nhớ dành cho gói Pro nè. Lên Pro để dùng nha.',
   sessions: 'Đề này bạn đã luyện hết lượt của gói rồi nè. Chọn đề khác để chấm tiếp nha.',
   translate: FULL,

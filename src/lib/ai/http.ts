@@ -8,10 +8,16 @@ import { validChains } from '@/lib/ai/describe';
 import type { Chain } from '@/core/chain/types';
 import { readChain, type ChainIn } from './chain-coach';
 import { isBuyerUser } from '@/lib/pro/buyer';
+import { challengeBox } from '@/lib/db/challenge';
 
-/** A chain of macro B or C of the document is only for people who bought it; every other prompt is open here. */
-async function lockedPrompt(userId: string, id: string) {
-  return /^mac-[BC]/.test(id) && !(await isBuyerUser(userId));
+/**
+ * A chain of macro B or C of the document is only for people who bought it; every other prompt is open here. A box of the student's own
+ * Thử thách is open too (its first box is a chain of B1), for that chain only: `ends` holds the start and end of each chain sent.
+ */
+async function lockedPrompt(userId: string, id: string, ends: [string, string][]) {
+  if (!/^mac-[BC]/.test(id) || (await isBuyerUser(userId))) return false;
+  const boxes = await Promise.all(ends.map(([start, end]) => challengeBox(userId, id, start, end).catch(() => null)));
+  return !boxes.length || boxes.some((b) => !b);
 }
 
 /** A prompt by id: one from the library, one of missbacxiu's ("mbx-…", Nghĩ ý), which the coach reads by its text only, or one of her macros ("mac-A1", Phát triển ý). */
@@ -33,7 +39,7 @@ export async function readCoachRequest(request: Request): Promise<CoachRequest |
   // A chain of missbacxiu's: the coach also gets her own chain for this statement.
   const prompt = id.startsWith('mac-') && chain ? macroCoachPrompt(id, chain.start, chain.end) : id ? coachPrompt(id) : null;
   if (!prompt || !chain) return fail('invalid', 400);
-  if (await lockedPrompt(r.user.id, id)) return fail('locked', 403);
+  if (await lockedPrompt(r.user.id, id, [[chain.start, chain.end]])) return fail('locked', 403);
   return { userId: r.user.id, prompt, chain, body: r.body };
 }
 
@@ -53,6 +59,7 @@ export async function readAiRequest<T extends { promptId: string; chains: Chain[
   const prompt = typeof body.promptId === 'string' ? coachPrompt(body.promptId) : null;
   if (!prompt || !validChains(body.chains) || typeof (body.stance ?? '') !== 'string') return fail('invalid', 400);
   body.stance = (body.stance || '').slice(0, 2000);
-  if (typeof body.promptId === 'string' && (await lockedPrompt(r.user.id, body.promptId))) return fail('locked', 403);
+  const ends = body.chains.map((c): [string, string] => [c.steps[0] || '', c.steps[c.steps.length - 1] || '']);
+  if (await lockedPrompt(r.user.id, prompt.id, ends)) return fail('locked', 403);
   return { userId: r.user.id, prompt, body };
 }

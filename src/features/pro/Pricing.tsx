@@ -20,12 +20,12 @@ const Name = () => <h2 className="pr-name">{/* eslint-disable-next-line @next/ne
 
 const FREE = [
   <><b>Hỗ trợ viết</b> (Phát triển ý, Gợi ý, Sửa câu, Dịch) trong hạn mức mỗi ngày và mỗi tuần</>,
-  <><b>Chấm bài</b> Task 2 và Task 1 trong hạn mức mỗi ngày và mỗi tuần: band và nhận xét tổng, <b>không có Viết lại</b></>,
+  <><b>Chấm bài</b> Task 2 và Task 1 trong hạn mức mỗi ngày và mỗi tuần: band và nhận xét tổng, <b>không có Sửa bài cùng mình</b></>,
   <><b>Viết có hướng dẫn</b> trong hạn mức hỗ trợ viết</>,
 ];
 const MONTH = [
   <><b>Không giới hạn</b> phát triển ý, Gợi ý và Dịch</>,
-  <><b>Không giới hạn</b> luyện bao nhiêu đề cũng được, mỗi đề luyện bao nhiêu lần cũng được, Viết lại thoải mái</>,
+  <><b>Không giới hạn</b> luyện bao nhiêu đề cũng được, mỗi đề luyện bao nhiêu lần cũng được, chấm lại thoải mái</>,
   <><b>Không giới hạn</b> Viết có hướng dẫn</>,
   <><b>Tài liệu</b>: toàn bộ macro của missbacxiu, có bản tiếng Việt, và thêm nhiều trong tương lai</>,
   <>Các tính năng sắp tới như <b>SPEAKING...</b></>,
@@ -38,7 +38,7 @@ const QUARTER = [
 const ROWS: [string, string, string, boolean?][] = [
   ['Hỗ trợ viết', 'Có hạn mức mỗi ngày và mỗi tuần', 'Không giới hạn'],
   ['Chấm Task 2 và Task 1', 'Có hạn mức mỗi tuần', 'Không giới hạn'],
-  ['Sửa bài cùng mình (Viết lại)', 'Không có', 'Không giới hạn'],
+  ['Sửa bài cùng mình và chấm lại', 'Không có', 'Không giới hạn'],
   ['Viết có hướng dẫn', 'Trong hạn mức hỗ trợ viết', 'Không giới hạn'],
   ['Tài liệu bí mật...', 'Không có', 'Toàn bộ', true],
   ['Thiết bị', 'Các tài khoản trên một trình duyệt dùng chung lượt', '1 điện thoại và 1 máy tính'],

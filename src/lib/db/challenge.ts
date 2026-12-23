@@ -1,6 +1,6 @@
 /** Thử thách (challenge_run): one run per student; a box is done when the student has a drill_attempt for it since the run began. */
 import { getCloudflareContext } from '@opennextjs/cloudflare';
-import { DECK, dealDeck, dealTrial, pickSample, TRIAL_BOX } from '@/core/challenge/deal';
+import { boxOf, DECK, dealDeck, dealTrial, pickSample, TRIAL_BOX } from '@/core/challenge/deal';
 import { challengeProgress, GIFT_DEADLINE, giftReady, trialProgress, TRIAL_GIFT_DAYS } from '@/core/challenge/progress';
 import { plainSentence } from '@/content/statements';
 import { findDrillStatement } from '@/content/drill';
@@ -267,9 +267,7 @@ const FREE_CHECKS = 14;
 /** Which box of the student's Thử thách this is (same prompt, same two ends as a statement in their deck), or null. */
 export async function challengeBox(userId: string, promptId: string, start: string, end: string): Promise<string | null> {
   const run = await getRun(userId);
-  if (!run) return null;
-  const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
-  return run.deck.find((id) => { const s = findDrillStatement(id); return !!s && s.promptId === promptId && same(s.start, start) && same(s.end, end); }) || null;
+  return run ? boxOf(run.deck, promptId, start, end) : null;
 }
 /** Counts one first Kiểm tra on the run (so it takes nothing from the free plan), up to a cap that can't be farmed. */
 export async function takeChallengeCheck(userId: string): Promise<boolean> {

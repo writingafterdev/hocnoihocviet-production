@@ -268,7 +268,7 @@ function Loop() {
     <>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8, paddingBottom: 12 }}>
         <span style={{ fontSize: 12.5, color: '#737373', marginRight: 4 }}>Đã sửa <b style={{ color: '#171717' }}>{fixedN}</b> / 2</span>
-        <span className="pro-fill" style={{ opacity: fixedN === 2 ? 1 : 0.45 }}><button type="button" className="ld-pri">Viết lại</button></span>
+        <span className="pro-fill" style={{ opacity: fixedN === 2 ? 1 : 0.45 }}><button type="button" className="ld-pri">Chấm lại</button></span>
       </div>
       <div style={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: '250px minmax(0, 1fr) 340px', gap: 16 }}>
         <aside className="ld-card" style={{ minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>

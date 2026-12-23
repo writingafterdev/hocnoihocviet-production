@@ -229,8 +229,8 @@ export function Task1Workspace({ attemptId }: { attemptId: string }) {
             {writing && a.review && !grading && (fixer ? <>
               <span style={{ fontSize: 12.5, color: CL.ink5, marginRight: 4 }}>Đã sửa <b style={{ color: CL.ink }}>{solvedN}</b> / {tasks.length}</span>
               {/* The Pro look (Pro accounts) only styles a live button: until one comment is fixed it stays the plain blue, faded. */}
-              {solvedN ? <ProBeam><button type="button" className="cl-btn cl-primary" onClick={resubmitFix} style={primary}>Viết lại</button></ProBeam>
-                : <button type="button" className="cl-btn cl-primary" disabled style={{ ...primary, opacity: 0.45 }}>Viết lại</button>}
+              {solvedN ? <ProBeam><button type="button" className="cl-btn cl-primary" onClick={resubmitFix} style={primary}>Chấm lại</button></ProBeam>
+                : <button type="button" className="cl-btn cl-primary" disabled style={{ ...primary, opacity: 0.45 }}>Chấm lại</button>}
             </> : <button type="button" className="cl-btn cl-primary" onClick={() => { setActive(null); upd({ review: null, fix: null, prevScores: null }); }} style={primary}>Viết lại</button>)}
           </div>
         </div>

@@ -5,6 +5,7 @@
 import { STATEMENTS } from '@/content/statements';
 import { findPrompt } from '@/content/prompts';
 import { SAMPLE_IDS } from '@/content/samples';
+import { findDrillStatement } from '@/content/drill';
 
 export const DECK_SIZE = 8;
 export const TRIAL_SIZE = 1;
@@ -53,4 +54,10 @@ export function pickSample(rng: Rng, deck: readonly string[]): string {
   let r = rng() * ids.reduce((n, id) => n + weight(id), 0);
   for (const id of ids) { r -= weight(id); if (r <= 0) return id; }
   return ids[ids.length - 1];
+}
+
+/** Which box of a deck a chain is (same prompt, same two ends), or null. */
+export function boxOf(deck: readonly string[], promptId: string, start: string, end: string): string | null {
+  const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+  return deck.find((id) => { const s = findDrillStatement(id); return !!s && s.promptId === promptId && same(s.start, start) && same(s.end, end); }) || null;
 }
