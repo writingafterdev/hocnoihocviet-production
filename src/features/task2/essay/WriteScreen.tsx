@@ -21,7 +21,6 @@ import { NOTE_ROUNDS, requestBetter, requestSample, requestWords, shortCrits } f
 import { touches } from '@/features/task2/grading/threads';
 import { applyLayerFixes, applyLengthen, LAYER_COUNT, LAYERS, notesOnOwnText, personalExamples, tabOfLayer } from '@/features/task2/grading/layers';
 import { usePro } from '@/lib/pro/plan';
-import { getTrialModel, setTrialModel, TRIAL_MODELS } from '@/features/task2/grading/trial-model';
 import { CUT } from './InlineFix';
 import { GuidedHeader, GuidedWriter, useGuidedPlan } from './GuidedWriter';
 import { MiniChain } from './MiniChain';
@@ -107,13 +106,6 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
   const [making, setMaking] = useState(false);
   /** The polished sentences (words and grammar) are being written. */
   const [polishing, setPolishing] = useState(false);
-  // Admin only: the model to try for the next grading, chosen above the grading button.
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [trial, setTrial] = useState('');
-  useEffect(() => {
-    setTrial(getTrialModel());
-    fetch('/api/admin/me', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((d) => setIsAdmin(!!d?.admin)).catch(() => {});
-  }, []);
   // A first Nộp bài needs a grading left this month (a Viết lại doesn't count).
   const out = useLeft('essay') === 0 && !review;
   /** The session's Viết lại rounds are used up (accounts with a cap only): the button greys out. */
@@ -686,12 +678,6 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
           {editing && !review && !sending && <LeftNote kind="essay" />}
           {!sending && (cascadeOn ? changedFromFirst : versions.length >= 2) && <button type="button" className="cl-btn" onClick={() => setVersionsOpen(true)} style={toolbarBtn(false)}>{cascadeOn ? 'So sánh 2 bản' : 'Các phiên bản'}{!cascadeOn && <span style={{ marginLeft: 6, color: CL.yellowText, fontWeight: 600 }}>{versions.length}</span>}</button>}
           <button type="button" className="cl-btn" onClick={() => setChat(!chat)} aria-pressed={chat} style={toolbarBtn(chat)}>Dịch</button>
-          {isAdmin && (
-            <select className="ph-hide" aria-label="Model chấm bài" value={trial} disabled={sending} onChange={(e) => { setTrial(e.target.value); setTrialModel(e.target.value); }}
-              style={{ height: 32, padding: '0 8px', borderRadius: 10, border: '1px solid ' + (trial ? '#2F62C4' : 'rgba(0,0,0,.12)'), background: '#fff', fontFamily: CL.sans, fontSize: 13, fontWeight: 500, color: trial ? '#2F62C4' : CL.ink }}>
-              {TRIAL_MODELS.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
-            </select>
-          )}
           {editing
             ? <ProBeam><button type="button" className="cl-btn cl-primary" onClick={() => (roundsOut ? setError(roundsMsg) : submit())} disabled={sending || !words || guidedOn || out || unchanged} aria-disabled={roundsOut || undefined} title={roundsOut ? roundsMsg : undefined} style={{ ...primaryBtn, opacity: sending || !words || guidedOn || out || unchanged || roundsOut ? 0.4 : 1 }}>{sending ? 'Đang chấm…' : review ? 'Chấm lại' : 'Nộp bài'}</button></ProBeam>
             : sending ? <ProBeam><button type="button" className="cl-btn cl-primary" disabled style={{ ...primaryBtn, opacity: 0.45 }}>{making || polishing ? 'Đang đọc bài…' : 'Đang chấm…'}</button></ProBeam>

@@ -1,4 +1,5 @@
 import { geminiKeys, geminiModels } from '@/lib/ai/providers/gemini';
+import { vilaoConfigured } from '@/lib/ai/providers/vilao';
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { json } from '@/lib/http';
 
@@ -24,11 +25,9 @@ export async function GET(request: Request) {
       BETTER_AUTH_SECRET: !!env.BETTER_AUTH_SECRET && env.BETTER_AUTH_SECRET.length >= 32,
       GOOGLE_CLIENT_ID: !!env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_ID.endsWith('.apps.googleusercontent.com'),
       GOOGLE_CLIENT_SECRET: !!env.GOOGLE_CLIENT_SECRET,
-      ANTHROPIC_API_KEY: !!env.ANTHROPIC_API_KEY && (!!env.AI_BASE_URL || env.ANTHROPIC_API_KEY.startsWith('sk-ant-')),
+      VILAO_API_KEY: vilaoConfigured(env),
     },
-    // Gemini wins when its key is set; the key count is shown, never the keys.
-    ai: geminiKeys(env).length
-      ? { endpoint: 'generativelanguage.googleapis.com', keys: geminiKeys(env).length, models: geminiModels(env) }
-      : { endpoint: env.AI_BASE_URL ? new URL(env.AI_BASE_URL).host : 'api.anthropic.com', model: env.AI_MODEL || 'claude-opus-5-5' },
+    // The two providers (see lib/ai/ask.ts); the key count is shown, never the keys.
+    ai: { vilao: vilaoConfigured(env), gemini: { keys: geminiKeys(env).length, models: geminiModels(env) } },
   });
 }

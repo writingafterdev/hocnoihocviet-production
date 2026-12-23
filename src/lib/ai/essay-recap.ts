@@ -1,12 +1,5 @@
 /** "Tổng hợp những thứ cần nhớ": after an essay reaches its target band, one summary of the comments from all its gradings. */
 import { ask } from './ask';
-import { env } from './env';
-import { parseReply } from './json';
-import { fixCjk } from './providers/cjk';
-import { callVilaoChain } from './providers/vilao';
-import { vilaoConfigured } from './providers/vilao';
-import { reserve } from './quota';
-import { systemText } from './system';
 import { TERMS } from './prompts/method';
 
 export interface RecapNoteIn { crit: string; label: string; text: string; quote: string; fix: string; times: number }
@@ -39,21 +32,7 @@ const SCHEMA = { type: 'object', additionalProperties: false, required: ['things
 export async function aiEssayRecap(userId: string, promptText: string, notes: RecapNoteIn[]): Promise<{ things: RecapThing[] }> {
   const input = 'ĐỀ BÀI: ' + cut(promptText, 600) + '\n\nNHẬN XÉT QUA CÁC LẦN CHẤM (' + notes.length + ' dòng)\n'
     + notes.map((n, i) => `${i + 1}. [${n.crit}] ${n.label} · ${n.text}${n.quote ? ' · gốc: ' + n.quote : ''}${n.fix ? ' · sửa: ' + n.fix : ''} · ${n.times} lần`).join('\n');
-  let out: { things: unknown } | null = null;
-  // Vilao first (the small jobs' provider); if it is not set up or fails, the usual route (Gemini, GLM, Claude).
-  const e = await env();
-  if (vilaoConfigured(e)) {
-    const quota = await reserve(userId, 'assist');
-    try {
-      const r = await callVilaoChain(e, false, { system: systemText(RECAP_TASK, SCHEMA, false), input, maxTokens: 6000, timeoutMs: 120_000 });
-      out = parseReply<{ things: unknown }>(await fixCjk(e, 'assist', r.text), r.stop, ['things']);
-      await quota.record({ input: r.input, output: r.output }).catch(() => {});
-    } catch (err) {
-      console.warn('recap_muse_failed', err instanceof Error ? err.message : err);
-      await quota.refund().catch(() => {});
-    }
-  }
-  if (!out) out = await ask<{ things: unknown }>({ userId, kind: 'assist', task: RECAP_TASK, effort: 'low', maxTokens: 4000, budget: true, grounded: false, schema: SCHEMA, input });
+  const out = await ask<{ things: unknown }>({ userId, kind: 'assist', label: 'recap', task: RECAP_TASK, schema: SCHEMA, effort: 'low', maxTokens: 4000, grounded: false, input });
   const list = Array.isArray(out.things) ? (out.things as Record<string, unknown>[]) : [];
   const things = list.slice(0, 8).map((t) => ({
     crit: (CRITS as readonly string[]).includes(String(t.crit)) ? (t.crit as RecapThing['crit']) : 'lr',

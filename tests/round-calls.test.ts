@@ -169,7 +169,7 @@ test('a small job whose first model fails is answered by the second one at once'
   try {
     const r = await callVilaoChain({ VILAO_API_KEY: 'x' } as never, false, { system: 's', input: 'i', maxTokens: 100, timeoutMs: 5000 });
     assert.equal(r.text, '{"a":1}');
-    assert.deepEqual(models.map((m) => m.split('/')[0]), ['chib', 'chim']);
+    assert.deepEqual(models.map((m) => m.split('/')[0]), ['chib', 'creq']);
   } finally { globalThis.fetch = real; }
 });
 

@@ -1,33 +1,8 @@
 /** Two small Pro helpers of "Chấm theo 5 tầng": adding sentences until the essay is long enough, and explaining what changed between the first and the last version. */
 import { ask } from './ask';
-import { env } from './env';
-import { parseReply } from './json';
-import { fixCjk } from './providers/cjk';
-import { callVilaoChain } from './providers/vilao';
-import { vilaoConfigured } from './providers/vilao';
-import { reserve } from './quota';
-import { systemText } from './system';
 import { TERMS } from './prompts/method';
 
 const cut = (v: unknown, n: number) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
-
-/** Vilao first (the small jobs' provider); if it is not set up or fails, the usual route (Gemini, GLM, Claude). */
-async function run<T extends Record<string, unknown>>(userId: string, task: string, schema: Record<string, unknown>, input: string, keys: string[]): Promise<T> {
-  const e = await env();
-  if (vilaoConfigured(e)) {
-    const quota = await reserve(userId, 'assist');
-    try {
-      const r = await callVilaoChain(e, false, { system: systemText(task, schema, false), input, maxTokens: 6000, timeoutMs: 120_000 });
-      const out = parseReply<T>(await fixCjk(e, 'assist', r.text), r.stop, keys);
-      await quota.record({ input: r.input, output: r.output }).catch(() => {});
-      return out;
-    } catch (err) {
-      console.warn('essay_extra_vilao_failed', err instanceof Error ? err.message : err);
-      await quota.refund().catch(() => {});
-    }
-  }
-  return ask<T>({ userId, kind: 'assist', task, effort: 'low', maxTokens: 4000, budget: true, grounded: false, schema, input });
-}
 
 // ---- Adding sentences until the essay is long enough --------------------------------------------------------------------------------
 
@@ -54,7 +29,7 @@ const LENGTHEN_SCHEMA = { type: 'object', additionalProperties: false, required:
 
 export async function aiLengthen(userId: string, promptText: string, sections: LengthenSection[], need: number): Promise<{ adds: LengthenAdd[] }> {
   const input = 'ĐỀ BÀI: ' + cut(promptText, 600) + '\n\n' + sections.map((s) => `[${s.id}] ${s.label}\n${s.text.slice(0, 2500)}`).join('\n\n') + '\n\nSỐ TỪ CẦN THÊM: khoảng ' + need;
-  const out = await run<{ adds: unknown }>(userId, LENGTHEN_TASK, LENGTHEN_SCHEMA, input, ['adds']);
+  const out = await ask<{ adds: unknown }>({ userId, kind: 'assist', label: 'lengthen', task: LENGTHEN_TASK, schema: LENGTHEN_SCHEMA, effort: 'low', maxTokens: 4000, grounded: false, input });
   const ids = new Set(sections.map((s) => s.id));
   const adds = (Array.isArray(out.adds) ? (out.adds as Record<string, unknown>[]) : []).slice(0, 4)
     .map((a) => ({ section: String(a.section ?? ''), after: String(a.after ?? '').trim().slice(0, 600), text: cut(a.text, 400) }))
@@ -85,7 +60,7 @@ const EXPLAIN_SCHEMA = { type: 'object', additionalProperties: false, required: 
 
 export async function aiExplainChanges(userId: string, changes: ChangeIn[]): Promise<{ items: { i: number; text: string }[] }> {
   const input = 'CÁC CHỖ KHÁC NHAU (' + changes.length + ')\n' + changes.map((c) => `#${c.i}\nTrước: ${c.before || '(không có)'}\nSau: ${c.after || '(đã bỏ)'}${c.labels.length ? '\nLỗi đã nêu: ' + c.labels.join('; ') : ''}`).join('\n\n');
-  const out = await run<{ items: unknown }>(userId, EXPLAIN_TASK, EXPLAIN_SCHEMA, input, ['items']);
+  const out = await ask<{ items: unknown }>({ userId, kind: 'assist', label: 'explain', task: EXPLAIN_TASK, schema: EXPLAIN_SCHEMA, effort: 'low', maxTokens: 4000, grounded: false, input });
   const known = new Set(changes.map((c) => c.i));
   const items = (Array.isArray(out.items) ? (out.items as Record<string, unknown>[]) : [])
     .map((x) => ({ i: Number(x.i), text: cut(x.text, 500) })).filter((x) => known.has(x.i) && x.text);

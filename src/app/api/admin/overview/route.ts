@@ -2,8 +2,9 @@ import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { CATEGORIES_TASK2, PROMPTS } from '@/content/prompts';
 import { SAMPLE_IDS } from '@/content/samples';
 import { getAdmin, notFound } from '@/lib/admin';
-import { KINDS, MODEL, MONEY_LIMIT, POOL_LIMIT, isGrading, isPoolKind, periodStart, vnDay } from '@/lib/ai/config';
+import { KINDS, MONEY_LIMIT, POOL_LIMIT, isGrading, isPoolKind, periodStart, vnDay } from '@/lib/ai/config';
 import { geminiKeys, geminiModels } from '@/lib/ai/providers/gemini';
+import { vilaoConfigured } from '@/lib/ai/providers/vilao';
 import { overviewRows } from '@/lib/db/admin';
 import { json } from '@/lib/http';
 
@@ -27,7 +28,7 @@ export async function GET(request: Request) {
   });
 
   // Today per feature: uses, tokens, and how many of the students who used it are stopped by their meter: a free helper's shared
-  // pool (POOL_LIMIT a day), or for grading the money budget (MONEY_LIMIT, what Muse charged this week; 0 before migration 0036).
+  // pool (POOL_LIMIT a day), or for grading the money budget (MONEY_LIMIT, what Vilao charged this week; 0 before migration 0036).
   const poolToday = new Map<string, number>();
   todayRows.results.forEach((r) => { if (isPoolKind(r.kind)) poolToday.set(r.userId, (poolToday.get(r.userId) || 0) + r.count); });
   const overMoney = new Set<string>();
@@ -73,10 +74,9 @@ export async function GET(request: Request) {
     series, features,
     errors: { total24h: errs24.results.reduce((s, r) => s + r.n, 0), byCode: errorsByCode, recent: errGroups.results },
     health: {
-      apiKey: !!env.ANTHROPIC_API_KEY || geminiKeys(env).length > 0,
-      // Gemini wins when its key is set (rotating models; details in the "Mô hình AI" card).
-      model: geminiKeys(env).length ? 'Gemini · ' + geminiModels(env).length + ' mô hình xoay vòng' : env.AI_MODEL || MODEL,
-      endpoint: geminiKeys(env).length ? 'generativelanguage.googleapis.com' : env.AI_BASE_URL ? new URL(env.AI_BASE_URL).host : 'api.anthropic.com',
+      apiKey: vilaoConfigured(env) || geminiKeys(env).length > 0,
+      model: [vilaoConfigured(env) ? 'DeepSeek (Vilao)' : '', geminiKeys(env).length ? 'Gemini · ' + geminiModels(env).length + ' mô hình xoay vòng' : ''].filter(Boolean).join(' + '),
+      endpoint: [vilaoConfigured(env) ? 'api.vilao.ai' : '', geminiKeys(env).length ? 'generativelanguage.googleapis.com' : ''].filter(Boolean).join(' + '),
       decisionModel: decisionOn,
       migrations: migrations?.n ?? null,
     },

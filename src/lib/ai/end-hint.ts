@@ -29,7 +29,7 @@ export interface EndHint { ok: boolean; q: string; answer: string }
 export async function aiEndHint(userId: string, prompt: Prompt, chain: ChainIn, which: 'start' | 'end', role: string): Promise<EndHint> {
   const given = which === 'start' ? chain.end : chain.start, draft = (which === 'start' ? chain.start : chain.end).trim();
   const out = await ask<{ ok?: unknown; q: unknown; answer: unknown }>({
-    userId, kind: 'hint', task: END_HINT_TASK, effort: 'low', maxTokens: 1500, budget: true,
+    userId, kind: 'hint', task: END_HINT_TASK, effort: 'low', maxTokens: 1500,
     schema: { type: 'object', additionalProperties: false, required: ['ok', 'q', 'answer'], properties: { ok: { type: 'boolean' }, q: { type: 'string' }, answer: { type: 'string' } } },
     input: describePrompt(prompt) + '\n\nMẠCH Ý\nLoại mạch: ' + KIND_VI[chain.kind] + (chain.kind === 'impact' && chain.tone ? ' · tông: ' + (chain.tone === 'cost' ? 'tác hại' : 'lợi ích') : '')
       + (role ? '\nViệc của mạch ý: ' + role : '')

@@ -2,7 +2,7 @@ import type React from 'react';
 /**
  * "Nộp bài" — essay feedback and band estimate for the Writing Desk.
  *
- * Scores and comments come from /api/ai/essay-review (Claude as examiner, grounded in The Art of
+ * Scores and comments come from /api/ai/essay-review (the AI as examiner, grounded in The Art of
  * Nuance; see src/lib/ai): band + TR / CC / LR / GRA, comments grouped by criterion, each quoting
  * the essay. `reviewEssay` holds the prototype's rule-based checks, used only when the AI is not configured.
  */
@@ -18,7 +18,6 @@ import { applyUnify, buildThreads, type UnifyIn, type UnifyOut } from './threads
 import { inScope, keepInLayer5, LAYER_COUNT, layerClosed, LAYER_CRITS, madeWorse, mergeNotes, nextLayerFor, onPassed, openProblems, asksWhyAgain, oncePerParagraph, placesOfGaps, closedFor, passedBefore } from './layers';
 import { repeatsInBodies } from '@/core/essay/repeats';
 import type { Chain, PromptSpec, ReviewItem } from '@/core/chain/types';
-import { getTrialModel } from './trial-model';
 import type { BandScores, EssayReview, SettledFix } from '@/core/essay/types';
 export type { BandScores, EssayReview };
 
@@ -154,7 +153,6 @@ export const reviewBody = (spec: PromptSpec, sections: EssaySection[], drafts: R
   chains: chains.map(({ check, ...c }) => c),
   stance,
   target,
-  ...(getTrialModel() ? { model: getTrialModel() } : {}),
 });
 
 /**

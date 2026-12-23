@@ -79,7 +79,7 @@ export function Chat() {
   };
 
   const cur = CH[ch];
-  if (admin) return <AdminChat full onBoard={() => router.push('/admin?tab=board')} />;
+  if (admin) return <AdminChat onBoard={() => router.push('/admin?tab=board')} />;
   return (
     <div className="ch">
       <aside className="ch-side" aria-label="Các kênh">

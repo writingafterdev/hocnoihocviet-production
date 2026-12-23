@@ -1,6 +1,7 @@
-/** AI settings in one place: the default model, free allowances per student, and how long each route may take. */
+/** AI settings in one place: free allowances per student, and how long each route may take. */
 
-export const MODEL = 'claude-opus-5-5';
+/** The one exchange rate of the app. Vilao bills in đồng; costs are stored in dollars at this rate (vilaoVnd) and the admin turns them back with it, so the đồng shown is the đồng paid. */
+export const VND_PER_USD = 26_000;
 
 export interface Usage { input: number; output: number }
 
@@ -25,10 +26,10 @@ export type Period = 'day' | 'week' | 'month';
 
 /**
  * Two meters, shown to students only as percentages (never as requests or money):
- *  - POOL: the jobs that run on free models (Gemini, OpenCode) are counted in requests and are shared by every kind in POOL_KINDS.
+ *  - POOL: the jobs that run on free models (Gemini) are counted in requests and are shared by every kind in POOL_KINDS.
  *    A FREE account gets POOL_LIMIT requests a day and a week; the number is the same for everyone, not a slice of what the models can
  *    serve, so new sign-ups don't shrink it. Paid accounts have no request limit.
- *  - MONEY: what Muse (OpenRouter) charged for a FREE student's grading, in dollars. Pro has no limit.
+ *  - MONEY: what Vilao charged for a FREE student's grading, in dollars. Pro has no limit.
  */
 export const POOL_KINDS = ['chain', 'hint', 'fix', 'translate', 'vocab', 'assist', 'guided'] as const satisfies readonly (keyof typeof FREE_LIMIT)[];
 export const GRADING_KINDS = ['essay', 'task1'] as const satisfies readonly (keyof typeof FREE_LIMIT)[];
@@ -69,14 +70,10 @@ export function periodStart(per: Period) {
 /** Per-attempt time limit for each kind of call on the main route (ms). The browser gives up a little after two attempts. */
 export const TIMEOUT_MS: Record<AiKind, number> = { chain: 95_000, hint: 70_000, essay: 150_000, task1: 150_000, guided: 120_000, fix: 120_000, translate: 45_000, vocab: 95_000, assist: 70_000 };
 /**
- * With both Gemini keys and a paid key set, how long the free Gemini models get before the paid route answers instead
- * (free + paid stays under the browser's wait, features/shared/ai/request.ts). From production (ai_model_use, Nov 2026):
- * 3 Flash answers in about 10 s on average, so these leave room for a second model when the first is used up or stuck.
+ * How long Gemini gets on a small job when Vilao is the other provider (Gemini + Vilao stays under the browser's wait, features/shared/ai/request.ts).
+ * From production (ai_model_use, Nov 2026): 3 Flash answers in about 10 s on average, so these leave room for a second model when the first is used up or stuck.
  */
 export const FREE_MS: Record<AiKind, number> = { chain: 60_000, hint: 15_000, essay: 120_000, task1: 120_000, guided: 90_000, fix: 90_000, translate: 20_000, vocab: 40_000, assist: 15_000 };
-
-/** How long GLM (the cheap route, providers/glm.ts) gets per kind (tested 3/12/2026: Gợi ý 2–3 s, Kiểm tra 3–9 s, a whole guided plan 15–20 s). */
-export const BUDGET_MS: Record<AiKind, number> = { hint: 20_000, chain: 30_000, fix: 45_000, translate: 15_000, vocab: 25_000, essay: 60_000, task1: 60_000, guided: 45_000, assist: 20_000 };
 
 /** The Vietnam calendar day (YYYY-MM-DD), `ago` days back. */
 export const vnDay = (ago = 0) => new Date(Date.now() + 7 * 3600_000 - ago * 86_400_000).toISOString().slice(0, 10);

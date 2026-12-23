@@ -17,7 +17,7 @@ export interface ChallengeOverview {
   /** "Dùng thử cùng mình", the buyers' own run (kept out of the numbers above). */
   trial: { joined: number; paragraphs: number; feedback: number; gifts: number };
   /** What buyers wrote in the feedback step, newest first. */
-  feedback: { name: string; email: string; rating: number; good: string; stuck: string; want: string; at: number }[];
+  feedback: { id: string; /** When an admin last wrote to them after this, or null. */ repliedAt: number | null; name: string; email: string; rating: number; good: string; stuck: string; want: string; at: number }[];
 }
 
 export async function challengeOverview(): Promise<ChallengeOverview> {
@@ -27,7 +27,7 @@ export async function challengeOverview(): Promise<ChallengeOverview> {
   const runs = (await DB.prepare('select r."userId" as id, u."name" as name, u."email" as email, r."startedAt", r."deck", r."copyDoneAt", r."paraDoneAt", r."threadsUrl", r."threadsStatus", r."threadsAt" from "challenge_run" r join "user" u on u."id" = r."userId" where r."trial" = 0 order by r."startedAt" desc')
     .all<{ id: string; name: string; email: string; startedAt: number; deck: string; copyDoneAt: number | null; paraDoneAt: number | null; threadsUrl: string | null; threadsStatus: 'wait' | 'ok' | 'bad' | null; threadsAt: number | null }>()).results;
   const trial = (await DB.prepare('select count(*) as joined, coalesce(sum("paraDoneAt" is not null), 0) as paragraphs, coalesce(sum("feedbackDoneAt" is not null), 0) as feedback, coalesce(sum("giftDays" is not null), 0) as gifts from "challenge_run" where "trial" = 1').first<{ joined: number; paragraphs: number; feedback: number; gifts: number }>()) || { joined: 0, paragraphs: 0, feedback: 0, gifts: 0 };
-  const feedback = (await DB.prepare('select u."name" as name, u."email" as email, f."rating", f."good", f."stuck", f."want", f."createdAt" as at from "trial_feedback" f join "user" u on u."id" = f."userId" order by f."createdAt" desc limit 200').all<{ name: string; email: string; rating: number; good: string; stuck: string; want: string; at: number }>().catch(() => ({ results: [] as never[] }))).results;
+  const feedback = (await DB.prepare('select f."userId" as id, (select max(m."at") from "chat_message" m where m."channel" = \'dm\' and m."threadId" = f."userId" and m."userId" != f."userId" and m."deletedAt" is null and m."at" > f."createdAt") as "repliedAt", u."name" as name, u."email" as email, f."rating", f."good", f."stuck", f."want", f."createdAt" as at from "trial_feedback" f join "user" u on u."id" = f."userId" order by f."createdAt" desc limit 200').all<{ id: string; repliedAt: number | null; name: string; email: string; rating: number; good: string; stuck: string; want: string; at: number }>().catch(() => ({ results: [] as never[] }))).results;
   const empty: ChallengeOverview = { trial, feedback, generatedAt: Date.now(), totals: { joined: 0, opened: 0, half: 0, all: 0, copied: 0, paragraphs: 0, threads: 0, approved: 0, waiting: 0 }, signups: [], ai: { calls: 0, tokensIn: 0, tokensOut: 0, usd: 0, byKind: [], byDay: [] }, people: [] };
   if (!runs.length) return empty;
   const ids = runs.map((r) => r.id), marks = ids.map(() => '?').join(',');

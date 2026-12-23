@@ -41,6 +41,8 @@ export const peopleOf = (list: Msg[]) => list.flatMap((m) => [m.userId, ...(m.re
 export async function authorsOf(ids: string[]): Promise<Record<string, Author>> {
   const uniq = [...new Set(ids)];
   if (!uniq.length) return {};
+  // D1 takes at most 100 values in one query.
+  if (uniq.length > 80) return { ...(await authorsOf(uniq.slice(0, 80))), ...(await authorsOf(uniq.slice(80))) };
   const { env } = await getCloudflareContext({ async: true });
   const handles = await ensureHandles(uniq);
   const admins = (env.ADMIN_EMAILS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
@@ -95,12 +97,19 @@ export async function listThread(threadId: string, after = 0, limit = 80) {
   return withQuotes(results.map(unpack));
 }
 
-/** The admin's inbox: the latest private messages of all students (and the admin's replies), newest first. */
-export async function listInbox(limit = 300) {
+/** The admin's list of private chats: the last message of each student's thread, newest first. */
+export async function listThreads(limit = 300) {
   const d = await db();
-  const { results } = await d.prepare(`select ${COLS} from chat_message where channel = 'dm' and deletedAt is null order by at desc limit ?`).bind(limit).all<Msg>();
+  const cols = COLS.split(', ').map((c) => 'm.' + c).join(', ');
+  const { results } = await d.prepare(
+    `select ${cols} from chat_message m
+     join (select threadId, max(at) as top from chat_message where channel = 'dm' and deletedAt is null group by threadId) t on t.threadId = m.threadId and t.top = m.at
+     where m.channel = 'dm' and m.deletedAt is null order by m.at desc limit ?`,
+  ).bind(limit).all<Msg>();
   return results.map(unpack);
 }
+
+export const userExists = async (id: string) => !!(await (await db()).prepare('select 1 as ok from "user" where id = ?').bind(id).first());
 
 /** Cards for the admin board: messages tagged idea or bug. */
 export async function listBoard() {

@@ -27,36 +27,18 @@ interface CloudflareEnv {
   ALLOWED_EMAILS?: string;
   /** Local testing only (.dev.vars): enables email + password sign-in. Never set in production. */
   DEV_PASSWORD_LOGIN?: string;
-  /** API key for reviews, scoring and translation (Claude, or the AI_BASE_URL provider's token). Unset = rule-based mocks. */
-  ANTHROPIC_API_KEY?: string;
-  /** Optional: another Anthropic-compatible endpoint: https://openrouter.ai/api (Bearer auth, AI_MODEL like anthropic/claude-haiku-5.5), https://api-inference.modelscope.cn (testing) or Cloudflare AI Gateway. */
-  AI_BASE_URL?: string;
-  /** Optional: model ID for that endpoint, e.g. a ModelScope model. Unset = claude-opus-5-5. Non-Claude models skip thinking, fallbacks and enforced JSON. */
-  AI_MODEL?: string;
-  /** Optional: OpenRouter key for the cheap route (GLM): Gợi ý, Kiểm tra, Viết bài plan, Sửa câu, translator, word lookups. Tried after Gemini and before the main route; grading never uses it. Unset = those calls skip it. */
-  AI_HINT_API_KEY?: string;
-  /** Optional: model for that route. Unset = z-ai/glm-5.3-flash. */
-  AI_HINT_MODEL?: string;
-  /** Optional: comma-separated OpenRouter provider slugs the cheap route may use, no fallback to others. Unset = wafer/us,cohere/nvfp4. */
-  AI_HINT_PROVIDERS?: string;
-  /** Optional: OpenAI-compatible base URL for that route. Unset = https://openrouter.ai/api/v1. */
-  AI_HINT_BASE_URL?: string;
-  /** Google AI Studio key(s), comma-separated: when set, every AI call tries Gemini's free tier first (src/lib/ai/providers/gemini.ts). Each Google Cloud project has its own allowance, so use one key per project. With ANTHROPIC_API_KEY set too, a call Gemini can't answer in time goes to that provider. */
+  /** Google AI Studio key(s), comma-separated: the small jobs of free accounts, and the second try of a paid account's (src/lib/ai/ask.ts). Each Google Cloud project has its own allowance, so use one key per project. */
   GEMINI_API_KEYS?: string;
   /** Same as GEMINI_API_KEYS, for a single key. */
   GEMINI_API_KEY?: string;
   /** Optional: Gemini model ids to rotate through, comma-separated, in order. Unset = the list in src/lib/ai/providers/gemini.ts. */
   GEMINI_MODELS?: string;
-  /** Optional secret: OpenRouter key for admin-only grading on Muse Spark 1.3 Contributor (src/lib/ai/providers/muse.ts). Unset = admins grade like everyone else. */
-  OPENROUTER_MUSE_KEY?: string;
-  /** Vilao (OpenAI-compatible gateway), admin-only grading trial: key, optional base URL and model (defaults in providers/vilao.ts). */
+  /** Vilao (OpenAI-compatible gateway, DeepSeek): all grading, the small jobs of paid accounts, and the second try of free ones. Key, optional base URL and model (defaults in providers/vilao.ts). */
   VILAO_API_KEY?: string;
   VILAO_BASE_URL?: string;
   VILAO_MODEL?: string;
   /** Several Vilao models, comma-separated, tried in order (the first is the main one). Overrides VILAO_MODEL. */
   VILAO_MODELS?: string;
-  /** Optional: model for the last step of Task 2 grading (Haiku). Unset = Haiku 5.5 (anthropic/claude-haiku-5.5 on OpenRouter with the Muse key; with ANTHROPIC_API_KEY only, claude-haiku-5-5). */
-  AI_GRADE_MODEL?: string;
   /** SePay (Pro payments): the key SePay sends with its webhook (`Authorization: Apikey <key>`). Unset = checkout answers 503 and the pricing page says payments are not open. */
   SEPAY_WEBHOOK_KEY?: string;
   /** Comma-separated emails that can open /admin. Unset = nobody. */
@@ -67,6 +49,8 @@ interface CloudflareEnv {
   CHAT_URL?: string;
   /** Service binding to the chat worker, used to push new messages to open rooms. */
   CHAT?: Fetcher;
-  /** Optional: full URL of Model Studio's decision-model endpoint (…/compatible-mode/v1/systemone). Unset = derived from a Model Studio AI_BASE_URL. */
+  /** Optional, unused in production: Alibaba Model Studio's decision model (src/lib/ai/decision.ts), which groups phrases in Từ vựng. The key, and either its full URL (…/compatible-mode/v1/systemone) or a Model Studio base URL. */
+  ANTHROPIC_API_KEY?: string;
   DECISION_URL?: string;
+  AI_BASE_URL?: string;
 }

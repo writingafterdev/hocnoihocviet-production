@@ -1,5 +1,6 @@
 'use client';
 
+import { VND_PER_USD } from '@/lib/ai/config';
 import { useEffect, useState } from 'react';
 import { fmt, Segmented } from './AdminKit';
 import { vnd } from './money';
@@ -23,7 +24,7 @@ export function AdminOverview({ ov, days, setDays, go }: { ov: OverviewData; day
   useEffect(() => { fetch('/api/admin/summary?days=30', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then(setM).catch(() => {}); }, []);
   const codes = Object.entries(ov.errors.byCode).sort((a, b) => b[1] - a[1]);
   const top = ov.errors.recent[0];
-  const share = m && m.users.revenue > 0 ? (m.ai.usd * 28_500 * 100) / m.users.revenue : null;
+  const share = m && m.users.revenue > 0 ? (m.ai.usd * VND_PER_USD * 100) / m.users.revenue : null;
   const stats = [
     { label: 'Học viên', value: fmt(ov.students.total), note: m ? `${fmt(m.users.pro)} đang dùng Pro` : ov.students.newThisWeek ? `+${ov.students.newThisWeek} tuần này` : '' },
     { label: 'Doanh thu', value: m ? m.users.revenue.toLocaleString('vi-VN') + ' đ' : '…', note: m ? `${fmt(m.users.orders)} đơn đã trả` : '' },

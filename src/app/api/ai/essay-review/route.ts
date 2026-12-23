@@ -1,9 +1,9 @@
 import { errorType } from '@/lib/error-types';
 import { MIN_ESSAY_WORDS, MIN_LAYER_WORDS } from '@/lib/ai/config';
 import { aiErrorResponse } from '@/lib/ai/errors';
-import { askStream, warmCache } from '@/lib/ai/ask';
+import { askStream } from '@/lib/ai/ask';
 import { claimTicket, isFreeAccount, ownsTicket, refundTicket, startTicket } from '@/lib/ai/quota';
-import { essayCall, essayFingerprint, essayWarm, type Advice, type Goal, type Recon, type SectionIn, type UnifyThread, type Was } from '@/lib/ai/essay-review';
+import { essayCall, essayFingerprint, type Advice, type Goal, type Recon, type SectionIn, type UnifyThread, type Was } from '@/lib/ai/essay-review';
 import { getCachedReview, putCachedReview } from '@/lib/db/review-cache';
 import { readAiRequest } from '@/lib/ai/http';
 import { json } from '@/lib/http';
@@ -119,14 +119,12 @@ export async function POST(request: Request) {
       return json({ saved: await putCachedReview(r.userId, hash, rv) });
     }
     if (part === 'start') {
-      // An admin's essay is always graded again (no stored review), so the same essay can be tried on different models.
+      // An admin's essay is always graded again (no stored review), so a change to the grading can be tried on the same essay.
       const admin = await getAdmin(request).catch(() => null);
       // A call about one layer is never answered from a stored review (that one is the overall grading of the same essay).
       const cached = admin || layered ? null : await getCachedReview(r.userId, hash).catch(() => null);
       if (cached) return json({ cached });
       const t = await startTicket(r.userId, 'essay', typeof prevTicket === 'string' ? prevTicket.slice(0, 64) : undefined, r.prompt.id, layer === 5 && (r.body as { again?: unknown }).again === true);
-      // Write the shared prompt + essay to the cache (about a second) before the browser sends the parts at once.
-      if (!(await isFreeAccount(r.userId).catch(() => true))) await warmCache(essayWarm(r.prompt, sections, chains, st, goal));
       return json({ ticket: t.id, rounds: t.rounds, capped: t.capped, max: t.max });
     }
     if (!PARTS.includes(part) || typeof ticket !== 'string') return json({ error: 'invalid' }, 400);
@@ -142,15 +140,7 @@ export async function POST(request: Request) {
     // gateway drops it after about 100 s); the browser parses it.
     try {
       console.log('ai_part', part);
-      const muse = true;
-      // Pro grading and comments: Vilao alone (see askStream; the owner's decision, 23/12/2026).
-      const vilao = true;
-      // A free account's grading (the overall band and comment) is Vilao alone: no Muse, no Gemini.
-      // Admin only: a model chosen above the grading button (to compare models on the same essay). Anyone else's choice is ignored.
-      const asked = (r.body as { model?: unknown }).model;
-      const trial = typeof asked === 'string' && ['mistral-nano', 'vilao', 'muse-glimmer', 'deepseek'].includes(asked) && (await getAdmin(request).catch(() => null)) ? asked : '';
-      const vilaoOnly = trial === 'vilao' || (!trial && (await isFreeAccount(r.userId).catch(() => true)));
-      return await askStream({ userId: r.userId, ...(part === 'scores' ? { onFail: () => refundTicket(r.userId, ticket, 2) } : {}), label: part, ref: typeof ticket === 'string' ? ticket.slice(0, 64) : '', ...essayCall(part, r.prompt, sections, chains, st, goal, part === 'unify' ? (r.body.threads as UnifyThread[]) : undefined, part === 'reconcile' ? clipRecon(r.body.recon as Recon) : undefined, adviceOf((r.body as { advice?: unknown }).advice), was || undefined), muse, vilao, vilaoOnly, ...(trial && trial !== 'vilao' ? { trialModel: trial } : {}) });
+      return await askStream({ userId: r.userId, ...(part === 'scores' ? { onFail: () => refundTicket(r.userId, ticket, 2) } : {}), label: part, ref: typeof ticket === 'string' ? ticket.slice(0, 64) : '', ...essayCall(part, r.prompt, sections, chains, st, goal, part === 'unify' ? (r.body.threads as UnifyThread[]) : undefined, part === 'reconcile' ? clipRecon(r.body.recon as Recon) : undefined, adviceOf((r.body as { advice?: unknown }).advice), was || undefined) });
     } catch (err) {
       // Without scores there is no review: give the use back. (A stream that breaks later: onFail.)
       if (part === 'scores') await refundTicket(r.userId, ticket).catch(() => {});

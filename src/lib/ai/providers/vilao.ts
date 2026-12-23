@@ -1,27 +1,35 @@
 /**
  * Vilao (api.vilao.ai, an OpenAI-compatible gateway): DeepSeek for Task 2 grading (free accounts and Pro: Vilao alone since 23/12/2026) and for
  * the small jobs (see askStream and callVilaoChain). Secrets: VILAO_API_KEY (required), VILAO_BASE_URL and VILAO_MODEL (optional). Each call is logged to
- * ai_trial (the admin's "So sánh model") with provider 'vilao'; it is not counted in the student cost tables or the daily spend cap.
+ * ai_trial (the admin's "So sánh model") with provider 'vilao', and its price counts in the student cost tables (ai_cost, ai_spend).
  */
 import { hasCjk } from '../cjk-check';
+import { VND_PER_USD } from '../config';
 import { recordCost, recordTrial } from './cost';
 
 export const VILAO_BASE = 'https://api.vilao.ai/v1';
+/** The owner's combo on Vilao (Combo gốc "deepsek": chim, then chib, then creq): one name, and Vilao itself goes on to the next model when one is down. */
+export const VILAO_COMBO = 'deepsek';
+/** The small jobs ask chib by name: it bills tokens from 3 đ a call, while the combo starts at chim, which takes at least 8 đ. */
 export const VILAO_DEFAULT_MODEL = 'chib/deepseek-v4.1-flash';
-// chib is billed by tokens (18/12/2026: 304 đ per 1M in, 1,215 đ per 1M out, cached input about 8% of that); creq/deepseek-v4.1-flash-req is billed 12 đ per request whatever the tokens; chim (23/12/2026) 40.5 đ per 1M in, 162 đ per 1M out, at least 8 đ a request, so a grading costs 8 đ there and a small job is cheaper on chib. All three write at the same speed (about 210 tokens a second, measured 23/12/2026). They feed the dollars shown in "So sánh model".
 // The model thinks before it answers and the thinking counts against max_tokens: at 16000 one part (TR/CC comments) used all of it and was cut off, so it gets far more room.
 const VILAO_MAX_TOKENS = 64_000;
-const VND_PER_REQUEST = 12, VND_PER_USD = 26_000;
+const VND_PER_REQUEST = 12;
+/**
+ * What a call costs in đồng (Vilao's price list, 23/12/2026): creq 12 đ a request; chim 40.5 / 162 đ per 1M tokens in / out, at least 8 đ; chib 303.75 / 1,215 đ
+ * (121.5 for cached input), at least 3 đ. The combo's reply doesn't say whether chim or chib wrote it, so it counts as chim, its first model.
+ */
 export const vilaoVnd = (model: string, u: { input?: number; cached?: number; output?: number }) => {
-  if (model.startsWith('creq/')) return VND_PER_REQUEST;
-  if (model.startsWith('chim/')) return Math.max(8, ((u.input || 0) * 40.5 + (u.output || 0) * 162) / 1_000_000);
-  const input = u.input || 0, cached = Math.min(u.cached || 0, input);
-  return ((input - cached) * 304 + cached * 24 + (u.output || 0) * 1215) / 1_000_000;
+  const input = u.input || 0, output = u.output || 0, cached = Math.min(u.cached || 0, input);
+  if (!input && !output) return model.startsWith('creq/') ? VND_PER_REQUEST : 0;
+  if (model.endsWith('-req')) return VND_PER_REQUEST;
+  if (model.startsWith('chib/')) return Math.max(3, ((input - cached) * 303.75 + cached * 121.5 + output * 1215) / 1_000_000);
+  return Math.max(8, (input * 40.5 + output * 162) / 1_000_000);
 };
 
 /**
- * Added to the system prompt of the scores and ideas/flow parts when Vilao grades (never to the shared grading prompt, and never for Muse or Gemini):
- * the DeepSeek models tended to judge Task Response from the first body point only, where Muse checked every point against the question.
+ * Added to the system prompt of the scores and ideas/flow parts when Vilao grades (never to the shared grading prompt):
+ * the DeepSeek models tended to judge Task Response from the first body point only.
  */
 export const VILAO_TR_NOTE = `
 
@@ -38,13 +46,15 @@ TUYỆT ĐỐI không dùng emoji hình ảnh (như 😮 😅 👍), chỉ dùng
 Không viết kiểu liệt kê khô hay văn báo cáo, không mở đầu nhận xét bằng một câu ra lệnh ("Viết thêm…", "Thêm…"). Mỗi nhận xét nhắc một chi tiết cụ thể lấy từ bài của học sinh, rồi nói bằng giọng bạn bè đang cùng sửa. Mọi quy tắc khác giữ nguyên.`;
 
 export const vilaoConfigured = (e: CloudflareEnv) => !!e.VILAO_API_KEY;
-// The models tried in turn (first = main, the rest answer if it fails, is cut off, or writes Chinese): VILAO_MODELS (comma-separated) or VILAO_MODEL, else these two, both DeepSeek v4.1 flash.
-export const VILAO_DEFAULT_CHAIN = ['chim/deepseek-v4.1-flash', VILAO_DEFAULT_MODEL];
-/** The second try of a long grading part: another group of the same model, so one group being down (or not switched on for the key) doesn't fail both. */
+/**
+ * The second try, for what Vilao can't see: a reply that came back broken, or one still being written after two minutes. It names another group because
+ * Vilao keeps replies: the same request to the combo, chim or chib gets the same stored (broken) reply back (tried 23/12/2026).
+ */
 export const VILAO_SECOND_MODEL = 'creq/deepseek-v4.1-flash-req';
-export const vilaoModels = (e: CloudflareEnv) => {
+/** First and second try of a call. VILAO_MODELS (comma-separated) or VILAO_MODEL replace both, e.g. when the combo is renamed on Vilao. */
+export const vilaoModels = (e: CloudflareEnv, grading: boolean) => {
   const list = (e.VILAO_MODELS || e.VILAO_MODEL || '').split(',').map((x) => x.trim()).filter(Boolean);
-  return list.length ? list : VILAO_DEFAULT_CHAIN;
+  return list.length ? list : [grading ? VILAO_COMBO : VILAO_DEFAULT_MODEL, VILAO_SECOND_MODEL];
 };
 
 /**
@@ -71,11 +81,13 @@ export function closeJson(text: string): string | null {
 
 export async function callVilao(e: CloudflareEnv, { system, input, maxTokens, timeoutMs, model, track }: { system: string; input: string; maxTokens: number; timeoutMs: number; model: string; track?: { userId: string; kind: string; label?: string; ref?: string } }) {
   const started = Date.now();
+  // The combo is logged with the model Vilao picked: "deepsek/deepseek-v4.1-flash".
+  let name = model;
   const log = async (ok: boolean, status: string, u: { input?: number; cached?: number; output?: number } = {}, stop = '') => {
     if (!track) return;
-    const usd = vilaoVnd(model, u) / VND_PER_USD;
-    await recordTrial(e.DB, { userId: track.userId, kind: track.kind, model, ms: Date.now() - started, ok, status, usd, input: u.input || 0, cached: u.cached || 0, output: u.output || 0, stop, label: track.label, ref: track.ref, provider: 'vilao' });
-    // What Vilao charged goes on the same meter as Muse's (ai_spend): a free account's grading is limited by it. A reply that came back (even one that was cut or unreadable) was paid for.
+    const usd = vilaoVnd(name, u) / VND_PER_USD;
+    await recordTrial(e.DB, { userId: track.userId, kind: track.kind, model: name, ms: Date.now() - started, ok, status, usd, input: u.input || 0, cached: u.cached || 0, output: u.output || 0, stop, label: track.label, ref: track.ref, provider: 'vilao' });
+    // What Vilao charged goes on the money meter (ai_spend): a free account's grading is limited by it. A reply that came back (even one that was cut or unreadable) was paid for.
     if (ok || status === 'cut' || status === 'bad_json') await recordCost(e.DB, track.userId, track.kind, { usd, input: u.input || 0, cached: u.cached || 0, output: u.output || 0 });
   };
   let res: Response;
@@ -90,10 +102,11 @@ export async function callVilao(e: CloudflareEnv, { system, input, maxTokens, ti
   let raw: unknown = {};
   // Our own time limit can end while the reply is still being written: that is a timeout, not an empty reply.
   try { raw = await res.json(); } catch (err) { if (err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError')) { await log(false, 'timeout'); throw new Error('vilao_timeout'); } }
-  const j = raw as { choices?: { message?: { content?: string }; finish_reason?: string }[]; usage?: { prompt_tokens?: number; completion_tokens?: number; prompt_tokens_details?: { cached_tokens?: number } } };
+  const j = raw as { model?: string; choices?: { message?: { content?: string }; finish_reason?: string }[]; usage?: { prompt_tokens?: number; completion_tokens?: number; prompt_tokens_details?: { cached_tokens?: number } } };
   const text = j.choices?.[0]?.message?.content || '';
+  if (model === VILAO_COMBO && j.model) name = model + '/' + j.model;
   const used = { input: j.usage?.prompt_tokens || 0, cached: j.usage?.prompt_tokens_details?.cached_tokens || 0, output: j.usage?.completion_tokens || 0 };
-  console.log('ai_cost', 'vilao', model, 'in', used.input, 'cached', used.cached, 'out', used.output, (Date.now() - started) + 'ms', res.status);
+  console.log('ai_cost', 'vilao', name, 'in', used.input, 'cached', used.cached, 'out', used.output, (Date.now() - started) + 'ms', res.status);
   const stop = j.choices?.[0]?.finish_reason === 'length' ? 'max_tokens' : 'end_turn';
   // A reply that ran out of tokens is cut in the middle of its JSON: that part would come back with no comments, so the next step answers instead.
   const cut = res.ok && !!text && stop === 'max_tokens';
@@ -103,7 +116,7 @@ export async function callVilao(e: CloudflareEnv, { system, input, maxTokens, ti
   if (cut) throw new Error('vilao_cut');
   if (bad) throw new Error('vilao_bad_json');
   if (!res.ok || !text) throw new Error('vilao_http_' + res.status + (res.ok ? '_empty' : ''));
-  return { text: json || text, stop, input: used.input, output: used.output, model };
+  return { text: json || text, stop, input: used.input, output: used.output, model: name };
 }
 
 /** A weak essay can keep the model writing for over 2.5 minutes. Cutting it off there threw away a reply that was nearly done, and paid for it (23/12/2026). */
@@ -131,9 +144,7 @@ const SMALL_SLOW_MS = 20_000;
  * as failed. `timeoutMs` is the limit for both together. The first model used to be cut off at 60 s and only then the second one asked (seen live, 23/12/2026).
  */
 export async function callVilaoChain(e: CloudflareEnv, grading: boolean, o: { system: string; input: string; maxTokens: number; timeoutMs: number; track?: { userId: string; kind: string; label?: string; ref?: string } }) {
-  // Grading: chim first (8đ a grading); a small job: chib first (under 1đ a call there, 8đ on chim).
-  const custom = !!(e.VILAO_MODELS || e.VILAO_MODEL);
-  const order = custom || grading ? vilaoModels(e) : [...vilaoModels(e)].reverse();
+  const order = vilaoModels(e, grading);
   const until = Date.now() + o.timeoutMs;
   return firstOfTwo(async (n) => {
     if (n) console.log('ai_second_try', o.track?.kind || 'assist');

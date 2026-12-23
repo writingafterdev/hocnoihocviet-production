@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { logoOf } from './money';
 
 interface ModelRow {
   model: string;
@@ -10,7 +11,7 @@ interface ModelRow {
 }
 interface KeyRow { n: number; tail: string; today: { ok: number; limited: number; bad: number }; last: { status: string; at: number | null } | null }
 interface KeyProbe { n: number; tail: string; model: string; status: string; ms: number; note: string }
-interface AiInfo { byKind?: { kind: string; model: string; n: number }[]; provider: 'gemini' | 'anthropic' | 'none'; keys: number; keyList?: KeyRow[]; custom: boolean; fallback: string | null; models: ModelRow[] }
+interface AiInfo { byKind?: { kind: string; model: string; n: number }[]; gemini: boolean; vilao: boolean; keys: number; keyList?: KeyRow[]; custom: boolean; models: ModelRow[] }
 interface Probe { model: string; status: string; ms: number; note: string }
 
 const num = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
@@ -62,15 +63,15 @@ export function AiModels() {
         <div style={{ flexGrow: 1, minWidth: 0 }}>
           <h2 className="adm-h2">Mô hình AI</h2>
           <p className="adm-sub" style={{ margin: '6px 0 0', lineHeight: 1.5 }}>
-            {info.provider === 'gemini'
-              ? <>Google AI Studio · <span className="adm-num">{info.keys}</span> khoá · mỗi lượt bắt đầu ở một khoá khác nhau; khoá hết lượt thì sang khoá sau, mọi khoá hết lượt thì sang mô hình sau{info.custom ? ' · danh sách đặt trong GEMINI_MODELS' : ''}.</>
-              : info.provider === 'anthropic' ? <>Đang dùng {info.fallback}. Đặt GEMINI_API_KEYS trong Cloudflare để chuyển sang Gemini.</>
-              : <>Chưa có khoá AI nào: AI đang tắt.</>}
+            DeepSeek qua Vilao · {info.vilao ? 'đã có khoá, chấm mọi bài và làm việc nhỏ cho Pro' : 'chưa có khoá nên không chấm được bài, đặt VILAO_API_KEY trong Cloudflare'}.<br />
+            {info.gemini
+              ? <>Gemini qua Google AI Studio · <span className="adm-num">{info.keys}</span> khoá · mỗi lượt bắt đầu ở một khoá khác nhau; khoá hết lượt thì sang khoá sau, mọi khoá hết lượt thì sang mô hình sau{info.custom ? ' · danh sách đặt trong GEMINI_MODELS' : ''}.</>
+              : <>Gemini · chưa có khoá, đặt GEMINI_API_KEYS trong Cloudflare.</>}
           </p>
         </div>
-        {info.provider === 'gemini' && <button type="button" className="adm-btn sm" onClick={runProbe} disabled={probing}>{probing ? 'Đang kiểm tra…' : 'Kiểm tra từng mô hình'}</button>}
+        {info.gemini && <button type="button" className="adm-btn sm" onClick={runProbe} disabled={probing}>{probing ? 'Đang kiểm tra…' : 'Kiểm tra từng mô hình'}</button>}
       </div>
-      {info.provider === 'gemini' && (
+      {info.gemini && (
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', minWidth: 640, borderCollapse: 'collapse', fontSize: 14 }}>
             <thead>
@@ -111,7 +112,7 @@ export function AiModels() {
               })}
             </tbody>
           </table>
-          <Capacity models={info.models.map((m) => m.model)} keys={info.keys} todayOk={Object.fromEntries(info.models.map((m) => [m.model, m.today.ok]))} />
+          <Capacity models={info.models.map((m) => m.model)} keys={info.keys} />
           <ByKind rows={info.byKind || []} models={info.models.map((m) => m.model)} />
           {!!info.keyList?.length && <KeyTable keys={info.keyList} probe={keyProbe} probing={probingKeys} onProbe={runKeyProbe} />}
           <p className="adm-sub" style={{ margin: 0, padding: '12px 24px 18px', lineHeight: 1.5 }}>
@@ -191,16 +192,11 @@ const FREE_TIER: Record<string, { rpm: number; rpd: number }> = {
 };
 
 /** "Tổng hạn mức": every model's free allowance times the number of keys, per minute and per day, and the total. */
-function Capacity({ models, keys, todayOk }: { models: string[]; keys: number; todayOk: Record<string, number> }) {
+function Capacity({ models, keys }: { models: string[]; keys: number }) {
   const rows = models.map((m) => ({ m, t: FREE_TIER[m] }));
   const rpm = rows.reduce((s, r) => s + (r.t ? r.t.rpm * keys : 0), 0);
   const rpd = rows.reduce((s, r) => s + (r.t ? r.t.rpd * keys : 0), 0);
   const unknown = rows.filter((r) => !r.t).length;
-  // Grading, Task 1 and the long paragraph review skip the Lite models, so they share what the other models have left today.
-  // A Task 2 grading is 6 calls (scores, flow, tr, cc, lr, gra). Approximate: our day starts at midnight in Vietnam, Google's at midnight in California.
-  const strong = rows.filter((r) => r.t && !r.m.includes('-lite'));
-  const left = strong.reduce((a, r) => a + Math.max(0, r.t!.rpd * keys - (todayOk[r.m] || 0)), 0);
-  const cap = strong.reduce((a, r) => a + r.t!.rpd * keys, 0);
   const cell = { textAlign: 'right' as const, padding: '12px' };
   return (
     <div style={{ borderTop: '1px solid #F0F0F0' }}>
@@ -237,7 +233,7 @@ function Capacity({ models, keys, todayOk }: { models: string[]; keys: number; t
         </tbody>
       </table>
       <p className="adm-sub" style={{ margin: 0, padding: '12px 24px 0', lineHeight: 1.5 }}>
-        Hôm nay còn khoảng <span className="adm-num" style={{ color: '#2F62C4', fontWeight: 700 }}>{num(left)}</span> / <span className="adm-num">{num(cap)}</span> lượt cho các mô hình không phải Lite, đủ chấm khoảng <span className="adm-num" style={{ color: '#2F62C4', fontWeight: 700 }}>{num(Math.floor(left / 6))}</span> bài Task 2 (mỗi bài 6 lượt). Hết thì bài chấm sang gói trả phí.
+        Gemini làm việc nhỏ cho người dùng miễn phí. Hết lượt thì DeepSeek trả lời thay.
       </p>
       {unknown > 0 && <p className="adm-sub" style={{ margin: 0, padding: '10px 24px 0' }}>{unknown} mô hình chưa có số hạn mức nên chưa tính vào tổng.</p>}
     </div>
@@ -249,13 +245,11 @@ const KIND_NAME: Record<string, string> = {
   hint: 'Gợi ý', translate: 'Dịch', vocab: 'Từ vựng', assist: 'Trợ giúp',
 };
 
-const MUSE = 'meta/muse-ember-1.1';
-
-/** "Ai trả lời việc gì": for the last 7 days, how many calls of each kind each model (or the cheap / paid route) answered. Counting starts from when this was added. */
+/** "Ai trả lời việc gì": for the last 7 days, how many calls of each kind DeepSeek (any Vilao model) and each Gemini model answered. Counting starts from when this was added. */
 function ByKind({ rows, models }: { rows: { kind: string; model: string; n: number }[]; models: string[] }) {
-  const kinds = Object.keys(KIND_NAME).filter((k) => rows.some((r) => r.kind === k));
-  const cols = [...models, ...(rows.some((r) => r.model === 'glm') ? ['glm'] : []), ...(rows.some((r) => r.model === MUSE) ? [MUSE] : []), ...(rows.some((r) => r.model === 'paid') ? ['paid'] : [])];
-  const n = (k: string, m: string) => rows.find((r) => r.kind === k && r.model === m)?.n || 0;
+    const cols = ['deepseek', ...models];
+  const n = (k: string, m: string) => rows.filter((r) => r.kind === k && (m === 'deepseek' ? logoOf(r.model) === 'deepseek' : r.model === m)).reduce((a, r) => a + r.n, 0);
+  const kinds = Object.keys(KIND_NAME).filter((k) => cols.some((m) => n(k, m)));
   return (
     <div style={{ borderTop: '1px solid #F0F0F0' }}>
       <div style={{ padding: '16px 24px 10px' }}>
@@ -267,7 +261,7 @@ function ByKind({ rows, models }: { rows: { kind: string; model: string; n: numb
           <thead>
             <tr style={{ background: '#FAFAF8' }}>
               <th className="adm-th" scope="col" style={{ textAlign: 'left', padding: '12px 24px' }}>Việc</th>
-              {cols.map((m) => <th key={m} className="adm-th" scope="col" style={{ textAlign: 'right', padding: '12px' }}>{m === 'paid' ? 'Trả phí' : m === 'glm' ? 'GLM' : m === MUSE ? 'Muse' : m.replace('gemini-', '')}</th>)}
+              {cols.map((m) => <th key={m} className="adm-th" scope="col" style={{ textAlign: 'right', padding: '12px' }}>{m === 'deepseek' ? 'DeepSeek' : m.replace('gemini-', '')}</th>)}
             </tr>
           </thead>
           <tbody>

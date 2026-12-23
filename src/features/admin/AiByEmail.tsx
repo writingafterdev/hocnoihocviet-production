@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ModelLogo, MODEL_NAME } from './ModelLogos';
+import { ModelLogo, MODEL_NAME, type ModelId } from './ModelLogos';
 import { logoOf, vnd } from './money';
 import { KIND_NAME } from './kinds';
 
@@ -12,6 +12,12 @@ interface Call { at: number; kind: string; label: string; model: string; ms: num
 const sec = (ms: number) => (ms / 1000).toFixed(1) + ' giây';
 const ago = (ms: number) => { const m = Math.max(0, Math.round((Date.now() - ms) / 60000)); return m < 1 ? 'vừa xong' : m < 60 ? m + ' phút trước' : m < 1440 ? Math.round(m / 60) + ' giờ trước' : Math.round(m / 1440) + ' ngày trước'; };
 const th: React.CSSProperties = { textAlign: 'left', padding: '10px 12px', fontSize: 13, fontWeight: 600, color: '#525252', whiteSpace: 'nowrap' };
+/** Calls per model family (all of Vilao's models are one DeepSeek), the busiest first. */
+const families = (rows: PerModel[]) => {
+  const n = new Map<ModelId, number>();
+  rows.forEach((m) => n.set(logoOf(m.model), (n.get(logoOf(m.model)) || 0) + m.n));
+  return [...n].sort((a, b) => b[1] - a[1]);
+};
 const COLS = 'minmax(220px,1.6fr) 70px 110px 100px minmax(160px,1.2fr) 110px';
 
 /** Admin "Theo email": each person's AI calls: how many, which models answered, time and cost. Click a row for their latest calls. `scope="challenge"` lists only people in Thử thách. */
@@ -33,7 +39,7 @@ export function AiByEmail({ scope = 'all', days }: { scope?: 'all' | 'challenge'
       <div style={{ padding: '20px 24px 12px', display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-end', justifyContent: 'space-between' }}>
         <div>
           <h2 className="adm-h2">Chi phí AI theo học viên</h2>
-          <p className="adm-sub" style={{ margin: '6px 0 0', lineHeight: 1.5 }}>Người tốn nhiều nhất ở trên cùng (1$ = 28.500 ₫). Bấm vào một người để xem các lượt gần nhất.</p>
+          <p className="adm-sub" style={{ margin: '6px 0 0', lineHeight: 1.5 }}>Người tốn nhiều nhất ở trên cùng. Bấm vào một người để xem các lượt gần nhất.</p>
         </div>
         <input className="adm-field" type="search" placeholder="Tìm theo tên hoặc email" value={q} onChange={(e) => setQ(e.target.value)} style={{ width: 240 }} />
       </div>
@@ -50,8 +56,8 @@ export function AiByEmail({ scope = 'all', days }: { scope?: 'all' | 'challenge'
                 <span className="adm-num" style={{ padding: 12 }}>{Math.round((100 * p.ok) / p.n)}%</span>
                 <span className="adm-num" style={{ padding: 12 }}>{sec(p.avgMs)}</span>
                 <span style={{ padding: 12, display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                  {models.filter((m) => m.id === p.id).sort((a, b) => b.n - a.n).map((m) => (
-                    <span key={m.model} title={m.model} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 13 }}><ModelLogo id={logoOf(m.model)} size={16} />{m.n}</span>
+                  {families(models.filter((m) => m.id === p.id)).map(([id, n]) => (
+                    <span key={id} title={MODEL_NAME[id]} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 13 }}><ModelLogo id={id} size={16} />{n}</span>
                   ))}
                 </span>
                 <span className="adm-num" title={'$' + p.usd.toFixed(4)} style={{ padding: '12px 24px 12px 12px' }}>{vnd(p.usd)}</span>

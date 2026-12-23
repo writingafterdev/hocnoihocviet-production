@@ -1,17 +1,19 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { VND_PER_USD } from '@/lib/ai/config';
 import { AiByEmail } from './AiByEmail';
 import { AiModels } from './AiModels';
 import { AiOrder } from './AiOrder';
 import { KIND_COLOR, KIND_NAME } from './kinds';
-import { vnd } from './money';
+import { ModelLogo, MODEL_NAME, type ModelId } from './ModelLogos';
+import { logoOf, vnd } from './money';
 
 interface Feature { kind: string; uses: number; usd: number; avg: number; parts: { label: string; usd: number; avg: number }[] }
 interface Model { model: string; requests: number; errors: number; usd: number }
 
 const PRO_PRICE = 99_000;
-const PART_NAME: Record<string, string> = { scores: 'Điểm 4 tiêu chí', flow: 'Ý tưởng và mạch', lr: 'Từ vựng', gra: 'Ngữ pháp', overall: 'Điểm tổng và nhận xét' };
+const PART_NAME: Record<string, string> = { scores: 'Chấm điểm', sample: 'Bài mẫu ẩn', better: 'Nhận xét ý và mạch bài', polish: 'Câu cần viết lại', compare: 'So với lần chấm trước', recap: 'Những thứ cần nhớ', explain: 'So sánh 2 bản', lengthen: 'Thêm câu cho đủ từ', flow: 'Ý tưởng và mạch', lr: 'Từ vựng', gra: 'Ngữ pháp', overall: 'Điểm tổng và nhận xét' };
 const card: React.CSSProperties = { borderRadius: 14, boxShadow: '0 0 0 1px #E3E8F0', background: '#fff' };
 const h2: React.CSSProperties = { margin: 0, fontSize: 22, fontWeight: 700, letterSpacing: '-.02em' };
 
@@ -27,12 +29,11 @@ export function AdminAi() {
     fetch('/api/admin/summary?days=30', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((d) => d && setModels(d.ai.models)).catch(() => {});
   }, []);
 
-  // One row per model family (every Gemini model counts as "Gemini"), the busiest first.
-  const family = (m: string) => (/gemini|gemma/i.test(m) ? 'Gemini' : /muse|meta/i.test(m) ? 'Muse' : /glm/i.test(m) ? 'GLM' : m);
+  // One row per model (every Gemini model counts as "Gemini", every Vilao one as "DeepSeek"), the busiest first.
   const grouped = Object.values((models || []).reduce<Record<string, Model>>((acc, m) => {
-    const k = family(m.model), a = acc[k] || { model: k, requests: 0, errors: 0, usd: 0 };
+    const k = logoOf(m.model), a = acc[k] || { model: k, requests: 0, errors: 0, usd: 0 };
     a.requests += m.requests; a.errors += m.errors; a.usd += m.usd; acc[k] = a; return acc;
-  }, {})).filter((m) => m.requests > 0).sort((a, b) => b.requests - a.requests).slice(0, 6);
+  }, {})).filter((m) => m.requests > 0).sort((a, b) => Number(a.model === 'old') - Number(b.model === 'old') || b.requests - a.requests);
   const rows = (feats || []).slice().sort((a, b) => b.avg - a.avg);
   const maxAvg = Math.max(1e-9, ...rows.map((f) => f.avg));
   const avgOf = (k: string) => (k === 'essay' && essayPro ? essayPro : feats?.find((f) => f.kind === k)?.avg || 0);
@@ -42,7 +43,7 @@ export function AdminAi() {
     { k: 'fix', label: 'Câu được sửa', max: 300, unit: 'câu' },
     { k: 'translate', label: 'Lần dịch', max: 300, unit: 'lần' },
   ];
-  const month = sliders.reduce((s, x) => s + mix[x.k] * avgOf(x.k) * 28_500, 0);
+  const month = sliders.reduce((s, x) => s + mix[x.k] * avgOf(x.k) * VND_PER_USD, 0);
   const pct = (month / PRO_PRICE) * 100;
 
   return (
@@ -81,7 +82,7 @@ export function AdminAi() {
                 )}
               </div>
             ))}
-            <div style={{ padding: '14px 20px', fontSize: 13.5, lineHeight: 1.5, color: '#525C69' }}>Tính từ lúc bắt đầu ghi chi phí. Lượt Gemini miễn phí không có trong số tiền.</div>
+            <div style={{ padding: '14px 20px', fontSize: 13.5, lineHeight: 1.5, color: '#525C69' }}>Tính từ 24/12, ngày đầu chỉ còn Vilao và Gemini. Lượt Gemini miễn phí không có trong số tiền.</div>
           </div>
         </section>
 
@@ -120,7 +121,7 @@ export function AdminAi() {
                 return (
                   <div key={m.model} style={{ padding: '14px 0', borderBottom: '1px solid #EEF1F6', display: 'flex', flexDirection: 'column', gap: 8 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
-                      <span style={{ fontSize: 15, fontWeight: 600, overflowWrap: 'anywhere' }}>{m.model}</span>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 600 }}><ModelLogo id={m.model as ModelId} />{MODEL_NAME[m.model as ModelId]}</span>
                       <span className="adm-num" style={{ fontSize: 14.5, fontWeight: 700, color: rate >= 0.95 ? '#2D881A' : rate >= 0.8 ? '#B07A0A' : '#D2401B' }}>{ok} / {m.requests} trả lời</span>
                     </div>
                     <div style={{ height: 8, borderRadius: 4, background: '#FADAD4', overflow: 'hidden' }}><span style={{ display: 'block', height: '100%', width: rate * 100 + '%', borderRadius: 4, background: '#2D881A' }} /></div>

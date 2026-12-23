@@ -46,15 +46,11 @@ D1 database, then deploys.
   - `GOOGLE_CLIENT_ID`
   - `GOOGLE_CLIENT_SECRET`
   - optional `ALLOWED_EMAILS`: a comma-separated list that limits who can sign up.
-  - **AI** (details in `src/env.d.ts`). Each call goes down this order until one answers:
-    1. `GEMINI_API_KEYS` (secret): Google AI Studio keys, comma-separated, one per Google Cloud project. Free tier,
-       tried first, with a time limit per feature when a paid route is set. Optional `GEMINI_MODELS` overrides the
-       model order in `src/lib/ai/providers/gemini.ts`.
-    2. `AI_HINT_API_KEY` (secret): an OpenRouter key for the cheap route (GLM 5.3 Flash). Every call except grading.
-    3. `ANTHROPIC_API_KEY` (secret) with `AI_BASE_URL` + `AI_MODEL`: the main route. In production this is OpenRouter
-       (`https://openrouter.ai/api`, `anthropic/claude-haiku-5.5`, set in `wrangler.jsonc`). A direct Anthropic key
-       works too, with both variables unset.
-    Without any of them the app uses the rule-based mocks.
+  - **AI** (details in `src/env.d.ts`, the order in `src/lib/ai/ask.ts`). Two providers:
+    - `VILAO_API_KEY` (secret): DeepSeek through Vilao. All grading, the small jobs of Pro accounts, and the second try of free ones.
+    - `GEMINI_API_KEYS` (secret): Google AI Studio keys, comma-separated, one per Google Cloud project. Free tier: the small jobs
+      of free accounts, and the second try of Pro ones. Optional `GEMINI_MODELS` overrides the model order in `src/lib/ai/providers/gemini.ts`.
+    Without either of them the app uses the rule-based mocks.
   - `ADMIN_EMAILS` (Cloudflare Variables and Secrets, plain text is fine): comma-separated emails that can open `/admin`.
     Unset = nobody can. The admin APIs (`/api/admin/*`) answer 404 to everyone else.
   - optional `DECISION_URL`: Alibaba Model Studio's decision model, used by Từ vựng's grouping. Off unless set.
@@ -117,7 +113,7 @@ src/
   lib/http.ts             shared API route pieces: no-store JSON replies, signed-in user + body, AI replies
   lib/db/                 all SQL: attempts, Task 1, vocab, drill, admin
   lib/pro/                plans and limits (plan.ts), Pro check on the server, SePay payments, orders, buyers
-  lib/ai/                 AI calls: config + limits, ask (Gemini → GLM → Claude), providers/, prompts/
+  lib/ai/                 AI calls: config + limits, ask (Vilao and Gemini), providers/, prompts/
   styles/                 design tokens (imported by app/globals.css)
   components/shell/       brand header (logo tile + wordmark + avatar), sidebar
   components/ui/          shared pieces (buttons, inputs, badges, toast, loaders…); auth/ is the Google sign-in card
@@ -142,8 +138,8 @@ The current prompt (its questions and their types) is passed through `SpecContex
 
 ## AI review, scoring and translation
 
-Three features call Claude (`claude-opus-5-5`) from the Worker. The two reviews are grounded in the book's method,
-distilled in `src/lib/ai/prompts/method.ts`. That text is identical in every request, so it is prompt-cached.
+These features call the AI (DeepSeek through Vilao, or Gemini; see `src/lib/ai/ask.ts`) from the Worker. The two reviews are
+grounded in the book's method, distilled in `src/lib/ai/prompts/method.ts`.
 
 | Feature | Route | Server | Output |
 | --- | --- | --- | --- |

@@ -1,7 +1,7 @@
 /**
- * What each student's Muse calls cost, per month and kind of work (dollars as OpenRouter billed them): the admin's
+ * What each student's paid AI calls cost, per month and kind of work (Vilao's price in dollars at VND_PER_USD): the admin's
  * "Chi phí AI tháng này". Created on first use; best effort, never breaks a call. Calls cancelled mid-way are billed
- * but never answer, so they are not counted here (the OpenRouter bill is a little higher).
+ * but never answer, so they are not counted here (Vilao's bill is a little higher).
  */
 const TABLE = 'create table if not exists ai_cost (userId text not null, month text not null, kind text not null, calls integer not null default 0, usd real not null default 0, input integer not null default 0, cached integer not null default 0, output integer not null default 0, primary key (userId, month, kind))';
 let ready: Promise<unknown> | null = null;
@@ -20,7 +20,7 @@ export async function recordCost(DB: D1Database | undefined, userId: string, kin
 }
 
 /**
- * One line per OpenRouter call (Muse...), to compare models: how long it took, what it cost, how many tokens, whether it answered.
+ * One line per AI call, to compare models: how long it took, what it cost, how many tokens, whether it answered.
  * Created on first use; best effort, never breaks a call. Read by the admin's "So sánh model".
  */
 const TRIAL_TABLE = 'create table if not exists ai_trial (id integer primary key autoincrement, at integer not null, userId text not null, kind text not null, model text not null, ms integer not null, ok integer not null, status text not null default \'\', usd real not null default 0, input integer not null default 0, cached integer not null default 0, output integer not null default 0, stop text not null default \'\', label text not null default \'\', ref text not null default \'\', provider text not null default \'\')';

@@ -316,7 +316,7 @@ const NAMES = NAME_RULE + '\nNgoại lệ duy nhất: "Chưa khớp với chỗ 
 const PRO_FIX = { sample: SAMPLE_TASK, better: COMPARE_TASK, polish: POLISH_TASK };
 
 export function essayCall(part: string, prompt: Prompt, sections: SectionIn[], chains: Chain[], stance: string, goal: Goal, threads?: UnifyThread[], recon?: Recon, advice?: Advice, was?: Was) {
-  if (part === 'compare') return { kind: 'essay' as const, effort: 'medium' as const, task: TASK, tail: ONLY_COMPARE + LANG_RULE, schema: COMPARE_SCHEMA, input: compareInput(prompt, sections, was!), grounded: false, lite: true };
+  if (part === 'compare') return { kind: 'essay' as const, effort: 'medium' as const, task: TASK, tail: ONLY_COMPARE + LANG_RULE, schema: COMPARE_SCHEMA, input: compareInput(prompt, sections, was!), grounded: false };
   if (part === 'sample' || part === 'better' || part === 'polish') {
     const essay = sections.filter((x) => x.text.trim()).map((x) => `<section id="${x.id}" label="${x.label}">\n${x.text.trim()}\n</section>`).join('\n');
     return { kind: 'essay' as const, effort: part === 'sample' ? 'high' as const : 'medium' as const, task: PRO_FIX[part] + (part === 'better' && goal.narrow ? LATER_ROUND : ''), maxTokens: 20000, grounded: false,
@@ -325,7 +325,7 @@ export function essayCall(part: string, prompt: Prompt, sections: SectionIn[], c
   const input = essayInput(prompt, sections, chains, stance, part === 'scores' ? { ...goal, blind: true } : goal);
   if (part === 'reconcile') return { kind: 'essay' as const, effort: 'medium' as const, task: TASK, tail: ONLY_RECONCILE, schema: RECONCILE_SCHEMA, input: input + '\n\nLỜI KHUYÊN CÁC LẦN TRƯỚC (JSON):\n' + JSON.stringify(recon?.history || []) + '\n\nNHẬN XÉT LẦN NÀY (JSON):\n' + JSON.stringify(recon?.now || []), grounded: false };
   if (part === 'unify') return { kind: 'essay' as const, effort: 'medium' as const, task: TASK, tail: ONLY_UNIFY + FIX_QUALITY, schema: UNIFY_SCHEMA, input: input + '\n\nTHREADS:\n' + JSON.stringify(threads || []), grounded: false };
-  // The calls share TASK and the essay (cached, written once by essayWarm); only the tail differs.
+  // The calls share TASK and the essay; only the tail differs.
   if (part === 'scores') {
     // The skeleton is read once, with the first grading; a Viết lại in the layers only needs the scores.
     const free = !chains.length && !goal.layer;
@@ -333,7 +333,7 @@ export function essayCall(part: string, prompt: Prompt, sections: SectionIn[], c
   }
   if (part === 'flow') return { kind: 'essay' as const, effort: 'high' as const, task: TASK, tail: ONLY_FLOW + (goal.layer && LAYER_RULES[goal.layer] ? AXES + '\n\n' + LAYER_RULES[goal.layer] + (READ_AS[goal.layer] || '') + (goal.layer <= 3 ? ENOUGH : '') : REGRADE_FLOW_LIGHT + (goal?.must?.length ? MUST_NOTE(goal.must) : '')) + FIX_QUALITY + LANG_RULE + NAMES, schema: FLOW_SCHEMA, input: input + adviceText(part, advice), grounded: false };
   const name = CRITERIA.find(([id]) => id === part)[1];
-  return { kind: 'essay' as const, effort: 'high' as const, task: TASK, tail: ONLY_COMMENTS(part, name, goal.layer === 5) + (goal.layer === 5 ? AXES + LAYER5_RULES : (part === 'lr' || part === 'gra' ? REGRADE_ERRORS_ONLY : '') + (goal?.must?.length ? MUST_NOTE(goal.must) : '')) + FIX_QUALITY + LANG_RULE + NAMES, schema: COMMENTS_SCHEMA([part]), input: input + adviceText(part, advice), grounded: false, lite: true };
+  return { kind: 'essay' as const, effort: 'high' as const, task: TASK, tail: ONLY_COMMENTS(part, name, goal.layer === 5) + (goal.layer === 5 ? AXES + LAYER5_RULES : (part === 'lr' || part === 'gra' ? REGRADE_ERRORS_ONLY : '') + (goal?.must?.length ? MUST_NOTE(goal.must) : '')) + FIX_QUALITY + LANG_RULE + NAMES, schema: COMMENTS_SCHEMA([part]), input: input + adviceText(part, advice), grounded: false };
 }
 
 
@@ -572,11 +572,6 @@ Các nhận xét về bài đã viết xong, mỗi tiêu chí do một lần g�
 - vi = nghĩa tiếng Việt của fix, một hai câu dịch sát nghĩa, đủ để học sinh tự nghĩ ra cách viết tiếng Anh (không chép lại fix tiếng Anh); để chuỗi rỗng khi cut = true.
 - id giữ nguyên. Trả lời cho mọi thread, theo đúng thứ tự.
 Trả về JSON: {"threads": [{"id": string, "cut": boolean, "fix": string, "vi": string}]}.`;
-
-/** What the calls have in common, for warmCache before they are sent in parallel. */
-export function essayWarm(prompt: Prompt, sections: SectionIn[], chains: Chain[], stance: string, goal: Goal) {
-  return { kind: 'essay' as const, effort: 'high' as const, task: TASK, input: essayInput(prompt, sections, chains, stance, goal), grounded: false };
-}
 
 /** Bumped whenever the grading prompts change, so essays graded under the old ones are graded again. */
 const GRADING_VERSION = 53;

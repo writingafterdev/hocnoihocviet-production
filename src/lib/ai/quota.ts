@@ -85,7 +85,7 @@ const takePool = (DB: D1Database, table: 'ai_usage' | 'device_usage', who: strin
     on conflict (${col}, day, kind) do update set count = count + 1`).bind(who, day, kind, dayLimit, weekFrom, weekLimit).run();
 };
 
-/** What Muse has charged this account today and this week, in dollars (0 when the table is not there yet). */
+/** What Vilao has charged this account today and this week, in dollars (0 when the table is not there yet). */
 async function spentOf(DB: D1Database, userId: string) {
   try {
     const { results } = await DB.prepare('select day, usd from ai_spend where userId = ? and day >= ?').bind(userId, periodStart('week')).all<{ day: string; usd: number }>();
@@ -98,7 +98,7 @@ async function spentOf(DB: D1Database, userId: string) {
  * Takes one use, or throws AiError('limit', kind). Two meters (see config.ts):
  *  - a FREE account's jobs on free models take one request from the shared pool (a day and a week), counted for the account, its
  *    browser and its connection, so more accounts on one browser don't add up to more requests;
- *  - a FREE account's grading is stopped by the money meter instead: no request limit, but once what Muse charged today or this
+ *  - a FREE account's grading is stopped by the money meter instead: no request limit, but once what Vilao charged today or this
  *    week reaches the budget, the next one is refused. A Pro account has no limit at all.
  * Returns a refund for failed calls.
  */

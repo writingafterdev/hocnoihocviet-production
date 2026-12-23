@@ -2,195 +2,169 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Lock } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Composer } from './Composer';
 import { useOutbox } from './outbox';
 import { MessageList } from './MessageList';
-import { Pictures, useZoom } from './Rich';
-import { ChatAvatar, ChatName, clock, merge, TAG_INFO, useLive, type Authors, type LiveEvent, type Msg, type Tag } from './shared';
+import { ChatAvatar, ChatName, merge, useLive, type Authors, type LiveEvent, type Msg, type Tag } from './shared';
 import './chat.css';
 
-type View = 'group' | 'inbox' | 'staff';
-type Filter = 'all' | 'none' | Tag;
-const FILTERS: { v: Filter; t: string }[] = [{ v: 'all', t: 'Tất cả' }, { v: 'none', t: 'Chưa gắn thẻ' }, { v: 'idea', t: 'Góp ý' }, { v: 'bug', t: 'Lỗi' }, { v: 'thanks', t: 'Cảm ơn' }];
+/** 'group', 'staff', or the id of the student whose private chat is open. */
+type View = string;
 
 const post = (body: object) => fetch('/api/admin/chat', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
-/** The admin's chat: the group, and one inbox with every private message students sent, each taggable as a suggestion, a bug or a thank-you. */
-/** `full`: fills the page like the student chat (Trò chiện); otherwise a card inside the admin page. */
-export function AdminChat({ onBoard, full }: { onBoard: () => void; full?: boolean }) {
+/** How far this admin has read each student's chat, on this device. A chat never opened here counts as unread while the student wrote last. */
+const READ_KEY = 'chat-admin-read';
+const readSeen = (): Record<string, number> => { try { return JSON.parse(localStorage.getItem(READ_KEY) || '{}') || {}; } catch { return {}; } };
+
+/** The admin's Trò chiện: the group, the admins' room, and one private chat per student who wrote to the admin, the newest on top. */
+export function AdminChat({ onBoard }: { onBoard: () => void }) {
   const [view, setView] = useState<View>('group');
   const [group, setGroup] = useState<Msg[]>([]);
-  const [inbox, setInbox] = useState<Msg[]>([]);
   const [staff, setStaff] = useState<Msg[]>([]);
+  /** The last message of each private chat, and the chats opened so far, both by student id. */
+  const [last, setLast] = useState<Record<string, Msg>>({});
+  const [chats, setChats] = useState<Record<string, Msg[]>>({});
   const [authors, setAuthors] = useState<Authors>({});
   const [me, setMe] = useState('');
-  const [filter, setFilter] = useState<Filter>('all');
-  const [open, setOpen] = useState<string | null>(null);
   const [quote, setQuote] = useState<Msg | null>(null);
-  const [zoom, openZoom] = useZoom();
+  const [seen, setSeen] = useState<Record<string, number>>({});
   const groupRef = useRef(group); groupRef.current = group;
   const staffRef = useRef(staff); staffRef.current = staff;
+  const chatsRef = useRef(chats); chatsRef.current = chats;
+  const viewRef = useRef(view); viewRef.current = view;
 
-  const loadGroup = useCallback(async () => {
-    const after = groupRef.current.length ? groupRef.current[groupRef.current.length - 1].at : 0;
+  const loadRoom = useCallback(async (channel: 'group' | 'staff') => {
+    const list = (channel === 'group' ? groupRef : staffRef).current;
     try {
-      const r = await fetch(`/api/chat/messages?channel=group&after=${after}`, { credentials: 'same-origin', cache: 'no-store' });
+      const r = await fetch(`/api/chat/messages?channel=${channel}&after=${list.length ? list[list.length - 1].at : 0}`, { credentials: 'same-origin', cache: 'no-store' });
       if (!r.ok) return;
       const d = await r.json();
-      setMe(d.me.id); setAuthors((p) => ({ ...p, ...d.authors })); setGroup((p) => merge(p, d.messages));
+      setMe(d.me.id); setAuthors((p) => ({ ...p, ...d.authors })); (channel === 'group' ? setGroup : setStaff)((p) => merge(p, d.messages));
     } catch { /* next refresh */ }
   }, []);
-  const loadStaff = useCallback(async () => {
-    const after = staffRef.current.length ? staffRef.current[staffRef.current.length - 1].at : 0;
+  const loadThreads = useCallback(async () => {
     try {
-      const r = await fetch(`/api/chat/messages?channel=staff&after=${after}`, { credentials: 'same-origin', cache: 'no-store' });
-      if (!r.ok) return;
-      const d = await r.json();
-      setMe(d.me.id); setAuthors((p) => ({ ...p, ...d.authors })); setStaff((p) => merge(p, d.messages));
-    } catch { /* next refresh */ }
-  }, []);
-  const loadInbox = useCallback(async () => {
-    try {
-      const r = await fetch('/api/admin/chat?view=inbox', { credentials: 'same-origin', cache: 'no-store' });
+      const r = await fetch('/api/admin/chat?view=threads', { credentials: 'same-origin', cache: 'no-store' });
       if (!r.ok) return;
       const d = await r.json();
       setAuthors((p) => ({ ...p, ...d.authors }));
-      setInbox((p) => { const byId = new Map(p.map((m) => [m.id, m])); for (const m of d.messages as Msg[]) byId.set(m.id, m); return [...byId.values()].sort((a, b) => a.at - b.at); });
+      setLast(Object.fromEntries((d.messages as Msg[]).map((m) => [m.threadId!, m])));
+    } catch { /* next refresh */ }
+  }, []);
+  const loadChat = useCallback(async (id: string) => {
+    const list = chatsRef.current[id] ?? [];
+    try {
+      const r = await fetch(`/api/admin/chat?view=thread&id=${encodeURIComponent(id)}&after=${list.length ? list[list.length - 1].at : 0}`, { credentials: 'same-origin', cache: 'no-store' });
+      if (!r.ok) return;
+      const d = await r.json();
+      setAuthors((p) => ({ ...p, ...d.authors }));
+      setChats((p) => ({ ...p, [id]: merge(p[id] ?? [], d.messages) }));
     } catch { /* next refresh */ }
   }, []);
 
-  useEffect(() => { loadGroup(); loadInbox(); loadStaff(); }, [loadGroup, loadInbox, loadStaff]);
+  useEffect(() => { loadRoom('group'); loadRoom('staff'); loadThreads(); }, [loadRoom, loadThreads]);
+  // /tro-chien?voi=<student> opens that private chat (the link under a buyer's feedback), also when nothing was written in it yet.
+  useEffect(() => { setSeen(readSeen()); const id = new URLSearchParams(window.location.search).get('voi'); if (id) setView(id); }, []);
+  const student = view === 'group' || view === 'staff' ? null : view;
+  useEffect(() => { if (student) loadChat(student); }, [student, loadChat]);
 
-  useLive('group', (e: LiveEvent) => {
-    if (e.type === 'msg' && e.msg.channel === 'group') { setAuthors((p) => ({ ...p, ...e.authors })); setGroup((p) => merge(p, [e.msg])); }
-    else if (e.type === 'del') setGroup((p) => p.filter((m) => m.id !== e.id));
-  }, loadGroup);
-  useLive('staff', (e: LiveEvent) => {
-    if (e.type === 'msg' && e.msg.channel === 'staff') { setAuthors((p) => ({ ...p, ...e.authors })); setStaff((p) => merge(p, [e.msg])); }
-    else if (e.type === 'del') setStaff((p) => p.filter((m) => m.id !== e.id));
-  }, loadStaff);
+  /** A private message that arrived or was sent: into its chat when that one is open, and on top of the list. */
+  const takeDm = (m: Msg, a: Authors) => {
+    const id = m.threadId; if (!id) return;
+    setAuthors((p) => ({ ...p, ...a }));
+    setChats((p) => (p[id] ? { ...p, [id]: merge(p[id], [m]) } : p));
+    setLast((p) => (p[id] && p[id].at > m.at ? p : { ...p, [id]: m }));
+  };
+  const room = (channel: 'group' | 'staff') => (e: LiveEvent) => {
+    const set = channel === 'group' ? setGroup : setStaff;
+    if (e.type === 'msg' && e.msg.channel === channel) { setAuthors((p) => ({ ...p, ...e.authors })); set((p) => merge(p, [e.msg])); }
+    else if (e.type === 'del') set((p) => p.filter((m) => m.id !== e.id));
+  };
+  const inChats = (fn: (l: Msg[]) => Msg[]) => setChats((p) => Object.fromEntries(Object.entries(p).map(([id, l]) => [id, fn(l)])));
+  useLive('group', room('group'), () => loadRoom('group'));
+  useLive('staff', room('staff'), () => loadRoom('staff'));
   useLive('admin', (e: LiveEvent) => {
-    if (e.type === 'msg' && e.msg.channel === 'dm') { setAuthors((p) => ({ ...p, ...e.authors })); setInbox((p) => merge(p, [e.msg])); }
-    else if (e.type === 'del') setInbox((p) => p.filter((m) => m.id !== e.id));
-    else if (e.type === 'tag') setInbox((p) => p.map((m) => (m.id === e.id ? { ...m, tag: e.tag, status: 'new' } : m)));
-  }, loadInbox);
+    if (e.type === 'msg' && e.msg.channel === 'dm') takeDm(e.msg, e.authors);
+    else if (e.type === 'del') { inChats((l) => l.filter((m) => m.id !== e.id)); loadThreads(); }
+    else if (e.type === 'tag') inChats((l) => l.map((m) => (m.id === e.id ? { ...m, tag: e.tag, status: 'new' } : m)));
+  }, () => { loadThreads(); const v = viewRef.current; if (v !== 'group' && v !== 'staff') loadChat(v); });
 
-  const box = useOutbox(me, (m, au) => { setAuthors((p) => ({ ...p, ...au })); (m.channel === 'staff' ? setStaff : setGroup)((p) => merge(p, [m])); });
-  const sendGroup = (text: string, images: string[]) => { box.send('group', text, images, quote); setQuote(null); };
-  const sendStaff = (text: string, images: string[]) => { box.send('staff', text, images, quote); setQuote(null); };
-  const removeGroup = async (id: string) => { setGroup((p) => p.filter((m) => m.id !== id)); await post({ action: 'delete', id }); };
-  const removeStaff = async (id: string) => { setStaff((p) => p.filter((m) => m.id !== id)); await post({ action: 'delete', id }); };
+  // The chat on screen counts as read up to its last message.
+  const top = student ? Math.max(last[student]?.at ?? 0, chats[student]?.at(-1)?.at ?? 0) : 0;
+  useEffect(() => {
+    if (!student || !top) return;
+    setSeen((p) => {
+      if ((p[student] ?? 0) >= top) return p;
+      const next = { ...readSeen(), ...p, [student]: top };
+      try { localStorage.setItem(READ_KEY, JSON.stringify(next)); } catch { /* private mode: the dot comes back next time */ }
+      return next;
+    });
+  }, [student, top]);
 
-  const tag = async (m: Msg, t: Tag) => {
-    const next = m.tag === t ? null : t;
-    setInbox((p) => p.map((x) => (x.id === m.id ? { ...x, tag: next, status: 'new' } : x)));
-    await post({ action: 'tag', id: m.id, tag: next });
+  const box = useOutbox(me, (m, a) => {
+    if (m.channel === 'dm') return takeDm(m, a);
+    setAuthors((p) => ({ ...p, ...a })); (m.channel === 'staff' ? setStaff : setGroup)((p) => merge(p, [m]));
+  });
+  const channel = student ? 'dm' : (view as 'group' | 'staff');
+  const send = (text: string, images: string[]) => { box.send(channel, text, images, quote, student ?? undefined); setQuote(null); };
+  const list = student ? chats[student] ?? [] : view === 'staff' ? staff : group;
+  const remove = async (id: string) => {
+    const keep = (l: Msg[]) => l.filter((m) => m.id !== id);
+    if (student) inChats(keep); else (view === 'staff' ? setStaff : setGroup)(keep);
+    await post({ action: 'delete', id });
+    if (student) loadThreads();
   };
-  const reply = async (m: Msg, text: string) => {
-    const r = await post({ action: 'reply', threadId: m.threadId, body: text });
-    if (!r.ok) return false;
-    const d = await r.json(); setAuthors((p) => ({ ...p, ...d.authors })); setInbox((p) => merge(p, [d.message])); setOpen(null); return true;
+  const tag = async (m: Msg, t: Tag | null) => {
+    inChats((l) => l.map((x) => (x.id === m.id ? { ...x, tag: t, status: 'new' } : x)));
+    await post({ action: 'tag', id: m.id, tag: t });
   };
 
-  // The student's messages, newest first; each carries the admin's replies that follow it in the same thread.
-  const mine = inbox.filter((m) => m.userId === m.threadId);
-  const items = mine.map((m, i) => {
-    const next = mine.slice(i + 1).find((x) => x.threadId === m.threadId)?.at ?? Infinity;
-    return { m, replies: inbox.filter((r) => r.threadId === m.threadId && r.userId !== r.threadId && r.at > m.at && r.at < next) };
-  }).reverse();
-  const count = (f: Filter) => items.filter(({ m }) => (f === 'all' ? true : f === 'none' ? !m.tag : m.tag === f)).length;
-  const shown = items.filter(({ m }) => (filter === 'all' ? true : filter === 'none' ? !m.tag : m.tag === filter));
-  const untagged = count('none');
+  const pick = (v: View) => { setView(v); setQuote(null); };
+  const rows = Object.entries(last).sort((a, b) => b[1].at - a[1].at);
+  // Opened from a link before anyone wrote: the student still gets a row, so it is clear whose chat this is.
+  const people: [string, Msg | null][] = student && !last[student] ? [[student, null], ...rows] : rows;
+  const name = student ? authors[student]?.name ?? 'Học viên' : view === 'staff' ? 'Kênh admin' : 'Nhóm Tổng';
 
   return (
-    <div className={full ? 'ch ch-adm ch-full' : 'ch ch-adm'}>
-      <aside className="ch-side" aria-label="Các kênh">
-        <button type="button" className="ch-chan" aria-pressed={view === 'group'} onClick={() => { setView('group'); setQuote(null); }}>
+    <div className="ch ch-adm">
+      <aside className="ch-side" aria-label="Các cuộc trò chuyện">
+        <button type="button" className="ch-chan" aria-pressed={view === 'group'} onClick={() => pick('group')}>
           <span className="ch-chan-l">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/icons/chat-group.png" alt="" width={20} height={20} /><span>Nhóm Tổng</span></span>
         </button>
-        <button type="button" className="ch-chan" aria-pressed={view === 'staff'} onClick={() => { setView('staff'); setQuote(null); }}>
+        <button type="button" className="ch-chan" aria-pressed={view === 'staff'} onClick={() => pick('staff')}>
           <span className="ch-chan-l"><Lock className="ch-chan-i" aria-hidden="true" /><span>Kênh admin</span></span>
         </button>
-        <button type="button" className="ch-chan" aria-pressed={view === 'inbox'} onClick={() => setView('inbox')}>
-          <span className="ch-chan-l">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/icons/chat-admin.png" alt="" width={20} height={20} /><span>Tất cả tin nhắn</span></span>
-          {untagged > 0 && <span className="ch-count">{untagged}</span>}
-        </button>
+        <div className="ch-people">
+          {people.map(([id, m]) => {
+            const a = authors[id], fresh = !!m && m.userId === id && id !== student && m.at > (seen[id] ?? 0);
+            return (
+              <button key={id} type="button" className={'ch-person' + (fresh ? ' fresh' : '')} aria-pressed={student === id} onClick={() => pick(id)}>
+                <ChatAvatar id={id} a={a} px={28} />
+                <span className="ch-person-t">
+                  <b>{a?.name ?? 'Học viên'}</b>
+                  {m && <span>{m.userId === id ? '' : m.userId === me ? 'Bạn: ' : 'Admin: '}{m.body || 'Đã gửi ảnh'}</span>}
+                </span>
+                {fresh && <i role="img" aria-label="Có tin chưa đọc" />}
+              </button>
+            );
+          })}
+        </div>
       </aside>
 
-      {view === 'staff' ? (
-        <section className="ch-main" aria-label="Kênh admin">
-          <div className="ch-top">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
+      <section className="ch-main" aria-label={name}>
+        <div className="ch-top">
+          {view === 'staff' && (
+            // eslint-disable-next-line @next/next/no-img-element
             <img src="/illustrations/guard-with-shield-and-key-protecting-private-information.svg" alt="" />
-            <h1>Kênh admin</h1>
-          </div>
-          <MessageList messages={[...staff, ...box.waiting('staff', staff)]} authors={authors} meId={me} onDelete={removeStaff} onReply={setQuote} onRetry={box.retry} onDiscard={box.drop} />
-          <Composer placeholder="Nhắn trong kênh admin…" onSend={sendStaff} replying={quote && { name: quote.userId === me ? 'Bạn' : authors[quote.userId]?.name ?? 'bạn', body: quote.body }} onCancelReply={() => setQuote(null)} />
-        </section>
-      ) : view === 'group' ? (
-        <section className="ch-main" aria-label="Nhóm Tổng">
-          <div className="ch-top"><h1>Nhóm Tổng</h1></div>
-          <MessageList messages={[...group, ...box.waiting('group', group)]} authors={authors} meId={me} onDelete={removeGroup} onReply={setQuote} onRetry={box.retry} onDiscard={box.drop} />
-          <Composer placeholder="Nhắn cho cả nhóm…" onSend={sendGroup} replying={quote && { name: quote.userId === me ? 'Bạn' : authors[quote.userId]?.name ?? 'bạn', body: quote.body }} onCancelReply={() => setQuote(null)} />
-        </section>
-      ) : (
-        <section className="ch-main" aria-label="Tất cả tin nhắn gửi admin">
-          <div className="ch-top ch-filters">
-            <h1>Tất cả tin nhắn gửi admin</h1>
-            {FILTERS.map((f) => (
-              <button key={f.v} type="button" className="ch-filter" aria-pressed={filter === f.v} onClick={() => setFilter(f.v)}>{f.t}<span>{count(f.v)}</span></button>
-            ))}
-            <Button variant="outline" size="sm" onClick={onBoard}>Xem bảng góp ý</Button>
-          </div>
-          <div className="ch-inbox">
-            {!shown.length && <p className="ch-empty">Chưa có tin nào ở đây</p>}
-            {shown.map(({ m, replies }) => {
-              const a = authors[m.userId];
-              return (
-                <div key={m.id} className="ch-item">
-                  <div className="ch-item-row">
-                    <ChatAvatar id={m.userId} a={a} />
-                    <div className="ch-col">
-                      <div className="ch-head"><ChatName a={a} />{m.tag && <Badge variant={TAG_INFO[m.tag].variant}>{TAG_INFO[m.tag].label}</Badge>}</div>
-                      <div className="ch-msg">{m.images?.length ? <Pictures ids={m.images} onOpen={openZoom} /> : null}{m.body && <div className="ch-bubble">{m.body}</div>}</div>
-                      <div className="ch-acts">
-                        <span className="ch-foot">{clock(m.at)}</span>
-                        {(Object.keys(TAG_INFO) as Tag[]).map((t) => (
-                          <button key={t} type="button" className={'ch-tagbtn ' + TAG_INFO[t].variant} aria-pressed={m.tag === t} onClick={() => tag(m, t)}>{TAG_INFO[t].label}</button>
-                        ))}
-                        <Button variant="ghost" size="xs" aria-expanded={open === m.id} onClick={() => setOpen(open === m.id ? null : m.id)}>Trả lời</Button>
-                        {(m.tag === 'idea' || m.tag === 'bug') && <button type="button" className="ch-link" onClick={onBoard}>Đã lên bảng góp ý</button>}
-                      </div>
-                    </div>
-                  </div>
-                  {replies.map((r) => (
-                    <div key={r.id} className="ch-reply"><div className="ch-bubble">{r.body}</div><div className="ch-foot">Đã gửi cho {a?.name ?? 'học viên'} · {clock(r.at)}</div></div>
-                  ))}
-                  <div className="co-fold" data-open={open === m.id ? '' : undefined} aria-hidden={open !== m.id}>
-                    <div style={{ minHeight: 0, overflow: 'hidden' }}>
-                      {open === m.id && <ReplyForm name={a?.name ?? 'học viên'} onSend={(t) => reply(m, t)} />}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
-      {zoom}
+          )}
+          {student ? <><ChatAvatar id={student} a={authors[student]} px={36} live /><h1><ChatName a={authors[student]} /></h1></> : <h1>{name}</h1>}
+        </div>
+        <MessageList key={view} messages={[...list, ...box.waiting(channel, list, student ?? undefined)]} authors={authors} meId={me} onDelete={remove} onReply={setQuote} onRetry={box.retry} onDiscard={box.drop}
+          onTag={student ? tag : undefined} onBoard={onBoard} loading={!!student && !chats[student]} empty={student && chats[student] ? <p className="ch-empty">Chưa có tin nào với bạn này</p> : null} />
+        <Composer key={'box-' + view} placeholder={student ? `Nhắn cho ${name}…` : view === 'staff' ? 'Nhắn trong kênh admin…' : 'Nhắn cho cả nhóm…'} onSend={send}
+          replying={quote && { name: quote.userId === me ? 'Bạn' : authors[quote.userId]?.name ?? 'bạn', body: quote.body }} onCancelReply={() => setQuote(null)} />
+      </section>
     </div>
-  );
-}
-
-function ReplyForm({ name, onSend }: { name: string; onSend: (t: string) => Promise<boolean> }) {
-  const [v, setV] = useState('');
-  return (
-    <form className="ch-replyform" onSubmit={async (e) => { e.preventDefault(); const t = v.trim(); if (t && (await onSend(t))) setV(''); }}>
-      <Input type="text" aria-label="Trả lời" placeholder={`Trả lời ${name}…`} value={v} maxLength={1000} onChange={(e) => setV(e.target.value)} autoFocus />
-      <Button type="submit">Gửi</Button>
-    </form>
   );
 }

@@ -29,12 +29,6 @@
   "placement": { "region": "gcp:asia-southeast1" },
   // Keep variables set in the dashboard when deploying from git (otherwise plain-text ones are wiped).
   "keep_vars": true,
-  // The main AI route: Claude Haiku through OpenRouter (ANTHROPIC_API_KEY holds the OpenRouter key). These replace the
-  // dashboard's old Model Studio values (qwen3.8-flash) on deploy.
-  "vars": {
-    "AI_BASE_URL": "https://openrouter.ai/api",
-    "AI_MODEL": "anthropic/claude-haiku-5.5"
-  },
   // Private files (the macros PDF), handed out only by /api/challenge/doc to Pro students and to those who finished Chép mẫu.
   "r2_buckets": [{ "binding": "DOCS", "bucket_name": "missbacxiu" }],
   "d1_databases": [
@@ -45,6 +39,6 @@
       "migrations_dir": "migrations"
     }
   ]
-  // Secrets (set in the dashboard, type Secret): BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET.
+  // Secrets (set in the dashboard, type Secret): BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, VILAO_API_KEY, GEMINI_API_KEYS.
   // Optional: ALLOWED_EMAILS (comma-separated) to limit sign-up during beta.
 }

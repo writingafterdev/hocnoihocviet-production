@@ -15,8 +15,7 @@ const URL_CHAT = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/c
  * Tried in this order, from production (ai_model_use, 19/11–3/12/2026, answered / failed, average time):
  * 3 Flash 314 / 43, about 10 s; 3.5 Flash Lite 77 / 7, about 5 s; 3.6 Flash 53 / 37, about 11 s; 3.1 Flash Lite 18 / 8,
  * about 8 s; 4 Hydrogen 23 / 51, about 39 s. Gemma 4 never answered, so it is left out (3.8 Flash: see below). Flash Lite answers
- * feedback too thinly, so those calls skip it (`noLite`). Essay grading puts the strongest model (Hydrogen) first when no
- * paid route stands behind (QUALITY_FIRST); with one, grading uses GRADE_MODELS. Override with GEMINI_MODELS.
+ * feedback too thinly, so those calls skip it (`noLite`). Grading never runs here (Vilao alone, see ask.ts). Override with GEMINI_MODELS.
  */
 export const DEFAULT_MODELS = [
   'gemini-3-flash-preview', 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.1-flash-lite',
@@ -50,7 +49,7 @@ export async function logModelUse(e: CloudflareEnv, model: string, outcome: 'ok'
 }
 /**
  * Which model answered which kind of call, per day (7 days shown in the admin's "Ai trả lời việc gì"). `model` is a
- * Gemini model, or "paid" / "glm" when the call went to those routes. Created on first use; best effort, never breaks a call.
+ * Gemini model, or "vilao" / a Vilao model id when Vilao answered. Created on first use; best effort, never breaks a call.
  */
 let kindReady: Promise<unknown> | null = null;
 const KIND_TABLE = 'create table if not exists ai_kind_use (day text not null, kind text not null, model text not null, n integer not null default 0, primary key (day, kind, model))';
@@ -139,15 +138,7 @@ export type Effort = 'low' | 'medium' | 'high';
  */
 export const QUALITY_FIRST: string[] = [];
 
-/** Grading when a paid route stands behind (the user's call, 8/12/2026, no Flash Lite: its feedback is too thin): 3 Flash, then 3.6 Flash, then Hydrogen, then paid. */
-export const GRADE_MODELS = ['gemini-3-flash-preview', 'gemini-3.6-flash'];
-/** Task 2 grading (scores and ideas/flow): 3.6 Flash only, then Muse, GLM and Haiku (see askStream). The user's call, 9/12/2026. */
-export const ESSAY_GRADE_MODELS = ['gemini-3.6-flash'];
-
-/**
- * Grading calls that only list comments (Lexical Resource, Grammar) run on Flash Lite, which is fast and cheap enough for
- * that job; scores and the sentence-by-sentence flow stay on GRADE_MODELS (no Lite). The user's call, 9/12/2026.
- */
+/** The two Flash Lite models: fast and cheap, for a paid account's small jobs when Vilao can't answer and for repairing a string (cjk.ts). */
 export const LITE_GRADE_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
 
 /** `quality` (essay grading only): the strongest model goes first; otherwise the fast ones lead. */

@@ -58,7 +58,7 @@ const meaningSchema = { ...schema, required: [...schema.required, 'vi'], propert
 export async function aiVocabMeaning(userId: string, skill: VocabSkillId, en: string, ctx: string): Promise<{ vi: string; detail: VocabDetail }> {
   const code = crypto.randomUUID().slice(0, 8);
   const input = `----- PHRASE ${code} -----\nEnglish: ${en}\nSentence it comes from: ${ctx}\n----- END ${code} -----`;
-  const out = await ask({ userId, kind: 'translate', task: task(skill) + '\n' + MEANING.trim(), input, schema: meaningSchema, effort: 'low', maxTokens: 3000, grounded: false, budget: true });
+  const out = await ask({ userId, kind: 'translate', task: task(skill) + '\n' + MEANING.trim(), input, schema: meaningSchema, effort: 'low', maxTokens: 3000, grounded: false });
   const o = out as unknown as { vi?: unknown }, vi = str(o?.vi, 200), detail = cleanDetail(out);
   if (!vi || !detail) throw new Error('empty');
   return { vi, detail };
@@ -68,7 +68,7 @@ export async function aiVocabDetail(userId: string, skill: VocabSkillId, en: str
   const code = crypto.randomUUID().slice(0, 8);
   const input = `----- PHRASE ${code} -----\nEnglish: ${en}\nVietnamese: ${vi}\n----- END ${code} -----`;
   // Counted with the translator's allowance: saving follows a translation, so it never needs its own.
-  const out = await ask({ userId, kind: 'translate', task: task(skill), input, schema, effort: 'low', maxTokens: 3000, grounded: false, budget: true });
+  const out = await ask({ userId, kind: 'translate', task: task(skill), input, schema, effort: 'low', maxTokens: 3000, grounded: false });
   const d = cleanDetail(out);
   if (!d) throw new Error('empty');
   return d;
@@ -85,7 +85,7 @@ const ownSchema = { ...schema, required: ['ok', 'vi', 'topic', ...schema.require
 export async function aiVocabOwn(userId: string, skill: VocabSkillId, en: string, vi: string): Promise<{ vi: string; topic: string; detail: VocabDetail }> {
   const code = crypto.randomUUID().slice(0, 8);
   const input = `----- PHRASE ${code} -----\nEnglish: ${en}\nVietnamese (from the student, may be empty): ${vi}\n----- END ${code} -----`;
-  const out = await ask({ userId, kind: 'translate', task: task(skill) + '\n' + OWN(skill).trim(), input, schema: ownSchema, effort: 'low', maxTokens: 3000, grounded: false, budget: true });
+  const out = await ask({ userId, kind: 'translate', task: task(skill) + '\n' + OWN(skill).trim(), input, schema: ownSchema, effort: 'low', maxTokens: 3000, grounded: false });
   const o = out as unknown as { ok?: unknown; vi?: unknown; topic?: unknown };
   if (o?.ok !== true) throw new AiError('refused');
   const meaning = vi || str(o.vi, 200), detail = cleanDetail(out);

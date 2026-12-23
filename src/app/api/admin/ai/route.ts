@@ -2,11 +2,12 @@ import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { getAdmin, notFound } from '@/lib/admin';
 import { vnDay } from '@/lib/ai/config';
 import { geminiKeys, geminiModels, keyTail, keyUse, kindUse, modelUse, probeKeys, probeModels } from '@/lib/ai/providers/gemini';
+import { vilaoConfigured } from '@/lib/ai/providers/vilao';
 import { json } from '@/lib/http';
 
 
 /**
- * Admin "Mô hình AI": which provider is on, the Gemini models in rotation order, and per model today and over 7 days how
+ * Admin "Mô hình AI": which providers have a key, the Gemini models in rotation order, and per model today and over 7 days how
  * many calls it answered, how many times it was used up, how many failed, tokens and average time.
  */
 export async function GET(request: Request) {
@@ -35,10 +36,9 @@ export async function GET(request: Request) {
   return json({
     byKind,
     keyList: gemini ? keyList : [],
-    provider: gemini ? 'gemini' : env.ANTHROPIC_API_KEY ? 'anthropic' : 'none',
+    gemini, vilao: vilaoConfigured(env),
     keys: geminiKeys(env).length,
     custom: !!env.GEMINI_MODELS,
-    fallback: env.ANTHROPIC_API_KEY ? (env.AI_MODEL || 'claude') + ' · ' + (env.AI_BASE_URL ? new URL(env.AI_BASE_URL).host : 'api.anthropic.com') : null,
     models: gemini ? models : [],
   });
 }

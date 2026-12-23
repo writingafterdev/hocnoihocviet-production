@@ -1,27 +1,22 @@
 /**
- * Chinese, Japanese or Korean characters that slip into Vietnamese text (any model can do it, GLM and Muse most often).
+ * Chinese, Japanese or Korean characters that slip into Vietnamese text (any model can do it).
  * `fixCjk` runs on every model's reply: only the strings that have them are sent to be translated back, and the reply is
  * given up on (the next model answers) when that cannot be done.
  */
 import { hasCjk } from '../cjk-check';
-import { callBudget, REPAIR_TASK } from './glm';
-import { callMuse, museConfigured } from './muse';
 import { callVilao, VILAO_DEFAULT_MODEL, vilaoConfigured } from './vilao';
 import { callGemini, geminiKeys, LITE_GRADE_MODELS } from './gemini';
 
+const REPAIR_TASK = 'Bạn sửa MỘT câu tiếng Việt bị lỗi máy: có thể lẫn chữ Trung, Nhật, Hàn hoặc chữ bị vỡ. Dịch phần chữ nước ngoài sang tiếng Việt cho khớp nghĩa câu, sửa chữ bị vỡ cho đúng ý, giữ nguyên mọi phần khác (giọng văn, dấu câu, ngoặc kép). Chỉ trả lại câu đã sửa, không giải thích.';
+
 /**
- * One string, repaired: a Flash Lite model first (Muse repairing its own Chinese often writes Chinese again, 12/2026), then GLM,
- * then Muse. Each answer is checked for CJK; the next route tries when one fails or still has the characters, and it only throws
- * (cjk_unrepaired) when every route that is set up has failed. Each failure is logged with its route.
+ * One string, repaired: a Flash Lite model first, then Vilao's small model. Each answer is checked for CJK; the next route tries when one fails or still has
+ * the characters, and it only throws (cjk_unrepaired) when every route that is set up has failed. Each failure is logged with its route.
  */
 async function repairOne(e: CloudflareEnv, kind: string, s: string): Promise<string> {
   const routes: { name: string; run: () => Promise<string> }[] = [];
   if (geminiKeys(e).length) routes.push({ name: 'gemini', run: async () => (await callGemini(e, { system: REPAIR_TASK, input: s, maxTokens: 1000, timeoutMs: 40_000, effort: 'low', only: LITE_GRADE_MODELS })).text });
-  if (e.AI_HINT_API_KEY) routes.push({ name: 'glm', run: async () => (await callBudget(e, kind as never, REPAIR_TASK, s, 'low', 600)).text });
-  // Muse's reasoning counts toward its limit: 800 came back empty (12/2026).
-  // With Vilao set up, its small model does the last try in Muse's place.
   if (vilaoConfigured(e)) routes.push({ name: 'vilao', run: async () => (await callVilao(e, { system: REPAIR_TASK, input: s, maxTokens: 4000, timeoutMs: 60_000, model: VILAO_DEFAULT_MODEL })).text });
-  else if (museConfigured(e)) routes.push({ name: 'muse', run: async () => (await callMuse(e, { system: REPAIR_TASK, input: s, maxTokens: 4000, timeoutMs: 60_000 })).text });
   if (!routes.length) throw new Error('cjk_no_repair');
   for (const r of routes) {
     try {

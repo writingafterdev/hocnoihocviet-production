@@ -8,7 +8,6 @@
 import { STEP_MAX } from '@/core/chain/limits';
 import type { Prompt } from '@/content/prompts';
 import { ask } from './ask';
-import { CHECK_BUDGET, RECHECK_BUDGET } from './budget-rules';
 import { describePrompt } from './describe';
 import { BANK_TASK, CHECK_TASK, HINT_TASK } from './prompts/coach';
 import { CHAIN_RECHECK_TASK, STEP_SCAN_TASK, STEP_VOCAB_TASK } from './prompts/drill';
@@ -28,7 +27,7 @@ export interface StepVocab { question: string; phrases: { en: string; vi: string
 export async function aiStepVocab(userId: string, prompt: Prompt, chain: ChainIn, index: number, question: string, last = false): Promise<StepVocab> {
   const { text, at, next } = describeChainAt(chain, index);
   const out = await ask<{ question: unknown; phrases: unknown; sample: unknown; sample_vi: unknown }>({
-    userId, kind: 'assist', task: STEP_VOCAB_TASK, effort: 'low', maxTokens: 1800, budget: true,
+    userId, kind: 'assist', task: STEP_VOCAB_TASK, effort: 'low', maxTokens: 1800,
     schema: { type: 'object', additionalProperties: false, required: ['question', 'phrases', 'sample', 'sample_vi'], properties: { question: { type: 'string' }, phrases: PHRASES_SCHEMA, sample: { type: 'string' }, sample_vi: { type: 'string' } } },
     input: describePrompt(prompt) + '\n\n' + text + '\n\nBƯỚC ĐANG VIẾT: vị trí ' + at + ', nằm giữa vị trí ' + (at - 1) + ' và ' + next + (question ? ' · câu hỏi đang hiện: ' + question : '')
       + (last ? '\nĐÂY LÀ LƯỢT GỢI Ý CUỐI cho mạch này: sample phải dẫn THẲNG tới điểm cuối, để từ câu đó sang điểm cuối không còn thiếu bước nào.' : ''),
@@ -45,7 +44,7 @@ export interface StepScan { used: string[]; parts: { text: string; phrases: { en
 export async function aiStepScan(userId: string, prompt: Prompt, chain: ChainIn, index: number, step: string, suggested: string[]): Promise<StepScan> {
   const { text, at } = describeChainAt(chain, index, step);
   const out = await ask<{ used: unknown; parts: unknown }>({
-    userId, kind: 'assist', task: STEP_SCAN_TASK, effort: 'low', maxTokens: 3000, budget: true,
+    userId, kind: 'assist', task: STEP_SCAN_TASK, effort: 'low', maxTokens: 3000,
     schema: {
       type: 'object', additionalProperties: false, required: ['used', 'parts'],
       properties: {
@@ -161,7 +160,7 @@ export async function aiChainHint(userId: string, prompt: Prompt, chain: ChainIn
   const { text } = describeChain(chain);
   const prev = asked.length ? '\n\nCâu đã hỏi (đừng lặp lại):\n' + asked.map((a) => '- ' + a).join('\n') : '';
   const out = await ask<{ q: string; why: string }>({
-    userId, kind: 'hint', task: HINT_TASK, schema: HINT_SCHEMA, effort: 'low', maxTokens: 2000, budget: true,
+    userId, kind: 'hint', task: HINT_TASK, schema: HINT_SCHEMA, effort: 'low', maxTokens: 2000,
     input: describePrompt(prompt) + '\n\n' + text + prev,
   });
   return { q: (out.q || '').trim(), why: (out.why || '').trim() };
@@ -178,7 +177,7 @@ export interface BankPhrase { en: string; vi: string }
 export async function aiVocabBank(userId: string, prompt: Prompt, chain: ChainIn): Promise<{ phrases: BankPhrase[] }> {
   const { text } = describeChain({ ...chain, steps: [] });
   const out = await ask<{ phrases: BankPhrase[] }>({
-    userId, kind: 'assist', task: BANK_TASK, schema: BANK_SCHEMA, effort: 'low', maxTokens: 2000, budget: true,
+    userId, kind: 'assist', task: BANK_TASK, schema: BANK_SCHEMA, effort: 'low', maxTokens: 2000,
     input: describePrompt(prompt) + '\n\n' + text,
   });
   const seen = new Set<string>();
@@ -210,12 +209,12 @@ export async function aiChainCheck(userId: string, prompt: Prompt, chain: ChainI
   // A recheck after notes: short prompt, no METHOD, low effort. Otherwise the full read of the chain.
   const out = prev && prev.notes.length
     ? await ask<ChainCheckOut>({
-      userId, kind: 'fix', task: CHAIN_RECHECK_TASK, schema: CHECK_SCHEMA, effort: 'low', maxTokens: 1500, grounded: false, budget: RECHECK_BUDGET,
+      userId, kind: 'fix', task: CHAIN_RECHECK_TASK, schema: CHECK_SCHEMA, effort: 'low', maxTokens: 1500, grounded: false,
       input: 'ĐỀ BÀI\n' + prompt.text + '\n\nCHUỖI CŨ\nvị trí 0 · điểm đầu: ' + chain.start + '\n' + prev.steps.map((s, i) => 'vị trí ' + (i + 1) + ': ' + s).join('\n') + '\nvị trí ' + (prev.steps.length + 1) + ' · điểm cuối: ' + chain.end
         + '\n\nNHẬN XÉT LẦN TRƯỚC\n' + JSON.stringify(prev.notes) + '\n\nCHUỖI MỚI\n' + text,
     })
     : await ask<ChainCheckOut>({
-      userId, kind: prev ? 'fix' : 'chain', counted, task: CHECK_TASK, schema: CHECK_SCHEMA, effort: 'medium', maxTokens: 8000, modelCapMs: 30_000, budget: CHECK_BUDGET,
+      userId, kind: prev ? 'fix' : 'chain', counted, task: CHECK_TASK, schema: CHECK_SCHEMA, effort: 'medium', maxTokens: 8000, modelCapMs: 30_000,
       input: describePrompt(prompt) + '\n\n' + text,
     });
   // A step that held several things comes back split (full check only): taken when it is a sane list (no step lost, none empty,

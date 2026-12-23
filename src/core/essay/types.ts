@@ -7,7 +7,7 @@ export interface EssayReview {
   /** One group per criterion: tr, cc, lr, gra. */
   groups: ReviewGroup[];
   scores: BandScores;
-  /** 'ai' = Claude; 'sample' = the worked sample; missing or 'mock' = rule-based checks. */
+  /** 'ai' = graded by the AI; 'sample' = the worked sample; missing or 'mock' = rule-based checks. */
   source?: 'ai' | 'mock' | 'sample';
   /** Overall assessment across the four criteria (AI only). */
   summary?: string;

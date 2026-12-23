@@ -10,7 +10,7 @@ const startOf = (day: string) => Date.parse(day + 'T00:00:00+07:00');
 /**
  * The admin's first screen, one answer: students (free, Pro, converted), what AI cost and how many paid requests,
  * AI errors, each model's requests / errors / cost, and how often each feature was used. `?days=7|14|30`.
- * Costs come from ai_trial (only OpenRouter reports a price; Gemini is free, GLM and Claude are logged at 0).
+ * Costs come from ai_trial (Vilao's price per call; Gemini is free).
  */
 export async function GET(request: Request) {
   if (!(await getAdmin(request))) return notFound();
@@ -36,13 +36,13 @@ export async function GET(request: Request) {
     modelUse(env, fromDay).catch(() => []),
   ]);
 
-  // Gemini's refused or failed calls are only counted in ai_model_use (its answered calls are in ai_trial).
+  // Gemini's calls are all in ai_model_use (ai_trial only has the ones that stood in for Vilao), so its counts come from there.
   const byModel = new Map<string, { model: string; requests: number; errors: number; paid: number; usd: number; avgMs: number | null }>();
-  models.forEach((m) => byModel.set(m.model, { model: m.model, requests: m.n, errors: m.bad, paid: m.paid, usd: m.usd || 0, avgMs: m.avgMs ? Math.round(m.avgMs) : null }));
+  const counted = new Set(geminiRows.map((g) => g.model));
+  models.forEach((m) => byModel.set(m.model, { model: m.model, requests: counted.has(m.model) ? 0 : m.n, errors: counted.has(m.model) ? 0 : m.bad, paid: m.paid, usd: m.usd || 0, avgMs: m.avgMs ? Math.round(m.avgMs) : null }));
   geminiRows.forEach((g) => {
-    if (!g.failed) return;
     const m = byModel.get(g.model) || { model: g.model, requests: 0, errors: 0, paid: 0, usd: 0, avgMs: null };
-    m.requests += g.failed; m.errors += g.failed; byModel.set(g.model, m);
+    m.requests += g.ok + g.failed; m.errors += g.failed; byModel.set(g.model, m);
   });
   const modelList = [...byModel.values()].sort((a, b) => b.usd - a.usd || b.requests - a.requests);
 

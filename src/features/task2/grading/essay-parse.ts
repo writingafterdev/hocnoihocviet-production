@@ -52,7 +52,7 @@ export function toSkeleton(sk: SkeletonOut | undefined, sectionIds?: string[]): 
 }
 
 /**
- * Muse sometimes closes one brace late in the scores reply (3 of 12 on 22/12/2026), so the later criteria, the summary and the praise end up inside
+ * The model sometimes closes one brace late in the scores reply (3 of 12 on 22/12/2026), so the later criteria, the summary and the praise end up inside
  * an earlier one. The criteria are always written in the order tr, cc, lr, gra: when exactly four scored blocks are found, they are put back in place.
  */
 export function wholeScores(out: Record<string, unknown>): Record<string, unknown> {

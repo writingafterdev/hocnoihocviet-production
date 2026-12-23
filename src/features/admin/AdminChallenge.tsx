@@ -5,6 +5,8 @@ import type { ChallengeOverview, ChallengePerson } from '@/lib/db/challenge-admi
 import { fmt, Panel, TabBars, Tiles, TrackBars } from './AdminKit';
 import { AiByEmail } from './AiByEmail';
 import { AiOrder } from './AiOrder';
+import Link from 'next/link';
+import { ReplyForm } from '@/features/chat/ReplyForm';
 import { KIND_COLOR, KIND_NAME } from './kinds';
 
 const USD_VND = 26_000; // the rate the student table uses too
@@ -43,6 +45,9 @@ export function AdminChallenge() {
     try { const r = await fetch('/api/admin/challenge', { credentials: 'same-origin' }); if (!r.ok) return setError(true); setData(await r.json()); setError(false); } catch { setError(true); }
   }, []);
   useEffect(() => { load(); }, [load]);
+  // The buyer whose feedback is being answered.
+  const [answering, setAnswering] = useState<string | null>(null);
+  const answered = (id: string, at: number) => { setAnswering(null); setData((d) => (d ? { ...d, feedback: d.feedback.map((f) => (f.id === id ? { ...f, repliedAt: at } : f)) } : d)); };
   const [rejecting, setRejecting] = useState<string | null>(null);
   const [reason, setReason] = useState('');
   const review = async (id: string, status: 'ok' | 'bad' | 'wait', why = '') => {
@@ -91,11 +96,18 @@ export function AdminChallenge() {
           <h2 className="adm-h2">Góp ý của người mua</h2>
           {data.feedback.length === 0 && <div className="adm-sub">Chưa có góp ý nào.</div>}
           {data.feedback.map((f, i) => (
-            <div key={i} style={{ borderTop: i ? '1px solid rgba(0,0,0,.08)' : 'none', paddingTop: i ? 12 : 0, fontSize: 14, lineHeight: 1.5, overflowWrap: 'anywhere' }}>
+            <div key={f.id} style={{ borderTop: i ? '1px solid rgba(0,0,0,.08)' : 'none', paddingTop: i ? 12 : 0, fontSize: 14, lineHeight: 1.5, overflowWrap: 'anywhere' }}>
               <div style={{ fontWeight: 800 }}>{f.name} · {f.rating}/5 <span style={{ fontWeight: 500, color: '#737373' }}>{f.email}</span></div>
               {f.good && <div><b>Hay nhất:</b> {f.good}</div>}
               {f.stuck && <div><b>Vướng:</b> {f.stuck}</div>}
               {f.want && <div><b>Muốn thêm:</b> {f.want}</div>}
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 12px', marginTop: 8 }}>
+                <button type="button" className="adm-btn sm" aria-expanded={answering === f.id} onClick={() => setAnswering(answering === f.id ? null : f.id)}>{answering === f.id ? 'Đóng' : f.repliedAt ? 'Nhắn thêm' : 'Trả lời'}</button>
+                {f.repliedAt && <Link href={'/tro-chien?voi=' + f.id} style={{ fontSize: 13, fontWeight: 500, color: '#2F62C4' }}>Đã nhắn {since(f.repliedAt).toLowerCase()}, xem tin nhắn</Link>}
+              </div>
+              <div className="co-fold" data-open={answering === f.id ? '' : undefined} aria-hidden={answering !== f.id}>
+                <div style={{ minHeight: 0, overflow: 'hidden' }}>{answering === f.id && <ReplyForm to={f.id} name={f.name} onSent={(m) => answered(f.id, m.at)} />}</div>
+              </div>
             </div>
           ))}
         </div>
@@ -107,7 +119,7 @@ export function AdminChallenge() {
         <Panel label="Hoàn thành" value={fmt(t.all)} chip="xong 8/8">
           <Tiles items={[{ label: 'Xong viết đoạn', value: fmt(t.paragraphs), color: '#F2B01E' }, { label: 'Đã nộp link Threads', value: fmt(t.threads), color: '#E8709A' }, { label: 'Đã duyệt', value: fmt(t.approved), color: '#2D881A' }]} />
         </Panel>
-        <Panel label="Chi phí AI (OpenRouter, tháng này)" value={vnd(ai.usd)} chip={'≈ $' + ai.usd.toFixed(2)} chipTone="flat">
+        <Panel label="Chi phí AI (tháng này)" value={vnd(ai.usd)} chip="từ đầu tháng" chipTone="flat">
           <Tiles items={[{ label: 'Mỗi người', value: vnd(t.joined ? ai.usd / t.joined : 0), color: '#2F62C4' }, { label: 'Lượt AI', value: fmt(ai.calls), color: '#FF5C33' }, { label: 'Token', value: fmt(ai.tokensIn + ai.tokensOut), color: '#A3A3A3' }]} />
         </Panel>
       </div>
@@ -124,9 +136,9 @@ export function AdminChallenge() {
           {ai.byDay.length ? <TrackBars labels={ai.byDay.map((d) => dmDay(d.day))} values={ai.byDay.map((d) => d.calls)} color="#FF5C33" unit="Lượt AI" /> : <p className="adm-sub">Chưa có lượt AI nào.</p>}
           <Tiles items={ai.byKind.map((k) => ({ label: KIND_NAME[k.kind] || k.kind, value: fmt(k.calls) + (k.usd > 0 ? ' · ' + vnd(k.usd) : ''), color: KIND_COLOR[k.kind] || '#A3A3A3' }))} />
         </Panel>
-        <Panel label="Chi phí" value={vnd(ai.usd)} chip="OpenRouter" chipTone="flat">
+        <Panel label="Chi phí" value={vnd(ai.usd)} chip="tháng này" chipTone="flat">
           <ul className="ak-list">
-            <li><span>OpenRouter (Muse, GLM, Haiku)<div className="adm-sub">Theo hoá đơn OpenRouter. Lượt Gemini không có giá trong bảng này</div></span><span className="adm-num">{vnd(ai.usd)}</span></li>
+            <li><span>AI trả phí<div className="adm-sub">Từ 24/12 chỉ còn Vilao, trước đó có cả Muse. Lượt Gemini miễn phí nên không có ở đây</div></span><span className="adm-num">{vnd(ai.usd)}</span></li>
             <li><span>Cloudflare<div className="adm-sub">Chưa theo dõi trong app: xem ở bảng Cloudflare</div></span><span className="adm-pill idle">—</span></li>
           </ul>
         </Panel>
