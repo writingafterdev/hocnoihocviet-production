@@ -1,6 +1,6 @@
 'use client';
 
-import { Skeleton, SkeletonText } from '@/components/ui/skeleton/skeleton';
+import { Skeleton } from '@/components/ui/skeleton/skeleton';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -10,6 +10,8 @@ import { NavIcon, type NavIconName } from '@/components/brand/NavIcon';
 import { AppCredits } from '@/components/shell/AppCredits';
 import { findPrompt, PROMPTS, TOPIC_ILLUSTRATION, type Prompt } from '@/content/prompts';
 import { wordCount } from '@/features/task2/grading/scoring';
+import { BandCard, gradesOf } from '../account/BandCard';
+import { task1Store } from '../task1/store';
 import { attemptStore, type Attempt } from '../attempts/store';
 import { attemptHref, startAttempt } from '../attempts/start';
 import { ModePickerModal } from '../library/ModePickerModal';
@@ -20,8 +22,6 @@ import { ProWelcome } from '../pro/ProWelcome';
 import { proWelcomeActive } from '../pro/welcome';
 import { clearFromHistory } from '../attempts/origin';
 
-interface SavedWord { id: string; en: string; vi: string }
-
 const TASK2 = PROMPTS.filter((p) => p.task === 'task2');
 const WEEKS = 52;
 const DAY = 86_400_000;
@@ -30,23 +30,22 @@ const dayKey = (t: number) => { const d = new Date(t); return d.getFullYear() + 
 const shade = (n: number) => (n === 0 ? '#F0F0F0' : n === 1 ? '#D5E2F7' : n === 2 ? '#A9C3EC' : '#77A1DD');
 
 /** A column of the middle band: a muted heading and rows separated by hairlines, like the Cloudflare account home. */
-function Column({ title, href, children, tour }: { title: string; href?: string; children: React.ReactNode; tour?: string }) {
+function Column({ title, children, tour }: { title: string; children: React.ReactNode; tour?: string }) {
   return (
     <section className="min-w-0" data-tour={tour}>
       <div className="mb-3 flex h-6 items-center text-[13px] font-medium text-ink-soft">
-        {href ? <Link href={href} className="inline-flex items-center gap-0.5 hover:text-ink">{title}<ChevronRight className="size-3.5" /></Link> : title}
+        {title}
       </div>
       <div className="flex flex-col">{children}</div>
     </section>
   );
 }
 
-function Row({ href, icon, children, note, tour }: { href: string; icon?: React.ReactNode; children: React.ReactNode; note?: React.ReactNode; tour?: string }) {
+function Row({ href, icon, children, tour }: { href: string; icon?: React.ReactNode; children: React.ReactNode; tour?: string }) {
   return (
     <Link href={href} data-tour={tour} className="flex min-h-12 items-center gap-3 border-t border-[#F0F0F0] py-2.5 first:border-t-0">
       {icon && <span className="grid size-6 shrink-0 place-items-center">{icon}</span>}
       <span className="min-w-0 flex-1 truncate text-[14.5px] text-ink">{children}</span>
-      {note && <span className="max-w-[40%] shrink-0 truncate text-xs text-ink-soft">{note}</span>}
       <ChevronRight className="size-4 shrink-0 text-ink-soft/70" />
     </Link>
   );
@@ -61,20 +60,18 @@ const PRACTICE: { label: string; href: string; icon: NavIconName }[] = [
   { label: 'Từ vựng theo chủ đề', href: '/vocab', icon: 'vocab' },
 ];
 
-/** App home, after the Cloudflare account home: a drawing and one line, a random prompt in place of the search bar, three short lists, then the student's numbers in one card. */
+/** App home, after the Cloudflare account home: a drawing and one line, a random prompt in place of the search bar, the essays in progress, the ways to practise beside the band chart, then the days they wrote. */
 export function Dashboard() {
   const router = useRouter();
   const [prompt, setPrompt] = useState<Prompt | null>(null);
   const [starting, setStarting] = useState(false);
   const [attempts, setAttempts] = useState<Attempt[] | null>(null);
-  const [words, setWords] = useState<SavedWord[] | null>(null);
+  const [task1, setTask1] = useState<Awaited<ReturnType<typeof task1Store.list>> | null>(null);
 
   // Picked in the browser only, so the server and client renders agree.
   useEffect(() => { setPrompt(TASK2[Math.floor(Math.random() * TASK2.length)]); }, []);
   useEffect(() => { attemptStore.list().then(setAttempts, () => setAttempts([])); }, []);
-  useEffect(() => {
-    fetch('/api/vocab/mine', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : { items: [] })).then((d) => setWords(d.items || []), () => setWords([]));
-  }, []);
+  useEffect(() => { task1Store.list().then(setTask1, () => setTask1([])); }, []);
 
   // "Đổi đề": the card itself spins through prompts, slowing down until it settles on one.
   const [rolling, setRolling] = useState(false);
@@ -118,7 +115,7 @@ export function Dashboard() {
   const pro = usePro();
   const [welcome] = useState(proWelcomeActive);
   const recent = (attempts || []).slice(0, 3);
-  const saved = (words || []).slice(0, 4);
+  const grades = useMemo(() => (attempts && task1 ? gradesOf(attempts, task1) : null), [attempts, task1]);
 
   return (
     <div className="relative flex min-h-full flex-col bg-white text-ink">
@@ -195,11 +192,7 @@ export function Dashboard() {
             <Column title="Luyện tập" tour="practice">
               {PRACTICE.map((p) => <Row key={p.href} href={p.href} tour={p.href === '/prove' ? 'prove' : undefined} icon={<NavIcon name={p.icon} />}>{p.label}</Row>)}
             </Column>
-            <Column title="Từ vựng đã lưu" href="/vocab">
-              {words === null ? <div aria-hidden className="py-3"><SkeletonText lines={3} /></div>
-                : saved.length === 0 ? <Empty>Chưa lưu từ nào. Lưu từ khi dịch hoặc xin gợi ý từ vựng.</Empty>
-                : saved.map((w) => <Row key={w.id} href="/vocab" note={w.vi}>{w.en}</Row>)}
-            </Column>
+            <div className="flex min-w-0"><BandCard grades={grades} /></div>
           </div>
 
           {/* The heat map: the days the student wrote. */}
