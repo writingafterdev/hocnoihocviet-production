@@ -21,6 +21,17 @@ test('two polish rounds are one change; typed over is left out; a cut sentence h
   assert.deepEqual(both.map((c) => [c.before, c.after, c.notes.length]), [['x one. x two.', 'D two joined.', 2]]);
 });
 
+test('a rewrite of two sentences, polished one sentence at a time, is still one change', () => {
+  const texts = { body1: 'Teams train weekly. They are therefore less inactive. Some disagree.', conclusion: 'A ban is wrong. These gains outweigh the sadness.' };
+  const polish = [n('Teams practise weekly.', 'Teams train weekly.'), n('Therefore they sit less.', 'They are therefore less inactive.'), n('These benefits are bigger.', 'These gains outweigh the sadness.')];
+  const notes = { 1: [n('They never get sick.', 'Teams practise weekly. Therefore they sit less.'), n('It is good.', 'A ban is wrong. These benefits are bigger.')], 5: polish };
+  assert.deepEqual(changesOf(texts, notes, [1, 2, 3]).map((c) => [c.before, c.after, c.at!.section]), [
+    ['They never get sick.', 'Teams train weekly. They are therefore less inactive.', 'body1'],
+    ['It is good.', 'A ban is wrong. These gains outweigh the sadness.', 'conclusion'],
+  ]);
+  assert.equal(changesOf(texts, notes, [5]).length, 3);
+});
+
 test('kept words stay plain when most of the sentence is kept; otherwise the sentence is struck whole', () => {
   const a = 'For example, many students buy fried chicken and coke after school because their parents are busy.', b = a.replace('coke', 'sugary drinks');
   assert.deepEqual(pieces(a, b).map((p) => p.kind + ':' + p.text), ['same:For example, many students buy fried chicken and', 'old:coke', 'new:sugary drinks', 'same:after school because their parents are busy.']);

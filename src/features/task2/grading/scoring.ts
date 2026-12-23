@@ -10,6 +10,7 @@ import { parseReply, stripStray } from '@/lib/ai/json';
 import { errorType, layerOfKind } from '@/lib/error-types';
 import { plainWords } from '@/core/essay/plain-words';
 import { AiRequestError, postAi, postAiStream } from '../../shared/ai/request';
+import { SignedOutError } from '../../attempts/store';
 import { toFlowItems, toItems, toScores, wholeScores, type SectionIn } from './essay-parse';
 import { CRITERIA } from '@/core/essay/criteria';
 import { hasVerdict } from '@/core/chain/model';
@@ -396,7 +397,8 @@ export async function holdScores(was: ScoredText, now: Scored, sections: { id: s
   let out: { items?: Item[]; summary?: unknown } = {};
   // The very same words can't be worth less, and when the check itself fails nothing has been shown.
   if (before !== text) out = await compare({ sections: was.sections.map((x) => ({ id: x.id, label: x.label || x.id, text: x.text })), changed: changedSentences(was.sections, drafts), drops: crits.map((c) => ({ crit: c, was: was.scores[c], now: now.scores[c], why: (now.criteria?.[c]?.why || '').slice(0, 600) })) })
-    .catch((e) => { if (!(e instanceof AiRequestError)) throw e; console.warn('compare_failed', e.code); return {}; });
+    // Signed out in between (a sign-in on another computer): the scores are in, so they are shown and kept, not thrown away with this check.
+    .catch((e) => { if (!(e instanceof AiRequestError || e instanceof SignedOutError)) throw e; console.warn('compare_failed', e instanceof AiRequestError ? e.code : 'signed_out'); return {}; });
   const t = (x: unknown) => (typeof x === 'string' ? x.trim() : '');
   const scores = { ...now.scores }, criteria = { ...now.criteria };
   for (const c of crits) {

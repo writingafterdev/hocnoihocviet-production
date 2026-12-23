@@ -18,6 +18,7 @@ import { MODE_LABEL } from '../library/ModePickerModal';
 import { guest } from '../guest/guest';
 import { attemptStore, modeOf, SignedOutError, type Attempt, type EssayState } from './store';
 import { contentKey } from './content-key';
+import { dropUnsaved, keepUnsaved, takeUnsaved } from './unsaved';
 import { trackOnce } from '@/lib/track';
 import { useFromHistory } from './origin';
 import { LoginLink } from '@/features/auth/LoginLink';
@@ -46,10 +47,13 @@ export function AttemptWorkspace({ attemptId }: { attemptId: string }) {
   const [save, setSave] = useState<SaveState>('saved');
   const [saveCode, setSaveCode] = useState('');
   const savedKey = useRef<string | null>(null);
+  /** The last version sent: the server may hold it even when its answer never came. */
+  const sentKey = useRef<string | null>(null);
   const latest = useRef<Attempt | null>(null);
   latest.current = attempt;
 
-  const toLogin = () => router.replace('/login?next=' + encodeURIComponent(location.pathname));
+  // A full page load: after a soft one the browser still believes the ended session, never opens the card and comes straight back.
+  const toLogin = () => { location.href = '/login?next=' + encodeURIComponent(location.pathname); };
 
   useEffect(() => {
     let alive = true;
@@ -57,19 +61,24 @@ export function AttemptWorkspace({ attemptId }: { attemptId: string }) {
       (a) => {
         if (!alive) return;
         savedKey.current = a ? contentKey(a) : null;
-        setAttempt(a); setStatus(a && findPrompt(a.promptId) ? 'ready' : 'missing');
+        // What the server didn't take last time goes back in, and is saved like any change.
+        setAttempt(a && !guest.on ? takeUnsaved<Attempt>(a.id, contentKey(a)) || a : a); setStatus(a && findPrompt(a.promptId) ? 'ready' : 'missing');
       },
       (e) => { if (!alive) return; if (e instanceof SignedOutError) toLogin(); else setStatus('error'); },
     );
     return () => { alive = false; };
   }, [attemptId]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  /** Kept in this browser until the server has it. */
+  const keep = (a: Attempt) => { if (!guest.on && contentKey(a) !== savedKey.current) keepUnsaved(a, [savedKey.current, sentKey.current]); };
+  const saved = (key: string) => { savedKey.current = key; if (!guest.on && latest.current && contentKey(latest.current) === key) dropUnsaved(latest.current.id); };
   const persist = (a: Attempt) => {
     const key = contentKey(a);
     setSave('saving');
+    sentKey.current = key;
     attemptStore.save(a).then(
-      () => { savedKey.current = key; if (latest.current && contentKey(latest.current) === key) setSave('saved'); },
-      (e) => { if (e instanceof SignedOutError) toLogin(); else { setSaveCode(/save_failed_(\d+)/.exec(String((e as Error)?.message))?.[1] || ''); setSave('failed'); } },
+      () => { saved(key); if (latest.current && contentKey(latest.current) === key) setSave('saved'); },
+      (e) => { keep(latest.current || a); if (e instanceof SignedOutError) toLogin(); else { setSaveCode(/save_failed_(\d+)/.exec(String((e as Error)?.message))?.[1] || ''); setSave('failed'); } },
     );
   };
 
@@ -83,7 +92,7 @@ export function AttemptWorkspace({ attemptId }: { attemptId: string }) {
 
   // Save on leaving the page or hiding the tab (also stores the Desk timer).
   useEffect(() => {
-    const flush = () => { if (latest.current) attemptStore.save(latest.current).catch(() => {}); };
+    const flush = () => { const a = latest.current; if (!a) return; const key = contentKey(a); keep(a); sentKey.current = key; attemptStore.save(a).then(() => saved(key), () => {}); };
     const onHide = () => { if (document.visibilityState === 'hidden') flush(); };
     window.addEventListener('pagehide', flush);
     document.addEventListener('visibilitychange', onHide);
@@ -120,9 +129,11 @@ export function AttemptWorkspace({ attemptId }: { attemptId: string }) {
         )}
         {status === 'missing' && (
           <main style={{ maxWidth: 520, margin: '96px auto 0', padding: '0 24px', fontFamily: 'var(--font-sans)', color: '#171717' }}>
-            <h1 style={{ fontSize: 22, fontWeight: 600, margin: '0 0 10px' }}>Không tìm thấy bài viết này</h1>
-            <p style={{ fontSize: 14.5, lineHeight: 1.6, color: '#525252', margin: '0 0 24px' }}>Bài này không có trong tài khoản của bạn. Có thể bạn đang đăng nhập bằng một tài khoản Google khác.</p>
-            <Link href="/writing" className="cl-primary" style={{ display: 'inline-flex', alignItems: 'center', height: 42, padding: '0 18px', borderRadius: 10, color: '#fff', fontSize: 13.5, fontWeight: 600 }}>Về thư viện đề</Link>
+            <h1 style={{ fontSize: 22, fontWeight: 600, margin: '0 0 10px' }}>{guest.on ? 'Bạn đăng nhập để mở lại bài này nha' : 'Không tìm thấy bài viết này'}</h1>
+            <p style={{ fontSize: 14.5, lineHeight: 1.6, color: '#525252', margin: '0 0 24px' }}>{guest.on ? 'Bài nào đã lưu trong tài khoản của bạn thì đăng nhập xong là viết tiếp được liền.' : 'Bài này không có trong tài khoản của bạn. Có thể bạn đang đăng nhập bằng một tài khoản Google khác.'}</p>
+            {guest.on
+              ? <button type="button" onClick={toLogin} className="cl-primary" style={{ height: 42, padding: '0 18px', borderRadius: 10, border: 'none', color: '#fff', fontSize: 13.5, fontWeight: 600, cursor: 'pointer' }}>Đăng nhập</button>
+              : <Link href="/writing" className="cl-primary" style={{ display: 'inline-flex', alignItems: 'center', height: 42, padding: '0 18px', borderRadius: 10, color: '#fff', fontSize: 13.5, fontWeight: 600 }}>Về thư viện đề</Link>}
           </main>
         )}
       </div>

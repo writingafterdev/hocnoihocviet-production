@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { closedFor, inScope, layerClosed, madeWorse, passedBefore } from '../src/features/task2/grading/layers';
 import { callVilaoChain, firstOfTwo } from '../src/lib/ai/providers/vilao';
+import { SignedOutError } from '../src/features/attempts/store';
 import { draftsKey, holdScores, reopenLayers, requestLayers, requestRescore } from '../src/features/task2/grading/scoring';
 
 const body1 = 'Taxes raise the price of fast food. Many families cook at home instead. This keeps children healthy.';
@@ -114,6 +115,11 @@ test('no drop, or the very same text: nothing is asked', async () => {
   const no = async () => { throw new Error('asked'); };
   assert.equal((await holdScores(was, scored(7, 7), sections, after, no)).scores.cc, 7);
   assert.equal((await holdScores(was, scored(7, 6), sections, before, no)).scores.cc, 7);
+});
+
+test('signed out right after the scores: they are kept, the check on a lower band is just skipped', async () => {
+  const out = await holdScores(was, scored(8, 6), sections, after, async () => { throw new SignedOutError(); });
+  assert.deepEqual([out.scores.tr, out.scores.cc], [8, 7]);
 });
 
 test('madeWorse: only words that are in one version and not in the other', () => {

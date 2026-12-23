@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { WorkspaceHeader } from '@/components/shell/BrandHeader';
 import { WorkspaceBone } from '@/components/ui/page-bone';
@@ -27,6 +26,7 @@ import { applyEdits, matchesFix } from '../task2/essay/InlineFix';
 import type { Task1Comment, Task1Crit } from './store';
 import { track } from '@/lib/track';
 import { useFromHistory } from '../attempts/origin';
+import { guest } from '../guest/guest';
 
 
 /** The paragraphs after Sửa bài go back where the student writes: one free text, or the plan's sections that had words, in order. */
@@ -43,8 +43,8 @@ const primary: React.CSSProperties = { height: 36, borderRadius: 10, border: 'no
 /** One Task 1 attempt, autosaved. Viết có hướng dẫn: Tổng quan → Mục chính → Đi từng mục → Chia đoạn → Viết bài on one page. Tự viết: straight to writing, the chart and notes on the left. */
 export function Task1Workspace({ attemptId }: { attemptId: string }) {
   const fromHistory = useFromHistory(attemptId);
-  const router = useRouter();
-  const toLogin = () => router.replace('/login?next=' + encodeURIComponent(location.pathname));
+  // A full page load: after a soft one the browser still believes the ended session, never opens the card and comes straight back.
+  const toLogin = () => { location.href = '/login?next=' + encodeURIComponent(location.pathname); };
   const { a, setA, status, save, unsaved, persist } = useTask1Attempt(attemptId, toLogin);
   /** Đi từng mục: the item or group open; and the option last picked, lit on the chart. */
   const [item, setItem] = useState<string | null>(null);
@@ -73,9 +73,11 @@ export function Task1Workspace({ attemptId }: { attemptId: string }) {
         {status === 'loading' && <WorkspaceBone />}
         {status !== 'loading' && (
           <main style={{ maxWidth: 520, margin: '96px auto 0', padding: '0 24px', color: CL.ink }}>
-            <h1 style={{ fontSize: 22, fontWeight: 600, margin: '0 0 10px' }}>{status === 'error' ? 'Chưa tải được bài viết' : 'Không tìm thấy bài viết này'}</h1>
-            <p style={{ fontSize: 14.5, lineHeight: 1.6, color: CL.ink6, margin: '0 0 24px' }}>{status === 'error' ? 'Có thể mạng đang chập chờn. Bài của bạn vẫn được lưu trên máy chủ.' : 'Bài này không có trong tài khoản của bạn.'}</p>
-            <Link href="/task1" className="cl-primary" style={{ display: 'inline-flex', alignItems: 'center', height: 42, padding: '0 18px', borderRadius: 10, color: '#fff', fontSize: 13.5, fontWeight: 600 }}>Về thư viện đề Task 1</Link>
+            <h1 style={{ fontSize: 22, fontWeight: 600, margin: '0 0 10px' }}>{status === 'error' ? 'Chưa tải được bài viết' : guest.on ? 'Bạn đăng nhập để mở lại bài này nha' : 'Không tìm thấy bài viết này'}</h1>
+            <p style={{ fontSize: 14.5, lineHeight: 1.6, color: CL.ink6, margin: '0 0 24px' }}>{status === 'error' ? 'Có thể mạng đang chập chờn. Bài của bạn vẫn được lưu trên máy chủ.' : guest.on ? 'Bài nào đã lưu trong tài khoản của bạn thì đăng nhập xong là viết tiếp được liền.' : 'Bài này không có trong tài khoản của bạn.'}</p>
+            {status === 'missing' && guest.on
+              ? <button type="button" onClick={toLogin} className="cl-primary" style={{ height: 42, padding: '0 18px', borderRadius: 10, border: 'none', color: '#fff', fontSize: 13.5, fontWeight: 600, cursor: 'pointer' }}>Đăng nhập</button>
+              : <Link href="/task1" className="cl-primary" style={{ display: 'inline-flex', alignItems: 'center', height: 42, padding: '0 18px', borderRadius: 10, color: '#fff', fontSize: 13.5, fontWeight: 600 }}>Về thư viện đề Task 1</Link>}
           </main>
         )}
       </div>

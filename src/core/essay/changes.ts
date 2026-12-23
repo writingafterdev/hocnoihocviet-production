@@ -17,7 +17,12 @@ export function changesOf(texts: Record<string, string>, notes: Record<number, C
     if (!now) { if (was) gone.push({ key, before: was, after: '', notes: [note] }); continue; }
     // Forward: what the later changes made of it.
     let last = now;
-    for (const later of all.slice(i + 1)) if (later.note.before && later.note.after && later.note.before.includes(last)) last = later.note.after.trim();
+    for (const { note: later } of all.slice(i + 1)) {
+      if (!later.before || !later.after) continue;
+      if (later.before.includes(last)) last = later.after.trim();
+      // A rewrite of two sentences, polished one sentence at a time.
+      else if (last.includes(later.before.trim())) last = last.replace(later.before.trim(), () => later.after!.trim());
+    }
     const section = Object.keys(texts).find((id) => texts[id].includes(last));
     if (!section) continue;
     // Back: the first words, when this tab changed the same sentence more than once.
