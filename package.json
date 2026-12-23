@@ -13,7 +13,7 @@
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
-    "deploy:ci": "wrangler d1 migrations apply DB --remote && wrangler deploy -c chat-worker/wrangler.jsonc && opennextjs-cloudflare deploy",
+    "deploy:ci": "wrangler d1 migrations apply DB --remote && opennextjs-cloudflare deploy && env -u WRANGLER_CI_OVERRIDE_NAME -u WRANGLER_CI_MATCH_TAG wrangler deploy -c chat-worker/wrangler.jsonc",
     "db:migrate:local": "wrangler d1 migrations apply DB --local --persist-to ../hocnoihocviet-dev-state",
     "check:samples": "node scripts/check-samples.mjs"
   },
