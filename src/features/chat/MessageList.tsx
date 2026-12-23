@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Pictures, useZoom } from './Rich';
 import { ChatAvatar, ChatName, clock, TAG_INFO, type Authors, type Msg, type Tag } from './shared';
 import { ProfileCard } from './ProfileCard';
+import { FeedbackQuote } from './FeedbackQuote';
 
 /** `onTag` (the admin, in a student's private chat): marks a student's message as a suggestion, a bug or a thank-you; the first two become cards on the board (`onBoard` opens it). */
 /** Messages in groups: the name above the first of someone's run, the picture beside the last, the time under it. Mine on the right in blue. Sticks to the bottom as new ones come. */
@@ -53,6 +54,7 @@ export function MessageList({ messages, authors, meId, onDelete, ownOnly, onRepl
                   {!mine && (last ? <button type="button" className="ch-who" aria-label={`Xem trang của ${a?.name ?? 'bạn này'}`} onClick={() => setProfile(m.userId)}><ChatAvatar id={m.userId} a={a} live /></button> : <ChatAvatar id={m.userId} a={a} hide />)}
                   <div className="ch-col">
                     {first && !mine && <div className="ch-head"><button type="button" className="ch-who ch-who-name" onClick={() => setProfile(m.userId)}><ChatName a={a} /></button></div>}
+                    {m.feedback && <FeedbackQuote f={m.feedback} title={m.threadId === meId ? 'Góp ý của bạn' : `Góp ý của ${(m.threadId && authors[m.threadId]?.name) || 'học viên'}`} />}
                     {m.replyTo && (
                       <div className="ch-quote" aria-label="Trả lời tin nhắn">
                         <b>{m.reply ? (m.reply.userId === meId ? 'Bạn' : authors[m.reply.userId]?.name ?? 'Học viên') : ''}</b>

@@ -12,17 +12,21 @@ export const MAX_IMAGES = 4;
 
 /** The message a reply answers, cut short. */
 export interface Quote { id: string; userId: string; body: string }
-export interface Msg { id: string; channel: 'group' | 'dm' | 'staff'; threadId: string | null; userId: string; body: string; at: number; tag: Tag | null; status: Status; replyTo?: string | null; reply?: Quote | null; images?: string[] | null }
+/** What a buyer wrote in the feedback step, copied onto the admin's reply to it. */
+export interface Feedback { good: string; stuck: string; want: string }
+export interface Msg { id: string; channel: 'group' | 'dm' | 'staff'; threadId: string | null; userId: string; body: string; at: number; tag: Tag | null; status: Status; replyTo?: string | null; reply?: Quote | null; images?: string[] | null; feedback?: Feedback | null }
 /** What the page needs to draw someone: name, Pro, the cloud colour, whether a picture exists. Never the email. */
 export interface Author { name: string; username: string; pro: boolean; buyer: boolean; cloud: string | null; pic: boolean; admin: boolean }
 
 const db = async () => (await getCloudflareContext({ async: true })).env.DB;
-const COLS = 'id, channel, threadId, userId, body, at, tag, status, replyTo, images';
-/** `images` is stored as a JSON array of picture ids; the page gets a real array (or nothing). */
-const unpack = <T extends { images?: unknown }>(m: T): T => {
+const COLS = 'id, channel, threadId, userId, body, at, tag, status, replyTo, images, feedback';
+/** `images` is stored as a JSON array of picture ids and `feedback` as a JSON object; the page gets the real things (or nothing). */
+const unpack = <T extends { images?: unknown; feedback?: unknown }>(m: T): T => {
   let list: string[] | null = null;
   if (typeof m.images === 'string') { try { const x = JSON.parse(m.images); if (Array.isArray(x) && x.length) list = x.filter((i) => typeof i === 'string'); } catch { /* no pictures */ } }
-  return { ...m, images: list };
+  let feedback: Feedback | null = null;
+  if (typeof m.feedback === 'string') { try { feedback = JSON.parse(m.feedback); } catch { /* none */ } }
+  return { ...m, images: list, feedback };
 };
 
 /** Fills in `reply` (who and what each reply answers) for the messages that have one. */
@@ -34,8 +38,8 @@ export async function withQuotes(list: Msg[]): Promise<Msg[]> {
   return list.map((m) => (m.replyTo ? { ...m, reply: by.get(m.replyTo) ?? null } : m));
 }
 
-/** Everyone who needs drawing for these messages: the senders and the people they answer. */
-export const peopleOf = (list: Msg[]) => list.flatMap((m) => [m.userId, ...(m.reply ? [m.reply.userId] : [])]);
+/** Everyone who needs drawing for these messages: the senders, the people they answer, and whose feedback it is. */
+export const peopleOf = (list: Msg[]) => list.flatMap((m) => [m.userId, ...(m.reply ? [m.reply.userId] : []), ...(m.feedback && m.threadId ? [m.threadId] : [])]);
 
 /** Name, Pro and avatar of each user id (the admin shows under their own name, with the Admin label beside it). */
 export async function authorsOf(ids: string[]): Promise<Record<string, Author>> {
@@ -118,8 +122,17 @@ export async function listBoard() {
   return results.map(unpack);
 }
 
+/** The feedback an admin's reply to this student should carry; null when they left none, or when it already stands above an admin's message they have not answered yet. */
+export async function feedbackFor(threadId: string): Promise<Feedback | null> {
+  return (await db()).prepare(
+    `select f.good, f.stuck, f.want from trial_feedback f where f.userId = ?1 and not exists (
+       select 1 from chat_message m where m.channel = 'dm' and m.threadId = ?1 and m.feedback is not null and m.deletedAt is null
+       and m.at > coalesce((select max(s.at) from chat_message s where s.channel = 'dm' and s.threadId = ?1 and s.userId = ?1 and s.deletedAt is null), 0))`,
+  ).bind(threadId).first<Feedback>();
+}
+
 /** Saves a message; null when the sender wrote another one less than a second ago. */
-export async function addMessage(m: { channel: 'group' | 'dm' | 'staff'; threadId: string | null; userId: string; body: string; replyTo?: string | null; images?: string[] }): Promise<Msg | null> {
+export async function addMessage(m: { channel: 'group' | 'dm' | 'staff'; threadId: string | null; userId: string; body: string; replyTo?: string | null; images?: string[]; feedback?: Feedback | null }): Promise<Msg | null> {
   const d = await db();
   const now = Date.now();
   const last = await d.prepare('select max(at) as at from chat_message where userId = ?').bind(m.userId).first<{ at: number | null }>();
@@ -139,8 +152,8 @@ export async function addMessage(m: { channel: 'group' | 'dm' | 'staff'; threadI
     const ok = want.filter((id) => mine.has(id));
     images = ok.length ? ok : null;
   }
-  const msg: Msg = { id: crypto.randomUUID(), channel: m.channel, threadId: m.threadId, userId: m.userId, body: m.body, at: now, tag: null, status: 'new', replyTo, images };
-  await d.prepare('insert into chat_message (id, channel, threadId, userId, body, at, tag, status, replyTo, images) values (?, ?, ?, ?, ?, ?, null, ?, ?, ?)').bind(msg.id, msg.channel, msg.threadId, msg.userId, msg.body, msg.at, msg.status, replyTo, images ? JSON.stringify(images) : null).run();
+  const msg: Msg = { id: crypto.randomUUID(), channel: m.channel, threadId: m.threadId, userId: m.userId, body: m.body, at: now, tag: null, status: 'new', replyTo, images, feedback: m.feedback ?? null };
+  await d.prepare('insert into chat_message (id, channel, threadId, userId, body, at, tag, status, replyTo, images, feedback) values (?, ?, ?, ?, ?, ?, null, ?, ?, ?, ?)').bind(msg.id, msg.channel, msg.threadId, msg.userId, msg.body, msg.at, msg.status, replyTo, images ? JSON.stringify(images) : null, msg.feedback ? JSON.stringify(msg.feedback) : null).run();
   return (await withQuotes([msg]))[0];
 }
 
