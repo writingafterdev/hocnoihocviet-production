@@ -15,6 +15,7 @@ import { chunkSpans, hint, wordStates, words as splitWords } from '@/core/essay/
 import { Skeleton } from '@/components/ui/skeleton/skeleton';
 import { ThinkingLoader } from '@/components/ui/thinking-loader';
 import { trackOnce } from '@/lib/track';
+import { LitArea } from './write/LitArea';
 
 const Bone = ({ w = '100%', h = 11 }: { w?: number | string; h?: number }) => <Skeleton shape="text" style={{ width: w, height: h }} />;
 
@@ -167,7 +168,8 @@ export function GuidedWriter({ sections, essay, setEssay, plan, error, loading, 
   };
 
   // What has been written so far, paragraph by paragraph.
-  const written = sections.filter((x) => (essay.drafts[x.id] || '').trim());
+  // A paragraph cleared by hand keeps its box, so it can be typed in again.
+  const written = sections.filter((x) => (essay.drafts[x.id] || '').trim() || (x.id in essay.drafts && plan.slice(0, at).some((q) => q.section === x.id)));
 
   return (
     <>
@@ -175,7 +177,8 @@ export function GuidedWriter({ sections, essay, setEssay, plan, error, loading, 
         {written.map((x) => (
           <div key={x.id} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             <span style={label}>{x.label}</span>
-            <p style={{ margin: 0, fontFamily: CL.serif, fontSize: 15, lineHeight: 1.75, color: CL.ink7 }}>{essay.drafts[x.id]}</p>
+            {/* The sentences already written can be typed in too, like any essay in the app. */}
+            <LitArea value={essay.drafts[x.id] || ''} onChange={(v) => setEssay((e) => ({ ...e, drafts: { ...e.drafts, [x.id]: v } }))} label={x.label} minHeight={26} rows={1} />
           </div>
         ))}
 

@@ -47,3 +47,16 @@ Mọi chữ học sinh đọc được dùng đúng những từ sau, không dù
 - Câu mà mạch ý chứng minh: "câu chủ đề".
 - Bốn tiêu chí chấm, khi nhắc tới trong câu tiếng Việt: "lập luận" (Task Response), "độ mạch lạc" (Coherence and Cohesion), "từ vựng" (Lexical Resource), "ngữ pháp" (Grammatical Range and Accuracy). Không viết tên tiếng Anh hay TR, CC, LR, GRA trong câu.
 - Giữ nguyên các từ quen thuộc: "lập trường", "giám khảo", "band", "từ nối".` + VOICE;
+
+/**
+ * How every comment is named, wherever a student gets one: the name is the only line many read, so it has to make sense with nothing else on screen.
+ * Placed right where a prompt describes the field, and written after the reason: as a rule at the end, and asked for first, it was ignored ("Lạc đề", "Từ chung chung").
+ */
+export const NAME_IDEA = `MỘT CÂU trọn nghĩa, 6 đến 14 chữ, rút ra từ lời giải thích vừa viết: gọi hẳn tên người và việc trong bài. Vd “Chuyện dì bạn mệt không cho thấy khóa học giúp gì”, “Chưa nói sửa đường trong phố giúp gì cho khí hậu chung”, “Câu này bàn chuyện tập thể dục, không phải khóa học”. TÊN QUÁ CỤT, viết lại: “Lạc đề”, “Nói quá chắc”, “Kết quả quá xa”, “Ví dụ chưa chứng minh”, “Thiếu vế so sánh”`;
+export const NAME_WORD = `MỘT CÂU trọn nghĩa, 5 đến 14 chữ, rút ra từ lời giải thích vừa viết: trích đúng chữ sai rồi nói sai gì. Vd “Sau “every” phải viết “parent”, không có s”, “Người Anh không nói “heavy in fat””, “Đọc “them” không biết là ai”. TÊN QUÁ CỤT, viết lại: “Từ chung chung”, “Câu đơn giản”, “Lỗi số nhiều”, “Đại từ mơ hồ”`;
+/** The test every name has to pass; goes last. */
+export const NAME_RULE = `
+
+# TÊN CỦA MỖI NHẬN XÉT (label hay title)
+Nhiều học sinh chỉ đọc mỗi dòng này. PHÉP THỬ cho từng tên: đưa riêng cái tên cho học sinh, chưa cho xem câu văn hay lời giải thích. Nếu bạn ấy phải hỏi lại "cái gì cơ?", "hai cái nào?", "ý nào?" thì viết lại cho rõ người và việc. Vd “Chưa nối hai mục tiêu” → “Chưa nói sửa đường trong phố giúp gì cho khí hậu chung”.
+Tên dài dưới 5 chữ, hay chỉ là tên một loại lỗi, là SAI. Không dấu chấm cuối, không mặt cười, không tiếng đệm (nha, nè). Lời giải thích đi kèm không lặp lại tên.`;

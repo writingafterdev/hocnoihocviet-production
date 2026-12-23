@@ -22,7 +22,7 @@ import { touches } from '@/features/task2/grading/threads';
 import { applyLayerFixes, applyLengthen, LAYER_COUNT, LAYERS, notesOnOwnText, personalExamples, tabOfLayer } from '@/features/task2/grading/layers';
 import { usePro } from '@/lib/pro/plan';
 import { getTrialModel, setTrialModel, TRIAL_MODELS } from '@/features/task2/grading/trial-model';
-import { applyEdits, beforeFix, CUT } from './InlineFix';
+import { CUT } from './InlineFix';
 import { GuidedHeader, GuidedWriter, useGuidedPlan } from './GuidedWriter';
 import { MiniChain } from './MiniChain';
 import { ScanText, wordCount as scanWords } from '@/components/ui/scan-text';
@@ -33,12 +33,16 @@ import { Versions, type Version } from './write/Versions';
 import { Compare } from './write/Compare';
 import { ChangeCard, ChangedText } from './write/Changes';
 import { changesOf } from '@/core/essay/changes';
-import { Marked, type Note } from './write/Marked';
+import { doneStyle, Marked, type Note } from './write/Marked';
+import { caretOf, LitArea, type CaretAt, type Lit } from './write/LitArea';
+import { findAnchors, takeBack } from './write/typed';
+import { litsOf, marksOf } from './write/round';
+import { addedKey, moveAnchors, type Texts } from '@/core/essay/anchors';
 import { NoteCard } from './write/NoteCard';
 import { Recap, recapNotes } from './write/Recap';
 import { Remembered, RECAPS_CHANGED } from './write/Remembered';
 import { ScoreCard } from './write/ScoreCard';
-import { bodiesText, freeSectionsFor, sectionsFor, withBodies } from './write/sections';
+import { bodiesText, bodyIds, freeSectionsFor, sectionsFor, withBodies } from './write/sections';
 import { SkeletonView } from './write/SkeletonView';
 import { PhoneFold } from './PhoneFold';
 import { fixKey, useFixRound } from './write/useFixRound';
@@ -118,10 +122,9 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
   /** While grading: the review so far (scores first, then each criterion's comments as they land). Never saved. */
   const [live, setLive] = useState<EssayReview | null>(null);
   const [error, setError] = useState('');
-  const [active, setActive] = useState<Note | null>(null);
+  const [picked, setActive] = useState<Note | null>(null);
   // The comment inside a merged card that is open (its explanation shown, its line thick in the essay); only counts while that card is the picked one.
   const [reason, setReason] = useState<{ note: Note; i: number } | null>(null);
-  const reasonAt = reason && reason.note === active ? reason.i : null;
   const [retrying, setRetrying] = useState(false);
   const [recapping, setRecapping] = useState(false);
   const [pickGoal, setPickGoal] = useState(false);
@@ -157,16 +160,26 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
     if (words > 0) trackOnce('typing:' + prompt.id, 'essay_typing');
     if (words >= MIN_ESSAY_WORDS) trackOnce('min:' + prompt.id, 'essay_min_words');
   }, [words]); // eslint-disable-line react-hooks/exhaustive-deps
-  const notes: Note[] = useMemo(() => {
+  const graded: Note[] = useMemo(() => {
     if (!panel) return [];
     let n = 0;
     const all = panel.groups.flatMap((g) => g.items.map((item) => ({ item, crit: g.id, n: ++n })));
     return all.some((x) => x.item.hidden) ? all.sort((a, b) => (a.item.at || 0) - (b.item.at || 0)) : all;
   }, [panel]);
   /** "Sửa bài cùng mình" (comments from the hidden band 8 version): one list in the order of the essay, under the overall tab; the other tabs narrow it to one criterion. */
-  const whole = notes.some((n) => n.item.hidden);
+  const whole = graded.some((n) => n.item.hidden);
+  /** Where each comment stands in the drafts: once the student has typed in the whole essay, its words may read differently or be in another paragraph than when it was graded. */
+  const anchors = useMemo(() => findAnchors(graded.map((n) => ({ key: fixKey(n), item: n.item })), essay.drafts, essay.fix?.edits || {}, (k) => !!essay.fix?.placed?.includes(k), essay.fix?.at), [graded, essay.drafts, essay.fix]);
+  const notes: Note[] = useMemo(() => (!whole || !essay.fix ? graded : graded.map((n) => {
+    const a = anchors[fixKey(n)];
+    return !a || (a.quote === n.item.quote && a.id === n.item.sectionId) || essay.fix?.placed?.includes(fixKey(n)) ? n : { ...n, orig: n.item.quote, item: { ...n.item, quote: a.quote, sectionId: a.id } };
+  })), [graded, anchors, whole, essay.fix]);
+  /** The picked comment as it is now, and the one opened inside its card. */
+  const active = picked && (notes.find((n) => fixKey(n) === fixKey(picked)) || picked);
+  const reasonAt = reason && active && fixKey(reason.note) === fixKey(active) ? reason.i : null;
+  const pickNote = (n: Note) => setActive(active && fixKey(active) === fixKey(n) ? null : n);
   const inTab = (n: Note) => (whole && tab === 'sum') || touches(n.item, tab, n.crit);
-  const { tasks, toPlace, doneFix, taskOf, edits, solvedN, fixing, setEdit, checkTask, helpTask, openFix, setOpenFix, checkingFix, fixError, setFixError } = useFixRound({ notes, sending, essay, setEssay, review, prompt, chains });
+  const { tasks, toPlace, typed, doneFix, taskOf, edits, solvedN, fixing, setEdit, checkTask, helpTask, openFix, setOpenFix, checkingFix, fixError, setFixError } = useFixRound({ notes, anchors, free, sending, essay, setEssay, review, prompt, chains });
   // The Sửa bài steps: the first comment fixed, and every comment fixed.
   useEffect(() => {
     const round = prompt.id + ':' + (review?.ticket || '');
@@ -219,7 +232,14 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
   const changes = useMemo(() => (review?.cascade?.notes && editing && !essay.fix && tab !== 'sum' ? changesOf(essay.drafts, review.cascade.notes, LAYERS.filter((l) => l.tab === tab).map((l) => l.n)) : []), [review, editing, essay.fix, essay.drafts, tab]);
   const showChanges = !sending && !typing && changes.some((c) => c.at);
   const pickChange = (key: string) => setChange(change === key ? null : key);
-  const typeOnPlain = (e: { target: EventTarget }) => { if (showChanges && !(e.target as HTMLElement).closest('[role="button"]')) { setTyping(true); setChange(null); } };
+  /** The words the student clicked to start typing there: the text box opens with the caret at that very place. */
+  const caret = useRef<CaretAt | null>(null);
+  const caretFrom = (e: { clientX: number; clientY: number }) => {
+    caret.current = caretOf(e);
+    // Only for the text box this very click opens.
+    setTimeout(() => { caret.current = null; }, 500);
+  };
+  const typeOnPlain = (e: { target: EventTarget; clientX: number; clientY: number }) => { if (showChanges && !(e.target as HTMLElement).closest('[role="button"]')) { caretFrom(e); setTyping(true); setChange(null); } };
   const changed = (id: string) => <ChangedText section={id} text={essay.drafts[id] || ''} changes={changes} active={change} onPick={pickChange} />;
   const setDraft = (id: string, v: string) => setEssay((e) => ({ ...e, drafts: { ...e.drafts, [id]: v } }));
   const move = (i: number, d: -1 | 1) => setChains((cs) => { const a = [...cs]; [a[i], a[i + d]] = [a[i + d], a[i]]; return a; });
@@ -428,28 +448,16 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
   /** "Sửa bài" without idea/flow comments to fix: plain editing. */
   const startFix = () => { setActive(null); setError(''); setEssay((e) => ({ ...e, fixing: true })); };
 
-  /** The essay as the student sees it: the drafts with the rewrites of this fix round in place and whatever they typed since. */
-  const typedDrafts = (): Record<string, string> => {
-    const fix = essay.fix;
-    if (!fix) return essay.drafts;
-    const drafts = Object.fromEntries(Object.entries(essay.drafts).map(([id, t]) => [id, fix.final?.[id] ?? applyEdits(t, toPlace.filter((x) => x.item.sectionId === id), fix.edits || {})]));
-    // Tự viết: the student may have added or removed paragraphs in the single Thân bài box.
-    if (!free || !fix.final || !Object.keys(fix.final).some((k) => /^body\d+$/.test(k))) return drafts;
-    return { ...Object.fromEntries(Object.entries(drafts).filter(([k]) => !/^body\d+$/.test(k))), ...Object.fromEntries(Object.entries(fix.final).filter(([k]) => /^body\d+$/.test(k))) };
-  };
+  /** The essay as the student sees it (useFixRound). */
+  const typedDrafts = (): Record<string, string> => typed.texts;
+  /** Typing in the whole essay: every comment's place moves along with the words. */
+  const typeIn = (next: Texts) => setEssay((e) => (e.fix ? { ...e, fix: { ...e.fix, final: next, finalAt: moveAnchors(typed.at, typed.texts, next) } } : e));
   /** From typing in the whole essay back to the comments: what was typed is kept, and a fix that hasn't passed yet goes back into its own box. */
   const backToNotes = () => {
     const fix = essay.fix;
     if (!fix) return;
-    const drafts = typedDrafts(), edits = { ...fix.edits };
-    for (const t of toPlace) {
-      const k = t.item.key, sec = t.item.sectionId!, mine = (edits[k] || '').trim();
-      if (!mine || mine === CUT || fix.solved.includes(k) || !drafts[sec]) continue;
-      if (!t.item.add) drafts[sec] = beforeFix(drafts[sec], t, mine) ?? drafts[sec];
-      else if (drafts[sec].includes(' ' + mine)) drafts[sec] = drafts[sec].replace(' ' + mine, () => '');
-      else edits[k] = '';
-    }
-    setEssay((e) => (e.fix ? { ...e, drafts, fix: { ...e.fix, edits, free: false, final: undefined, placed: [...e.fix.solved] } } : e));
+    const back = takeBack(typed.texts, toPlace.filter((t) => !fix.solved.includes(t.item.key)), fix.edits || {}, typed.at);
+    setEssay((e) => (e.fix ? { ...e, drafts: back.texts, fix: { ...e.fix, edits: back.edits, free: false, final: undefined, finalAt: undefined, at: back.at, placed: [...e.fix.solved] } } : e));
   };
   /** A click on words no comment marks: the whole essay opens for typing, with what was already fixed kept. */
   const openFree = () => {
@@ -534,11 +542,13 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
         const raw = (fix.edits?.[t.item.key] || '').trim();
         if (!fix.solved.includes(t.item.key)) continue;
         const at = t.crit === 'tr' ? 1 : t.crit === 'cc' ? 4 : LAYER_COUNT;
-        kept[at] = [...(kept[at] || []), { label: t.title, text: t.item.text, before: t.item.add ? '' : t.item.quote, after: raw === CUT ? '' : raw, why: fix.checks?.[t.item.key]?.reply }];
+        // The words as they stand now: the student may have touched the fix again while typing.
+        const now = typed.at[t.item.add ? addedKey(t.item.key) : t.item.key];
+        kept[at] = [...(kept[at] || []), { label: t.title, text: t.item.text, before: t.item.add ? '' : graded.find((n) => fixKey(n) === t.item.key)?.item.quote, after: raw === CUT || now === null ? '' : now?.quote || raw, why: fix.checks?.[t.item.key]?.reply }];
       }
       const from: EssayReview = { ...review, groups: review.groups.map((g) => ({ ...g, items: [] })), ...(review.cascade ? { cascade: { ...review.cascade, notes: kept } } : {}) };
       // The new text is saved before the grading starts, so leaving in the middle loses nothing.
-      setEssay((e) => ({ ...e, drafts, fix: { ...fix, free: false, final: undefined, placed: tasks.map((t) => t.item.key).filter((k) => fix.solved.includes(k) || (fix.edits?.[k] || '').trim()) } }));
+      setEssay((e) => ({ ...e, drafts, fix: { ...fix, free: false, final: undefined, finalAt: undefined, at: typed.at, placed: tasks.map((t) => t.item.key).filter((k) => fix.solved.includes(k) || (fix.edits?.[k] || '').trim()) } }));
       if (!(await polishAndGrade(drafts, from))) setEssay((e) => ({ ...e, drafts: before.drafts, fix: before.fix }));
       return;
     }
@@ -571,26 +581,24 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
 
   /** Every comment is fixed: the essay opens for free editing (the cut sentences are already gone from it), and "Viết lại" can be pressed with or without further edits. */
   const finalOpen = !!review && !editing && !sending && !!essay.fix && (!!essay.fix.free || (tasks.length > 0 && solvedN === tasks.length));
-  const finalText = (id: string) => essay.fix?.final?.[id] ?? applyEdits(essay.drafts[id] || '', toPlace.filter((x) => x.item.sectionId === id), edits);
-  const setFinal = (id: string, v: string) => setEssay((e) => (e.fix ? { ...e, fix: { ...e.fix, final: { ...(e.fix.final || {}), [id]: v } } } : e));
   /** The word count in the header follows what the student sees: during the fix round the text is the drafts with the rewrites in place and the cut sentences gone (or their free edits), not the saved drafts. */
-  const shownWords = (() => {
-    const fix = essay.fix;
-    if (!fix) return words;
-    const isBody = (k: string) => /^body\d+$/.test(k);
-    const freeBodies = free && fix.final && Object.keys(fix.final).some(isBody);
-    const keep = sections.filter((x) => !(freeBodies && isBody(x.id)));
-    const bodies = freeBodies ? Object.entries(fix.final!).filter(([k]) => isBody(k)).reduce((n, [, t]) => n + wordCount(t), 0) : 0;
-    return keep.reduce((n, x) => n + wordCount(finalText(x.id)), 0) + bodies;
-  })();
+  const shownWords = essay.fix ? sectionsOf(typed.texts).reduce((n, x) => n + wordCount(typed.texts[x.id]), 0) : words;
+  /** The marks of a text box: the comments (a fixed one in green, a sentence to add as a bar at its place), or after a grading the places that were changed. `ids` = the paragraphs in the box, joined by new lines. */
+  const litOf = (ids: string[], texts: Texts): Lit[] => {
+    const start = (id: string) => ids.slice(0, ids.indexOf(id)).reduce((n, x) => n + (texts[x] || '').length + 1, 0);
+    if (!finalOpen) return changes.flatMap((c) => (c.at && ids.includes(c.at.section) ? [{ key: c.key, from: start(c.at.section) + c.at.from, to: start(c.at.section) + c.at.to, style: doneStyle(change === c.key) }] : []));
+    return litsOf(ids, { texts, at: typed.at }, notes, { keyOf: fixKey, fixed: (key) => { const t = tasks.find((x) => x.item.key === key); return !!t && (doneFix(t) || !!(edits[key] || '').trim()); }, shown: inTab, on: active && fixKey(active) });
+  };
+  const litPick = (key: string | null) => (finalOpen ? setActive(notes.find((n) => fixKey(n) === key) || null) : setChange(key));
+  const litOn = finalOpen ? (active ? fixKey(active) : null) : change;
 
-  const freeOnPlain = (e: { target: EventTarget }) => { if (review && !editing && !sending && !finalOpen && !(e.target as HTMLElement).closest('mark, [role="button"]')) openFree(); };
+  const freeOnPlain = (e: { target: EventTarget; clientX: number; clientY: number }) => { if (review && !editing && !sending && !finalOpen && !(e.target as HTMLElement).closest('mark, [role="button"]')) { caretFrom(e); openFree(); } };
+  /** The comments that sit on a paragraph: this tab's, any being fixed so its strike-through stays, and the fixes already standing in it, in green. */
+  const ownNotes = (id: string) => marksOf(id, notes, anchors, { keyOf: fixKey, placed: (key) => !!essay.fix?.placed?.includes(key), fixing: (key) => !!fixing[key], done: (key) => { const t = tasks.find((x) => x.item.key === key); return !!t && doneFix(t); }, shown: inTab });
   const paragraph = (s: EssaySection) => {
-    const text = finalOpen ? finalText(s.id) : essay.drafts[s.id] || '';
+    const text = (finalOpen ? typed.texts : essay.drafts)[s.id] || '';
     const wc = wordCount(text);
     const range = s.guide.match(/\d+/g)!.map(Number);
-    // This tab's comments, plus any comment being fixed (from any tab) so its strike-through stays in place.
-    const own = notes.filter((n) => n.item.sectionId === s.id && !essay.fix?.placed?.includes(fixKey(n)) && (inTab(n) || !!fixing[fixKey(n)]));
     return (
       <div ref={(el) => { paraRefs.current[s.id] = el; }} style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8, scrollMarginTop: 12 }}>
         <span style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
@@ -602,33 +610,27 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
           {sending && text.trim() ? (
             <p style={{ margin: 0, whiteSpace: 'pre-wrap', fontFamily: CL.serif, fontSize: 15, lineHeight: 1.75, color: CL.ink8 }}><ScanText text={text} offset={readAt(s.id)} total={readTotal} /></p>
           ) : finalOpen ? (
-            <textarea className="co-ta" value={text} onChange={(e) => setFinal(s.id, e.target.value)} rows={3} aria-label={s.label}
-              style={{ display: 'block', width: '100%', minHeight: 72, resize: 'none', border: 'none', outline: 'none', background: 'transparent', padding: 0, fontFamily: CL.serif, fontSize: 15, lineHeight: 1.75, color: CL.ink8 }} />
+            <LitArea value={text} onChange={(v) => typeIn({ ...typed.texts, [s.id]: v })} lit={litOf([s.id], typed.texts)} on={litOn} onPick={litPick} caret={caret} label={s.label} minHeight={72} rows={3} />
           ) : showChanges && text ? (
             <p style={{ margin: 0, whiteSpace: 'pre-wrap', fontFamily: CL.serif, fontSize: 15, lineHeight: 1.75, color: CL.ink8 }}>{changed(s.id)}</p>
           ) : editing ? (
-            <textarea className="co-ta" value={text} readOnly={sending} onChange={(e) => setDraft(s.id, e.target.value)} onFocus={() => setFocus(s.id)} rows={3} placeholder={s.placeholder} aria-label={s.label}
-              style={{ display: 'block', width: '100%', minHeight: 72, resize: 'none', border: 'none', outline: 'none', background: 'transparent', padding: 0, fontFamily: CL.serif, fontSize: 15, lineHeight: 1.75, color: CL.ink8 }} />
+            <LitArea value={text} readOnly={sending} onChange={(v) => setDraft(s.id, v)} lit={litOf([s.id], essay.drafts)} on={litOn} onPick={litPick} caret={caret} onFocus={() => setFocus(s.id)} label={s.label} placeholder={s.placeholder} minHeight={72} rows={3} />
           ) : (
             <p style={{ margin: 0, whiteSpace: 'pre-wrap', fontFamily: CL.serif, fontSize: 15, lineHeight: 1.75, color: CL.ink8 }}>{!text ? <span style={{ color: CL.ink4 }}>(trống)</span>
-              : <Marked text={text} notes={own} active={active} reasonAt={reasonAt} onPick={(n) => setActive(active === n ? null : n)} fixing={fixing} keyOf={fixKey} onFix={openFixFor} />}</p>
+              : <Marked text={text} notes={ownNotes(s.id)} active={active} reasonAt={reasonAt} onPick={pickNote} fixing={fixing} keyOf={fixKey} onFix={openFixFor} />}</p>
           )}
         </div>
       </div>
     );
   };
-  /** The comments that sit on a paragraph (this tab's, plus any being fixed so its strike-through stays). */
-  const ownNotes = (id: string) => notes.filter((n) => n.item.sectionId === id && !essay.fix?.placed?.includes(fixKey(n)) && (inTab(n) || !!fixing[fixKey(n)]));
   const bodySections = sections.filter((x) => /^body\d+$/.test(x.id));
   /** Tự viết, every phase: all the bodies in ONE box, a new line starting a new paragraph (each is graded as its own Thân bài). */
   const bodyBox = () => {
-    const final = finalOpen && essay.fix?.final && Object.keys(essay.fix.final).some((k) => /^body\d+$/.test(k)) ? essay.fix.final : null;
-    const text = finalOpen ? (final ? bodiesText(final) : bodySections.map((x) => finalText(x.id)).join('\n')) : bodiesText(essay.drafts);
+    const texts: Texts = finalOpen ? typed.texts : essay.drafts, text = bodiesText(texts);
     const wc = wordCount(text);
-    const ta = (value: string, onChange: (v: string) => void, readOnly = false) => (
-      <textarea ref={(el) => { if (el) paraRefs.current.body1 = el.parentElement as HTMLDivElement; }} className="co-ta" value={value} readOnly={readOnly} onChange={(e) => onChange(e.target.value)} onFocus={() => setFocus('body1')} rows={8} aria-label="Thân bài"
-        placeholder="Mỗi thân bài một đoạn, xuống dòng để sang đoạn mới. Câu chủ đề, rồi giải thích từng bước cho tới kết quả."
-        style={{ display: 'block', width: '100%', minHeight: 200, resize: 'none', border: 'none', outline: 'none', background: 'transparent', padding: 0, fontFamily: CL.serif, fontSize: 15, lineHeight: 1.75, color: CL.ink8 }} />
+    const ta = (onChange: (v: string) => void, readOnly = false) => (
+      <LitArea areaRef={(el) => { if (el) paraRefs.current.body1 = el.parentElement; }} value={text} readOnly={readOnly} onChange={onChange} lit={litOf(bodyIds(texts), texts)} on={litOn} onPick={litPick} caret={caret} onFocus={() => setFocus('body1')} label="Thân bài" minHeight={200} rows={8}
+        placeholder="Mỗi thân bài một đoạn, xuống dòng để sang đoạn mới. Câu chủ đề, rồi giải thích từng bước cho tới kết quả." />
     );
     const readP = { margin: 0, whiteSpace: 'pre-wrap' as const, fontFamily: CL.serif, fontSize: 15, lineHeight: 1.75, color: CL.ink8 };
     return (
@@ -642,13 +644,13 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
           {sending && text.trim() ? bodySections.map((x) => (
             <p key={x.id} style={readP}><ScanText text={essay.drafts[x.id] || ''} offset={readAt(x.id)} total={readTotal} /></p>
           ))
-          : finalOpen ? ta(text, (v) => setEssay((e) => (e.fix ? { ...e, fix: { ...e.fix, final: { ...Object.fromEntries(Object.entries(e.fix.final || {}).filter(([k]) => !/^body\d+$/.test(k))), ...Object.fromEntries(v.split('\n').map((t, i) => ['body' + (i + 1), t])) } } } : e)))
+          : finalOpen ? ta((v) => typeIn(withBodies(typed.texts, v)))
           : showChanges ? bodySections.map((x) => <p key={x.id} style={readP}>{changed(x.id)}</p>)
-          : editing ? ta(text, (v) => setEssay((x) => ({ ...x, drafts: withBodies(x.drafts, v) })), sending)
+          : editing ? ta((v) => setEssay((x) => ({ ...x, drafts: withBodies(x.drafts, v) })), sending)
           : bodySections.map((x) => (
             <p key={x.id} ref={(el) => { paraRefs.current[x.id] = el as unknown as HTMLDivElement | null; }} style={{ ...readP, scrollMarginTop: 12 }}>
               {!essay.drafts[x.id] ? <span style={{ color: CL.ink4 }}>(trống)</span>
-                : <Marked text={essay.drafts[x.id]} notes={ownNotes(x.id)} active={active} reasonAt={reasonAt} onPick={(n) => setActive(active === n ? null : n)} fixing={fixing} keyOf={fixKey} onFix={openFixFor} />}
+                : <Marked text={essay.drafts[x.id]} notes={ownNotes(x.id)} active={active} reasonAt={reasonAt} onPick={pickNote} fixing={fixing} keyOf={fixKey} onFix={openFixFor} />}
             </p>
           ))}
         </div>
@@ -733,14 +735,14 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
           </aside>
           <section style={{ minHeight: 0, display: 'flex', flexDirection: 'column', borderRadius: 12, border: '1px solid ' + CL.border, background: '#fff', overflow: 'hidden' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 14, minHeight: 56, padding: '0 24px', borderBottom: '1px solid ' + CL.ink1, background: CL.panel }}>
-              <ClLabel color={CL.ink}>Bài viết</ClLabel>
+              <ClLabel color={CL.ink} style={{ whiteSpace: 'nowrap' }}>Bài viết</ClLabel>
               {guidedOn ? <GuidedHeader essay={essay} setEssay={setEssay} total={gPlan?.length || 0} /> : <>
-              <span style={{ fontFamily: CL.sans, fontSize: 12, color: CL.ink5 }}>{showChanges ? 'Bấm chỗ tô màu để xem vì sao đổi.' : editing || finalOpen ? '' : 'Bấm chỗ tô màu để xem nhận xét, bấm chỗ khác để sửa cả bài.'}{stale && editing && !showChanges ? 'Bạn đã sửa bài, bấm Chấm lại để xem điểm mới nha.' : ''}</span>
+              <span style={{ fontFamily: CL.sans, fontSize: 12, color: CL.ink5 }}>{showChanges ? 'Bấm chỗ tô màu để xem vì sao đổi.' : editing ? '' : finalOpen ? (tasks.length ? 'Bạn cứ gõ thẳng vào bài. Bấm chỗ tô màu để xem nhận xét.' : '') : 'Bấm chỗ tô màu để xem nhận xét, bấm chỗ khác để sửa cả bài.'}{stale && editing && !showChanges ? 'Sửa xong thì bấm Chấm lại nha.' : ''}</span>
               {typing && changes.some((c) => c.at) && !sending && <button type="button" className="cl-btn" onClick={() => setTyping(false)}
                 style={{ marginLeft: 'auto', whiteSpace: 'nowrap', border: 'none', background: '#EEF3FC', borderRadius: 6, padding: '4px 10px', cursor: 'pointer', fontFamily: CL.sans, fontSize: 12.5, fontWeight: 500, color: '#2F62C4' }}>Xem chỗ đã sửa</button>}
               {canResume && <button type="button" className="cl-btn" onClick={() => setEssay((e) => (e.guided ? { ...e, guided: { ...e.guided, done: false } } : e))}
                 style={{ marginLeft: 'auto', whiteSpace: 'nowrap', border: 'none', background: '#EEF3FC', borderRadius: 6, padding: '4px 10px', cursor: 'pointer', fontFamily: CL.sans, fontSize: 12.5, fontWeight: 500, color: '#2F62C4' }}>Quay lại viết có hướng dẫn</button>}
-              <span style={{ marginLeft: canResume || (typing && changes.some((c) => c.at)) ? 0 : 'auto', fontFamily: CL.sans, fontSize: 12, color: CL.ink5 }}>Số từ: <b style={{ color: shownWords >= 250 ? CL.green : CL.ink }}>{shownWords}</b> / 250</span>
+              <span style={{ marginLeft: canResume || (typing && changes.some((c) => c.at)) ? 0 : 'auto', whiteSpace: 'nowrap', fontFamily: CL.sans, fontSize: 12, color: CL.ink5 }}>Số từ: <b style={{ color: shownWords >= 250 ? CL.green : CL.ink }}>{shownWords}</b> / 250</span>
               </>}
             </div>
             {guidedOn
@@ -829,7 +831,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
           <button type="button" className="cl-btn ws-sheet-x" onClick={() => { setActive(null); setChange(null); }} aria-label="Đóng nhận xét"><span aria-hidden="true" />Xong</button>
           {!sending && changes.map((c) => <ChangeCard key={c.key} change={c} crit={tab === 'lg' ? 'lr' : tab} on={change === c.key} onPick={() => pickChange(c.key)} />)}
           {panel && !panel.partial && tabNotes.map((note) => {
-            const on = active === note, t = taskOf(note), key = t?.item.key || '';
+            const on = !!active && fixKey(active) === fixKey(note), t = taskOf(note), key = t?.item.key || '';
             return (
               <NoteCard key={note.item.key + note.crit} note={note} on={on} onPick={() => setActive(on ? null : note)} reasonAt={on ? reasonAt : null}
                 onReason={(i) => { if (!on) { setActive(note); setReason({ note, i }); } else setReason(reasonAt === i ? null : { note, i }); }} task={t}

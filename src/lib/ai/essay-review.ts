@@ -1,4 +1,5 @@
 /** "Nộp bài": the AI scores the essay on TR / CC / LR / GRA by the official band descriptors, and every comment quotes the essay. */
+import { NAME_IDEA, NAME_RULE, NAME_WORD } from './prompts/method';
 import { COMPARE_TASK, LATER_ROUND, POLISH_TASK, SAMPLE_TASK } from './prompts/better';
 import type { Prompt } from '@/content/prompts';
 import type { Chain } from '@/core/chain/types';
@@ -220,7 +221,7 @@ Làm theo đúng thứ tự này:
   - Nhảy ý giữa hai câu liền nhau (cc) → thêm câu nối ở giữa.
   - Đoạn kết cụt (cc hoặc tr): cuối đoạn không quay lại đề hay lập trường → thêm câu chốt ở cuối đoạn.
   - Kết bài không nhắc lại lập trường (tr) → thêm câu nhắc lại lập trường ở cuối kết bài.
-  Mỗi phần tử: after = chép NGUYÊN VĂN câu của học sinh mà câu mới đứng ngay SAU; fix = đúng câu mới ở band MỤC TIÊU, đọc liền được giữa câu after và câu kế tiếp, và không đổi lập trường final; vi = nghĩa tiếng Việt của fix; label (2–6 chữ, vd "Thiếu mặt xem online", "Thiếu câu nối"); text (tiếng Việt, khoảng 40 chữ, vì sao đoạn cần thêm câu này); kind; how = MỘT câu chỉ dẫn bắt đầu bằng "thêm…", nói câu mới làm gì mà không chép sẵn câu tiếng Anh.
+  Mỗi phần tử: after = chép NGUYÊN VĂN câu của học sinh mà câu mới đứng ngay SAU; fix = đúng câu mới ở band MỤC TIÊU, đọc liền được giữa câu after và câu kế tiếp, và không đổi lập trường final; vi = nghĩa tiếng Việt của fix; label (${NAME_IDEA}); text (tiếng Việt, khoảng 40 chữ, vì sao đoạn cần thêm câu này); kind; how = MỘT câu chỉ dẫn bắt đầu bằng "thêm…", nói câu mới làm gì mà không chép sẵn câu tiếng Anh.
   Nếu câu after chưa ổn thì VẪN liệt kê nó ở sentences với keep = false và fix như bình thường (chỉ sửa câu đó); câu mới trong additions là một mục riêng, tách hẳn, không gộp vào fix của câu after. Đoạn đã trọn thì additions = [].
 3. Tự kiểm tra trước khi trả lời: đọc lần lượt các câu keep và các fix (fix rỗng = câu bị bỏ) của một đoạn, đoạn văn phải đọc liền thành đúng bản ở bước 1. Rồi đọc mở bài, câu chủ đề và câu cuối của từng thân bài, và kết bài, đều theo bản đã sửa: tất cả phải nói cùng final, và mỗi thân bài là một lý do cho final. Học sinh sẽ sửa hết, nên mỗi fix phải nối được với câu đứng trước và sau nó TRONG BẢN ĐÃ SỬA.
 - Kiểm tra QUAN HỆ Ý trong mọi fix và mọi câu additions trước khi trả lời: từ nối và cấu trúc (although / while / despite / dù / tuy / nhưng) chỉ dùng cho hai ý THẬT SỰ đối lập. Khi một ý là NGUYÊN NHÂN của ý kia (vd xem trực tuyến tiện lợi nên nhà hát mất khán giả) thì dùng because / so / as a result / which leads to, tuyệt đối không viết thành nhượng bộ. Đọc lại fix và bản dịch vi xem quan hệ có đúng không; câu nghe vô lý thì viết lại.
@@ -228,7 +229,7 @@ Làm theo đúng thứ tự này:
 - criterion = "tr" khi chỗ đó là về ý: câu thừa hay lạc ý, ý lặp không thêm gì, thiếu bước, khái quát hay phóng đại quá mức, lập trường chưa rõ. criterion = "cc" khi về cách nối và sắp ý: câu không nối vào câu trước, từ nối sai quan hệ hay máy móc, chữ trỏ không rõ, thứ tự ý.
 - fix là câu đúng hoàn chỉnh ở band MỤC TIÊU: nếu câu gốc có lỗi từ vựng hay ngữ pháp thì fix sửa luôn.
 - Với mỗi câu keep = false (trừ câu được gộp vào câu trước):
-  - label: vấn đề, 2–6 chữ, lời thường. text: tiếng Việt, khoảng 40 chữ, vì sao đó là vấn đề và giám khảo nghĩ gì khi đọc tới đó.${LITERAL_REASONING}${kindRules(['tr', 'cc'])}
+  - label: ${NAME_IDEA}. text: tiếng Việt, khoảng 40 chữ, vì sao đó là vấn đề và giám khảo nghĩ gì khi đọc tới đó.${LITERAL_REASONING}${kindRules(['tr', 'cc'])}
   - vi: nghĩa tiếng Việt tự nhiên của fix ("" khi bỏ câu).
   - how: CÁCH SỬA: MỘT câu chỉ dẫn tiếng Việt, viết thường ở đầu, bắt đầu bằng động từ ("bỏ câu này…", "gộp…", "viết lại…", "thêm…", "nói rõ…"), nói đúng điều fix làm. Không đặt câu hỏi, không chép sẵn câu tiếng Anh.
 Trả về JSON: {"position": {"student": string, "bodies": string, "wrong": boolean, "final": string}, "paragraphs": [{"sectionId": string, "additions": [{"after": string, "criterion": "tr"|"cc", "label": string, "kind": string, "text": string, "fix": string, "vi": string, "how": string}], "sentences": [{"sentence": string, "keep": boolean, "criterion": "tr"|"cc", "label": string, "kind": string, "text": string, "fix": string, "vi": string, "how": string, "join": number}]}]}.`;
@@ -256,7 +257,7 @@ const FIX_FIELDS = (id: string) => `
 
 # MỖI NHẬN XÉT LÀ MỘT CHỖ HỌC SINH TỰ SỬA
 Học sinh sửa ngay trong nhận xét: chữ trong quote bị gạch đi, học sinh gõ chữ thay vào đúng chỗ đó. Cách sửa (fix) bị ẩn, học sinh không thấy; khi bí, học sinh bấm Gợi ý để xem cụm từ và khung câu do lần gọi khác viết. Vì vậy mỗi nhận xét phải có đủ:
-- label: vấn đề, ngắn. text: giải thích vì sao đó là vấn đề.
+- label: ${id === 'lr' || id === 'gra' ? NAME_WORD : NAME_IDEA}. text: giải thích vì sao đó là vấn đề.
 - fix: chữ thay THẲNG cho toàn bộ quote, đọc liền mạch với phần trước và sau quote trong đoạn, sửa xong đúng vấn đề đã nêu. Luôn có fix, kể cả nhận xét về ý và mạch (khi đó fix là câu hoặc đoạn viết lại hoàn chỉnh, band 8 đến 9, bám chữ và ý của học sinh, dài bao nhiêu tuỳ chỗ cần sửa).
 - vi: nghĩa tiếng Việt tự nhiên của fix.
 - how: ${id === 'tr' || id === 'cc' ? 'CÁCH SỬA: MỘT câu chỉ dẫn tiếng Việt, viết thường ở đầu, bắt đầu bằng động từ ("viết lại…", "thêm…", "nói rõ…", "bỏ…"), nói đúng ý mà fix ở trên thêm vào (cùng người, cùng việc với fix). Không đặt câu hỏi, không chép sẵn câu tiếng Anh.' : 'chuỗi rỗng "" (lỗi từ vựng, ngữ pháp: fix là đủ).'}
@@ -310,6 +311,8 @@ function examinerSaid(goal: Goal, advice?: Advice): string {
   const list = [...(goal.problems || []).map((x) => `- “${x.quote}”: ${x.note || x.kind}`), ...Object.entries(advice || {}).filter(([, a]) => a?.gap).map(([c, a]) => `- ${c.toUpperCase()}: ${a!.gap} ${a!.next || ''}`)];
   return list.length ? '\n\nGIÁM KHẢO VỪA CHẤM BÀI NÀY NÓI (bản mới phải giải quyết hết các điều này):\n' + list.join('\n') : '';
 }
+/** NAME_RULE, but for the one name the app itself looks for (grading/scoring, `stale`). */
+const NAMES = NAME_RULE + '\nNgoại lệ duy nhất: "Chưa khớp với chỗ vừa sửa" thì viết đúng y như vậy.';
 const PRO_FIX = { sample: SAMPLE_TASK, better: COMPARE_TASK, polish: POLISH_TASK };
 
 export function essayCall(part: string, prompt: Prompt, sections: SectionIn[], chains: Chain[], stance: string, goal: Goal, threads?: UnifyThread[], recon?: Recon, advice?: Advice, was?: Was) {
@@ -328,9 +331,9 @@ export function essayCall(part: string, prompt: Prompt, sections: SectionIn[], c
     const free = !chains.length && !goal.layer;
     return { kind: 'essay' as const, effort: 'high' as const, task: TASK, tail: AXES + ONLY_SCORES + LANG_RULE + (free ? ONLY_SCORES_FREE : ''), schema: free ? FREE_SCORE_SCHEMA : SCORE_SCHEMA, input, grounded: false };
   }
-  if (part === 'flow') return { kind: 'essay' as const, effort: 'high' as const, task: TASK, tail: ONLY_FLOW + (goal.layer && LAYER_RULES[goal.layer] ? AXES + '\n\n' + LAYER_RULES[goal.layer] + (READ_AS[goal.layer] || '') + (goal.layer <= 3 ? ENOUGH : '') : REGRADE_FLOW_LIGHT + (goal?.must?.length ? MUST_NOTE(goal.must) : '')) + FIX_QUALITY + LANG_RULE, schema: FLOW_SCHEMA, input: input + adviceText(part, advice), grounded: false };
+  if (part === 'flow') return { kind: 'essay' as const, effort: 'high' as const, task: TASK, tail: ONLY_FLOW + (goal.layer && LAYER_RULES[goal.layer] ? AXES + '\n\n' + LAYER_RULES[goal.layer] + (READ_AS[goal.layer] || '') + (goal.layer <= 3 ? ENOUGH : '') : REGRADE_FLOW_LIGHT + (goal?.must?.length ? MUST_NOTE(goal.must) : '')) + FIX_QUALITY + LANG_RULE + NAMES, schema: FLOW_SCHEMA, input: input + adviceText(part, advice), grounded: false };
   const name = CRITERIA.find(([id]) => id === part)[1];
-  return { kind: 'essay' as const, effort: 'high' as const, task: TASK, tail: ONLY_COMMENTS(part, name, goal.layer === 5) + (goal.layer === 5 ? AXES + LAYER5_RULES : (part === 'lr' || part === 'gra' ? REGRADE_ERRORS_ONLY : '') + (goal?.must?.length ? MUST_NOTE(goal.must) : '')) + FIX_QUALITY + LANG_RULE, schema: COMMENTS_SCHEMA([part]), input: input + adviceText(part, advice), grounded: false, lite: true };
+  return { kind: 'essay' as const, effort: 'high' as const, task: TASK, tail: ONLY_COMMENTS(part, name, goal.layer === 5) + (goal.layer === 5 ? AXES + LAYER5_RULES : (part === 'lr' || part === 'gra' ? REGRADE_ERRORS_ONLY : '') + (goal?.must?.length ? MUST_NOTE(goal.must) : '')) + FIX_QUALITY + LANG_RULE + NAMES, schema: COMMENTS_SCHEMA([part]), input: input + adviceText(part, advice), grounded: false, lite: true };
 }
 
 

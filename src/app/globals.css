@@ -322,8 +322,9 @@ a:hover { color: #404040; }
 .co-note-fold { display: grid; grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows .45s cubic-bezier(.22,1,.36,1), opacity .3s ease; }
 .co-note.done .co-note-fold { grid-template-rows: 0fr; opacity: 0; }
 .co-note-label { position: relative; transition: color .3s ease .35s; }
-.co-note-label::after { content: ''; position: absolute; left: -2px; right: -2px; top: 52%; height: 1.5px; border-radius: 2px; background: currentColor; transform: scaleX(0); transform-origin: left center; transition: transform .4s cubic-bezier(.22,1,.36,1) .4s; }
-.co-note.done .co-note-label::after { transform: scaleX(1); }
+/* The line through a finished comment's name: drawn as a background, so a name on two lines is crossed out on both. */
+.co-note-label > span { background: linear-gradient(currentColor, currentColor) 0 55% / 0 1.5px no-repeat; transition: background-size .4s cubic-bezier(.22,1,.36,1) .4s; }
+.co-note.done .co-note-label > span { background-size: 100% 1.5px; }
 .co-note-badge { transition: background-color .3s ease .35s, color .3s ease .35s; }
 /* Skeleton: grey blocks in the shape of the coming content, with a soft shimmer. */
 .co-skel { display: block; border-radius: 6px; background: linear-gradient(90deg, #EEEEEB 25%, #F8F8F6 40%, #EEEEEB 60%); background-size: 300% 100%; animation: co-shimmer 1.5s ease-in-out infinite; }
@@ -364,7 +365,7 @@ a:hover { color: #404040; }
   .co-grid, .co-side-in, .co-stack, .co-dot, .co-reel-win { transition: none !important; }
   .co-skel { animation: none; }
   .co-enter *, .co-noted, .co-badge, .co-jump, .co-unfold, .co-rise, .co-slidein, .co-pop, .co-bump, .co-flip, .co-fade, .co-hl, .co-dot.co-ping { animation: none !important; }
-  .co-fold, .co-note-fold, .co-note-label, .co-note-label::after, .co-note-badge { transition: none !important; }
+  .co-fold, .co-note-fold, .co-note-label, .co-note-label > span, .co-note-badge { transition: none !important; }
   .co-hl { background-size: 100% 100%; }
   .co-tick { stroke-dashoffset: 0; }
   .co-scan, .co-trail, .co-sweep { display: none; }
@@ -571,7 +572,6 @@ a:hover { color: #404040; }
   .dp-main .dp-page > div { padding-left: 18px !important; padding-right: 18px !important; }
   .co-grid:has(.dp-main) .co-stack > .cl-scroll { padding: 0 !important; }
   .dp-page { min-height: 46dvh; }
-  .dp-page [data-fix-on] { scroll-margin-top: 48px; }
   /* A comment with a box to write in is taller, so the box and its buttons are both in view. */
   .ws-notes:has([data-on] textarea) { max-height: 54dvh !important; }
   .co-grid:has(.ws-notes [data-on] textarea) { padding-bottom: 56dvh !important; }
@@ -724,4 +724,6 @@ a:hover { color: #404040; }
 /* iOS zooms the whole page in when a box with text under 16px is tapped, and stays zoomed. Every touch screen, so an iPhone turned sideways too. */
 @media (pointer: coarse) {
   textarea, select, input:not([type='checkbox']):not([type='radio']) { font-size: 16px !important; }
+  /* The colours behind a text box follow its size, or they would sit beside their words. */
+  .co-lit { font-size: 16px !important; }
 }

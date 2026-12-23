@@ -131,7 +131,7 @@ export function toItems(criterion: string, out: { comments?: Comment[] }, sectio
     const k = chains.findIndex((x) => x.id === c.chainId);
     const fix = typeof c.fix === 'string' ? c.fix.trim() : '';
     const example = typeof c.example === 'string' ? c.example.trim() : '';
-    const label = typeof c.label === 'string' ? c.label.trim().slice(0, 60) : '';
+    const label = typeof c.label === 'string' ? c.label.trim().slice(0, 110) : '';
     const kind = cleanKind(c.kind, criterion);
     const vi = typeof c.vi === 'string' ? c.vi.trim().slice(0, 1200) : '';
     const ask = (Array.isArray(c.ask) ? c.ask : []).map((q) => (typeof q === 'string' ? q.trim().slice(0, 400) : '')).filter(Boolean).slice(0, 2);

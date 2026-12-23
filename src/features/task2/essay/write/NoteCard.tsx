@@ -7,6 +7,7 @@ import { Clamp } from '../Clamp';
 import { DoneTick, FixBody, Folded } from '../InlineFix';
 import type { HelpOut } from '../fix-api';
 import type { Note } from './Marked';
+import { bring } from './bring';
 import { CRIT_SHORT } from './ScoreCard';
 
 type Verdict = { solved: boolean; reply: string; ask: string };
@@ -35,7 +36,7 @@ export function NoteCard({ note, on, onPick, reasonAt, onReason, task: t, open, 
   // once now and once after the opening has slid out (its height has changed by then).
   useEffect(() => {
     if (!on && !open) return;
-    const go = () => card.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    const go = () => bring(card.current, 'start');
     go();
     const t = window.setTimeout(go, 420);
     return () => clearTimeout(t);
@@ -45,10 +46,10 @@ export function NoteCard({ note, on, onPick, reasonAt, onReason, task: t, open, 
       <div ref={card} data-on={on || undefined} role="button" tabIndex={0} aria-pressed={on} className={'cl-btn co-note' + (folded ? ' done' : '') + (sending ? ' co-skel-in' : '')}
         onClick={onPick} onKeyDown={(e) => { if (e.key === 'Enter' && e.target === e.currentTarget) onPick(); }}
         style={{ flexShrink: 0, scrollMarginTop: 16, textAlign: 'left', cursor: 'pointer', padding: '14px 16px', display: 'flex', flexDirection: 'column', borderRadius: 12, border: '1px solid ' + (open ? '#2F62C4' : CL.ink1), background: on && !open ? CL.panel : '#fff', opacity: stale && !open ? 0.6 : 1, transition: 'background-color .2s, border-color .2s' }}>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          {folded ? <DoneTick /> : <span style={{ width: 3, height: 13, borderRadius: 2, background: solved ? CL.green : st.line }} />}
-          <span className="co-note-label" style={{ fontFamily: CL.sans, fontSize: 14, fontWeight: 600, color: folded ? CL.greenText : CL.ink }}>{note.item.reasons && note.item.reasons.length > 1 ? note.item.where.split(' · Mạch')[0] : note.item.label || CRIT_SHORT[note.crit]}</span>
-          <span style={{ marginLeft: 'auto', fontFamily: CL.sans, fontSize: 12, color: CL.ink5, textAlign: 'right' }}>{note.item.reasons && note.item.reasons.length > 1 ? note.item.reasons.length + ' lỗi ở câu này' : note.item.where.split(' · Mạch')[0]}</span>
+        <span style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+          {folded ? <DoneTick /> : <span style={{ width: 3, flexShrink: 0, alignSelf: 'stretch', margin: '3px 0', borderRadius: 2, background: solved ? CL.green : st.line }} />}
+          <span className="co-note-label" style={{ fontFamily: CL.sans, fontSize: 14, fontWeight: 600, lineHeight: 1.4, textWrap: 'pretty', color: folded ? CL.greenText : CL.ink }}><span>{note.item.reasons && note.item.reasons.length > 1 ? note.item.where.split(' · Mạch')[0] : note.item.label || CRIT_SHORT[note.crit]}</span></span>
+          <span style={{ marginLeft: 'auto', paddingLeft: 4, fontFamily: CL.sans, fontSize: 12, lineHeight: '20px', color: CL.ink5, textAlign: 'right', whiteSpace: 'nowrap' }}>{note.item.reasons && note.item.reasons.length > 1 ? note.item.reasons.length + ' lỗi ở câu này' : note.item.where.split(' · Mạch')[0]}</span>
         </span>
         {/* Fixed: everything below the title folds away and the title is crossed off. */}
         <span className="co-note-fold" aria-hidden={folded || undefined}><span style={{ minHeight: 0, overflow: 'hidden' }}><span style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 10 }}>

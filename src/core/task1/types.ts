@@ -1,3 +1,4 @@
+import type { Anchors, Texts } from '@/core/essay/anchors';
 import type { Row } from '@/core/task1/engine';
 import type { EssayState } from '@/core/attempt/types';
 /** What the AI says about a Task 1 report (shared by the grading route and the screens). */
@@ -57,7 +58,9 @@ export interface Task1Attempt {
   essay: EssayState;
   review: Task1Review | null;
   /** Sửa bài: the paragraphs before the round, each comment's rewrite (key = comment index), the checks and the comments fixed. */
-  fix?: { before: string[]; edits: Record<string, string>; checks: Record<string, { solved: boolean; reply: string; ask: string }>; solved: string[] } | null;
+  fix?: { before: string[]; edits: Record<string, string>; checks: Record<string, { solved: boolean; reply: string; ask: string }>; solved: string[];
+    /** The student typed straight into the report (features/task2/essay/write/round): the paragraphs (by number, from "1") as they stand now, and where each comment stands in them. */
+    texts?: Texts; placed?: string[]; free?: boolean; final?: Texts; at?: Anchors; finalAt?: Anchors } | null;
   /** The scores before the last re-score, for the ↑ beside a criterion that went up. */
   prevScores?: Task1Review['scores'] | null;
 }

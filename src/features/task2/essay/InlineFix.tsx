@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CL } from '@/core/chain/constants';
 import { primaryBtn } from '@/features/task2/chain-coach/ui';
-import { CRITERION_STYLE } from '@/features/task2/grading/scoring';
 import { quoteAt } from '@/core/essay/repeats';
 import { hint, wordStates, words as splitWords } from '@/core/essay/matching';
 import { ThinkingLoader } from '@/components/ui/thinking-loader';
@@ -17,38 +16,6 @@ const smallBtn: React.CSSProperties = { height: 32, padding: '0 12px', borderRad
 export const CUT = '__cut__';
 /** What a stored edit puts in the essay: the typed words, or nothing for a cut sentence. */
 export const shownEdit = (edit: string) => (edit.trim() === CUT ? '' : edit.trim());
-
-/** The paragraph with each task's words struck through and, once typed, the student's rewrite after them in green. Clicking a struck part opens its task. */
-export function FixParagraph({ text, tasks, edits, open, onOpen }: { text: string; tasks: FixTask[]; edits: Record<string, string>; open: string | null; onOpen: (key: string) => void }) {
-  const spans = tasks
-    .map((t) => ({ t, at: quoteAt(text, t.item) }))
-    .filter((x) => x.at >= 0)
-    .sort((a, b) => a.at - b.at)
-    .filter((x, k, all) => !all.slice(0, k).some((y) => x.at < y.at + y.t.item.quote!.length));
-  const out: ReactNode[] = [];
-  let last = 0;
-  spans.forEach(({ t, at }) => {
-    const key = t.item.key, q = t.item.quote!, on = open === key, edit = shownEdit(edits[key] || '');
-    if (at > last) out.push(<span key={'t' + key}>{text.slice(last, at)}</span>);
-    if (t.item.add) {
-      // A new sentence to add: the sentence stays as it is and a highlighted blank (the width of the suggestion) or the student's sentence follows it.
-      out.push(<span key={'a' + key}>{q}</span>, edit
-        ? <span key={key} data-fix-on={on || undefined} role="button" tabIndex={0} onClick={() => onOpen(key)} onKeyDown={(e) => { if (e.key === 'Enter') onOpen(key); }} style={{ cursor: 'pointer' }}>{' '}<span style={{ borderRadius: 3, padding: '1px 3px', background: CL.mintSoft, color: CL.greenText, boxShadow: on ? '0 0 0 2px #2F62C4' : 'none', boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' }}>{edit}</span></span>
-        : <span key={key} data-fix-on={on || undefined} role="button" tabIndex={0} title="Thêm một câu vào chỗ này" onClick={() => onOpen(key)} onKeyDown={(e) => { if (e.key === 'Enter') onOpen(key); }} style={{ cursor: 'pointer' }}>{' '}<mark style={{ borderRadius: 3, padding: '1px 0', background: CL.redSoft, color: 'transparent', userSelect: 'none', boxShadow: on ? '0 0 0 2px #2F62C4' : 'none', boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' }}><span aria-hidden>{t.item.fix}</span></mark></span>);
-      last = at + q.length;
-      return;
-    }
-    out.push(
-      <span key={key} data-fix-on={on || undefined} role="button" tabIndex={0} onClick={() => onOpen(key)} onKeyDown={(e) => { if (e.key === 'Enter') onOpen(key); }} title="Viết lại chỗ này" style={{ cursor: 'pointer' }}>
-        <s style={{ borderRadius: 3, padding: '1px 2px', background: CL.redSoft, color: CL.redText, textDecorationColor: CL.red, boxShadow: on ? '0 0 0 2px #2F62C4' : 'none', boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone', transition: 'box-shadow .15s' }}>{q}</s>
-        {edit && <>{' '}<span style={{ borderRadius: 3, padding: '1px 3px', background: CL.mintSoft, color: CL.greenText, boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' }}>{edit}</span></>}
-      </span>,
-    );
-    last = at + q.length;
-  });
-  if (last < text.length) out.push(<span key="end">{text.slice(last)}</span>);
-  return <>{out}</>;
-}
 
 /**
  * The rewrite follows the hidden fix (most words match, the way the first-letter hints lead): solved on the spot,
@@ -111,59 +78,6 @@ export function Folded({ solved, peek, children }: { solved: boolean; peek?: boo
 export const DoneTick = () => (
   <span className="co-note-badge co-unfold" style={{ minWidth: 20, height: 18, borderRadius: 5, background: CL.mintSoft, color: CL.greenText, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontFamily: CL.sans, fontSize: 10.5, fontWeight: 700 }}>✓</span>
 );
-
-/**
- * One comment that is fixed where it stands: "Sửa" opens it; the guiding question sits on top, "Gợi ý cách viết"
- * shows the model rewrite's meaning and the first letter of each word, the student types the new words, "Kiểm tra".
- */
-export function FixCard({ task, where, comment, open, onOpen, edit, setEdit, solved, verdict, checking, error, onCheck, onHelp, onClose }: {
-  task: FixTask; where?: string; comment?: string; open: boolean; onOpen: () => void;
-  edit: string; setEdit: (v: string) => void; solved: boolean; verdict?: CheckOut; checking: boolean; error: string; onCheck: () => void;
-  /** "Gợi ý" and "Để sau": where given, the fix works like the essay's (a blank box cuts the struck words). */
-  onHelp?: () => Promise<HelpOut>; onClose?: () => void;
-}) {
-  const st = CRITERION_STYLE[task.crit] || CRITERION_STYLE.tr;
-  // A fixed card is folded to its crossed-off title; a click on it opens it again to read (until another card is picked).
-  const [peek, setPeek] = useState(false);
-  useEffect(() => { if (!open) setPeek(false); }, [open]);
-  const folded = useFolded(solved, peek);
-
-  if (!open && !solved) {
-    return (
-      <div style={{ flexShrink: 0, borderRadius: 12, border: '1px solid ' + CL.border, background: '#fff', padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 10 }}>
-        <span style={{ width: 3, alignSelf: 'stretch', borderRadius: 2, background: st.line }} />
-        <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
-          <b style={{ fontFamily: CL.sans, fontSize: 13.5, fontWeight: 600, color: CL.ink }}>{task.title}</b>
-          {where && <span style={label}>{where}</span>}
-        </span>
-        <button type="button" className="cl-btn" onClick={onOpen} style={{ ...smallBtn, marginLeft: 'auto', height: 30 }}>Sửa</button>
-      </div>
-    );
-  }
-
-  // Open for fixing, or fixed: once fixed it folds down to its crossed-off title.
-  const active = open && !folded;
-  return (
-    <div data-on={open || undefined} className={'co-note' + (folded ? ' done' : '')} role={folded ? 'button' : undefined} tabIndex={folded ? 0 : undefined} onClick={folded ? () => { setPeek(true); onOpen(); } : undefined} onKeyDown={folded ? (e) => { if (e.key === 'Enter') { setPeek(true); onOpen(); } } : undefined} style={{ cursor: folded ? 'pointer' : undefined, flexShrink: 0, borderRadius: 12, border: '1px solid ' + (active ? '#2F62C4' : CL.border), background: '#fff', padding: active ? 14 : '12px 14px', display: 'flex', flexDirection: 'column', transition: 'border-color .3s ease, padding .3s ease' }}>
-      <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        {folded && <DoneTick />}
-        <b className="co-note-label" style={{ fontFamily: CL.sans, fontSize: 13.5, fontWeight: 600, color: folded ? CL.greenText : CL.ink }}>{task.title}</b>
-        {where && <span style={{ ...label, marginLeft: 'auto' }}>{where}</span>}
-      </span>
-      {open && (
-        <span className="co-note-fold" aria-hidden={folded || undefined}>
-          <span style={{ minHeight: 0, overflow: 'hidden' }}>
-            <span style={{ display: 'flex', flexDirection: 'column', gap: 9, paddingTop: 9 }}>
-              {/* Why it's wrong first (the struck words are already marked in the paragraph, so no quote here), then the fix. */}
-              {(comment || task.plan?.why) && <span style={{ fontFamily: CL.sans, fontSize: 13, lineHeight: 1.55, color: CL.ink7 }}>{comment || task.plan?.why}</span>}
-              <FixBody task={task} edit={edit} setEdit={setEdit} solved={solved} verdict={verdict} checking={checking} error={error} onCheck={onCheck} onHelp={onHelp} onClose={onClose} />
-            </span>
-          </span>
-        </span>
-      )}
-    </div>
-  );
-}
 
 /**
  * The fix itself, inside a comment: the suggestion on top, then each press of the help button adds the next step (the

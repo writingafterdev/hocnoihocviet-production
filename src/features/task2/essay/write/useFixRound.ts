@@ -9,6 +9,9 @@ import { checkFix, checkSame, helpFix } from '../fix-api';
 import { applyEdits, beforeFix, CUT, matchesFix } from '../InlineFix';
 import type { Note } from './Marked';
 import { repeatedIn } from '@/core/essay/repeats';
+import { type Anchors, type Texts } from '@/core/essay/anchors';
+import { findAnchors, placeEdits } from './typed';
+import { rewritten } from './round';
 
 /** Every comment that quotes the essay is fixed in place ("Sửa" on its card); guiding questions come with the idea/flow ones. */
 const isFixable = (n: Note) => !!n.item.quote && !!n.item.sectionId;
@@ -28,8 +31,8 @@ const taskFor = (n: Note): FixTask => {
  * The fix round after grading: each comment that quotes the essay becomes a task, rewritten in place and checked
  * (by its hidden fix, or by the AI for ideas and flow).
  */
-export function useFixRound({ notes, sending, essay, setEssay, review, prompt, chains }: {
-  notes: Note[]; sending: boolean; essay: EssayState; setEssay: (fn: (e: EssayState) => EssayState) => void; review: EssayReview | null | undefined; prompt: Prompt; chains: Chain[];
+export function useFixRound({ notes, anchors, free, sending, essay, setEssay, review, prompt, chains }: {
+  notes: Note[]; /** Where each comment stands in the drafts. */ anchors: Anchors; free?: boolean; sending: boolean; essay: EssayState; setEssay: (fn: (e: EssayState) => EssayState) => void; review: EssayReview | null | undefined; prompt: Prompt; chains: Chain[];
 }) {
   /** The comment open for rewriting, the one being checked, and the last error. */
   const [openFix, setOpenFix] = useState<string | null>(null);
@@ -39,16 +42,27 @@ export function useFixRound({ notes, sending, essay, setEssay, review, prompt, c
   const tasks = useMemo(() => (sending ? [] : notes.filter(isFixable).map(taskFor)), [notes, sending]);
   const taskOf = (n: Note) => tasks.find((t) => t.item.key === fixKey(n)) || null;
   const edits = essay.fix?.edits || {};
-  /** The whole essay as typed: a sentence the student already rewrote there by hand needs no second fix from its comment. */
-  const nowText = (() => {
-    const final = essay.fix?.final || {}, isBody = (k: string) => /^body\d+$/.test(k), own = Object.keys(final).some(isBody);
-    return Object.entries({ ...Object.fromEntries(Object.entries(essay.drafts).filter(([k]) => !(own && isBody(k)))), ...final }).map(([, t]) => t).join('\n');
-  })();
-  const byHand = (t: FixTask) => !!t.item.hidden && !t.item.add && !!essay.fix && !nowText.includes(t.item.quote!) && !((edits[t.item.key] || '').trim() && nowText.includes(edits[t.item.key].trim()));
-  const doneFix = (t: FixTask) => !!essay.fix && (essay.fix.solved.includes(t.item.key) || byHand(t));
-  const solvedN = tasks.filter(doneFix).length;
   /** The fixes still to be put in the essay: those already standing in the drafts are left out. */
   const toPlace = tasks.filter((t) => !essay.fix?.placed?.includes(t.item.key));
+  /** The essay as the student sees it when it is open for typing: the drafts with the rewrites of this round in place and whatever they typed since, and where each comment stands in it. */
+  const typed = useMemo((): { texts: Texts; at: Anchors } => {
+    const fix = essay.fix;
+    if (!fix) return { texts: essay.drafts, at: anchors };
+    const put = placeEdits(essay.drafts, toPlace, fix.edits || {}, anchors);
+    if (!fix.final) return put;
+    // Tự viết: the student may have added or removed paragraphs in the single Thân bài box.
+    const isBody = (k: string) => /^body\d+$/.test(k), own = !!free && Object.keys(fix.final).some(isBody);
+    const texts = { ...Object.fromEntries(Object.entries(put.texts).filter(([k]) => !(own && isBody(k)))), ...fix.final };
+    return { texts, at: fix.finalAt || findAnchors(notes.map((n) => ({ key: fixKey(n), item: n.item })), texts, fix.edits || {}, () => true) };
+  }, [essay.fix, essay.drafts, anchors, tasks]); // eslint-disable-line react-hooks/exhaustive-deps
+  /** A sentence the student already rewrote in the essay by hand needs no second fix from its comment; a word or two touched there is not a rewrite. */
+  const byHand = (t: FixTask) => {
+    if (!t.item.hidden || t.item.add || !essay.fix) return false;
+    const at = essay.fix.final ? typed.at : anchors, texts = essay.fix.final ? typed.texts : essay.drafts, a = at[t.item.key];
+    return rewritten(notes.find((n) => fixKey(n) === t.item.key)?.orig ?? t.item.quote!, a, texts, (edits[t.item.key] || '').trim());
+  };
+  const doneFix = (t: FixTask) => !!essay.fix && (essay.fix.solved.includes(t.item.key) || byHand(t));
+  const solvedN = tasks.filter(doneFix).length;
   /** Comments whose words are struck through in the essay: open for fixing, rewritten, or solved. */
   const fixing: Record<string, { edit: string; open: boolean }> = {};
   toPlace.forEach((t) => { const k = t.item.key; if (openFix === k || (edits[k] || '').trim() || essay.fix?.solved.includes(k)) fixing[k] = { edit: edits[k] || '', open: openFix === k }; });
@@ -112,5 +126,5 @@ export function useFixRound({ notes, sending, essay, setEssay, review, prompt, c
     return helpFix(prompt, chains, task, essay.drafts[sec] || '');
   };
 
-  return { tasks, toPlace, doneFix, taskOf, edits, solvedN, fixing, setEdit, checkTask, helpTask, openFix, setOpenFix, checkingFix, fixError, setFixError };
+  return { tasks, toPlace, typed, doneFix, taskOf, edits, solvedN, fixing, setEdit, checkTask, helpTask, openFix, setOpenFix, checkingFix, fixError, setFixError };
 }

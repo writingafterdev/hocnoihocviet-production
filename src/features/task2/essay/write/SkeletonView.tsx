@@ -19,11 +19,13 @@ export function SkeletonView({ skeleton, sections, onOpen }: { skeleton: NonNull
     <>
       <ClLabel>Khung bài của bạn</ClLabel>
       <EndRow label="Mở bài" text={skeleton.thesis} />
-      {skeleton.bodies.map((b) => {
-        const label = sections.find((x) => x.id === b.sectionId)?.label || 'Thân bài';
+      {skeleton.bodies.map((b, i) => {
+        // The paragraphs may have been renumbered since the grading (a blank line taken out): then the bodies go by their order.
+        const sec = sections.find((x) => x.id === b.sectionId) || sections.slice(1, -1)[i];
+        const label = sec?.label || 'Thân bài';
         const line = b.weak ? '#F5C7B8' : CL.ink1;
         return (
-          <button key={b.sectionId} type="button" className="cl-btn" onClick={() => onOpen(b.sectionId)}
+          <button key={b.sectionId} type="button" className="cl-btn" onClick={() => onOpen(sec?.id || b.sectionId)}
             style={{ flexShrink: 0, textAlign: 'left', borderRadius: 12, border: '1px solid ' + (b.weak ? '#F5C7B8' : CL.ink2), background: b.weak ? CL.redSoft : '#fff', overflow: 'hidden', padding: 0, cursor: 'pointer' }}>
             <span style={{ display: 'block', padding: '10px 14px', borderBottom: '1px solid ' + line, fontFamily: CL.sans, fontSize: 13, fontWeight: 600, color: CL.ink }}>{label}</span>
             <ol style={{ listStyle: 'none', margin: 0, padding: '10px 10px 12px', display: 'flex', flexDirection: 'column' }}>

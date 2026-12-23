@@ -1,58 +1,16 @@
 'use client';
 
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { CL } from '@/core/chain/constants';
 import { ClLabel } from '@/features/shared/chain/primitives';
 import { bandText, CRITERION_STYLE } from '@/features/task2/grading/scoring';
 import { Clamp } from '../task2/essay/Clamp';
-import type { FixTask } from '../task2/essay/FixFlow';
 import { ScanText, wordCount as scanWords } from '@/components/ui/scan-text';
-import { DoneTick, FixBody, Folded } from '../task2/essay/InlineFix';
-import type { Task1Comment, Task1Crit, Task1Review } from './store';
-
-/** Sửa bài, as Task 2 does it: each comment that quotes the report opens a fix in its card (k = the comment's index). */
-export interface Fixer {
-  has: (k: number) => boolean; task: (k: number) => FixTask | null;
-  open: string | null; edits: Record<string, string>; solved: string[]; checks: Record<string, { solved: boolean; reply: string; ask: string }>;
-  checking: string | null; error: string;
-  onOpen: (k: number) => void; setEdit: (k: number, v: string) => void; onCheck: (k: number) => void;
-}
+import type { Task1Crit, Task1Review } from './store';
 
 /** Task 1 grades Task Achievement where Task 2 grades Task Response; same colours otherwise. */
 const STYLE = (c: Task1Crit) => (c === 'ta' ? { ...CRITERION_STYLE.tr, short: 'TA' } : CRITERION_STYLE[c]);
 const CRITS: Task1Crit[] = ['ta', 'cc', 'lr', 'gra'];
-const mark = (c: Task1Crit, on: boolean): React.CSSProperties => ({ color: 'inherit', padding: '1px 0', borderRadius: 3, cursor: 'pointer', background: on ? STYLE(c).soft : 'color-mix(in srgb, ' + STYLE(c).soft + ' 55%, transparent)', boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' });
-
-/** One paragraph with the comments' quoted words highlighted; picking one selects its comment. */
-function Marked({ text, notes, active, onPick, fixer, indexOf }: { text: string; notes: Task1Comment[]; active: Task1Comment | null; onPick: (n: Task1Comment) => void; fixer?: Fixer | null; indexOf: (n: Task1Comment) => number }) {
-  const spans = useMemo(() => {
-    const found: { at: number; end: number; n: Task1Comment }[] = [];
-    notes.forEach((n) => { const q = n.quote; if (!q) return; const at = text.indexOf(q); if (at < 0 || found.some((f) => at < f.end && at + q.length > f.at)) return; found.push({ at, end: at + q.length, n }); });
-    return found.sort((a, b) => a.at - b.at);
-  }, [text, notes]);
-  const out: ReactNode[] = []; let last = 0;
-  spans.forEach((s, k) => {
-    if (s.at > last) out.push(<span key={'t' + k}>{text.slice(last, s.at)}</span>);
-    // Being fixed: the words struck through, the typed rewrite after them in green; clicking opens that comment's fix.
-    const ix = indexOf(s.n), key = String(ix), edit = (fixer?.edits[key] || '').trim();
-    if (fixer && fixer.has(ix) && (fixer.open === key || edit || fixer.solved.includes(key))) {
-      const open = fixer.open === key;
-      out.push(
-        <span key={'f' + k} role="button" tabIndex={0} title="Viết lại chỗ này" onClick={() => fixer.onOpen(ix)} onKeyDown={(e) => { if (e.key === 'Enter') fixer.onOpen(ix); }} style={{ cursor: 'pointer' }}>
-          <s ref={open ? (el) => el?.scrollIntoView({ block: 'center', behavior: 'smooth' }) : undefined} style={{ borderRadius: 3, padding: '1px 2px', background: CL.redSoft, color: CL.redText, textDecorationColor: CL.red, boxShadow: open ? '0 0 0 2px #2F62C4' : 'none', boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' }}>{text.slice(s.at, s.end)}</s>
-          {edit && <>{' '}<span style={{ borderRadius: 3, padding: '1px 3px', background: CL.mintSoft, color: CL.greenText, boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' }}>{edit}</span></>}
-        </span>,
-      );
-      last = s.end;
-      return;
-    }
-    out.push(<mark key={'m' + k} ref={active === s.n ? (el) => el?.scrollIntoView({ block: 'center', behavior: 'smooth' }) : undefined} onClick={() => onPick(s.n)} style={mark(s.n.crit, active === s.n)}>{text.slice(s.at, s.end)}</mark>);
-    last = s.end;
-  });
-  if (last < text.length) out.push(<span key="end">{text.slice(last)}</span>);
-  return <>{out}</>;
-}
-
 /** While grading (or re-grading after Sửa bài): the report read as one text, paragraph after paragraph (as in Task 2). */
 export function ReadingEssay({ paragraphs, labels }: { paragraphs: string[]; labels: string[] }) {
   const counts = paragraphs.map(scanWords), total = counts.reduce((t, n) => t + n, 0);
@@ -74,24 +32,20 @@ export function ReadingEssay({ paragraphs, labels }: { paragraphs: string[]; lab
   );
 }
 
-/** After Nộp bài: the report as graded, paragraph by paragraph, with the comments' words marked (as in Task 2). */
-export function GradedEssay({ review, labels, active, setActive, tab, fixer, reading }: { review: Task1Review; labels: string[]; active: Task1Comment | null; setActive: (n: Task1Comment | null) => void; tab: Task1Crit; fixer?: Fixer | null; reading?: boolean }) {
-  const indexOf = (n: Task1Comment) => review.comments.indexOf(n);
-  const total = review.paragraphs.join(' ').trim().split(/\s+/).filter(Boolean).length;
+/** After Nộp bài: the report, paragraph by paragraph, with the comments' words marked; typed in and fixed as in Luyện viết (useRound). */
+export function GradedEssay({ count, labels, words: total, hint, text }: { count: number; labels: string[]; words: number; hint: string; text: (id: string, label: string) => ReactNode }) {
   return (
     <section style={{ borderRadius: 12, border: '1px solid ' + CL.border, background: '#fff', minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-      <div style={{ display: 'flex', alignItems: 'center', minHeight: 50, padding: '0 20px', borderBottom: '1px solid ' + CL.ink1, background: CL.panel }}>
-        <ClLabel color={CL.ink}>Bài viết</ClLabel>
-        <span style={{ marginLeft: 'auto', fontSize: 12, color: CL.ink5 }}>Số từ: <b style={{ color: total >= 150 ? CL.green : CL.ink }}>{total}</b> / 150</span>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 14, minHeight: 50, padding: '0 20px', borderBottom: '1px solid ' + CL.ink1, background: CL.panel }}>
+        <ClLabel color={CL.ink} style={{ whiteSpace: 'nowrap' }}>Bài viết</ClLabel>
+        <span style={{ fontSize: 12, color: CL.ink5 }}>{hint}</span>
+        <span style={{ marginLeft: 'auto', whiteSpace: 'nowrap', fontSize: 12, color: CL.ink5 }}>Số từ: <b style={{ color: total >= 150 ? CL.green : CL.ink }}>{total}</b> / 150</span>
       </div>
       <div className="cl-scroll" style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '18px 22px 26px', display: 'flex', flexDirection: 'column', gap: 18 }}>
-        {review.paragraphs.map((text, i) => (
+        {Array.from({ length: count }, (_, i) => (
           <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <ClLabel>{labels[i] || 'Đoạn ' + (i + 1)}</ClLabel>
-            <p style={{ margin: 0, whiteSpace: 'pre-wrap', fontFamily: CL.serif, fontSize: 15, lineHeight: 1.75, color: CL.ink8 }}>
-              {/* This tab's comments, plus any comment being fixed (from any tab) so its strike-through stays in place. */}
-              <Marked text={text} notes={review.comments.filter((c) => c.section === i + 1 && (c.crit === tab || (!!fixer && (fixer.open === String(indexOf(c)) || !!(fixer.edits[String(indexOf(c))] || '').trim() || fixer.solved.includes(String(indexOf(c)))))))} active={active} onPick={(n) => setActive(active === n ? null : n)} fixer={reading ? null : fixer} indexOf={indexOf} />
-            </p>
+            {text(String(i + 1), labels[i] || 'Đoạn ' + (i + 1))}
           </div>
         ))}
       </div>
@@ -100,9 +54,8 @@ export function GradedEssay({ review, labels, active, setActive, tab, fixer, rea
 }
 
 /** The band, the summary, a tab per criterion with its analysis, then that criterion's comments (Task 2's feedback panel). */
-export function ReviewPanel({ review, labels, active, setActive, tab, setTab, fixer, prev }: { review: Task1Review; labels: string[]; active: Task1Comment | null; setActive: (n: Task1Comment | null) => void; tab: Task1Crit; setTab: (t: Task1Crit) => void; fixer?: Fixer | null; prev?: Task1Review['scores'] | null }) {
+export function ReviewPanel({ review, tab, setTab, prev, cards }: { review: Task1Review; tab: Task1Crit; setTab: (t: Task1Crit) => void; prev?: Task1Review['scores'] | null; /** This tab's comments. */ cards: ReactNode[] }) {
   const s = review.scores, c = review.criteria?.[tab], plain = (x?: string) => (x || '').replace(/\*\*/g, '');
-  const notes = (review.comments || []).filter((n) => n.crit === tab);
   const tabsRef = useRef<HTMLDivElement>(null);
   const [ind, setInd] = useState<{ left: number; width: number } | null>(null);
   useLayoutEffect(() => { const el = tabsRef.current?.querySelector<HTMLElement>('[aria-selected="true"]'); if (el) setInd({ left: el.offsetLeft, width: el.offsetWidth }); }, [tab]);
@@ -135,7 +88,7 @@ export function ReviewPanel({ review, labels, active, setActive, tab, setTab, fi
           {CRITS.map((id) => {
             const st = STYLE(id), on = tab === id;
             return (
-              <button key={id} type="button" role="tab" aria-selected={on} className="cl-btn" onClick={() => { setTab(id); setActive(null); }}
+              <button key={id} type="button" role="tab" aria-selected={on} className="cl-btn" onClick={() => setTab(id)}
                 style={{ position: 'relative', zIndex: 1, flex: 1, borderRadius: '12px 12px 0 0', background: 'transparent', padding: '10px 4px 11px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontSize: 13, fontWeight: on ? 700 : 500, color: on ? CL.ink : CL.ink6 }}>
                 {st.short}
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2, borderRadius: 6, background: st.soft, padding: '2px 9px', fontSize: 12.5, fontWeight: 700, color: st.fg, fontVariantNumeric: 'tabular-nums' }}>{bandText(s[id])}{prev && s[id] > prev[id] && <span style={{ fontSize: 10.5 }} title={'Trước: ' + bandText(prev[id])}>↑</span>}</span>
@@ -156,40 +109,8 @@ export function ReviewPanel({ review, labels, active, setActive, tab, setTab, fi
           </div>
         )}
       </section>
-      <ClLabel>{notes.length ? notes.length + ' nhận xét' : 'Không có nhận xét'}</ClLabel>
-      {notes.map((n) => {
-        const ix = review.comments.indexOf(n), key = String(ix), t = fixer?.task(ix) || null;
-        const on = active === n, st = STYLE(n.crit), open = !!t && fixer!.open === key, solved = !!t && fixer!.solved.includes(key);
-        return (
-          <Folded key={ix} solved={solved} peek={on}>{(folded) => (
-          <div role="button" tabIndex={0} aria-pressed={on} className={'cl-btn co-note' + (folded ? ' done' : '')} onClick={() => setActive(on ? null : n)} onKeyDown={(e) => { if (e.key === 'Enter' && e.target === e.currentTarget) setActive(on ? null : n); }}
-            style={{ flexShrink: 0, textAlign: 'left', cursor: 'pointer', padding: '12px 14px', display: 'flex', flexDirection: 'column', borderRadius: 12, border: '1px solid ' + (open ? '#2F62C4' : CL.ink1), background: on && !open ? CL.panel : '#fff' }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              {folded ? <DoneTick /> : <span style={{ width: 3, height: 13, borderRadius: 2, background: solved ? CL.green : st.line }} />}
-              <span className="co-note-label" style={{ fontSize: 13, fontWeight: 600, color: folded ? CL.greenText : CL.ink }}>{n.label || st.short}</span>
-              <span style={{ marginLeft: 'auto', fontSize: 10.5, color: CL.ink5 }}>{labels[n.section - 1] || 'Đoạn ' + n.section}</span>
-            </span>
-            {/* Fixed: everything below the title folds away and the title is crossed off. */}
-            <span className="co-note-fold" aria-hidden={folded || undefined}><span style={{ minHeight: 0, overflow: 'hidden' }}><span style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingTop: 6 }}>
-              <Clamp lines={3} style={{ fontSize: 12.5, lineHeight: 1.5, color: CL.ink7 }}>{plain(n.text)}</Clamp>
-              {/* With Sửa the fix is the answer to type: hidden here, shown only as first-letter hints inside it. */}
-              {n.fix && !t && <span style={{ fontSize: 12.5, lineHeight: 1.5, color: CL.greenText }}>Sửa: <i style={{ fontFamily: CL.serif }}>{n.fix}</i></span>}
-              {t && (open ? (
-                <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} style={{ display: 'flex', flexDirection: 'column', gap: 9, cursor: 'default', marginTop: 2 }}>
-                  <FixBody task={t} edit={fixer!.edits[key] || ''} setEdit={(v) => fixer!.setEdit(ix, v)} solved={solved} verdict={fixer!.checks[key]} checking={fixer!.checking === key} error={fixer!.error} onCheck={() => fixer!.onCheck(ix)} />
-                </div>
-              ) : (
-                <span style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 2 }}>
-                  {solved && <span style={{ borderRadius: 6, padding: '3px 8px', background: CL.mintSoft, color: CL.greenText, fontSize: 12, fontWeight: 600 }}>Đã sửa</span>}
-                  <button type="button" className="cl-btn" onClick={(e) => { e.stopPropagation(); fixer!.onOpen(ix); }}
-                    style={{ marginLeft: 'auto', height: 30, padding: '0 12px', borderRadius: 10, border: '1px solid rgba(0,0,0,.12)', background: '#fff', boxShadow: '0 1px 2px rgba(0,0,0,.05)', fontSize: 13, fontWeight: 500, color: CL.ink }}>{solved ? 'Xem lại' : 'Sửa'}</button>
-                </span>
-              ))}
-            </span></span></span>
-          </div>
-          )}</Folded>
-        );
-      })}
+      <ClLabel>{cards.length ? cards.length + ' nhận xét' : 'Không có nhận xét'}</ClLabel>
+      {cards}
     </aside>
   );
 }

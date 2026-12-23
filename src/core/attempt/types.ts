@@ -1,4 +1,5 @@
 /** The shape of a student's saved work on one Task 2 prompt (stored as JSON; see features/attempts/store for the client). */
+import type { Anchors } from '@/core/essay/anchors';
 import type { Chain, ReviewItem } from '@/core/chain/types';
 import type { CheckResult } from '@/core/chain/check';
 import type { BetterEssay, EssayReview, CheckOut } from '@/core/essay/types';
@@ -24,7 +25,7 @@ export interface EssayState {
    * struck words and put in place of them at "Nộp lại"; `solved` holds the keys that passed "Kiểm tra" and `checks` the latest
    * verdict per key. (`view` and `step` are left from the old one-task-at-a-time screen.)
    */
-  fix?: { /** The student opened the whole essay for typing before every comment was fixed. */ free?: boolean; view: 'fix' | 'diff' | 'paused'; step: number; solved: string[]; before: Record<string, string>; checks?: Record<string, CheckOut>; edits?: Record<string, string>; /** Comments whose new words already stand in the drafts (the student typed in the whole essay, then went back to the comments): never put in again. */ placed?: string[]; /** Once every comment is fixed the essay opens for free editing: each section's text as the student edits it. */ final?: Record<string, string> } | null;
+  fix?: { /** The student opened the whole essay for typing before every comment was fixed. */ free?: boolean; view: 'fix' | 'diff' | 'paused'; step: number; solved: string[]; before: Record<string, string>; checks?: Record<string, CheckOut>; edits?: Record<string, string>; /** Comments whose new words already stand in the drafts (the student typed in the whole essay, then went back to the comments): never put in again. */ placed?: string[]; /** Where each comment's words stand in the drafts, and in `final`, once the student has typed in the whole essay (core/essay/anchors). */ at?: Anchors; finalAt?: Anchors; /** Once every comment is fixed the essay opens for free editing: each section's text as the student edits it. */ final?: Record<string, string> } | null;
   /**
    * "Viết có hướng dẫn": the sample essay from the chains, sentence by sentence (null while it is being made).
    * `at` is the sentence being written; each finished sentence is appended to its section's draft. `done` hands

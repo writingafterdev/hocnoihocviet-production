@@ -1,11 +1,12 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 
 /**
  * "Học Nói Học Viết có gìiii?": a hands-on demo of three screens, faked locally (no account, no AI calls).
  * ① Phát triển ý: write steps between two given ends, ask for one Gợi ý, Kiểm tra.
- * ② Luyện viết: an essay with two notes; fix each with the first-letter hints (same matching as the app's InlineFix).
+ * ② Luyện viết: an essay with two notes; fix each in its comment or by typing straight into the essay (TryLoop, the app's own fix round).
  * ③ Chép sample: type the English sentence over masked word chips.
  */
 
@@ -14,6 +15,9 @@ const TABS = [['idea', 'Phát triển ý'], ['loop', 'Luyện viết'], ['copy',
 type Tab = (typeof TABS)[number][0];
 
 const PROMPT = 'Caring for children is an important responsibility. Some people believe that all parents should be required to take childcare training courses. To what extent do you agree or disagree?';
+
+// The app's own fix round: loaded only when this demo is reached, so the page stays light.
+const Loop = dynamic(() => import('./TryLoop').then((m) => m.TryLoop), { ssr: false });
 
 const pinned = () => window.matchMedia('(min-width: 1001px)').matches;
 
@@ -72,7 +76,7 @@ export function TryIt() {
             <div className="ld-frame">
               <div className="ld-frame-in">
                 {tab === 'idea' && <Idea />}
-                {tab === 'loop' && <Loop />}
+                {tab === 'loop' && <Loop prompt={PROMPT} />}
                 {tab === 'copy' && <Copy />}
               </div>
             </div>
@@ -198,173 +202,6 @@ function AutoText({ value, onChange, style, ...rest }: { value: string; onChange
   const ref = useRef<HTMLTextAreaElement>(null);
   useEffect(() => { const el = ref.current; if (el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; } }, [value, rest.placeholder]);
   return <textarea ref={ref} rows={1} value={value} onChange={(e) => onChange(e.target.value)} style={style} {...rest} />;
-}
-
-/* ② Luyện viết (matching copied from the app's InlineFix / guided matching) */
-
-type NoteId = 1 | 2;
-const NOTES: Record<NoteId, { title: string; where: string; why: string; how: string; model: string; vi: string; old: string; phrases: [string, string][]; frames: [string, string][] }> = {
-  1: { title: 'Câu chung chung, không thêm bước', where: 'Thân bài 1', old: 'It is very important for children.', why: 'Câu “It is very important for children” chỉ nói lại điều ai cũng biết, mạch ý chưa đi thêm bước nào.', how: 'nói rõ bố mẹ đi học rồi thì tránh được những lỗi gì với em bé.', model: 'Because of this, parents who join a course make fewer dangerous mistakes in the first year.', vi: 'Nhờ vậy, bố mẹ đi học sẽ ít mắc lỗi nguy hiểm hơn trong năm đầu.', phrases: [['make fewer mistakes', 'ít mắc lỗi hơn'], ['in the first year', 'trong năm đầu'], ['dangerous mistakes', 'những lỗi nguy hiểm']], frames: [['Because of this, ___ who ___ make fewer ___.', 'Nêu kết quả của việc đi học.'], ['___ learn how to ___, so ___ is less likely to ___.', 'Đi từ điều học được tới điều tránh được.']] },
-  2: { title: 'Chỉ là cảm nghĩ, chưa có lý do', where: 'Thân bài 2', old: 'It is a waste of time.', why: '“It is a waste of time” mới là cảm nghĩ thôi, chưa nói vì sao lại phí thời gian.', how: 'nói rõ khoá học bắt họ nghe lại điều gì họ đã làm mỗi ngày.', model: 'For them, a compulsory course would only repeat what they already do every day.', vi: 'Với họ, khoá học bắt buộc chỉ lặp lại những gì họ làm mỗi ngày.', phrases: [['repeat what they already do', 'lặp lại điều họ đã làm'], ['every day', 'mỗi ngày'], ['a compulsory course', 'khoá học bắt buộc']], frames: [['For ___, a ___ would only repeat ___.', 'Nêu điều khoá học chỉ lặp lại.'], ['___ already ___ every day, so ___ adds nothing.', 'Vì họ đã làm rồi nên khoá học thừa.']] },
-};
-const nrm = (w: string) => w.toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9'/-]/g, '');
-const wsplit = (t: string) => t.split(/\s+/).filter(Boolean);
-type WS = 'ok' | 'part' | 'bad' | null;
-function wordStates(target: string, typed: string): WS[] {
-  const T = wsplit(target).map(nrm), U = wsplit(typed).map(nrm).filter(Boolean), open = typed.length > 0 && !/\s$/.test(typed);
-  const out: WS[] = T.map(() => null); let i = 0, j = 0;
-  while (i < T.length && j < U.length) {
-    const u = U[j], lastW = open && j === U.length - 1;
-    if (u === T[i]) { out[i] = 'ok'; i++; j++; }
-    else if (lastW && T[i].startsWith(u)) { out[i] = 'part'; i++; j++; }
-    else if (!lastW && T[i + 1] === u) { i++; }
-    else { out[i] = 'bad'; i++; j++; }
-  }
-  return out;
-}
-
-function Loop() {
-  const [open, setOpen] = useState<NoteId | 0>(1);
-  const [draft, setDraft] = useState('');
-  const [msg, setMsg] = useState('');
-  const [fixed, setFixed] = useState<Partial<Record<NoteId, string>>>({});
-  const [folded, setFolded] = useState<Partial<Record<NoteId, boolean>>>({});
-  const [help, setHelp] = useState<Partial<Record<NoteId, boolean>>>({});
-  const [row, setRow] = useState<Partial<Record<NoteId, string>>>({});
-  const timers = useRef<number[]>([]);
-  useEffect(() => () => timers.current.forEach((t) => clearTimeout(t)), []);
-  const fixedN = Object.keys(fixed).length;
-
-  const openNote = (n: NoteId) => { setOpen(n); setDraft(''); setMsg(''); };
-  const saveFix = () => {
-    const n = open, d = draft.trim(); if (!n || !d) return;
-    const N = NOTES[n], states = wordStates(N.model, d + ' ');
-    const match = states.filter((x) => x === 'ok').length / wsplit(N.model).length >= 0.75;
-    if (!match && wsplit(d).length < 8) { setMsg('câu này mới đổi chữ thôi, chưa thêm được bước nào nè. Bấm Gợi ý để xem cụm từ và khung câu nhé.'); return; }
-    setFixed((f) => ({ ...f, [n]: d.replace(/^\w/, (c) => c.toUpperCase()) })); setMsg('');
-    timers.current.push(window.setTimeout(() => { setFolded((f) => ({ ...f, [n]: true })); setOpen((o) => (o === n ? 0 : o)); }, 1800));
-  };
-
-  const inline = (n: NoteId) => {
-    const isOpen = open === n, isFolded = !!folded[n];
-    return (
-      <span role="button" tabIndex={0} onClick={() => openNote(n)} onKeyDown={(e) => { if (e.key === 'Enter') openNote(n); }} style={{ cursor: 'pointer' }}>
-        <s style={{ borderRadius: 3, padding: '1px 2px', background: '#FFF0EB', color: '#B33A1A', textDecorationColor: '#D2401B', boxShadow: isOpen && !isFolded ? '0 0 0 2px #2F62C4' : undefined }}>{NOTES[n].old}</s>
-        {fixed[n] && <> <span style={{ borderRadius: 3, padding: '1px 3px', background: '#EDF7EA', color: '#2D6E1E' }}>{fixed[n]}</span></>}
-      </span>
-    );
-  };
-
-  const para = (title: string, range: string, words: number, body: React.ReactNode) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <span style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}><span style={{ fontSize: 14, fontWeight: 600 }}>{title}</span><span style={{ fontSize: 11, color: '#A3A3A3' }}>{range}</span><span style={{ marginLeft: 'auto', fontSize: 11, fontWeight: 600, color: '#A3A3A3' }}>{words} từ</span></span>
-      <div style={{ borderRadius: 12, border: '1px solid #E5E5E5', padding: '14px 18px' }}><p style={{ margin: 0, fontSize: 15, lineHeight: 1.75, color: '#262626' }}>{body}</p></div>
-    </div>
-  );
-
-  const dot = (bg: string, sq?: boolean) => <span style={{ marginTop: 4, width: 9, height: 9, flexShrink: 0, borderRadius: sq ? 2 : 999, background: bg }} />;
-
-  return (
-    <>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8, paddingBottom: 12 }}>
-        <span style={{ fontSize: 12.5, color: '#737373', marginRight: 4 }}>Đã sửa <b style={{ color: '#171717' }}>{fixedN}</b> / 2</span>
-        <span className="pro-fill" style={{ opacity: fixedN === 2 ? 1 : 0.45 }}><button type="button" className="ld-pri">Chấm lại</button></span>
-      </div>
-      <div style={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: '250px minmax(0, 1fr) 340px', gap: 16 }}>
-        <aside className="ld-card" style={{ minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-          <div style={{ padding: '16px 16px 14px', borderBottom: '1px solid #F0F0F0' }}><div style={{ border: '1px solid #D4D4D4', padding: '12px 14px' }}><p style={{ margin: 0, fontSize: 12.5, fontWeight: 600, fontStyle: 'italic', lineHeight: 1.55, color: '#20252D' }}>{PROMPT}</p></div></div>
-          <div style={{ flex: 1, minHeight: 0, overflow: 'hidden', padding: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <span className="ld-cap">Dàn bài · 2 thân bài</span>
-            <div style={{ borderRadius: 10, border: '1px dashed #E5E5E5', padding: '9px 12px', fontSize: 12, color: '#A3A3A3' }}>Mở bài · không cần mạch ý</div>
-            <div style={{ borderRadius: 12, border: '1px solid #E5E5E5', overflow: 'hidden' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 14px', borderBottom: '1px solid #F0F0F0' }}><span style={{ fontSize: 13, fontWeight: 600 }}>Thân bài 1</span><span style={{ borderRadius: 6, padding: '3px 6px', background: '#F5F5F5', fontSize: 12, fontWeight: 500 }}>Tác động</span></div>
-              <div style={{ padding: '10px 14px 12px', display: 'flex', flexDirection: 'column', gap: 8, fontSize: 12.5, lineHeight: 1.45, color: '#404040' }}>
-                <span style={{ display: 'flex', gap: 10 }}>{dot('#2D881A')}Requiring every parent to complete childcare training</span>
-                <span style={{ display: 'flex', gap: 10 }}>{dot('#D4D4D4')}Bố mẹ lần đầu học cách cho ăn, xử lý cơn quấy khóc</span>
-                <span style={{ display: 'flex', gap: 10 }}>{dot('#D4D4D4')}Họ bớt mắc lỗi nguy hiểm trong năm đầu</span>
-                <span style={{ display: 'flex', gap: 10, color: '#B33A1A', fontWeight: 500 }}>{dot('#B8862B', true)}Children grow up safer and healthier</span>
-              </div>
-            </div>
-            <div style={{ borderRadius: 12, border: '1px solid #E5E5E5', padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 8 }}><span style={{ fontSize: 13, fontWeight: 600 }}>Thân bài 2</span><span style={{ borderRadius: 6, padding: '3px 6px', background: '#F5F5F5', fontSize: 12, fontWeight: 500 }}>Tác động</span></div>
-          </div>
-        </aside>
-
-        <section className="ld-card" style={{ minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14, minHeight: 56, padding: '0 24px', borderBottom: '1px solid #F0F0F0', background: '#FAFAFA' }}><span style={{ fontSize: 12, fontWeight: 500 }}>Bài viết</span><span style={{ fontSize: 12, color: '#737373' }}>Bấm chỗ tô màu để xem nhận xét.</span><span style={{ marginLeft: 'auto', fontSize: 12, color: '#737373' }}>Số từ: <b style={{ color: '#171717' }}>113</b> / 250</span></div>
-          <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '18px 24px', display: 'flex', flexDirection: 'column', gap: 18 }}>
-            {para('Mở bài', '40–55 từ', 28, 'It is sometimes argued that parents should attend childcare training. I agree that such training should be compulsory for most parents, but not for all of them.')}
-            {para('Thân bài 1', '85–100 từ', 37, <>On the one hand, training would help new parents. Many first-time parents have never been taught how to feed a baby safely. {inline(1)} As a result, children grow up safer and healthier.</>)}
-            {para('Thân bài 2', '85–100 từ', 33, <>On the other hand, some parents already know these skills. Paediatricians and nursery teachers learn them at work. {inline(2)} Therefore, experienced parents should not be forced to attend.</>)}
-            {para('Kết bài', '30–45 từ', 15, 'In conclusion, childcare training should be required for most parents, with exemptions for trained professionals.')}
-          </div>
-        </section>
-
-        <aside style={{ minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 14, padding: 2 }}>
-          <section className="ld-card" style={{ flexShrink: 0, overflow: 'hidden' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '12px 18px' }}><span className="pro-text" style={{ fontSize: 42, fontWeight: 600, lineHeight: 1.1 }}>6.5</span><span style={{ fontSize: 12.5, lineHeight: 1.5, color: '#525252' }}>Bài có lập trường rõ, nhưng hai thân bài còn vài câu chung chung, chưa thêm bước nào cho mạch ý.</span></div>
-            <div style={{ display: 'flex', gap: 2, padding: '6px 6px 0', background: '#F5F5F5', borderTop: '1px solid #F0F0F0' }}>
-              <span className="ld-score" style={{ borderRadius: '12px 12px 0 0', background: '#fff', fontWeight: 700, color: '#171717' }}>TR<b style={{ background: '#FADAD4', color: '#B33A1A' }}>6</b></span>
-              <span className="ld-score">CC<b style={{ background: '#DFE9FB', color: '#1E4FA8' }}>6</b></span>
-              <span className="ld-score">LR<b style={{ background: '#DDF2E3', color: '#276B3E' }}>7</b></span>
-              <span className="ld-score">GRA<b style={{ background: '#E6DFFA', color: '#4B3596' }}>7</b></span>
-            </div>
-            <div style={{ padding: '12px 18px 14px', fontSize: 13, lineHeight: 1.55, fontWeight: 600 }}>→ Thêm một ví dụ cụ thể cho mỗi thân bài.</div>
-          </section>
-          <span className="ld-cap">2 nhận xét</span>
-          {([1, 2] as NoteId[]).map((n) => {
-            const N = NOTES[n], isOpen = open === n, solved = !!fixed[n], isFolded = !!folded[n], active = isOpen && !isFolded;
-            if (!isOpen && !solved) return (
-              <div key={n} style={{ flexShrink: 0, borderRadius: 12, border: '1px solid rgba(0,0,0,.1)', background: '#fff', padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 10 }}>
-                <span style={{ width: 3, alignSelf: 'stretch', borderRadius: 2, background: '#D2401B' }} />
-                <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}><b style={{ fontSize: 13.5, fontWeight: 600 }}>{N.title}</b><span className="ld-cap">{N.where}</span></span>
-                <button type="button" onClick={() => openNote(n)} style={{ marginLeft: 'auto', height: 30, padding: '0 12px', borderRadius: 10, border: '1px solid rgba(0,0,0,.12)', background: '#fff', boxShadow: '0 1px 2px rgba(0,0,0,.05)', fontSize: 13, fontWeight: 500, color: '#171717' }}>Sửa</button>
-              </div>
-            );
-            const rowOpen = row[n] ?? 'p';
-            return (
-              <div key={n} style={{ flexShrink: 0, borderRadius: 12, background: '#fff', display: 'flex', flexDirection: 'column', border: '1px solid ' + (active ? '#2F62C4' : 'rgba(0,0,0,.1)'), padding: active ? 14 : '12px 14px' }}>
-                <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  {isFolded && <span style={{ minWidth: 20, height: 18, borderRadius: 5, background: '#EDF7EA', color: '#2D6E1E', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 10.5, fontWeight: 700 }}>✓</span>}
-                  <b style={{ fontSize: 13.5, fontWeight: 600, color: isFolded ? '#2D6E1E' : '#171717', textDecoration: isFolded ? 'line-through' : undefined }}>{N.title}</b>
-                  <span className="ld-cap" style={{ marginLeft: 'auto' }}>{N.where}</span>
-                </span>
-                {active && (
-                  <span style={{ display: 'flex', flexDirection: 'column', gap: 9, paddingTop: 9 }}>
-                    <span style={{ fontSize: 13, lineHeight: 1.55, color: '#404040' }}>{N.why}</span>
-                    <div style={{ borderRadius: 10, background: '#F7F9FD', border: '1px solid #DCE7F7', padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                      <span style={{ fontSize: 13.5, fontWeight: 600, lineHeight: 1.45 }}><span style={{ fontWeight: 500, color: '#737373' }}>Cách sửa: </span>{N.how}</span>
-                      {help[n] && !solved && (
-                        <span style={{ display: 'flex', flexDirection: 'column', borderRadius: 8, background: '#fff', border: '1px solid #DCE7F7', padding: '0 11px' }}>
-                          {([['p', 'Cụm hay dùng'], ['f', 'Khung câu']] as const).map(([id, title], k) => (
-                            <span key={id} style={{ display: 'flex', flexDirection: 'column', borderTop: k ? '1px solid #EEF3FC' : undefined }}>
-                              <button type="button" aria-expanded={rowOpen === id} onClick={() => setRow((r) => ({ ...r, [n]: rowOpen === id ? '' : id }))} style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', padding: '8px 0', border: 0, background: 'transparent', cursor: 'pointer', textAlign: 'left', fontSize: 13, fontWeight: 600, color: '#404040' }}>
-                                <span style={{ flex: 1 }}>{title}</span>
-                                <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style={{ flex: '0 0 auto', transition: 'transform .3s cubic-bezier(.22,1,.36,1)', transform: rowOpen === id ? 'rotate(180deg)' : 'none' }}><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                              </button>
-                              <span className="co-fold" data-open={rowOpen === id ? '' : undefined}><span style={{ minHeight: 0, overflow: 'hidden', display: 'block' }}><span style={{ display: 'flex', flexDirection: 'column', gap: 5, paddingBottom: 9, fontSize: 13, lineHeight: 1.5, color: '#404040' }}>
-                                {(id === 'p' ? N.phrases : N.frames).map(([en, vi]) => <span key={en}><b style={{ color: '#171717' }}>{en}</b> · {vi}</span>)}
-                              </span></span></span>
-                            </span>
-                          ))}
-                        </span>
-                      )}
-                      {!solved && <textarea rows={2} aria-label="Câu thay thế" value={draft} onChange={(e) => { setDraft(e.target.value); setMsg(''); }} placeholder="Gõ câu thay cho chỗ bị gạch…" style={{ resize: 'none', boxSizing: 'border-box', border: '1px solid #77A1DD', borderRadius: 8, boxShadow: '0 0 0 3px #EEF3FC', outline: 'none', padding: '8px 12px', fontSize: 14, lineHeight: 1.55, color: '#171717', background: '#fff' }} />}
-                    </div>
-                    {solved && <span style={{ borderRadius: 10, background: '#EDF7EA', padding: '9px 12px', fontSize: 13, lineHeight: 1.5, color: '#2D6E1E' }}>Đã sửa xong chỗ này.</span>}
-                    {!solved && msg && <span style={{ borderRadius: 10, background: '#F5F5F5', padding: '9px 12px', fontSize: 13, lineHeight: 1.5, color: '#404040' }}>Chưa được: {msg}</span>}
-                    {!solved && <span style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                      {!help[n] && <span className="pro-fill"><button type="button" className="ld-pri" onClick={() => setHelp((h) => ({ ...h, [n]: true }))} style={{ height: 32, fontSize: 13 }}>Gợi ý</button></span>}
-                      <button type="button" className="ld-pri" disabled={!draft.trim()} onClick={saveFix} style={{ height: 32, fontSize: 13, marginLeft: 'auto', flex: 'none', whiteSpace: 'nowrap' }}>Kiểm tra</button>
-                    </span>}
-                  </span>
-                )}
-              </div>
-            );
-          })}
-        </aside>
-      </div>
-    </>
-  );
 }
 
 /* ③ Chép sample */

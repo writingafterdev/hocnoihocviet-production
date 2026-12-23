@@ -40,9 +40,9 @@ export function ChangeCard({ change, crit, on, onPick }: { change: Change; crit:
       style={{ flexShrink: 0, marginBottom: 12, scrollMarginTop: 16, textAlign: 'left', cursor: 'pointer', padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10, borderRadius: 12, border: '1px solid ' + (on ? '#2F62C4' : CL.ink1), background: '#fff', transition: 'border-color .2s' }}>
       {change.notes.map((n, i) => (
         <span key={i} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span aria-hidden="true" style={{ width: 3, height: 13, borderRadius: 2, background: CRITERION_STYLE[crit].line }} />
-            <span style={{ fontFamily: CL.sans, fontSize: 14, fontWeight: 600, color: CL.ink }}>{n.label}</span>
+          <span style={{ display: 'flex', alignItems: 'stretch', gap: 8 }}>
+            <span aria-hidden="true" style={{ width: 3, flexShrink: 0, margin: '3px 0', borderRadius: 2, background: CRITERION_STYLE[crit].line }} />
+            <span style={{ fontFamily: CL.sans, fontSize: 14, fontWeight: 600, lineHeight: 1.4, textWrap: 'pretty', color: CL.ink }}>{n.label}</span>
           </span>
           {n.text && <span style={{ fontFamily: CL.sans, fontSize: 13.5, lineHeight: 1.6, color: CL.ink7 }}>{n.text.replace(/\*\*/g, '').replace(/\n*\s*GHI NHỚ:[\s\S]*$/, '')}</span>}
         </span>
