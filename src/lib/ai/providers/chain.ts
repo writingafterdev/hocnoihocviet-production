@@ -8,7 +8,7 @@ import { logKindUse } from './gemini';
 
 export interface Step { name: string; run: () => Promise<{ text: string; stop: string; model?: string }> }
 
-export function streamChain(e: CloudflareEnv, kind: string, steps: Step[]): Response {
+export function streamChain(e: CloudflareEnv, kind: string, steps: Step[], onFail?: () => Promise<void>): Response {
   const enc = new TextEncoder();
   const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
   const w = writable.getWriter();
@@ -35,6 +35,7 @@ export function streamChain(e: CloudflareEnv, kind: string, steps: Step[]): Resp
       await send({ type: 'message_delta', delta: { stop_reason: r.stop } });
     } catch (err) {
       console.error('ai_stream_failed', kind, err instanceof Error ? err.message : err);
+      await onFail?.().catch(() => {});
       await send({ type: 'error' }).catch(() => {});
     } finally {
       clearInterval(ping);

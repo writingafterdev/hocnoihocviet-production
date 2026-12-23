@@ -286,12 +286,12 @@ export async function claimTicket(userId: string, ticket: string, part: string) 
   return !!res.meta.changes;
 }
 
-/** Gives the ticket's use back (once), e.g. when the essay could not be scored. */
-export async function refundTicket(userId: string, ticket: string) {
+/** Gives the ticket's use back (once), e.g. when the essay could not be scored. `tries`: only once the scores were asked for that many times (the browser asks a second time by itself). */
+export async function refundTicket(userId: string, ticket: string, tries = 1) {
   const { DB } = await env();
   // A free round took no use, so there is nothing to give back.
-  const row = await DB.prepare("update ai_ticket set used = used || '|refunded' where id = ? and userId = ? and instr(used, '|refunded') = 0 and instr(used, '|free;') = 0 returning day, kind")
-    .bind(ticket, userId).first<{ day: string; kind: string }>();
+  const row = await DB.prepare("update ai_ticket set used = used || '|refunded' where id = ? and userId = ? and instr(used, '|refunded') = 0 and instr(used, '|free;') = 0 and (length(used) - length(replace(used, '|scores;', ''))) >= 8 * ? returning day, kind")
+    .bind(ticket, userId, tries).first<{ day: string; kind: string }>();
   if (row) {
     await DB.prepare('update ai_usage set count = count - 1 where userId = ? and day = ? and kind = ? and count > 0').bind(userId, row.day, row.kind).run();
     const device = await deviceId();

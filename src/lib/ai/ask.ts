@@ -14,10 +14,11 @@ import { systemText } from './system';
 import { callGemini, ESSAY_GRADE_MODELS, geminiKeys, GeminiError, GRADE_MODELS, LITE_GRADE_MODELS, logKindUse } from './providers/gemini';
 import { budgetAsk, type Budget } from './providers/glm';
 import { callMuse, museConfigured, MUSE_MODEL } from './providers/muse';
-import { callVilao, callVilaoChain, vilaoConfigured, vilaoModels, VILAO_TR_NOTE, VILAO_TONE_NOTE } from './providers/vilao';
+import { callVilao, callVilaoChain, firstOfTwo, vilaoConfigured, VILAO_DEFAULT_CHAIN, VILAO_DEFAULT_MODEL, VILAO_SECOND_MODEL, VILAO_TR_NOTE, VILAO_TONE_NOTE } from './providers/vilao';
 import { recordTrial } from './providers/cost';
 import { streamChain, type Step } from './providers/chain';
-import { CJK, fixCjk } from './providers/cjk';
+import { hasCjk } from './cjk-check';
+import { fixCjk } from './providers/cjk';
 import { callMessages, isClaude, messagesBody, viaOpenRouter } from './providers/claude';
 
 export interface Ask {
@@ -44,13 +45,15 @@ export interface Ask {
   lite?: boolean;
   /** Admin only: answer on Muse (providers/muse.ts), with the Gemini route below as the fallback. Ignored when the Muse key isn't set. */
   muse?: boolean;
-  /** Admin only (askStream): grade on Vilao first (providers/vilao.ts), to judge its quality; the normal route follows if it fails. Ignored when VILAO_API_KEY isn't set. */
+  /** A Pro account's Task 2 grading (askStream): Vilao alone (providers/vilao.ts), tried twice. Ignored when VILAO_API_KEY isn't set. */
   vilao?: boolean;
   /** A free account's grading: Vilao alone for every part, no Muse or Gemini behind it. */
   vilaoOnly?: boolean;
   /** For the model log (ai_trial): which part of the work this call is, and the grading's ticket, so one review can be traced to the model that wrote each part. */
   label?: string;
   ref?: string;
+  /** Runs when every try failed after the reply had started streaming. */
+  onFail?: () => Promise<void>;
   /** false = don't take a use from the allowance: the caller already did, via `startTicket` (one essay = several calls). */
   counted?: boolean;
   /**
@@ -96,7 +99,7 @@ async function askFree<T>(e: CloudflareEnv, userId: string, quota: { record: (u:
     const started = Date.now();
     try {
       const r = await route.run(deadline - Date.now());
-      if (CJK.test(r.text)) throw new AiError('bad_output', 'cjk');
+      if (hasCjk(r.text)) throw new AiError('bad_output', 'cjk');
       let out: T;
       if (!o.schema) { if (r.stop === 'max_tokens') throw new AiError('bad_output', 'max_tokens'); out = r.text.trim() as T; }
       else out = parseReply<T>(r.text, r.stop, (o.schema.required as string[]) || []);
@@ -149,7 +152,7 @@ export async function ask<T = string>({ userId, kind, task, input, schema, effor
       if (!vilaoConfigured(e) || vilaoTried) return undefined;
       vilaoTried = true;
       try {
-        const r = await callVilaoChain(e, grading, { system: systemText(task, schema, grounded), input, maxTokens, timeoutMs: 60_000, track: { userId, kind } });
+        const r = await callVilaoChain(e, grading, { system: systemText(task, schema, grounded), input, maxTokens, timeoutMs: grading ? 290_000 : 90_000, track: { userId, kind } });
         console.log('ai_call', kind, 'vilao', 'in=' + r.input, 'out=' + r.output, r.stop);
         await logKindUse(e, kind, 'vilao');
         await (quota ? quota.record({ input: r.input, output: r.output }) : recordTokens(DB, userId, kind, { input: r.input, output: r.output })).catch(() => {});
@@ -278,7 +281,7 @@ export async function warmCache({ kind, task, input, effort = 'medium', grounded
  * replies, which must stream: without bytes for about 100 s the provider's gateway drops the request (524).
  * The allowance is taken by the caller (ticket). Token counts aren't recorded: the Worker never reads the reply.
  */
-export async function askStream({ userId, kind, task, input, schema, effort = 'medium', maxTokens = 16000, grounded = true, tail, lite, muse, vilao, vilaoOnly, label, ref, trialModel }: Omit<Ask, 'userId' | 'counted'> & { userId?: string; /** Admin only: answer on this model alone (no fallback), to compare models. */ trialModel?: string }): Promise<Response> {
+export async function askStream({ userId, kind, task, input, schema, effort = 'medium', maxTokens = 16000, grounded = true, tail, lite, muse, vilao, vilaoOnly, label, ref, trialModel, onFail }: Omit<Ask, 'userId' | 'counted'> & { userId?: string; /** Admin only: answer on this model alone (no fallback), to compare models. */ trialModel?: string }): Promise<Response> {
   const e = await env();
   const system = systemText(task, schema, grounded, tail);
   const TRIAL: Record<string, string> = { 'mistral-nano': 'mistralai/mistral-5-nano', 'muse-glimmer': 'meta/muse-glimmer-1.5', deepseek: 'deepseek/deepseek-v4.1-flash-1214' };
@@ -286,18 +289,26 @@ export async function askStream({ userId, kind, task, input, schema, effort = 'm
     const model = TRIAL[trialModel];
     return streamChain(e, kind, [{ name: model, run: async () => ({ ...(await callMuse(e, { system, input, maxTokens, timeoutMs: 200_000, effort: 'low', model, cheapest: trialModel === 'deepseek', track: userId ? { userId, kind, label, ref } : undefined })), model }) }]);
   }
-  // An admin's trial of Vilao: its DeepSeek models answer in turn (the next one if a model fails, is cut off or writes Chinese); Muse and Gemini are left out of this route.
-  // Scores and the ideas/flow part stay on the normal route (Muse): DeepSeek graded them too leniently and with too few comments (18/12/2026); the rest goes to Vilao.
   // vilaoOnly (a free account's grading): every part, the scores too, on Vilao alone; without its key the grading is not available.
   if (vilaoOnly && !vilaoConfigured(e)) throw new AiError('not_configured');
-  if ((vilao || vilaoOnly) && userId && vilaoConfigured(e) && (vilaoOnly || (label !== 'scores' && label !== 'flow'))) {
-    // Every part gets the voice reminder; Task Response is judged in the scores and in the ideas/flow comments, so those two also get the extra check.
-    const vsystem = system + VILAO_TONE_NOTE + (label === 'scores' || label === 'flow' ? VILAO_TR_NOTE : '');
-    const vsteps: Step[] = vilaoModels(e).map((model) => ({ name: 'vilao ' + model, run: () => callVilao(e, { system: vsystem, input, maxTokens, timeoutMs: 290_000, model, track: { userId, kind, label, ref } }) }));
-    console.log('ai_steps', kind, vsteps.map((x) => x.name).join(' > '));
-    return streamChain(e, kind, vsteps);
-  }
+  // Every part gets the voice reminder; Task Response is judged in the scores and in the ideas/flow comments, so those two also get the extra check.
+  const vsystem = system + (label === 'better' ? '' : VILAO_TONE_NOTE) + (label === 'scores' || label === 'flow' ? VILAO_TR_NOTE : '');
   const steps: Step[] = [];
+  // The owner's decision, 23/12/2026: grading runs on Vilao alone, with no Muse or Gemini behind it, so all scores come from one model (free and Pro alike). An empty reply is a hiccup of
+  // the gateway, so a second Vilao try follows, and the browser sends the whole request once more (`retried` in scoring.ts) before the student sees an error.
+  // The long parts (scores, ideas and flow) run on chim, the short ones (vocabulary, grammar) on the token-billed one. See firstOfTwo for the two tries.
+  if ((vilao || vilaoOnly) && userId && vilaoConfigured(e)) {
+    const flat = VILAO_DEFAULT_CHAIN[0], first = label === 'lr' || label === 'gra' || label === 'compare' ? VILAO_DEFAULT_MODEL : flat;
+    // Time is counted from the start, so the second try also ends inside the browser's 320 s.
+    const until = Date.now() + 300_000;
+    const via = (model: string) => callVilao(e, { system: vsystem, input, maxTokens, timeoutMs: Math.max(until - Date.now(), 1000), model, track: { userId, kind, label, ref } });
+    const vsteps: Step[] = [{ name: 'vilao ' + first, run: () => firstOfTwo((n) => {
+      if (n) console.log('ai_second_try', kind, label);
+      return via(n ? (first === flat ? VILAO_SECOND_MODEL : flat) : first);
+    }) }];
+    console.log('ai_steps', kind, vsteps.map((x) => x.name).join(' > '));
+    return streamChain(e, kind, vsteps, onFail);
+  }
   // Muse gets one more try when it fails (a Muse call is cheap); there is no Haiku after it (it cost about 7 times a Muse call).
   // Vocabulary and grammar comments think the least (minimal), 18/12/2026: they are the slowest parts and mostly spot errors.
   const askMuse = () => callMuse(e, { system, input, maxTokens, timeoutMs: 200_000, effort: label === 'lr' || label === 'gra' ? 'minimal' : 'low', track: userId ? { userId, kind, label, ref } : undefined });

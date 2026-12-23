@@ -41,3 +41,16 @@ test('kindRules lists only the types of the asked criteria', () => {
   const r = kindRules(['lr']);
   assert.ok(r.includes('lr-collocation') && !r.includes('gra-mao-tu'));
 });
+
+test('the short reply: sound sentences carry only their first words, empty fields are left out', () => {
+  const text = 'Many people sleep late every night. This is bad. It is not good. They feel tired at work.';
+  const out = toFlowItems({ paragraphs: [{ sectionId: 'b1', sentences: [
+    { sentence: 'Many people sleep late', keep: true },
+    { sentence: 'This is bad.', keep: false, criterion: 'tr', label: 'Hai câu nói lặp', text: 'Hai câu cùng một ý.', fix: 'This harms their health.', how: 'gộp hai câu này', join: 1 },
+    { sentence: 'It is not good.', keep: false },
+    { sentence: 'They feel tired at', keep: true },
+  ] }] }, [{ id: 'b1', label: 'Thân bài 1', text }] as never, []);
+  assert.equal(out.tr.length, 1);
+  assert.equal(out.tr[0].quote, 'This is bad. It is not good.');
+  assert.equal(out.cc.length, 0);
+});

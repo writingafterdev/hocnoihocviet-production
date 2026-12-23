@@ -1,5 +1,6 @@
 import { useMemo, type ReactNode } from 'react';
 import type { ReviewItem } from '@/core/chain/types';
+import { quoteAt } from '@/core/essay/repeats';
 import { CL } from '@/core/chain/constants';
 import { markStyle } from '@/features/task2/grading/scoring';
 import { shownEdit } from '../InlineFix';
@@ -18,7 +19,7 @@ export function Marked({ text, notes, active, onPick, reasonAt = null, fixing = 
       if (note.item.add) continue; // a new sentence to add: shown as a blank after its sentence, below
       const q = note.item.quote || note.item.word;
       if (!q) continue;
-      const at = text.indexOf(q);
+      const at = quoteAt(text, { quote: q, cut: note.item.cut });
       if (at < 0 || found.some((f) => at < f.end && at + q.length > f.at)) continue;
       found.push({ at, end: at + q.length, note });
     }
@@ -44,7 +45,7 @@ export function Marked({ text, notes, active, onPick, reasonAt = null, fixing = 
     return (
       <span key={'g' + n.item.key + g.at} ref={scroll} role="button" tabIndex={0} title="Chỗ cần thêm một câu" aria-label="Chỗ cần thêm một câu"
         onClick={() => (fx ? onFix?.(n) : onPick(n))} onKeyDown={(e) => { if (e.key === 'Enter') (fx ? onFix?.(n) : onPick(n)); }} style={{ cursor: 'pointer' }}>
-        {' '}<mark style={{ ...markStyle(n.crit, on, !!active && !on), color: 'transparent', userSelect: 'none', boxShadow: fx?.open ? '0 0 0 2px #2F62C4' : 'none' }}><span aria-hidden>{n.item.fix}</span></mark>
+        {' '}<mark style={{ ...markStyle(n.crit, on, !!active && !on), color: 'transparent', userSelect: 'none', boxShadow: fx?.open ? '0 0 0 2px #2F62C4' : 'none' }}><span aria-hidden>{n.item.hidden ? 'thêm một câu mới vào chỗ này nha '.repeat(2) : n.item.fix}</span></mark>
       </span>
     );
   };

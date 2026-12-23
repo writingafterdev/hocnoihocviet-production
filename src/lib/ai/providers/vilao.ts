@@ -1,18 +1,20 @@
 /**
- * Vilao (api.vilao.ai, an OpenAI-compatible gateway) for an admin's Task 2 grading only, to judge a model's quality on real reviews before
- * anyone else uses it (see askStream). Secrets: VILAO_API_KEY (required), VILAO_BASE_URL and VILAO_MODEL (optional). Each call is logged to
+ * Vilao (api.vilao.ai, an OpenAI-compatible gateway): DeepSeek for Task 2 grading (free accounts and Pro: Vilao alone since 23/12/2026) and for
+ * the small jobs (see askStream and callVilaoChain). Secrets: VILAO_API_KEY (required), VILAO_BASE_URL and VILAO_MODEL (optional). Each call is logged to
  * ai_trial (the admin's "So sánh model") with provider 'vilao'; it is not counted in the student cost tables or the daily spend cap.
  */
+import { hasCjk } from '../cjk-check';
 import { recordCost, recordTrial } from './cost';
 
 export const VILAO_BASE = 'https://api.vilao.ai/v1';
 export const VILAO_DEFAULT_MODEL = 'chib/deepseek-v4.1-flash';
-// chib is billed by tokens (18/12/2026: 304 đ per 1M in, 1,215 đ per 1M out, cached input about 8% of that); creq/deepseek-v4.1-flash-req is billed 12 đ per request whatever the tokens. Both feed the dollars shown in "So sánh model".
+// chib is billed by tokens (18/12/2026: 304 đ per 1M in, 1,215 đ per 1M out, cached input about 8% of that); creq/deepseek-v4.1-flash-req is billed 12 đ per request whatever the tokens; chim (23/12/2026) 40.5 đ per 1M in, 162 đ per 1M out, at least 8 đ a request, so a grading costs 8 đ there and a small job is cheaper on chib. All three write at the same speed (about 210 tokens a second, measured 23/12/2026). They feed the dollars shown in "So sánh model".
 // The model thinks before it answers and the thinking counts against max_tokens: at 16000 one part (TR/CC comments) used all of it and was cut off, so it gets far more room.
 const VILAO_MAX_TOKENS = 64_000;
 const VND_PER_REQUEST = 12, VND_PER_USD = 26_000;
-const vilaoVnd = (model: string, u: { input?: number; cached?: number; output?: number }) => {
+export const vilaoVnd = (model: string, u: { input?: number; cached?: number; output?: number }) => {
   if (model.startsWith('creq/')) return VND_PER_REQUEST;
+  if (model.startsWith('chim/')) return Math.max(8, ((u.input || 0) * 40.5 + (u.output || 0) * 162) / 1_000_000);
   const input = u.input || 0, cached = Math.min(u.cached || 0, input);
   return ((input - cached) * 304 + cached * 24 + (u.output || 0) * 1215) / 1_000_000;
 };
@@ -37,7 +39,9 @@ Không viết kiểu liệt kê khô hay văn báo cáo, không mở đầu nh�
 
 export const vilaoConfigured = (e: CloudflareEnv) => !!e.VILAO_API_KEY;
 // The models tried in turn (first = main, the rest answer if it fails, is cut off, or writes Chinese): VILAO_MODELS (comma-separated) or VILAO_MODEL, else these two, both DeepSeek v4.1 flash.
-export const VILAO_DEFAULT_CHAIN = ['creq/deepseek-v4.1-flash-req', VILAO_DEFAULT_MODEL];
+export const VILAO_DEFAULT_CHAIN = ['chim/deepseek-v4.1-flash', VILAO_DEFAULT_MODEL];
+/** The second try of a long grading part: another group of the same model, so one group being down (or not switched on for the key) doesn't fail both. */
+export const VILAO_SECOND_MODEL = 'creq/deepseek-v4.1-flash-req';
 export const vilaoModels = (e: CloudflareEnv) => {
   const list = (e.VILAO_MODELS || e.VILAO_MODEL || '').split(',').map((x) => x.trim()).filter(Boolean);
   return list.length ? list : VILAO_DEFAULT_CHAIN;
@@ -83,7 +87,10 @@ export async function callVilao(e: CloudflareEnv, { system, input, maxTokens, ti
       body: JSON.stringify({ model, max_tokens: Math.max(maxTokens, VILAO_MAX_TOKENS), messages: [{ role: 'system', content: system }, { role: 'user', content: input }] }),
     });
   } catch (err) { await log(false, err instanceof Error && err.name === 'TimeoutError' ? 'timeout' : 'network'); throw err; }
-  const j = (await res.json().catch(() => ({}))) as { choices?: { message?: { content?: string }; finish_reason?: string }[]; usage?: { prompt_tokens?: number; completion_tokens?: number; prompt_tokens_details?: { cached_tokens?: number } } };
+  let raw: unknown = {};
+  // Our own time limit can end while the reply is still being written: that is a timeout, not an empty reply.
+  try { raw = await res.json(); } catch (err) { if (err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError')) { await log(false, 'timeout'); throw new Error('vilao_timeout'); } }
+  const j = raw as { choices?: { message?: { content?: string }; finish_reason?: string }[]; usage?: { prompt_tokens?: number; completion_tokens?: number; prompt_tokens_details?: { cached_tokens?: number } } };
   const text = j.choices?.[0]?.message?.content || '';
   const used = { input: j.usage?.prompt_tokens || 0, cached: j.usage?.prompt_tokens_details?.cached_tokens || 0, output: j.usage?.completion_tokens || 0 };
   console.log('ai_cost', 'vilao', model, 'in', used.input, 'cached', used.cached, 'out', used.output, (Date.now() - started) + 'ms', res.status);
@@ -99,21 +106,39 @@ export async function callVilao(e: CloudflareEnv, { system, input, maxTokens, ti
   return { text: json || text, stop, input: used.input, output: used.output, model };
 }
 
+/** A weak essay can keep the model writing for over 2.5 minutes. Cutting it off there threw away a reply that was nearly done, and paid for it (23/12/2026). */
+const SLOW_MS = 120_000;
 /**
- * The small jobs (everything but grading) run on Vilao: its models answer in turn, and the next one answers if a model fails, is cut off or writes
- * Chinese, Japanese or Korean. Throws the last error when none answers.
+ * Two tries at most, the first to answer wins. The second starts at once when the first one fails, or beside it when it is still writing after `slowMs`
+ * (two minutes for a long part of the grading); the first is never cut off, so a slow reply still counts. `call` runs one try.
+ */
+export function firstOfTwo<T>(call: (n: 0 | 1) => Promise<T>, slowMs = SLOW_MS): Promise<T> {
+  return new Promise((done, fail) => {
+    let started = 0, failed = 0;
+    const go = () => {
+      if (started > 1) return;
+      call(started++ as 0 | 1).then((r) => { clearTimeout(timer); done(r); }, (err) => { failed++; if (started < 2) { clearTimeout(timer); go(); } else if (failed === 2) fail(err); });
+    };
+    const timer = setTimeout(go, slowMs);
+    go();
+  });
+}
+
+/** A small job normally answers in a few seconds; one still writing after this long gets the second model beside it. */
+const SMALL_SLOW_MS = 20_000;
+/**
+ * The small jobs (everything but grading) run on Vilao: two models, the first to answer wins (firstOfTwo). A reply with Chinese, Japanese or Korean in it counts
+ * as failed. `timeoutMs` is the limit for both together. The first model used to be cut off at 60 s and only then the second one asked (seen live, 23/12/2026).
  */
 export async function callVilaoChain(e: CloudflareEnv, grading: boolean, o: { system: string; input: string; maxTokens: number; timeoutMs: number; track?: { userId: string; kind: string; label?: string; ref?: string } }) {
-  let last: unknown = new Error('vilao_not_configured');
-  // Grading: the per-request model first (a flat 12đ, measured 20/12/2026); a small job: the token-billed one first (a small call costs a few đ there, 12đ on the flat model).
+  // Grading: chim first (8đ a grading); a small job: chib first (under 1đ a call there, 8đ on chim).
   const custom = !!(e.VILAO_MODELS || e.VILAO_MODEL);
   const order = custom || grading ? vilaoModels(e) : [...vilaoModels(e)].reverse();
-  for (const model of order) {
-    try {
-      const r = await callVilao(e, { ...o, model });
-      if (/[㐀-鿿぀-ヿ가-힯]/.test(r.text)) { last = new Error('vilao_cjk'); continue; }
-      return r;
-    } catch (err) { last = err; }
-  }
-  throw last;
+  const until = Date.now() + o.timeoutMs;
+  return firstOfTwo(async (n) => {
+    if (n) console.log('ai_second_try', o.track?.kind || 'assist');
+    const r = await callVilao(e, { ...o, timeoutMs: Math.max(until - Date.now(), 1000), model: order[n] || order[0] });
+    if (hasCjk(r.text)) throw new Error('vilao_cjk');
+    return r;
+  }, grading ? SLOW_MS : SMALL_SLOW_MS);
 }

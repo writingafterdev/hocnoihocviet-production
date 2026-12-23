@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CL } from '@/core/chain/constants';
 import { primaryBtn } from '@/features/task2/chain-coach/ui';
 import { CRITERION_STYLE } from '@/features/task2/grading/scoring';
+import { quoteAt } from '@/core/essay/repeats';
 import { hint, wordStates, words as splitWords } from '@/core/essay/matching';
 import { ThinkingLoader } from '@/components/ui/thinking-loader';
 import type { CheckOut, HelpOut } from './fix-api';
@@ -20,7 +21,7 @@ export const shownEdit = (edit: string) => (edit.trim() === CUT ? '' : edit.trim
 /** The paragraph with each task's words struck through and, once typed, the student's rewrite after them in green. Clicking a struck part opens its task. */
 export function FixParagraph({ text, tasks, edits, open, onOpen }: { text: string; tasks: FixTask[]; edits: Record<string, string>; open: string | null; onOpen: (key: string) => void }) {
   const spans = tasks
-    .map((t) => ({ t, at: t.item.quote ? text.indexOf(t.item.quote) : -1 }))
+    .map((t) => ({ t, at: quoteAt(text, t.item) }))
     .filter((x) => x.at >= 0)
     .sort((a, b) => a.at - b.at)
     .filter((x, k, all) => !all.slice(0, k).some((y) => x.at < y.at + y.t.item.quote!.length));
@@ -67,9 +68,19 @@ export function applyEdits(text: string, tasks: FixTask[], edits: Record<string,
     if (!raw || !q || !t.includes(q)) return t;
     // A new sentence goes in right after its sentence; nothing is struck.
     if (task.item.add) { const at = t.indexOf(q) + q.length; return t.slice(0, at) + ' ' + raw + t.slice(at); }
-    if (raw !== CUT) return t.replace(q, raw);
-    return t.replace(q, '').replace(/[ \t]{2,}/g, ' ').replace(/ +([.,;:!?])/g, '$1').replace(/^ +| +$/gm, '');
+    const at = quoteAt(t, task.item), swap = (by: string) => t.slice(0, at) + by + t.slice(at + q.length);
+    if (raw !== CUT) return swap(raw);
+    return swap('').replace(/[ \t]{2,}/g, ' ').replace(/ +([.,;:!?])/g, '$1').replace(/^ +| +$/gm, '');
   }, text);
+}
+
+/**
+ * The paragraph as it was before this fix, when the fix already stands in it: the words were saved but the tick was not (a save cut short, a page reloaded).
+ * Null in the normal case. Without it "Kiểm tra" found the student's own sentence and said it was already in the essay, for ever.
+ */
+export function beforeFix(text: string, task: FixTask, typed: string): string | null {
+  const q = task.item.quote, t = typed.trim();
+  return !task.item.add && q && t && t !== CUT && !text.includes(q) && text.includes(t) ? text.replace(t, () => q) : null;
 }
 
 /**
@@ -252,9 +263,10 @@ export function FixBody({ task, edit, setEdit, solved, verdict, checking, error,
             })}
           </span>
         </>}
-        <textarea ref={box} className="co-ta" autoFocus value={edit} onChange={(e) => setEdit(e.target.value)}
+        {/* Once fixed the box is only there to read (a cut sentence has nothing to show): typing in it would replace what "Kiểm tra" passed. */}
+        {!(solved && !shownEdit(edit)) && <textarea ref={box} className="co-ta" autoFocus={!solved} readOnly={solved} value={edit.trim() === CUT ? '' : edit} onChange={(e) => setEdit(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); if ((edit.trim() || canBlank) && !checking) onCheck(); } }} aria-label="Câu thay thế" placeholder={task.item.add ? 'Gõ câu thêm vào chỗ trống…' : canBlank ? 'Gõ câu thay cho chỗ bị gạch, hoặc để trống nếu muốn bỏ câu này…' : 'Gõ câu thay cho chỗ bị gạch…'} rows={2}
-          style={{ resize: 'none', boxSizing: 'border-box', border: '1px solid #77A1DD', borderRadius: 8, boxShadow: '0 0 0 3px #EEF3FC', outline: 'none', padding: '8px 12px', fontFamily: CL.serif, fontSize: 14, lineHeight: 1.55, color: CL.ink, background: '#fff', fieldSizing: 'content' } as React.CSSProperties} />
+          style={{ resize: 'none', boxSizing: 'border-box', border: '1px solid #77A1DD', borderRadius: 8, boxShadow: '0 0 0 3px #EEF3FC', outline: 'none', padding: '8px 12px', fontFamily: CL.serif, fontSize: 14, lineHeight: 1.55, color: CL.ink, background: '#fff', fieldSizing: 'content' } as React.CSSProperties} />}
       </div>
       {solved && <span className="co-unfold" style={{ borderRadius: 10, background: CL.mintSoft, padding: '9px 12px', fontFamily: CL.sans, fontSize: 13, lineHeight: 1.5, color: CL.greenText }}>{verdict?.reply || 'Đã sửa xong chỗ này.'}</span>}
       {/* Not fixed yet: why, then the next hint as a card of its own. */}

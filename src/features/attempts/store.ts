@@ -6,6 +6,7 @@ import type { Chain } from '@/core/chain/types';
 import type { WritingMode, EssayState, Attempt, AttemptStore } from '@/core/attempt/types';
 export type { WritingMode, EssayState, Attempt, AttemptStore };
 import { newId } from '@/core/ids';
+import { saveFetch } from '@/lib/save-fetch';
 
 
 
@@ -29,7 +30,8 @@ export function createAttempt(promptId: string, chains: Chain[], mode: WritingMo
 export class SignedOutError extends Error {}
 
 async function call<T>(url: string, init?: RequestInit): Promise<T | null> {
-  const res = await fetch(url, { ...init, headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin' });
+  const opts = { ...init, headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin' as const };
+  const res = typeof opts.body === 'string' ? await saveFetch(url, { ...opts, body: opts.body }) : await fetch(url, opts);
   if (res.status === 401) throw new SignedOutError();
   if (res.status === 404) return null;
   if (!res.ok) throw new Error('save_failed_' + res.status);
@@ -43,8 +45,7 @@ class RemoteAttemptStore implements AttemptStore {
   }
   async save(a: Attempt) {
     const body = JSON.stringify(a);
-    // keepalive lets the last save finish while the tab closes; browsers cap it at 64 KB.
-    const r = await call<{ ok: true }>('/api/attempts/' + encodeURIComponent(a.id), { method: 'PUT', body, keepalive: body.length < 60000 });
+    const r = await call<{ ok: true }>('/api/attempts/' + encodeURIComponent(a.id), { method: 'PUT', body });
     if (!r) throw new Error('save_failed_404');
   }
   async listForPrompt(promptId: string) {

@@ -77,7 +77,7 @@ export function NoteCard({ note, on, onPick, reasonAt, onReason, task: t, open, 
           </span>
         ) : (() => { const tk = takeaway(note.item.text); return <><Clamp lines={4} style={{ fontFamily: CL.sans, fontSize: 13.5, lineHeight: 1.65, color: CL.ink7 }}>{tk.body}</Clamp><Takeaway note={tk.note} /></>; })()}
         {/* The fix is the answer to type: hidden here, shown only as first-letter hints inside "Sửa". */}
-        {note.item.fix && !t && <span style={{ fontFamily: CL.sans, fontSize: 13.5, lineHeight: 1.6, color: CL.greenText }}>Sửa: <i style={{ fontFamily: CL.serif }}>{note.item.fix}</i></span>}
+        {note.item.fix && !note.item.hidden && !t && <span style={{ fontFamily: CL.sans, fontSize: 13.5, lineHeight: 1.6, color: CL.greenText }}>Sửa: <i style={{ fontFamily: CL.serif }}>{note.item.fix}</i></span>}
         {note.item.example && !t && <span style={{ fontFamily: CL.sans, fontSize: 13.5, lineHeight: 1.6, color: CL.greenText }}>Ví dụ: <i style={{ fontFamily: CL.serif }}>{note.item.example}</i></span>}
         {t && !editing && (open ? (
           <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} style={{ display: 'flex', flexDirection: 'column', gap: 9, cursor: 'default', marginTop: 2 }}>

@@ -2,6 +2,7 @@
  * Task 1 attempts: one student's work on one chart prompt — the choices in ① Tổng quan, ② Mục chính and ③ Đi từng mục,
  * the paragraphs in ④ Chia đoạn, and the essay (Viết bài). Saved per signed-in user in D1 through /api/task1/attempts, apart from Task 2 attempts.
  */
+import { saveFetch } from '@/lib/save-fetch';
 import { newId, SignedOutError } from '../attempts/store';
 import { EMPTY_CHOOSE } from './choose';
 import type { Task1Step, Task1Attempt } from '@/core/task1/types';
@@ -44,7 +45,8 @@ export function normalizeTask1(a: Task1Attempt): Task1Attempt {
 
 
 async function call<T>(url: string, init?: RequestInit): Promise<T | null> {
-  const res = await fetch(url, { ...init, headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin' });
+  const opts = { ...init, headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin' as const };
+  const res = typeof opts.body === 'string' ? await saveFetch(url, { ...opts, body: opts.body }) : await fetch(url, opts);
   if (res.status === 401) throw new SignedOutError();
   if (res.status === 404) return null;
   if (!res.ok) throw new Error('save_failed_' + res.status);
@@ -58,7 +60,7 @@ export const task1Store = {
   },
   async save(a: Task1Attempt) {
     const body = JSON.stringify(a);
-    const r = await call<{ ok: true }>('/api/task1/attempts/' + encodeURIComponent(a.id), { method: 'PUT', body, keepalive: body.length < 60000 });
+    const r = await call<{ ok: true }>('/api/task1/attempts/' + encodeURIComponent(a.id), { method: 'PUT', body });
     if (!r) throw new Error('save_failed_404');
   },
   async list(promptId?: string) {

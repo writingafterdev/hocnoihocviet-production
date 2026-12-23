@@ -17,6 +17,7 @@ import { WriteScreen } from '../task2/essay/WriteScreen';
 import { MODE_LABEL } from '../library/ModePickerModal';
 import { guest } from '../guest/guest';
 import { attemptStore, modeOf, SignedOutError, type Attempt, type EssayState } from './store';
+import { contentKey } from './content-key';
 import { trackOnce } from '@/lib/track';
 import { useFromHistory } from './origin';
 import { LoginLink } from '@/features/auth/LoginLink';
@@ -25,9 +26,6 @@ type Status = 'loading' | 'ready' | 'missing' | 'error';
 type SaveState = 'saved' | 'saving' | 'failed';
 
 const SAVE_DELAY = 1500;
-
-/** What counts as an edit worth saving: everything except the running timer and timestamps. */
-const contentKey = (a: Attempt) => JSON.stringify([a.chains, a.checks, a.direction, a.stance, a.essay.bodies, a.essay.drafts, a.essay.review, a.essay.fixing, a.essay.fix, a.essay.guided, a.essay.mode, a.essay.notes]);
 
 /** ② Viết bài is open once the student chose how to write (or the essay already has text, a review or a guided round). */
 const essayOpen = (a: Attempt) => modeOf(a) === 'free' || !!a.essay.mode || !!a.essay.guided || !!a.essay.review || Object.values(a.essay.drafts).some((t) => t.trim());

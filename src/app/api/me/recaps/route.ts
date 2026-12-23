@@ -1,3 +1,4 @@
+import { plainWords } from '@/core/essay/plain-words';
 import { getUser } from '@/lib/auth';
 import { deleteRecap, listRecaps, saveRecap } from '@/lib/db/recaps';
 import { fail, json } from '@/lib/http';
@@ -8,7 +9,9 @@ const clean = (x: unknown, max: number) => (typeof x === 'string' ? x.replace(/\
 export async function GET(request: Request) {
   const user = await getUser(request);
   if (!user) return fail('unauthorized', 401);
-  return json({ items: await listRecaps(user.id) });
+  // Ones saved before 22/12/2026 are full of figures of speech: said plainly when read, the saved text stays as it is.
+  const items = await listRecaps(user.id);
+  return json({ items: items.map((r) => ({ ...r, things: r.things.map((t) => ({ ...t, title: plainWords(t.title), note: plainWords(t.note) })) })) });
 }
 
 /** { id, promptId, prompt, things } → saved (or refreshed). 409 "full" when the student has too many. */

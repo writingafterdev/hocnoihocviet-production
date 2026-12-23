@@ -2,7 +2,7 @@
  * Turns the AI's essay-review replies into the review shown on the Writing Desk. Runs in the browser:
  * the replies are streamed straight through the server (see lib/ai/essay-review.ts).
  */
-import { cleanKind } from '@/lib/error-types';
+import { cleanKind, errorType } from '@/lib/error-types';
 import type { Chain, ReviewItem } from '@/core/chain/types';
 import { CRITERIA } from '@/core/essay/criteria';
 import { bandOf, type EssayReview } from '@/features/task2/grading/scoring';
@@ -51,22 +51,61 @@ export function toSkeleton(sk: SkeletonOut | undefined, sectionIds?: string[]): 
   return bodies.length ? { thesis: txt(sk.thesis), bodies, conclusion: txt(sk.conclusion) } : undefined;
 }
 
-export function toScores(out: { position?: { answers_claim?: boolean; body_supports?: boolean; absolute?: string; full_agree?: boolean; absolute_argued?: boolean; fit?: string; asks?: string; reuse?: string }; criteria?: Criteria; summary?: string; praise?: string; skeleton?: SkeletonOut }, sectionIds?: string[]): Pick<EssayReview, 'scores' | 'summary' | 'criteria' | 'praise' | 'skeleton' | 'misread' | 'missed'> {
+/**
+ * Muse sometimes closes one brace late in the scores reply (3 of 12 on 22/12/2026), so the later criteria, the summary and the praise end up inside
+ * an earlier one. The criteria are always written in the order tr, cc, lr, gra: when exactly four scored blocks are found, they are put back in place.
+ */
+export function wholeScores(out: Record<string, unknown>): Record<string, unknown> {
+  const crit = out.criteria as Record<string, { score?: unknown } | undefined> | undefined;
+  if (!crit || typeof crit !== 'object') return out;
+  if (['tr', 'cc', 'lr', 'gra'].every((k) => Number(crit[k]?.score) >= 1)) {
+    // DeepSeek closes `criteria` itself late (5 of 43 on 23/12/2026): the four scores are in place, but the summary, praise and skeleton sit inside it.
+    const inside = Object.fromEntries(['summary', 'praise', 'skeleton'].filter((k) => k in crit && !(k in out)).map((k) => [k, crit[k]]));
+    return Object.keys(inside).length ? { ...out, ...inside } : out;
+  }
+  const blocks: Record<string, unknown>[] = [];
+  const lost: Record<string, unknown> = {};
+  const walk = (o: Record<string, unknown>) => {
+    if ('score' in o) blocks.push(o);
+    for (const [k, v] of Object.entries(o)) {
+      if (k === 'summary' || k === 'praise' || k === 'skeleton') lost[k] ??= v;
+      else if (v && typeof v === 'object' && !Array.isArray(v)) walk(v as Record<string, unknown>);
+    }
+  };
+  walk(crit);
+  if (blocks.length !== 4 || !blocks.every((b) => Number(b.score) >= 1)) return out;
+  return { ...lost, ...out, criteria: Object.fromEntries(['tr', 'cc', 'lr', 'gra'].map((k, i) => [k, blocks[i]])) };
+}
+
+/** The listed problems that name a known type and quote the essay word for word, each place once per criterion. */
+export function toProblems(raw: unknown, sections: { id: string; text: string }[]): NonNullable<EssayReview['problems']> {
+  const seen = new Set<string>();
+  return (Array.isArray(raw) ? raw : []).flatMap((x) => {
+    const crit = errorType(x?.kind)?.crit, quote = typeof x?.quote === 'string' ? x.quote.trim() : '';
+    const sec = quote ? sections.find((s) => s.id === x.sectionId && s.text.includes(quote)) || sections.find((s) => s.text.includes(quote)) : undefined;
+    const k = crit + '|' + sec?.id + '|' + quote;
+    if (!crit || !sec || seen.has(k)) return [];
+    seen.add(k);
+    return [{ kind: x.kind as string, sectionId: sec.id, quote: quote.slice(0, 300), note: String(x.note || '').slice(0, 160) }];
+  }).slice(0, 50);
+}
+
+export function toScores(out: { problems?: unknown; position?: { answers_claim?: boolean; body_supports?: boolean; absolute?: string; full_agree?: boolean; absolute_argued?: boolean; fit?: string; asks?: string; reuse?: string }; criteria?: Criteria; summary?: string; praise?: string; skeleton?: SkeletonOut }, sections: { id: string; text: string }[] = []): Pick<EssayReview, 'problems' | 'scores' | 'summary' | 'criteria' | 'praise' | 'skeleton' | 'misread' | 'missed'> {
   const cr = out.criteria || ({} as Criteria);
   // The position check comes before the scores. `wrong` (a different question, or full agreement with an absolute word like all / only / the best that the bodies never argue) adds the notice that says what the prompt asks.
   const abs = typeof out.position?.absolute === 'string' ? out.position.absolute.trim() : '';
   const unargued = !!abs && out.position?.full_agree === true && out.position?.absolute_argued === false;
   const wrong = out.position?.fit === 'wrong' || unargued;
-  // Answering only part of the prompt cannot be band 7: an `adjust` position caps Task Response at 6, `wrong` at 5.
-  const trRaw = clampBand(cr.tr?.score);
-  const tr = wrong ? Math.min(trRaw, 5) : out.position?.fit === 'adjust' ? Math.min(trRaw, 6) : trRaw, cc = clampBand(cr.cc?.score), lr = clampBand(cr.lr?.score), gra = clampBand(cr.gra?.score);
+  // The scores are the grader's own, by the band descriptors: nothing here moves them.
+  const tr = clampBand(cr.tr?.score), cc = clampBand(cr.cc?.score), lr = clampBand(cr.lr?.score), gra = clampBand(cr.gra?.score);
   const txt = (x: unknown) => (typeof x === 'string' ? x.trim() : '');
-  const skeleton = toSkeleton(out.skeleton, sectionIds);
+  const skeleton = toSkeleton(out.skeleton, sections.length ? sections.map((s) => s.id) : undefined);
   const asks = txt(out.position?.asks) || (unargued ? `Đề nói "${abs}". Chữ này khó chứng minh lắm vì kiểu gì cũng có ngoại lệ, nên bạn thử không đồng ý hoặc chỉ đồng ý một phần, nói rõ tới đâu thì dễ bảo vệ hơn nhiều nha :)` : '');
   return {
     ...(skeleton ? { skeleton } : {}),
     ...(wrong && asks ? { misread: { asks, reuse: txt(out.position?.reuse) } } : {}),
     ...(!wrong && out.position?.fit === 'adjust' && asks ? { missed: asks } : {}),
+    problems: toProblems(out.problems, sections),
     summary: txt(out.summary),
     praise: txt(out.praise),
     criteria: Object.fromEntries(CRITERIA.map(([id]) => {

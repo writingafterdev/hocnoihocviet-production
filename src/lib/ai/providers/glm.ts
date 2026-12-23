@@ -6,7 +6,7 @@ export interface Budget { rules?: string; check?: (out: unknown) => string }
 
 // The cheap route (calls marked `budget`: Gợi ý, Kiểm tra, Viết bài plan, Sửa câu, translator, word lookups). GLM 5.3 Flash sometimes slips a few Chinese characters into Vietnamese text: only the
 // strings that have them are sent back to be translated, and the main route answers the whole call if that fails too.
-import { CJK } from './cjk';
+import { hasCjk } from '../cjk-check';
 export const REPAIR_TASK = 'Bạn sửa MỘT câu tiếng Việt bị lỗi máy: có thể lẫn chữ Trung, Nhật, Hàn hoặc chữ bị vỡ. Dịch phần chữ nước ngoài sang tiếng Việt cho khớp nghĩa câu, sửa chữ bị vỡ cho đúng ý, giữ nguyên mọi phần khác (giọng văn, dấu câu, ngoặc kép). Chỉ trả lại câu đã sửa, không giải thích.';
 
 export async function callBudget(e: CloudflareEnv, kind: AiKind, system: string, input: string, effort: string, maxTokens: number, timeoutMs?: number) {
@@ -51,14 +51,14 @@ export async function budgetAsk<T>(e: CloudflareEnv, kind: AiKind, { system, inp
     let box: { v: unknown } = { v: r.text.trim() };
     if (schema) box = { v: parseReply<unknown>(r.text, r.stop, (schema.required as string[]) || []) };
     if (!box.v) throw new Error('empty');
-    const broken = strings(box.v, (s) => { box.v = s; }).filter((x) => CJK.test(x.text));
+    const broken = strings(box.v, (s) => { box.v = s; }).filter((x) => hasCjk(x.text));
     if (broken.length) {
       console.warn('ai_budget_cjk', kind, broken.length);
       await Promise.all(broken.map(async (x) => {
         const fix = await callBudget(e, kind, REPAIR_TASK, x.text, 'low', 600);
         await record(fix.usage);
         const text = fix.text.trim();
-        if (!text || CJK.test(text) || fix.stop === 'max_tokens') throw new Error('cjk_unrepaired');
+        if (!text || hasCjk(text) || fix.stop === 'max_tokens') throw new Error('cjk_unrepaired');
         x.set(text);
       }));
     }

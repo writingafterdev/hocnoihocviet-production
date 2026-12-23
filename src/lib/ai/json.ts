@@ -27,9 +27,24 @@ export function salvage(text: string, required: string[]): Record<string, unknow
  * trailing commas). A reply that stopped at max_tokens is salvaged when its top-level fields are complete.
  * Throws 'max_tokens' or 'invalid_json'.
  */
+/** Stray words with a known Vietnamese meaning (longest first): put in its place, since the sentence without them reads broken ("Câu này chỉ повтор lại"). */
+const STRAY: Record<string, string> = {
+  'повторяет': 'lặp', 'повторять': 'lặp', 'повтор': 'lặp', 'менее': 'ít', 'более': 'nhiều', 'только': 'chỉ', 'конкретно': 'cụ thể', 'пример': 'ví dụ',
+  '展开': 'viết rõ', '重复': 'lặp lại', '具体': 'cụ thể', '例子': 'ví dụ', '解释': 'giải thích', '说明': 'nói rõ', '读者': 'người đọc', '原因': 'nguyên nhân', '结果': 'kết quả', '影响': 'ảnh hưởng',
+};
+const TONED = /[đăơưĐĂƠƯ\u1EA0-\u1EF9]/;
+const ONSET = '(?:ngh|ng|nh|ch|gh|gi|kh|ph|qu|th|tr|[bcdđghklmnprstvx])?';
+const SYLLABLE = new RegExp('^' + ONSET + '[aeiouy]{1,3}(?:ch|ng|nh|[cmnpt])?$', 'i');
+const GLUED = new RegExp('^(' + ONSET + '[aeiouyăâêôơưà-ãè-êìíò-õùúýĩũ\\u1EA0-\\u1EF9]{1,3}(?:ch|ng|nh|[cmnpt])?)([a-z]{3,})$', 'i');
+/** A Vietnamese syllable with other letters stuck to it ("đọcardan"): the letters go, or get their space back when they are a word ("đọccho"). Only when the syllable has a letter no other language here uses, so English and French words are left alone. */
+const unglue = (text: string) => text.replace(/\p{L}{5,}/gu, (w) => {
+  const m = GLUED.exec(w);
+  if (!m || !TONED.test(m[1])) return w;
+  return SYLLABLE.test(m[2]) ? m[1] + ' ' + m[2] : m[1];
+});
 /** A model sometimes drops a word of another script (Cyrillic, Chinese, Thai...) into a Vietnamese sentence: take it out. */
 export function stripStray(text: string): string {
-  return text.replace(/[ \t]*[\u0370-\u03FF\u0400-\u052F\u0590-\u06FF\u0900-\u097F\u0E00-\u0E7F\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF]+[ \t]*/g, ' ');
+  return unglue(text).replace(/([”"] )should (?:be|is)(?= [“"\\])/g, '$1phải là').replace(new RegExp('[ \\t]*(' + Object.keys(STRAY).join('|') + ')[ \\t]*', 'g'), (_, w: string) => ' ' + STRAY[w] + ' ').replace(/[ \t]*[\u0370-\u03FF\u0400-\u052F\u0590-\u06FF\u0900-\u097F\u0E00-\u0E7F\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF]+[ \t]*/g, ' ');
 }
 
 export function parseReply<T>(text: string, stop: string, required: string[]): T {

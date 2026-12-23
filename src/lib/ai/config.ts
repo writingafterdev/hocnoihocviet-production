@@ -87,7 +87,7 @@ export const MAX_ROUNDS = 100;
 /** The same for a FREE account: none. Viết lại ("Sửa bài cùng mình", layer by layer) is Pro; a free grading is the overall band and comment only (see MONEY_LIMIT). */
 export const FREE_ROUNDS = 0;
 
-/** A Task 2 essay shorter than this is not graded (the grading is not worth its cost); IELTS asks for 250. */
+/** The prompt asks for at least 250 words: a shorter Task 2 essay gets no score, on the first grading and on every Viết lại. */
 export const MIN_ESSAY_WORDS = 250;
-/** A Pro essay already being fixed layer by layer may shrink a little (long chained sentences get split and tightened), so it is regraded down to this many words. */
+/** Only for the system's own comment passes in the layers: its fixes may leave the text a little short until it adds sentences back. Never for a score. */
 export const MIN_LAYER_WORDS = 170;

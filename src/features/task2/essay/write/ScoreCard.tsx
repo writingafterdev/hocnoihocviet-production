@@ -18,18 +18,21 @@ const TABS: { id: string; crits: string[]; flex: number }[] = [
 ];
 
 /** The top of the feedback panel: the band, the target, the four criteria as tabs, and the open criterion's reasons. */
-export function ScoreCard({ panel, scores, prevScores, tab, onTab, retry, retrying, pro, onCascade, busy, personal }: {
+export function ScoreCard({ panel, scores, prevScores, tab, onTab, retry, retrying, pro, onBetter, making, top, onRescore, busy, personal, listed }: {
   panel: EssayReview; scores: Scores; prevScores?: Scores | null; tab: string; onTab: (id: string) => void; retry: () => void; retrying: boolean;
-  /** Chấm theo 5 tầng: whether the account is Pro, the "Sửa bài cùng mình" button, and whether a call is running. */
-  pro?: boolean; onCascade?: () => void; busy?: boolean;
+  /** Chấm theo 5 tầng: whether the account is Pro, the "Sửa bài cùng mình" button (missing while its comments are on screen), and whether they are being written. */
+  pro?: boolean; onBetter?: () => void; making?: boolean; /** The comments on screen came all at once: every tab is open, and the overall one names the biggest things to change. */ top?: string[]; /** "Chấm lại bây giờ" between two layers. */ onRescore?: () => void; busy?: boolean;
   /** Sentences that tell a story from the student's own life: a gentle preference, not a mistake. */
   personal?: string[];
+  /** This tab's changes are shown in the essay and explained below: not listed again here. */
+  listed?: boolean;
 }) {
   const cas = panel.cascade;
   // Once the first layer is done the prompt is answered: the warnings about a misread prompt are gone.
   const answered = !!cas?.done.includes(1);
   // The tabs come one by one: Task Response with the first layer, Coherence with the fourth, Lexical Resource and Grammar with the fifth.
-  const shown = (id: string) => !cas || id === 'sum' || (id === 'tr' && cas.layer >= 1) || (id === 'cc' && cas.layer >= 4) || (id === 'lg' && cas.layer >= 5);
+  const all = !!top || (cas?.layer === 0 && !!cas.notes);
+  const shown = (id: string) => !cas || all || id === 'sum' || (id === 'tr' && cas.layer >= 1) || (id === 'cc' && cas.layer >= 4) || (id === 'lg' && cas.layer >= 5);
   // The white tab behind the active criterion slides to the new one (transitions.dev "Tabs sliding").
   const tabsRef = useRef<HTMLDivElement>(null);
   const [ind, setInd] = useState<{ left: number; width: number } | null>(null);
@@ -43,7 +46,7 @@ export function ScoreCard({ panel, scores, prevScores, tab, onTab, retry, retryi
     return () => ro.disconnect();
   }, [tab, panel]);
   // Reached the band chosen at onboarding: the comments below already aim one band higher.
-  const hasSummary = !panel.rescore && !!(panel.summary || panel.praise);
+  const hasSummary = !panel.rescore && !!(panel.summary || panel.praise || top?.length);
   const reached = panel.source === 'ai' && !!panel.target && scores.band >= panel.target;
 
   return (
@@ -54,7 +57,7 @@ export function ScoreCard({ panel, scores, prevScores, tab, onTab, retry, retryi
         <span className={reached ? 'pro-text' : undefined} style={{ flexShrink: 0, fontFamily: CL.serif, fontSize: 58, fontWeight: 600, lineHeight: 1, color: reached ? undefined : CL.yellowText }}>{bandText(scores.band, true)}</span>
         {panel.rescore && <div style={{ flex: 1, minWidth: 0, fontFamily: CL.sans, fontSize: 12.5, lineHeight: 1.5, color: CL.ink6, alignSelf: 'center' }}>Đã chấm lại sau vòng sửa.</div>}
         {/* Before the criterion tabs have all opened, the four scores still show: one chip each. */}
-        {cas && cas.layer < 5 && !panel.rescore && (
+        {cas && cas.layer < 5 && !all && !panel.rescore && (
           <div style={{ flex: 1, minWidth: 0, display: 'flex', flexWrap: 'wrap', gap: 6, alignSelf: 'center', justifyContent: 'flex-end' }}>
             {(['tr', 'cc', 'lr', 'gra'] as const).map((id) => {
               const st = CRITERION_STYLE[id];
@@ -79,9 +82,24 @@ export function ScoreCard({ panel, scores, prevScores, tab, onTab, retry, retryi
           <span>{panel.missed}</span>
         </div>
       )}
-      {(!cas || cas.layer === 0) && onCascade && (
+      {/* A criterion lower than last time always names the place that made it so (holdScores). */}
+      {!busy && (['tr', 'cc', 'lr', 'gra'] as const).map((id) => { const f = cas?.real ? panel.criteria?.[id]?.fell : undefined; return f && (
+        <div key={id} style={{ margin: '0 18px 14px', borderRadius: 10, background: '#FDF0EB', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 6, fontFamily: CL.sans, fontSize: 13, lineHeight: 1.55, color: CL.ink7 }}>
+          <b style={{ fontWeight: 600, color: '#D2401B' }}>{CRIT_SHORT[id]} thấp hơn lần trước vì chỗ này nè</b>
+          <span><i>“{f.quote}”</i></span>
+          <span>{f.why.replace(/\*\*/g, '')}</span>
+        </div>
+      ); })}
+      {/* Between two layers the band is still the one of the text before the fixes: said once, with a way to get the new one now. */}
+      {cas && !cas.real && cas.layer >= 1 && cas.layer <= 5 && !busy && onRescore && pro && (
+        <div style={{ margin: '0 18px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, fontFamily: CL.sans, fontSize: 13, lineHeight: 1.5, color: CL.ink7 }}>
+          <span>Điểm này là của bản trước khi sửa. Sửa hết các bước mình sẽ chấm lại cả bài nha.</span>
+          <button type="button" className="cl-btn" onClick={onRescore} style={{ flexShrink: 0, height: 32, padding: '0 12px', borderRadius: 8, border: '1px solid #DCE7F7', background: '#fff', fontFamily: CL.sans, fontSize: 13, fontWeight: 500, color: '#2F62C4' }}>Chấm lại bây giờ</button>
+        </div>
+      )}
+      {onBetter && !reached && (!busy || making) && (
               pro
-                ? <ProBeam><button type="button" className="cl-btn cl-primary" onClick={onCascade} disabled={busy} style={{ ...primaryBtn, margin: '0 18px 14px', width: 'calc(100% - 36px)', opacity: busy ? 0.45 : 1 }}>{busy ? 'Đang đọc bài…' : 'Sửa bài cùng mình'}</button></ProBeam>
+                ? <ProBeam><button type="button" className="cl-btn cl-primary" onClick={onBetter} disabled={busy} style={{ ...primaryBtn, margin: '0 18px 14px', width: 'calc(100% - 36px)', opacity: busy ? 0.45 : 1 }}>{making ? 'Đang đọc bài…' : 'Sửa bài cùng mình'}</button></ProBeam>
                 : <Link href="/pricing" className="cl-btn cl-primary" style={{ ...primaryBtn, margin: '0 18px 14px', width: 'calc(100% - 36px)', textAlign: 'center', justifyContent: 'center' }}>Sửa bài cùng mình · Pro</Link>
       )}
       {panel.rescore && panel.rescore.notes.length > 0 && (
@@ -120,16 +138,22 @@ export function ScoreCard({ panel, scores, prevScores, tab, onTab, retry, retryi
       {tab === 'sum'
         ? hasSummary && (
           <div style={{ padding: '14px 18px 16px', display: 'flex', flexDirection: 'column', gap: 8, fontFamily: CL.sans, fontSize: 13, lineHeight: 1.55, color: CL.ink7 }}>
-            {panel.summary && <span>{panel.summary.replace(/\*\*/g, '')}</span>}
-            {panel.praise && <span style={{ color: CL.greenText }}>{panel.praise.replace(/\*\*/g, '')}</span>}
-            {!!personal?.length && (
+            {!!top?.length && top.map((x, i) => (
+              <span key={i} style={{ display: 'flex', gap: 10 }}>
+                <b style={{ flexShrink: 0, width: 20, height: 20, borderRadius: 6, background: '#EEF3FC', color: '#2F62C4', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700 }}>{i + 1}</b>
+                <span style={{ color: CL.ink }}>{x}</span>
+              </span>
+            ))}
+            {!top?.length && panel.summary && <span>{panel.summary.replace(/\*\*/g, '')}</span>}
+            {!top?.length && panel.praise && <span style={{ color: CL.greenText }}>{panel.praise.replace(/\*\*/g, '')}</span>}
+            {!top && !!personal?.length && (
               <span>
                 Lời khuyên nhỏ, không phải lỗi nha: bạn đang kể ví dụ của riêng mình (<i>“{personal[0].length > 70 ? personal[0].slice(0, 67) + '…' : personal[0]}”</i>{personal.length > 1 ? ' và một chỗ nữa' : ''}). Mình khuyên dùng ví dụ chung hơn, như một nhóm người, một nơi hay một tình huống ai cũng gặp, thay vì chuyện cá nhân. Đây chỉ là sở thích của mình, bạn không cần làm theo. Mình nói vậy vì đi thi thật tốn 5 triệu đồng, nên mình chọn cách an toàn nhất cho bạn :)
               </span>
             )}
           </div>
         )
-        : cas ? <LayerSteps cascade={cas} tab={tab as 'tr' | 'cc' | 'lg'} />
+        : cas && !all ? <LayerSteps key={cas.done.join() + (cas.pass || 1)} cascade={cas} tab={tab as 'tr' | 'cc' | 'lg'} listed={listed} />
         : (tab === 'lg' ? ['lr', 'gra'] : [tab]).map((id, k) => {
           const c = panel.criteria?.[id], v = scores[id as 'tr'], plain = (x?: string) => (x || '').replace(/\*\*/g, '');
           if (!c?.why) return null;

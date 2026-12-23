@@ -1,7 +1,7 @@
 /** The shape of a student's saved work on one Task 2 prompt (stored as JSON; see features/attempts/store for the client). */
 import type { Chain, ReviewItem } from '@/core/chain/types';
 import type { CheckResult } from '@/core/chain/check';
-import type { EssayReview, CheckOut } from '@/core/essay/types';
+import type { BetterEssay, EssayReview, CheckOut } from '@/core/essay/types';
 import type { GuidedSentence } from '@/lib/ai/guided-essay';
 
 export type WritingMode = 'free' | 'guided';
@@ -24,7 +24,7 @@ export interface EssayState {
    * struck words and put in place of them at "Nộp lại"; `solved` holds the keys that passed "Kiểm tra" and `checks` the latest
    * verdict per key. (`view` and `step` are left from the old one-task-at-a-time screen.)
    */
-  fix?: { view: 'fix' | 'diff' | 'paused'; step: number; solved: string[]; before: Record<string, string>; checks?: Record<string, CheckOut>; edits?: Record<string, string>; /** Once every comment is fixed the essay opens for free editing: each section's text as the student edits it. */ final?: Record<string, string> } | null;
+  fix?: { /** The student opened the whole essay for typing before every comment was fixed. */ free?: boolean; view: 'fix' | 'diff' | 'paused'; step: number; solved: string[]; before: Record<string, string>; checks?: Record<string, CheckOut>; edits?: Record<string, string>; /** Comments whose new words already stand in the drafts (the student typed in the whole essay, then went back to the comments): never put in again. */ placed?: string[]; /** Once every comment is fixed the essay opens for free editing: each section's text as the student edits it. */ final?: Record<string, string> } | null;
   /**
    * "Viết có hướng dẫn": the sample essay from the chains, sentence by sentence (null while it is being made).
    * `at` is the sentence being written; each finished sentence is appended to its section's draft. `done` hands
@@ -35,6 +35,8 @@ export interface EssayState {
   mode?: 'free' | 'guided';
   /** Tự viết: the student's own notes beside the essay (anything: ideas, an outline, Vietnamese). */
   notes?: string;
+  /** What "Sửa bài cùng mình" keeps besides its comments. */
+  better?: BetterEssay | null;
   /** Scores of the review before the latest one, to show how much a resubmission moved them. */
   prevScores?: EssayReview['scores'] | null;
   /** The band the student aims for (7–9, chosen on the score card); every grading's comments and fixes are written toward it. */

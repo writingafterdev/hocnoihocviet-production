@@ -27,12 +27,22 @@ export const ERROR_TYPES: ErrorType[] = [
   { id: "tr-khai-quat", crit: "tr", name: "Khái quát quá mức", hint: "nói chắc cho tất cả (all, always, never, everyone) trong khi chỉ đúng với một số",
     rule: "Nhớ là không gì là hoàn hảo nên nhớ giới hạn lại lập luận của mình nhe, trong trường hợp nào này, hoàn cảnh nào này, đối tượng như nào,....chứ đừng là everyone nhê :<",
     example: "✗ Everyone prefers online shopping.\n✓ Many city workers prefer online shopping because they have little free time." },
-  { id: "tr-y-chua-phat-trien", crit: "tr", name: "Ý chưa phát triển", hint: "ý chính dừng ở kết quả, hoặc khẳng định không có lý do đi kèm, thiếu bước giải thích hay hệ quả",
+  { id: "tr-y-chua-phat-trien", crit: "tr", name: "Ý chưa phát triển", hint: "ý chỉ được nêu ra rồi bỏ, không có lý do, ví dụ hay kết quả nào đi kèm; hoặc một nhóm người bài nhắc tới mà chưa được bàn. KHÔNG dùng khi câu đó hay câu ngay trước đã nói lý do, hay khi ai cũng biết lý do (ăn đồ ngọt, ít vận động gây tăng cân và bệnh tim)",
     rule: "Nhớ là sau mỗi câu bạn viết ra thì cần giải thích, ví dụ để chứng minh cho khẳng định đó nhe. Mọi thứ đều xoay quanh các chủ thể nên các chủ thể là điểm mấu chốt để phát triển ý đó nhế. Xem liệu điều đó thay đổi chủ thể như nào, rồi việc chủ thể đó thay đổi thì sẽ ảnh hưởng tới các chủ thể tiếp theo như nào,...cứ như vậy là phát triển được ý thoai... T_T",
     example: "✗ Childcare courses are very useful for parents.\n✓ **Parents** who take a course learn to cook healthy meals, so **their children** eat better and fall ill less often, which means **the family** spends less on medicine." },
-  { id: "tr-vi-du", crit: "tr", name: "Ví dụ chưa chứng minh được ý", hint: "ví dụ không khớp hoặc không chứng minh cho ý nó đi kèm",
+  { id: "tr-vi-du", crit: "tr", name: "Ví dụ chưa chứng minh được ý", hint: "ví dụ không khớp với ý, chỉ kể lại ý vừa nói bằng một nhân vật, hay chỉ là chuyện của một người quen (my cousin)",
     rule: "Đọc kỹ xem ý chính của bạn muốn chứng minh gì nhế, xem chứng minh gì là tốt gì là xấu rùi làm tương tự với ví dụ thoai, cái gì tốt, cái gì xấu,... (´；ω；`)",
     example: "Ý chính: Public transport reduces pollution.\n✗ Many people take the bus to work.\n✓ In cities with many metro lines, such as Tokyo, fewer cars are on the road, so there is less exhaust." },
+
+  { id: "tr-dung-ca-hai", crit: "tr", name: "Lý do đúng cho cả hai bên", hint: "lý do dùng để ủng hộ một bên mà bên kia cũng có y như vậy, hoặc người đọc nghĩ ra ngay một ngoại lệ mà bài chưa trả lời",
+    rule: "Viết xong một lý do thì bạn thử hỏi: bên kia có điều này không? Có thì tìm điều chỉ bên mình có nha :(",
+    example: "✗ Cinemas are better because people can watch films there.\n✓ Cinemas are better because the big screen and sound cannot be copied at home." },
+  { id: "tr-lap-y", crit: "tr", name: "Lặp lại ý", hint: "hai câu nói cùng một điều bằng chữ khác mà không thêm gì mới; ví dụ minh hoạ cho ý thì không phải lặp",
+    rule: "Mỗi câu nên cho người đọc biết thêm một điều mới. Câu nào bỏ đi mà bài không mất gì thì bạn bỏ luôn nhé :<",
+    example: "✗ Parents have no time. They are too busy to be with their children.\n✓ Parents have no time, so their children often eat dinner alone." },
+  { id: "tr-cau-thua", crit: "tr", name: "Câu không liên quan", hint: "câu không giúp gì cho ý chính của đoạn, hay nói sang chuyện khác",
+    rule: "Đọc từng câu rồi hỏi: câu này giúp gì cho ý chính của đoạn? Không giúp gì thì bỏ nha T_T",
+    example: "Ý chính: Thiếu ngủ làm học sinh học kém.\n✗ Their parents also worry about them.\n✓ They fall asleep in class and miss the lesson." },
 
   { id: "cc-cau-chu-de", crit: "cc", name: "Câu chủ đề còn yếu", hint: "câu đầu đoạn không nói được ý chính của cả đoạn",
     rule: "Nhớ xem đoạn đó nói về chủ thể nào và thay đổi điều gì ở chủ thể đó nhế, tóm gọn chủ thể + sự thay đổi của họ là xong roàii :'(",
@@ -49,6 +59,16 @@ export const ERROR_TYPES: ErrorType[] = [
   { id: "cc-nhay-coc", crit: "cc", name: "Nhảy cóc", hint: "hai câu liền nhau thiếu bước nối, người đọc phải tự đoán",
     rule: "Tương tự như ý chưa phát triển thì nhớ là mọi thứ đều xoay quanh các chủ thể nên nhớ là tìm ra sự thay đổi của chủ thể đầu rồi xem nó gây ra ảnh hưởng như nào tới chủ thể tiếp theo,....tiếp tiếp tiếp cho tới chủ thể cuối cùng - tức ý cuối, là xong roài :D. T_T",
     example: "✗ Prices rose. Fewer tourists came.\n✓ Prices rose, so **tourists** found the city too expensive, **hotels** lost customers, and **local workers** lost their jobs." },
+
+  { id: "cc-cau-rong", crit: "cc", name: "Câu mở ý chưa nói gì", hint: "câu chỉ đánh số hay gọi tên chủ đề (The first effect is on health.) mà chưa nói chuyện gì xảy ra",
+    rule: "Mở một ý thì nói luôn điều gì xảy ra với ai, đừng chỉ báo là sắp nói về chủ đề nào nhé :)",
+    example: "✗ The first effect is on health.\n✓ The first effect is that tired people fall ill more often." },
+  { id: "cc-khong-noi", crit: "cc", name: "Câu chưa nối với câu trước", hint: "câu mở bằng một chủ thể hay một chuyện mà câu trước và câu chủ đề chưa nhắc tới",
+    rule: "Mở câu bằng điều người đọc vừa biết ở câu trước, rồi mới thêm điều mới nha (>_<)",
+    example: "✗ Students sleep late. Marks are important.\n✓ Students sleep late. This habit lowers their marks." },
+  { id: "cc-chep-de", crit: "cc", name: "Mở bài chép lại đề", hint: "câu mở bài giữ gần nguyên khung câu và các cụm chính của đề",
+    rule: "Bạn nói lại đề bằng lời của mình: đổi cả chủ ngữ lẫn cách viết câu, đừng chỉ thay một hai chữ nhé :'(",
+    example: "Đề: Many people today do not get enough sleep.\n✗ Nowadays, many people do not have enough sleep.\n✓ Sleeping too little has become common in modern life." },
 
   { id: "lr-collocation", crit: "lr", name: "Sai collocation", hint: "hai từ không đi cùng nhau được (do a decision, make a crime)",
     rule: "Mỗi từ có \"bạn đồng hành\" quen thuộc của nó, nên bạn học từ theo cả cụm nha, đừng ghép từng chữ nhé :<",
@@ -68,9 +88,13 @@ export const ERROR_TYPES: ErrorType[] = [
   { id: "lr-chinh-ta", crit: "lr", name: "Chính tả", hint: "viết sai chữ",
     rule: "Viết xong bạn nhớ đọc lại một lượt để proofread và sửa chính tả nhế, nhất là mấy từ dài dài như unnecessary :')",
     example: "✗ unecessary, enviroment\n✓ unnecessary, environment" },
-  { id: "lr-lap-tu", crit: "lr", name: "Lặp từ", hint: "cùng một từ hay cụm quay lại nhiều lần mà không đổi cách nói",
-    rule: "Một từ quay lại tới lần thứ ba rồi thì bạn thử đổi cách nói hoặc dùng đại từ thay nhé (>_<)",
+  { id: "lr-lap-tu", crit: "lr", name: "Lặp từ", hint: "cùng một từ hay cụm đứng sát nhau, trong một câu hay hai câu liền nhau, nghe vướng; từ khoá của đề được nhắc lại thoải mái",
+    rule: "Hai câu sát nhau mà dùng lại đúng một từ thì bạn thử đổi cách nói hoặc dùng đại từ thay nhé (>_<)",
     example: "✗ People move to cities because people want jobs and people want better schools.\n✓ People move to cities because they want jobs and better schools." },
+
+  { id: "lr-chung-chung", crit: "lr", name: "Từ quá chung chung", hint: "từ đúng nhưng chưa nói rõ điều gì (bad, good, a lot of problems, things)",
+    rule: "Thay từ chung bằng đúng điều bạn muốn nói: \"bad\" là hại sức khoẻ, tốn tiền hay nguy hiểm? :<",
+    example: "✗ Fast food is bad.\n✓ Fast food is unhealthy." },
 
   { id: "gra-chu-vi", crit: "gra", name: "Hòa hợp chủ – vị", hint: "động từ không khớp chủ ngữ (The number of students are)",
     rule: "Bạn tìm đúng chủ ngữ chính rồi mới chia động từ theo nó nhé, đừng chia theo danh từ đứng sát động từ T_T",
@@ -93,6 +117,12 @@ export const ERROR_TYPES: ErrorType[] = [
   { id: "gra-cau-dinh", crit: "gra", name: "Câu dính", hint: "hai mệnh đề độc lập nối bằng dấu phẩy hay không nối gì (comma splice, run-on)",
     rule: "Hai câu trọn vẹn thì mình tách bằng dấu chấm, hoặc nối bằng and, but, so, because nhé (´；ω；`)",
     example: "✗ Many families raise children well, they do not need courses.\n✓ Many families raise children well, so they do not need courses." },
+  { id: "gra-liet-ke", crit: "gra", name: "Liệt kê lệch loại từ", hint: "các phần trong một chuỗi liệt kê không cùng loại từ (tired, angry and cannot focus)",
+    rule: "Các phần nối với nhau bằng dấu phẩy và and phải cùng loại: cùng là tính từ, cùng là danh từ hay cùng là động từ nha.",
+    example: "✗ They are tired, angry and cannot focus.\n✓ They are tired, irritable and unable to focus." },
+  { id: "gra-trat-tu", crit: "gra", name: "Trật tự từ", hint: "từ đứng sai chỗ trong câu, hay gặp nhất là trạng từ (They also can get)",
+    rule: "Trạng từ như also, often, usually đứng sau can, may, will và trước động từ chính nha.",
+    example: "✗ They also can get ill.\n✓ They can also get ill." },
   { id: "gra-quan-he", crit: "gra", name: "Mệnh đề quan hệ", hint: "sai who / which / that, thiếu hay thừa đại từ quan hệ",
     rule: "Người thì who, vật thì which nha, còn thông tin thêm thì mình đặt giữa hai dấu phẩy nhé (>_<)",
     example: "✗ Parents which take the course learn a lot.\n✓ Parents who take the course learn a lot." },
@@ -119,6 +149,13 @@ export function cleanKind(kind: unknown, crits: string | string[]): string | und
   const t = errorType(kind);
   return t && (Array.isArray(crits) ? crits : [crits]).includes(t.crit) ? t.id : undefined;
 }
+
+/** The layer of "Sửa bài cùng mình" a type is dealt with in. */
+export const layerOfKind = (id: string): number => {
+  const crit = errorType(id)?.crit;
+  if (crit === 'tr') return id === 'tr-quan-diem' || id === 'tr-lech-de' ? 1 : id === 'tr-khai-quat' || id === 'tr-dung-ca-hai' ? 2 : 3;
+  return crit === 'cc' ? 4 : 5;
+};
 
 /** The id the AI may answer with when none fits; such comments are shown but not counted. */
 export const OTHER_KIND = 'khac';

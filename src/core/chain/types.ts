@@ -124,6 +124,8 @@ export interface ReviewItem {
   add?: boolean;
   /** Essay feedback on ideas: the quoted sentence should go (it doesn't serve the paragraph, or repeats another); fixing it removes it. */
   cut?: boolean;
+  /** `fix` comes from the band 8 version the student never sees: it is not shown anywhere, not even as first letters. "Kiểm tra" compares ideas with it, "Gợi ý" draws on it. */
+  hidden?: boolean;
   /** Essay feedback: the Vietnamese meaning of `fix` (shown with its first-letter hints). */
   vi?: string;
   /** Essay feedback on ideas or flow: guiding questions that lead to `fix`, from the same grading call. */
