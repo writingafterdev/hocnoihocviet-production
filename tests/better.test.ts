@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { shortCrits, toNotes, toPolish, toSample } from '../src/features/task2/grading/better';
+import { shortCrits, toNotes, toSample, toWords } from '../src/features/task2/grading/better';
+import { typedOut } from '../src/core/essay/matching';
 import { applyEdits } from '../src/features/task2/essay/InlineFix';
 import type { FixTask } from '../src/features/task2/essay/FixFlow';
 
@@ -39,11 +40,21 @@ test('only the criteria still under band 8 are handed to the next version', () =
   assert.deepEqual(shortCrits({ tr: 8, cc: 9, lr: 8, gra: 8 }), []);
 });
 
-test('the polish puts whole sentences in and leaves out what is not in the essay', () => {
-  const got = toPolish({ fixes: [{ id: 'zz', old: 'It is good.', new: 'It is useful.', label: 'Từ chung', why: 'y' }, { id: 'intro', old: 'Not there.', new: 'X.' }] }, sections)!;
-  assert.equal(got.texts.intro, 'It is popular. I agree with this. It is useful.');
-  assert.deepEqual(got.notes.map((n) => [n.before, n.after]), [['It is good.', 'It is useful.']]);
-  assert.equal(toPolish({}, sections), null);
+test('each polished sentence is a comment to type out, in the order of the essay; what is not in the essay is left out', () => {
+  const got = toWords({ fixes: [{ id: 'zz', old: 'It is good.', new: 'It is useful.', crit: 'gra', label: 'Từ chung', why: 'y' }, { id: 'intro', old: 'It is popular.', new: 'It is widespread.', crit: 'lr' }, { id: 'intro', old: 'It is popular. I agree with this.', new: 'Z.' }, { id: 'intro', old: 'Not there.', new: 'X.' }] }, sections)!;
+  const all = got.flatMap((g) => g.items.map((x) => [g.id, x.at, x.quote, x.fix, x.copy, !!x.hidden]));
+  assert.deepEqual(all, [['lr', 1, 'It is popular.', 'It is widespread.', true, false], ['gra', 2, 'It is good.', 'It is useful.', true, false]]);
+  assert.equal(toWords({}, sections), null);
+  assert.equal(toWords({ fixes: [] }, sections)!.flatMap((g) => g.items).length, 0);
+});
+
+test('a sentence counts as typed out only with every word right, none missing and none added', () => {
+  const now = 'Many countries, however, have realised this.';
+  assert.ok(typedOut(now, 'many countries however have realized this'));
+  assert.ok(!typedOut(now, 'Many country, however, have realised this.'));
+  assert.ok(!typedOut(now, 'Many countries, however, have realised'));
+  assert.ok(!typedOut(now, now + ' It is good.'));
+  assert.ok(!typedOut(now, ''));
 });
 
 test('the band 8 version needs every paragraph', () => {

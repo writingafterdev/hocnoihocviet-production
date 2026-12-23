@@ -126,6 +126,8 @@ export interface ReviewItem {
   cut?: boolean;
   /** `fix` comes from the band 8 version the student never sees: it is not shown anywhere, not even as first letters. "Kiểm tra" compares ideas with it, "Gợi ý" draws on it. */
   hidden?: boolean;
+  /** Words and grammar, once ideas and flow are fixed: the student writes the sentence again; `fix` is the polished one, shown only through "Gợi ý" (its meaning `vi` and the first letters). */
+  copy?: boolean;
   /** Essay feedback: the Vietnamese meaning of `fix` (shown with its first-letter hints). */
   vi?: string;
   /** Essay feedback on ideas or flow: guiding questions that lead to `fix`, from the same grading call. */

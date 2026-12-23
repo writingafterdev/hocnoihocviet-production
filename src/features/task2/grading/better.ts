@@ -69,20 +69,28 @@ export const requestSample = (spec: PromptSpec, sections: EssaySection[], drafts
 export const requestBetter = async (spec: PromptSpec, sections: EssaySection[], drafts: Record<string, string>, chains: Chain[], stance: string, review: EssayReview, sample: string, later: boolean) =>
   ({ ...(await ask('better', ['tr', 'cc'], toNotes, spec, sections, drafts, chains, stance, review, { sample, ...(later ? { narrow: true } : {}) })), key: draftsKey(drafts) });
 
-export interface Polished { label: string; text: string; before: string; after: string }
-/** The word and grammar fixes put into the essay, each a whole sentence that stands there word for word; anything else is left out. */
-export function toPolish(raw: unknown, sections: { id: string; text: string }[]): { texts: Record<string, string>; notes: Polished[] } | null {
+/**
+ * The word and grammar fixes as comments on the essay, in reading order: the student writes each sentence again, with its polished one behind "Gợi ý". Null when it can't be
+ * read. Left out: a sentence that isn't in the essay word for word, one that stays the same, and a second fix on the same sentence.
+ */
+export function toWords(raw: unknown, sections: { id: string; label: string; text: string }[]): ReviewGroup[] | null {
   const list = (raw as { fixes?: unknown } | null)?.fixes;
   if (!Array.isArray(list)) return null;
-  const texts = Object.fromEntries(sections.map((s) => [s.id, s.text])), notes: Polished[] = [];
+  const found: { crit: string; sec: number; from: number; to: number; item: Omit<ReviewItem, 'key' | 'at'> }[] = [];
   for (const x of list as Record<string, unknown>[]) {
-    const old = str(x?.old), now = str(x?.new), id = [str(x?.id), ...sections.map((s) => s.id)].find((k) => old && texts[k]?.includes(old));
-    if (!id || !now || old === now) continue;
-    texts[id] = texts[id].replace(old, () => now);
-    notes.push({ label: plain(x?.label) || 'Từ và ngữ pháp', text: plain(x?.why), before: old, after: now });
+    const old = str(x?.old), now = str(x?.new);
+    if (!old || !now || old === now) continue;
+    const named = sections.findIndex((s) => s.id === str(x?.id) && s.text.includes(old)), sec = named >= 0 ? named : sections.findIndex((s) => s.text.includes(old));
+    if (sec < 0) continue;
+    const from = sections[sec].text.indexOf(old), to = from + old.length;
+    if (found.some((f) => f.sec === sec && from < f.to && f.from < to)) continue;
+    found.push({ crit: str(x?.crit) === 'gra' ? 'gra' : 'lr', sec, from, to, item: { where: sections[sec].label, sectionId: sections[sec].id, quote: old, fix: now, ...(str(x?.vi) ? { vi: str(x.vi) } : {}), copy: true, label: plain(x?.label) || 'Từ và ngữ pháp', text: plain(x?.why) } });
   }
-  return { texts, notes };
+  if (list.length && !found.length) return null;
+  found.sort((a, b) => a.sec - b.sec || a.from - b.from);
+  const items = found.map((f, i) => ({ crit: f.crit, item: { ...f.item, key: 'w' + (i + 1), at: i + 1 } as ReviewItem }));
+  return CRITERIA.map(([id, title]) => ({ id, title, items: items.filter((x) => x.crit === id).map((x) => x.item) }));
 }
-/** Words and grammar, once the ideas and the flow are fixed: the system puts them in. */
-export const requestPolish = (spec: PromptSpec, sections: EssaySection[], drafts: Record<string, string>, chains: Chain[], stance: string, review: EssayReview, sample = '') =>
-  ask('polish', ['lr', 'gra'], toPolish, spec, sections, drafts, chains, stance, review, sample ? { sample } : {});
+/** Words and grammar, once the ideas and the flow are fixed: the sentences for the student to write again. */
+export const requestWords = (spec: PromptSpec, sections: EssaySection[], drafts: Record<string, string>, chains: Chain[], stance: string, review: EssayReview, sample = '') =>
+  ask('polish', ['lr', 'gra'], toWords, spec, sections, drafts, chains, stance, review, sample ? { sample } : {});

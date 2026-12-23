@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CL } from '@/core/chain/constants';
 import { primaryBtn } from '@/features/task2/chain-coach/ui';
 import { quoteAt } from '@/core/essay/repeats';
+import { CopyHint } from './write/CopyHint';
 import { hint, wordStates, words as splitWords } from '@/core/essay/matching';
 import { ThinkingLoader } from '@/components/ui/thinking-loader';
 import type { CheckOut, HelpOut } from './fix-api';
@@ -110,7 +111,7 @@ export function FixBody({ task, edit, setEdit, solved, verdict, checking, error,
   const [peek, setPeek] = useState<Set<number>>(new Set());
   const box = useRef<HTMLTextAreaElement>(null);
   /** In the Task 2 essay (where "Gợi ý" is on offer) a struck sentence may be left blank: that cuts it, and "Kiểm tra" judges whether the cut fits. */
-  const canBlank = !!onHelp && !task.item.add;
+  const canBlank = !!onHelp && !task.item.add && !task.item.copy;
   const [help, setHelp] = useState<HelpOut | null>(null);
   /** The one group of the suggestion that is open (the phrases or the sentence frames); the other is folded. */
   const [row, setRow] = useState('p');
@@ -164,6 +165,7 @@ export function FixBody({ task, edit, setEdit, solved, verdict, checking, error,
           </span>
         )}
         {level >= 1 && !onHelp && vi && <span className="co-unfold" style={{ fontFamily: CL.sans, fontSize: 13, lineHeight: 1.45, color: CL.ink7 }}>{vi}</span>}
+        {task.item.copy && level > 0 && !solved && <CopyHint target={model} vi={task.item.vi} typed={edit} onPeek={() => box.current?.focus({ preventScroll: true })} />}
         {level >= 2 && !onHelp && model && <>
           <span className="co-unfold" style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
             {tokens.map((w, i) => {
@@ -195,7 +197,8 @@ export function FixBody({ task, edit, setEdit, solved, verdict, checking, error,
       {/* Fixed: nothing left to do here. Help comes one step at a time: the suggestion, then its Vietnamese meaning, then the first-letter hints. */}
       {!solved && <span style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
         {onClose && <button type="button" className="cl-btn" onClick={onClose} style={smallBtn}>Để sau</button>}
-        {onHelp && !help && (helping
+        {task.item.copy && level === 0 && <button type="button" className="cl-btn" onClick={() => { setLevel(1); box.current?.focus({ preventScroll: true }); }} style={smallBtn}>Gợi ý</button>}
+        {onHelp && !task.item.copy && !help && (helping
           ? <span style={{ display: 'inline-flex' }}><ThinkingLoader size="sm" phases={['Đang chọn cụm từ', 'Đang nghĩ khung câu']} interval={1800} /></span>
           : <button type="button" className="cl-btn" onClick={askHelp} style={smallBtn}>{helpFailed ? 'Thử lại gợi ý' : 'Gợi ý'}</button>)}
         {!onHelp && model && level < 2 && <button type="button" className="cl-btn" onClick={() => setLevel(level === 0 && vi ? 1 : 2)} style={smallBtn}>{level === 0 && vi ? 'Xem nghĩa tiếng Việt' : 'Gợi ý chữ cái'}</button>}

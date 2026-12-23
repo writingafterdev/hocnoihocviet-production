@@ -9,6 +9,7 @@ import { checkFix, checkSame, helpFix } from '../fix-api';
 import { applyEdits, beforeFix, CUT, matchesFix } from '../InlineFix';
 import type { Note } from './Marked';
 import { repeatedIn } from '@/core/essay/repeats';
+import { typedOut } from '@/core/essay/matching';
 import { type Anchors, type Texts } from '@/core/essay/anchors';
 import { findAnchors, placeEdits } from './typed';
 import { rewritten } from './round';
@@ -21,7 +22,7 @@ export const fixKey = (n: Note) => n.crit + ':' + n.item.key;
 /** The comment as a fix task: its own fix, meaning and questions from the grading (or the comment's words as the question). */
 const taskFor = (n: Note): FixTask => {
   const item = { ...n.item, key: fixKey(n) };
-  const own = { item, crit: n.crit, title: n.item.label || 'Sửa', how: n.item.how || undefined, ask: n.item.ask?.length ? n.item.ask : n.item.task?.ask || [], starter: n.item.task?.starter, ok: n.item.task?.ok || 'Đã sửa xong chỗ này.', model: n.item.hidden ? undefined : n.item.task?.model || n.item.fix, vi: n.item.task?.vi || n.item.vi };
+  const own = { item, crit: n.crit, title: n.item.label || 'Sửa', how: n.item.how || undefined, ask: n.item.ask?.length ? n.item.ask : n.item.task?.ask || [], starter: n.item.task?.starter, ok: n.item.task?.ok || 'Đã sửa xong chỗ này.', model: n.item.copy ? n.item.fix : n.item.hidden ? undefined : n.item.task?.model || n.item.fix, vi: n.item.task?.vi || n.item.vi };
   if (ownFix(n) || n.crit === 'lr' || n.crit === 'gra') return own;
   // A comment graded before comments carried their own fix: its explanation stands in as the question.
   return { ...own, ask: own.ask.length || own.how ? own.ask : [n.item.text.replace(/\*\*/g, '')] };
@@ -57,8 +58,10 @@ export function useFixRound({ notes, anchors, free, sending, essay, setEssay, re
   }, [essay.fix, essay.drafts, anchors, tasks]); // eslint-disable-line react-hooks/exhaustive-deps
   /** A sentence the student already rewrote in the essay by hand needs no second fix from its comment; a word or two touched there is not a rewrite. */
   const byHand = (t: FixTask) => {
-    if (!t.item.hidden || t.item.add || !essay.fix) return false;
+    if (!(t.item.hidden || t.item.copy) || t.item.add || !essay.fix) return false;
     const at = essay.fix.final ? typed.at : anchors, texts = essay.fix.final ? typed.texts : essay.drafts, a = at[t.item.key];
+    // The polished sentence typed straight into the essay, even when only a word of it was new.
+    if (t.item.copy && a && typedOut(t.item.fix!, a.quote)) return true;
     return rewritten(notes.find((n) => fixKey(n) === t.item.key)?.orig ?? t.item.quote!, a, texts, (edits[t.item.key] || '').trim());
   };
   const doneFix = (t: FixTask) => !!essay.fix && (essay.fix.solved.includes(t.item.key) || byHand(t));
@@ -93,7 +96,7 @@ export function useFixRound({ notes, anchors, free, sending, essay, setEssay, re
       if (twice) { verdict({ solved: false, reply: 'Câu “' + (twice.length > 90 ? twice.slice(0, 87) + '…' : twice) + '” đã có sẵn trong bài rồi nè.', ask: 'viết một câu nói thêm điều mới, hoặc để trống ô này nếu chỗ đó không cần nữa nha' }); return; }
     }
     // Written along the hidden fix (the first-letter hints): solved at once, nothing to ask the AI.
-    if (t.item.hidden && !blank && !t.item.add && (edits[key] || '').trim() === t.item.quote!.trim()) { verdict({ solved: false, reply: 'Câu này vẫn y như cũ nè.', ask: t.how || '' }); return; }
+    if ((t.item.hidden || t.item.copy) && !blank && !t.item.add && (edits[key] || '').trim() === t.item.quote!.trim()) { verdict({ solved: false, reply: 'Câu này vẫn y như cũ nè.', ask: t.how || '' }); return; }
     // From the hidden band 8 version: the student's sentence is compared with the idea of that one, among the fixes that already passed.
     if (t.item.hidden && !blank && t.item.fix) {
       setCheckingFix(key); setFixError('');
@@ -104,7 +107,8 @@ export function useFixRound({ notes, anchors, free, sending, essay, setEssay, re
       setCheckingFix(null);
       return;
     }
-    if (!blank && matchesFix(t, edits[key] || '')) { verdict({ solved: true, reply: 'Đã sửa đúng chỗ này.', ask: '' }); return; }
+    // A sentence to type out: all of it right is done at once; anything else is the student's own wording, which the AI judges.
+    if (!blank && (t.item.copy ? typedOut(t.item.fix!, edits[key]) : matchesFix(t, edits[key] || ''))) { verdict({ solved: true, reply: 'Đã sửa đúng chỗ này.', ask: '' }); return; }
     // Anything else, in an AI review, the AI judges: ideas and flow against the comment, and a vocabulary or grammar fix
     // in the student's own words on whether it is correct (the suggested fix is only one right way).
     const task = (review?.source === 'ai' ? { sectionId: sec, criterion: t.crit as 'tr' | 'cc' | 'lr' | 'gra', quote: t.item.quote!.slice(0, 600), title: t.title.slice(0, 100), ask: t.ask.slice(0, 3).map((q) => q.slice(0, 400)), how: t.item.add ? ('Học sinh THÊM một câu mới ngay sau câu trích (câu trích được giữ nguyên, không bị thay). ' + (t.how || '')).slice(0, 480) : t.how, starter: (t.starter || '').slice(0, 200), aim: t.item.text.replace(/\*\*/g, '').replace(/\n*GHI NHỚ:[\s\S]*$/, '').slice(0, 800), ...(t.model && (t.crit === 'lr' || t.crit === 'gra') ? { model: t.model.slice(0, 800) } : {}) } : null);

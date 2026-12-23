@@ -67,6 +67,8 @@ export function wordStates(target: string, typed: string): WordState[] {
   return st;
 }
 
+/** The target typed out whole: every word right (British or American spelling), none left out, none added. */
+export const typedOut = (target: string, typed: string) => wordStates(target, typed + ' ').every((x) => x.s === 'ok') && words(typed).map(norm).filter(Boolean).length === words(target).map(norm).filter(Boolean).length;
 
 /**
  * How many letters to show for a word that is still hidden: one for everyday words, two for less common ones, three for rare ones,

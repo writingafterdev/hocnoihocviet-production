@@ -17,7 +17,7 @@ import { TranslatorChat } from '@/features/task2/chain-coach/TranslatorChat';
 import { primaryBtn } from '@/features/task2/chain-coach/ui';
 import { plainWords } from '@/core/essay/plain-words';
 import { bandText, CRITERION_STYLE, closeLayers, draftsKey, reopenLayers, requestEssayRecap, requestEssayReview, requestLayers, requestLengthen, requestRescore, retryEssayPart, saveEssayReview, wordCount, type EssayReview, type EssaySection, type GradeGoal } from '@/features/task2/grading/scoring';
-import { NOTE_ROUNDS, requestBetter, requestPolish, requestSample, shortCrits } from '@/features/task2/grading/better';
+import { NOTE_ROUNDS, requestBetter, requestSample, requestWords, shortCrits } from '@/features/task2/grading/better';
 import { touches } from '@/features/task2/grading/threads';
 import { applyLayerFixes, applyLengthen, LAYER_COUNT, LAYERS, notesOnOwnText, personalExamples, tabOfLayer } from '@/features/task2/grading/layers';
 import { usePro } from '@/lib/pro/plan';
@@ -73,8 +73,8 @@ const compact = (it: ReviewItem): ReviewItem => ({
 });
 const snapshot = (r: EssayReview) => ({
   at: Date.now(), key: r.key, scores: r.scores, target: r.target, summary: r.summary || '',
-  comments: r.groups.flatMap((g) => g.items.filter((it) => !it.hidden).map((it) => ({ crit: g.id, label: it.label || '', quote: it.quote || '', text: it.text, fix: it.fix || '', ...(it.cut ? { cut: true } : {}) }))),
-  ...(r.sections ? { sections: r.sections, items: r.groups.flatMap((g) => g.items.filter((it) => !it.hidden).map((item) => ({ crit: g.id, item: compact(item) }))) } : {}),
+  comments: r.groups.flatMap((g) => g.items.filter((it) => !it.hidden && !it.copy).map((it) => ({ crit: g.id, label: it.label || '', quote: it.quote || '', text: it.text, fix: it.fix || '', ...(it.cut ? { cut: true } : {}) }))),
+  ...(r.sections ? { sections: r.sections, items: r.groups.flatMap((g) => g.items.filter((it) => !it.hidden && !it.copy).map((item) => ({ crit: g.id, item: compact(item) }))) } : {}),
 });
 
 /** The advice of the last grading, for the call that drops new comments contradicting it (the essay already carries the older fixes). */
@@ -105,7 +105,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
   const [sending, setSending] = useState(false);
   /** "Sửa bài cùng mình": the comments are being written. */
   const [making, setMaking] = useState(false);
-  /** The system is going through words and grammar, before the essay is graded again. */
+  /** The polished sentences (words and grammar) are being written. */
   const [polishing, setPolishing] = useState(false);
   // Admin only: the model to try for the next grading, chosen above the grading button.
   const [isAdmin, setIsAdmin] = useState(false);
@@ -164,10 +164,12 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
     if (!panel) return [];
     let n = 0;
     const all = panel.groups.flatMap((g) => g.items.map((item) => ({ item, crit: g.id, n: ++n })));
-    return all.some((x) => x.item.hidden) ? all.sort((a, b) => (a.item.at || 0) - (b.item.at || 0)) : all;
+    return all.some((x) => x.item.hidden || x.item.copy) ? all.sort((a, b) => (a.item.at || 0) - (b.item.at || 0)) : all;
   }, [panel]);
   /** "Sửa bài cùng mình" (comments from the hidden band 8 version): one list in the order of the essay, under the overall tab; the other tabs narrow it to one criterion. */
-  const whole = graded.some((n) => n.item.hidden);
+  const whole = graded.some((n) => n.item.hidden || n.item.copy);
+  /** Its second step: ideas and flow are fixed, and the comments are sentences the student writes again with better words and grammar before the essay is graded. */
+  const wording = graded.some((n) => n.item.copy);
   /** Where each comment stands in the drafts: once the student has typed in the whole essay, its words may read differently or be in another paragraph than when it was graded. */
   const anchors = useMemo(() => findAnchors(graded.map((n) => ({ key: fixKey(n), item: n.item })), essay.drafts, essay.fix?.edits || {}, (k) => !!essay.fix?.placed?.includes(k), essay.fix?.at), [graded, essay.drafts, essay.fix]);
   const notes: Note[] = useMemo(() => (!whole || !essay.fix ? graded : graded.map((n) => {
@@ -465,23 +467,23 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
     setEssay((e) => ({ ...e, fix: { ...(e.fix || { view: 'fix' as const, step: 0, solved: [], before: { ...e.drafts }, checks: {}, edits: {} }), free: true } }));
   };
   /** "Viết lại" never waits for the last comment: one fixed, or anything typed, is enough. */
-  const canResend = !!essay.fix && !checkingFix && (solvedN > 0 || !!essay.fix.free || Object.values(edits).some((x) => x.trim()) || Object.entries(essay.drafts).some(([k, t]) => t !== essay.fix!.before[k]));
-  /** After the student's own fixes: the system polishes words and grammar, then the whole essay is graded. Without the polish (AI busy) the essay is still graded. */
-  const polishAndGrade = async (drafts0: Record<string, string>, from: EssayReview): Promise<boolean> => {
-    const secs = sectionsOf(drafts0), total = secs.reduce((n, x) => n + wordCount(drafts0[x.id]), 0);
+  const canResend = !checkingFix && (wording || !!essay.fix) && (wording || solvedN > 0 || !!essay.fix.free || Object.values(edits).some((x) => x.trim()) || Object.entries(essay.drafts).some(([k, t]) => t !== essay.fix?.before[k]));
+  /** After the student's own fixes on ideas and flow: the sentences to polish come as comments, and the essay is graded after those. With nothing to polish, or without an answer (AI busy), it is graded right away. */
+  const askWords = async (drafts: Record<string, string>, from: EssayReview): Promise<boolean> => {
+    const secs = sectionsOf(drafts), total = secs.reduce((n, x) => n + wordCount(drafts[x.id]), 0);
     if (total < MIN_ESSAY_WORDS) { setError(tooShort(total)); return false; }
-    let drafts = drafts0, last = from;
     setSending(true); setPolishing(true); setError(''); setActive(null); setChat(false); setTab('sum'); setLive({ ...from, groups: from.groups.map((g) => ({ ...g, items: [] })) });
+    let groups: EssayReview['groups'] = [];
     try {
-      const got = await requestPolish(prompt, secs, drafts, chains, stance, from, essay.better?.sample);
-      drafts = { ...drafts, ...got.texts };
-      if (got.notes.length && from.cascade) last = { ...from, cascade: { ...from.cascade, notes: { ...from.cascade.notes, [LAYER_COUNT]: [...(from.cascade.notes?.[LAYER_COUNT] || []), ...got.notes] } } };
+      groups = await requestWords(prompt, secs, drafts, chains, stance, from, essay.better?.sample);
     } catch (e) {
       if (e instanceof SignedOutError) { location.href = '/login?next=' + encodeURIComponent(location.pathname); return false; }
     }
     setPolishing(false);
-    // The polished text is kept only together with its scores and its reasons: a grading that fails leaves the essay as the student sent it.
-    return submit(drafts, undefined, undefined, last, true);
+    if (!groups.some((g) => g.items.length)) return submit(drafts, undefined, undefined, from, true);
+    setEssay((e) => ({ ...e, drafts, fix: null, fixing: false, better: { key: '', ...e.better, top: [] }, review: { ...from, groups } }));
+    setLive(null); setSending(false);
+    return true;
   };
   /** The band 8 version of this text, asked for once: it is started as soon as the scores are in, so it is usually there when the button is pressed. */
   const sampleJob = useRef<{ key: string; job: Promise<string> } | null>(null);
@@ -504,7 +506,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
     // Ideas and flow are there already: only words and grammar are left, and the system does those.
     if (!shortCrits(review.scores).some((c) => c === 'tr' || c === 'cc')) {
       // This counts as a round too, so the button can't be pressed forever.
-      if (await polishAndGrade(typedDrafts(), review)) setEssay((e) => ({ ...e, better: { key: '', top: [], ...e.better, rounds: (e.better?.rounds || 0) + 1 } }));
+      if (await askWords(typedDrafts(), review)) setEssay((e) => ({ ...e, better: { key: '', top: [], ...e.better, rounds: (e.better?.rounds || 0) + 1 } }));
       return;
     }
     const drafts = typedDrafts(), secs = sectionsOf(drafts);
@@ -517,7 +519,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
       const got = await requestBetter(prompt, secs, drafts, chains, stance, review, sample, !!essay.better?.rounds);
       const better = { key: got.key, top: got.top, sample, rounds: (essay.better?.rounds || 0) + 1 };
       // Every idea of the band 8 version is in the essay already: only words and grammar are left.
-      if (!got.groups.some((g) => g.items.length)) { setLive(null); setMaking(false); setEssay((e) => ({ ...e, better })); await polishAndGrade(drafts, review); return; }
+      if (!got.groups.some((g) => g.items.length)) { setLive(null); setMaking(false); setEssay((e) => ({ ...e, better })); await askWords(drafts, review); return; }
       setEssay((e) => ({ ...e, drafts, fix: null, fixing: false, better, review: { ...clear, groups: got.groups } }));
     } catch (e) {
       if (e instanceof SignedOutError) { location.href = '/login?next=' + encodeURIComponent(location.pathname); return; }
@@ -530,9 +532,10 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
    * the essay is graded again in full toward the target, so there are fresh comments until it gets there.
    */
   const resubmitFix = async () => {
-    const fix = essay.fix;
+    // Nothing typed yet is fine in the words step: the essay can be graded with the student's own sentences.
+    const fix = essay.fix || (wording ? { view: 'fix' as const, step: 0, solved: [], before: { ...essay.drafts }, checks: {}, edits: {} } : null);
     if (sending || !fix || !canResend) return;
-    const before = { drafts: essay.drafts, fix };
+    const before = { drafts: essay.drafts, fix: essay.fix };
     const drafts = typedDrafts();
     setOpenFix(null);
     if (whole && review) {
@@ -540,7 +543,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
       const kept: Record<number, { label: string; text: string; before?: string; after?: string; why?: string }[]> = { ...(review.cascade?.notes || {}) };
       for (const t of tasks) {
         const raw = (fix.edits?.[t.item.key] || '').trim();
-        if (!fix.solved.includes(t.item.key)) continue;
+        if (!(wording ? doneFix(t) : fix.solved.includes(t.item.key))) continue;
         const at = t.crit === 'tr' ? 1 : t.crit === 'cc' ? 4 : LAYER_COUNT;
         // The words as they stand now: the student may have touched the fix again while typing.
         const now = typed.at[t.item.add ? addedKey(t.item.key) : t.item.key];
@@ -549,7 +552,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
       const from: EssayReview = { ...review, groups: review.groups.map((g) => ({ ...g, items: [] })), ...(review.cascade ? { cascade: { ...review.cascade, notes: kept } } : {}) };
       // The new text is saved before the grading starts, so leaving in the middle loses nothing.
       setEssay((e) => ({ ...e, drafts, fix: { ...fix, free: false, final: undefined, finalAt: undefined, at: typed.at, placed: tasks.map((t) => t.item.key).filter((k) => fix.solved.includes(k) || (fix.edits?.[k] || '').trim()) } }));
-      if (!(await polishAndGrade(drafts, from))) setEssay((e) => ({ ...e, drafts: before.drafts, fix: before.fix }));
+      if (!(await (wording ? submit(drafts, undefined, undefined, from) : askWords(drafts, from)))) setEssay((e) => ({ ...e, drafts: before.drafts, fix: before.fix }));
       return;
     }
     setEssay((e) => ({ ...e, drafts, fix: null }));
@@ -691,10 +694,10 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
           )}
           {editing
             ? <ProBeam><button type="button" className="cl-btn cl-primary" onClick={() => (roundsOut ? setError(roundsMsg) : submit())} disabled={sending || !words || guidedOn || out || unchanged} aria-disabled={roundsOut || undefined} title={roundsOut ? roundsMsg : undefined} style={{ ...primaryBtn, opacity: sending || !words || guidedOn || out || unchanged || roundsOut ? 0.4 : 1 }}>{sending ? 'Đang chấm…' : review ? 'Chấm lại' : 'Nộp bài'}</button></ProBeam>
-            : sending ? <ProBeam><button type="button" className="cl-btn cl-primary" disabled style={{ ...primaryBtn, opacity: 0.45 }}>Đang chấm…</button></ProBeam>
+            : sending ? <ProBeam><button type="button" className="cl-btn cl-primary" disabled style={{ ...primaryBtn, opacity: 0.45 }}>{making || polishing ? 'Đang đọc bài…' : 'Đang chấm…'}</button></ProBeam>
             : tasks.length ? <>
               <span style={{ fontFamily: CL.sans, fontSize: 12.5, color: CL.ink5, marginRight: 4 }}>Đã sửa <b style={{ color: CL.ink }}>{fixedBefore + solvedN}</b> / {fixedBefore + tasks.length}</span>
-              <ProBeam><button type="button" className="cl-btn cl-primary" onClick={() => (roundsOut ? setError(roundsMsg) : resubmitFix())} disabled={sending || !canResend} aria-disabled={roundsOut || undefined} title={roundsOut ? roundsMsg : undefined} style={{ ...primaryBtn, opacity: sending || !canResend || roundsOut ? 0.45 : 1 }}>{sending ? 'Đang chấm…' : 'Chấm lại'}</button></ProBeam>
+              <ProBeam><button type="button" className="cl-btn cl-primary" onClick={() => (roundsOut ? setError(roundsMsg) : resubmitFix())} disabled={sending || !canResend} aria-disabled={roundsOut || undefined} title={roundsOut ? roundsMsg : undefined} style={{ ...primaryBtn, opacity: sending || !canResend || roundsOut ? 0.45 : 1 }}>{sending ? 'Đang chấm…' : whole && !wording ? 'Sửa từ và ngữ pháp' : 'Chấm lại'}</button></ProBeam>
             </>
             : <ProBeam><button type="button" className="cl-btn cl-primary" onClick={startFix} style={primaryBtn}>Sửa bài</button></ProBeam>}
         </div>
@@ -761,7 +764,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
               <div className="cl-scroll" style={{ height: '100%', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 14, padding: '2px 2px 4px' }}>
           {sending && !scores && <ReviewBone />}
           {panel && scores && <ScoreCard panel={panel} scores={scores} prevScores={essay.prevScores} tab={tab} onTab={(id) => { setTab(id); setActive(null); }} retry={retry} retrying={retrying} pro={pro} onBetter={whole || (essay.better?.rounds || 0) >= NOTE_ROUNDS ? undefined : askNotes} making={making} top={whole ? essay.better?.top || [] : undefined} onRescore={rescoreFinal} busy={sending} listed={!sending && changes.length > 0} personal={personalExamples(essay.drafts)} />}
-          {sending && panel?.cascade && !panel.loading?.length && <span style={{ alignSelf: 'flex-start' }}><ThinkingLoader size="sm" phases={polishing ? ['Đang sửa từ vựng', 'Đang sửa ngữ pháp', 'Đang đọc lại từng câu'] : making ? ['Đang đọc đề và bài của bạn', 'Đang tìm chỗ cần sửa', 'Đang viết nhận xét'] : ['Đang đọc lại cả bài', 'Đang chấm lại điểm']} timer /></span>}
+          {sending && panel?.cascade && !panel.loading?.length && <span style={{ alignSelf: 'flex-start' }}><ThinkingLoader size="sm" phases={polishing ? ['Đang xem từ vựng', 'Đang xem ngữ pháp', 'Đang viết lại từng câu cho hay hơn'] : making ? ['Đang đọc đề và bài của bạn', 'Đang tìm chỗ cần sửa', 'Đang viết nhận xét'] : ['Đang đọc lại cả bài', 'Đang chấm lại điểm']} timer /></span>}
           {panel?.partial && !sending && (
             <div style={{ borderRadius: 12, background: CL.mintSoft, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 12, fontFamily: CL.sans, fontSize: 13, lineHeight: 1.5, color: CL.ink7 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -826,7 +829,7 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
           {essay.recap && !sending && <Recap data={essay.recap} saving={savingRecap} failed={recapSaveFailed} onSave={saveRecap} />}
           {panel && !panel.partial && (tab !== 'sum' || (whole && !sending)) && ((tab === 'lg' ? panel.loading?.some((x) => x === 'lr' || x === 'gra') : panel.loading?.includes(tab))
             ? <><span style={{ alignSelf: 'flex-start' }}><ThinkingLoader size="sm" phases={['Đang đọc lại bài', 'Đang chọn chỗ cần sửa', 'Đang viết nhận xét']} timer /></span><CommentBone /><CommentBone /></>
-            : !changes.length && (tabNotes.length || !panel.cascade) && <ClLabel>{tabNotes.length ? tabNotes.length + ' nhận xét' : 'Không có nhận xét'}</ClLabel>)}
+            : !changes.length && (tabNotes.length || !panel.cascade) && <ClLabel>{tabNotes.length ? tabNotes.length + (wording ? ' câu để bạn viết lại' : ' nhận xét') : 'Không có nhận xét'}</ClLabel>)}
           <div className="ws-notes">
           <button type="button" className="cl-btn ws-sheet-x" onClick={() => { setActive(null); setChange(null); }} aria-label="Đóng nhận xét"><span aria-hidden="true" />Xong</button>
           {!sending && changes.map((c) => <ChangeCard key={c.key} change={c} crit={tab === 'lg' ? 'lr' : tab} on={change === c.key} onPick={() => pickChange(c.key)} />)}
