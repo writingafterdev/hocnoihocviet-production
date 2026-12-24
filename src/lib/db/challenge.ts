@@ -5,6 +5,7 @@ import { challengeProgress, GIFT_DEADLINE, giftReady, trialProgress, TRIAL_GIFT_
 import { plainSentence } from '@/content/statements';
 import { findDrillStatement } from '@/content/drill';
 import { IP_SHARE } from '@/lib/ai/quota';
+import { challengeOpen } from '@/lib/db/settings';
 import { addDrillAttempt, SKIPPED } from '@/lib/db/drill';
 
 const db = async () => (await getCloudflareContext({ async: true })).env.DB;
@@ -257,17 +258,18 @@ const AI_USES = 150;
  */
 export async function challengeAiScope(userId: string, promptId: string): Promise<boolean> {
   const run = await getRun(userId);
-  if (!run || !run.deck.some((id) => findDrillStatement(id)?.promptId === promptId)) return false;
+  if (!run || !run.deck.some((id) => findDrillStatement(id)?.promptId === promptId) || !(await challengeOpen())) return false;
   const r = await (await db()).prepare('update "challenge_run" set "aiUses" = "aiUses" + 1 where "userId" = ? and "aiUses" < ?').bind(userId, AI_USES).run();
   return (r.meta?.changes || 0) > 0;
 }
 
 /** First Kiểm tra allowed per run without taking a use of the free plan: the eight boxes, with room for a retry or two. */
 const FREE_CHECKS = 14;
-/** Which box of the student's Thử thách this is (same prompt, same two ends as a statement in their deck), or null. */
+/** Which box of the student's Thử thách this is (same prompt, same two ends as a statement in their deck), or null (also while Thử thách is closed). */
 export async function challengeBox(userId: string, promptId: string, start: string, end: string): Promise<string | null> {
   const run = await getRun(userId);
-  return run ? boxOf(run.deck, promptId, start, end) : null;
+  const box = run ? boxOf(run.deck, promptId, start, end) : null;
+  return box && (await challengeOpen()) ? box : null;
 }
 /** Counts one first Kiểm tra on the run (so it takes nothing from the free plan), up to a cap that can't be farmed. */
 export async function takeChallengeCheck(userId: string): Promise<boolean> {

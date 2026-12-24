@@ -67,6 +67,19 @@ export function ChallengeHome() {
       if (r.ok) setApi(await r.json());
     } catch { /* stay here */ }
   };
+  // Closed for everyone, also half way; a run only comes along when its gift is earned and still waiting.
+  if (api.open === false) {
+    return (
+      <div style={{ minHeight: '100%', background: '#fff', fontFamily: 'var(--font-sans)', color: '#171717', display: 'grid', placeItems: 'center', padding: 32 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 22, textAlign: 'center' }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/illustrations/relaxing-on-a-sofa-and-checking-phone.svg" alt="" draggable={false} style={{ height: 150, width: 'auto' }} />
+          <div style={{ maxWidth: 520, fontSize: 20, lineHeight: 1.5, fontWeight: 600 }}>Hiện chưa có thử thách nào đang mở, bạn nghỉ một chút nha <span style={{ color: '#77A1DD', whiteSpace: 'nowrap' }}>{KAO.wait}</span></div>
+          {run && <ProBeam always><Link className="cl-btn cl-primary" href="/challenge/gift" style={heroBtn}>Nhận quà của bạn</Link></ProBeam>}
+        </div>
+      </div>
+    );
+  }
   if (run?.trial) return <TrialHome run={run} done={api.done} admin={!!api.admin} go={goTrial} />;
 
   const shell = (children: React.ReactNode, join = false) => (
@@ -77,18 +90,6 @@ export function ChallengeHome() {
       </div>
     </div>
   );
-
-  if (!run && api.open === false) {
-    return (
-      <div style={{ minHeight: '100%', background: '#fff', fontFamily: 'var(--font-sans)', color: '#171717', display: 'grid', placeItems: 'center', padding: 32 }}>
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 22, textAlign: 'center' }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/illustrations/relaxing-on-a-sofa-and-checking-phone.svg" alt="" draggable={false} style={{ height: 150, width: 'auto' }} />
-          <div style={{ maxWidth: 520, fontSize: 20, lineHeight: 1.5, fontWeight: 600 }}>Hiện chưa có thử thách nào đang mở, bạn nghỉ một chút nha <span style={{ color: '#77A1DD', whiteSpace: 'nowrap' }}>{KAO.wait}</span></div>
-        </div>
-      </div>
-    );
-  }
 
   if (!run || !P) {
     return shell(

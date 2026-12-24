@@ -15,5 +15,5 @@ export async function setSetting(key: string, value: string) {
 /** Whether AI is paused outside Thử thách for accounts that are free and did not buy the document (off until the admin turns it on). */
 export async function aiPaused() { return (await getSetting('ai_pause')) === '1'; }
 
-/** Whether the challenge is open to join (on unless the admin turned it off). */
+/** Whether Thử thách and the buyers' "Dùng thử cùng mình" are open (on unless the admin turned them off). Closed is closed for everyone, also those half way: only a gift already earned can still be opened. */
 export async function challengeOpen() { return (await getSetting('challenge_open')) !== '0'; }

@@ -4,7 +4,7 @@ import { getUser } from '@/lib/auth';
 /**
  * Who may use Thử thách: every signed-in account. People who bought the macro document (their email is in the `buyer` table) get the shorter
  * "Dùng thử cùng mình" instead (`trial`), so an admin with the MACRO look on sees the buyer's run and an admin without it the challenge.
- * Someone signed out is null (the routes answer 404). Whether new people can join is the admin's switch (`challengeOpen`).
+ * Someone signed out is null (the routes answer 404). Whether it is open at all is the admin's switch (`challengeOpen`).
  */
 export async function challengeWho(request: Request) {
   const user = await getUser(request);

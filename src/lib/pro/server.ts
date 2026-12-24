@@ -2,6 +2,7 @@ import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { getSessionCookie } from 'better-auth/cookies';
 import { headers } from 'next/headers';
 import { isPaidPro, proOf } from '@/lib/pro/orders';
+import { challengeOpen } from '@/lib/db/settings';
 
 
 /**
@@ -24,8 +25,8 @@ export async function visitorCanReadDocs() {
 }
 
 /**
- * Whether the visitor has Thử thách, which is the app's default page for them (/home sends them on): every signed-in account,
- * the same as lib/challenge-access, checked from the session cookie like the checks above.
+ * Whether the visitor has Thử thách, which is the app's default page for them (/home sends them on): every signed-in account
+ * while it is open (closed, they land on their dashboard), the same as lib/challenge-access, checked from the session cookie like the checks above.
  */
 export async function visitorHasChallenge() {
   const h = await headers();
@@ -36,6 +37,6 @@ export async function visitorHasChallenge() {
     const { env } = await getCloudflareContext({ async: true });
     const s = await env.DB.prepare('select u.email from session s join "user" u on u.id = s.userId where s.token = ? and s.expiresAt > ?')
       .bind(token, new Date().toISOString()).first<{ email: string }>();
-    return !!s?.email;
+    return !!s?.email && (await challengeOpen());
   } catch { return false; }
 }

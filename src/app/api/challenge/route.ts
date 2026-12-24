@@ -1,14 +1,18 @@
 import { notFound } from '@/lib/admin';
 import { challengeWho } from '@/lib/pro/challenge-access';
 import { deckAttempts, doneBoxes, dropRun, getRun, markFeedbackDone, saveTrialFeedback, openGift, skipStep, markCopyDone, paragraphChain, saveParagraph, startRun, submitThreads } from '@/lib/db/challenge';
-import { challengeProgress, feedbackEnough, trialProgress } from '@/core/challenge/progress';
+import { challengeProgress, feedbackEnough, giftReady, trialProgress } from '@/core/challenge/progress';
 import { deviceId, ipKey } from '@/lib/ai/quota';
 import { fail, json, readJson } from '@/lib/http';
 import { challengeOpen } from '@/lib/db/settings';
 
+/** While Thử thách is closed nobody sees their run, except someone whose gift is earned and not used yet (for the gift page). */
+const whileClosed = (run: Awaited<ReturnType<typeof getRun>>) => (run && giftReady(run) && !run.giftActivatedAt ? run : null);
+
 /** Thử thách is open to every signed-in account (people who bought the macro document get their own shorter run); someone signed out gets 404. */
-async function state(userId: string, run: Awaited<ReturnType<typeof getRun>>, name = '', admin = false, trial = false) {
-  return json({ name, admin, trial, open: run?.trial ? true : await challengeOpen(), run, done: run ? await doneBoxes(userId, run) : [], para: run ? await paragraphChain(userId, run) : null, recap: run && run.paraDoneAt && !run.trial ? await deckAttempts(userId, run) : null });
+async function state(userId: string, kept: Awaited<ReturnType<typeof getRun>>, name = '', admin = false, trial = false) {
+  const open = await challengeOpen(), run = open ? kept : whileClosed(kept);
+  return json({ name, admin, trial, open, run, done: run ? await doneBoxes(userId, run) : [], para: run ? await paragraphChain(userId, run) : null, recap: run && run.paraDoneAt && !run.trial ? await deckAttempts(userId, run) : null });
 }
 
 /** The run of this account as the kind it should have now (an admin who switched the MACRO look sees the other kind as "not joined yet"). */
@@ -28,6 +32,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const who = await challengeWho(request);
   if (!who) return notFound();
+  if (!(await challengeOpen())) return fail('closed', 409);
   const had = await getRun(who.user.id);
   // Only an admin can hold the other kind of run (to try both); theirs is replaced.
   if (had && had.trial !== who.trial && who.admin) await dropRun(who.user.id);
@@ -42,6 +47,8 @@ export async function PATCH(request: Request) {
   if (!who) return notFound();
   const run = await runFor(r.user.id, who.trial);
   if (!run) return fail('no_run', 409);
+  // Closed: opening a gift already earned is the one thing left (openGift checks it is earned).
+  if ((r.body.gift !== 'open' || Object.keys(r.body).length > 1) && !(await challengeOpen())) return fail('closed', 409);
   if (r.body.feedback && typeof r.body.feedback === 'object') {
     // The buyer's answers to the feedback step: a rating of 1 to 5 and three short texts.
     const f = r.body.feedback as Record<string, unknown>;

@@ -95,7 +95,7 @@ export function AdminChallenge() {
   return (
     <>
       <div className="adm-card" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px 16px', padding: '16px 24px', borderRadius: 18 }}>
-        <h2 className="adm-h2" style={{ flexGrow: 1 }}>{isOpen ? 'Thử thách đang mở' : 'Thử thách đang đóng'}<div className="adm-sub" style={{ fontWeight: 400 }}>{isOpen ? 'Bạn nào chưa tham gia vẫn vào được.' : 'Bạn nào chưa tham gia sẽ thấy trang "chưa có thử thách". Ai đã tham gia vẫn làm tiếp được.'}</div></h2>
+        <h2 className="adm-h2" style={{ flexGrow: 1 }}>{isOpen ? 'Thử thách đang mở' : 'Thử thách đang đóng'}<div className="adm-sub" style={{ fontWeight: 400 }}>{isOpen ? 'Ai cũng vào được, kể cả người mua tài liệu.' : 'Đóng với tất cả mọi người, kể cả bạn đang làm dở và người mua tài liệu. Bài đã làm vẫn được giữ, mở lại là làm tiếp được. Ai đã được quà mà chưa nhận thì vẫn nhận được.'}</div></h2>
         <button type="button" className="adm-btn" disabled={switching} onClick={() => setOpen(!isOpen)}>{isOpen ? 'Đóng thử thách' : 'Mở thử thách'}</button>
       </div>
       <div className="adm-card" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px 16px', padding: '16px 24px', borderRadius: 18 }}>
