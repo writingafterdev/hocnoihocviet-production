@@ -22,12 +22,21 @@ export function AdminPage() {
   const [ov, setOv] = useState<(OverviewData & { generatedAt: number }) | null>(null);
   const [days, setDays] = useState(14);
   const [tab, setTab] = useState<Tab>('overview');
+  const [user, setUserState] = useState<string | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'missing' | 'error'>('loading');
   // /admin?tab=board opens a page straight away (Trò chiện links to the board). The old "buyers" link opens Học viên.
   useEffect(() => {
-    const t = new URLSearchParams(window.location.search).get('tab');
+    const sp = new URLSearchParams(window.location.search), t = sp.get('tab');
+    if (sp.get('user')) setUserState(sp.get('user'));
     if (t === 'buyers') setTab('students'); else if (TABS.some((x) => x.v === t)) setTab(t as Tab);
   }, []);
+
+  /** One student's work (null: the list); kept in the address, so a reload or a link opens the same student. */
+  const setUser = (id: string | null) => {
+    setUserState(id);
+    window.history.replaceState(null, '', id ? '/admin?tab=students&user=' + encodeURIComponent(id) : '/admin?tab=students');
+    document.querySelector('.adm')?.scrollIntoView({ block: 'start' });
+  };
 
   const loadOverview = useCallback(async (d: number) => {
     try {
@@ -56,7 +65,7 @@ export function AdminPage() {
           <span style={{ fontSize: 17, fontWeight: 700, letterSpacing: '-.01em', padding: '14px 0' }}>Quản trị</span>
           <div role="tablist" aria-label="Các trang" style={{ flex: '1 1 auto', display: 'flex', flexWrap: 'wrap' }}>
             {TABS.map((x) => (
-              <button key={x.v} type="button" role="tab" aria-selected={tab === x.v} onClick={() => setTab(x.v)} style={{ border: 0, background: 'transparent', padding: '14px 4px', margin: '0 14px', fontSize: 15, fontWeight: 600, cursor: 'pointer', font: 'inherit', borderBottom: '2px solid ' + (tab === x.v ? '#2F62C4' : 'transparent'), color: tab === x.v ? '#2F62C4' : '#525C69' }}>{x.t}</button>
+              <button key={x.v} type="button" role="tab" aria-selected={tab === x.v} onClick={() => { setTab(x.v); if (user) setUser(null); }} style={{ border: 0, background: 'transparent', padding: '14px 4px', margin: '0 14px', fontSize: 15, fontWeight: 600, cursor: 'pointer', font: 'inherit', borderBottom: '2px solid ' + (tab === x.v ? '#2F62C4' : 'transparent'), color: tab === x.v ? '#2F62C4' : '#525C69' }}>{x.t}</button>
             ))}
           </div>
           <button type="button" className="adm-btn sm" onClick={() => loadOverview(days)} aria-label="Tải lại số liệu">Cập nhật {hhmm(ov.generatedAt)}</button>
@@ -65,7 +74,7 @@ export function AdminPage() {
       <main style={{ maxWidth: 1240, margin: '0 auto', padding: '32px 40px 72px', display: 'flex', flexDirection: 'column', gap: 24 }}>
         <h1 style={{ margin: 0, fontSize: 30, fontWeight: 700, letterSpacing: '-.025em' }}>{TABS.find((x) => x.v === tab)!.t}</h1>
         {tab === 'overview' ? <AdminOverview ov={ov} days={days} setDays={setDays} go={setTab} />
-          : tab === 'students' ? <AdminStudents />
+          : tab === 'students' ? <AdminStudents user={user} setUser={setUser} />
           : tab === 'ai' ? <AdminAi />
           : tab === 'board' ? <AdminBoard />
           : <AdminChallenge />}

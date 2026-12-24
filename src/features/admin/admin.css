@@ -43,7 +43,7 @@
 .ak-value em[data-tone='down'] { background: #FFF0EB; color: #B33A1A; }
 .ak-value em[data-tone='flat'] { background: #EBEEF4; color: #525252; }
 .ak-seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 10px; background: #EBEEF4; flex-shrink: 0; }
-.ak-seg button { height: 30px; padding: 0 12px; border: none; border-radius: 8px; background: transparent; font: inherit; font-size: 13.5px; font-weight: 500; color: #6E7686; cursor: pointer; }
+.ak-seg button { white-space: nowrap; height: 30px; padding: 0 12px; border: none; border-radius: 8px; background: transparent; font: inherit; font-size: 13.5px; font-weight: 500; color: #6E7686; cursor: pointer; }
 .ak-seg button[aria-checked='true'] { background: #fff; color: #171717; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
 .ak-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
 .ak-tile { background: #fff; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; box-shadow: 0 1px 2px rgba(16,24,40,.04); }

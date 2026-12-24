@@ -1,3 +1,4 @@
+import { originalSections } from '@/core/essay/original';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CL } from '@/core/chain/constants';
 import { ClLabel } from '@/features/shared/chain/primitives';
@@ -13,21 +14,6 @@ const sentences = (t: string) => (t.match(/[^.!?]+[.!?]+["')\]]*\s*|[^.!?]+$/g) 
 const words = (t: string) => new Set(t.toLowerCase().match(/[a-z']{3,}/g) || []);
 /** How much of the shorter text's words the other one has: tells which comment a rewritten place answers. */
 const overlap = (a: string, b: string) => { const x = words(a), y = words(b); if (!x.size || !y.size) return 0; let n = 0; x.forEach((w) => { if (y.has(w)) n++; }); return n / Math.min(x.size, y.size); };
-
-/** The first grading's text, cut back into the essay's sections (it was stored as "label\ntext" blocks). */
-function originalSections(original: string, sections: Section[]): Record<string, string> {
-  const out: Record<string, string> = {};
-  const at = sections.map((s) => ({ s, i: -1 }));
-  let pos = 0;
-  for (const a of at) { const i = original.indexOf(a.s.label + '\n', pos); if (i >= 0) { a.i = i; pos = i + a.s.label.length + 1; } }
-  at.forEach((a, k) => {
-    if (a.i < 0) { out[a.s.id] = ''; return; }
-    const from = a.i + a.s.label.length + 1;
-    const next = at.slice(k + 1).find((x) => x.i >= 0);
-    out[a.s.id] = original.slice(from, next ? next.i : undefined).replace(/\n\n$/, '').trim();
-  });
-  return out;
-}
 
 interface Group { id: number; before: string; after: string; notes: CascadeNote[] }
 interface Piece { text: string; group: number | null }

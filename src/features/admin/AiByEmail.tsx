@@ -65,6 +65,7 @@ export function AiByEmail({ scope = 'all', days }: { scope?: 'all' | 'challenge'
               <div className="co-fold" data-open={open === p.id ? '' : undefined}>
                 <div style={{ overflow: 'hidden' }}>
                   <div style={{ padding: '4px 24px 14px', background: '#FAFAFA' }}>
+                    <a href={'/admin?tab=students&user=' + encodeURIComponent(p.id)} tabIndex={open === p.id ? undefined : -1} style={{ display: 'inline-block', padding: '6px 0 8px', fontSize: 13, fontWeight: 600, color: '#2F62C4', textDecoration: 'none' }}>Xem bài đã nộp</a>
                     {(calls[p.id] || []).map((c, i) => (
                       <div key={i} style={{ display: 'grid', gridTemplateColumns: '130px 140px 160px 80px 130px', gap: 10, padding: '5px 0', fontSize: 13, color: c.ok ? '#171717' : '#B33A1A', minWidth: 700 }}>
                         <span>{new Date(c.at).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>

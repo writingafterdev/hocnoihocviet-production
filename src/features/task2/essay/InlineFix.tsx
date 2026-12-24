@@ -1,5 +1,6 @@
 'use client';
 
+import { CUT } from '@/core/essay/cut';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CL } from '@/core/chain/constants';
 import { primaryBtn } from '@/features/task2/chain-coach/ui';
@@ -14,7 +15,7 @@ const label: React.CSSProperties = { fontFamily: CL.sans, fontSize: 12, fontWeig
 const smallBtn: React.CSSProperties = { height: 32, padding: '0 12px', borderRadius: 10, border: '1px solid rgba(0,0,0,.12)', background: '#fff', boxShadow: '0 1px 2px rgba(0,0,0,.05)', fontFamily: CL.sans, fontSize: 13, fontWeight: 500, color: CL.ink, whiteSpace: 'nowrap' };
 
 /** The edit stored for a comment whose sentence is cut ("Bỏ câu này"): the struck words go, nothing comes in their place. */
-export const CUT = '__cut__';
+export { CUT };
 /** What a stored edit puts in the essay: the typed words, or nothing for a cut sentence. */
 export const shownEdit = (edit: string) => (edit.trim() === CUT ? '' : edit.trim());
 

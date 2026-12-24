@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AdminBuyers } from './AdminBuyers';
 import { Segmented } from './AdminKit';
+import { StudentWork } from './StudentWork';
 import { vnd } from './money';
 
 interface Student { id: string; name: string; email: string; lastActive: number | null; essays: number; aiUsd: number; plan: 'pro' | 'macro' | 'free'; proSource: string | null; proUntil: number | null }
@@ -20,8 +21,8 @@ const PAGE = 10;
 const COLS = 'minmax(220px, 2fr) 140px 160px 90px 140px 190px';
 const chip = (p: Student['plan']): React.CSSProperties => ({ borderRadius: 6, padding: '2px 8px', fontSize: 12, fontWeight: 700, background: p === 'pro' ? '#2F62C4' : p === 'macro' ? '#DDF2E3' : '#EEF1F6', color: p === 'pro' ? '#fff' : p === 'macro' ? '#276B3E' : '#525C69' });
 
-/** Admin "Học viên": search, filter by plan, each person's last activity, graded essays and AI cost, one click to give or take back 30 days of Pro. Old macro buyers sit below. */
-export function AdminStudents() {
+/** Admin "Học viên": search, filter by plan, each person's last activity, graded essays and AI cost, one click to give or take back 30 days of Pro. A name opens everything that student has written (`user`, also in the address as ?tab=students&user=<id>). Old macro buyers sit below. */
+export function AdminStudents({ user, setUser }: { user: string | null; setUser: (id: string | null) => void }) {
   const [sp, setSp] = useState<Page | null>(null);
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState('all');
@@ -64,6 +65,7 @@ export function AdminStudents() {
 
   const th = (t: string, extra?: React.CSSProperties) => <div role="columnheader" className="adm-th" style={{ padding: '12px 16px', color: '#525C69', ...extra }}>{t}</div>;
   const pages = sp ? Math.max(1, Math.ceil(sp.total / PAGE)) : 1;
+  if (user) return <StudentWork key={user} user={user} onBack={() => setUser(null)} />;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -86,7 +88,7 @@ export function AdminStudents() {
             {sp && sp.items.map((s) => (
               <div key={s.id} role="row" className="adm-row" style={{ display: 'grid', gridTemplateColumns: COLS, alignItems: 'center', borderTop: '1px solid #EEF1F6' }}>
                 <div role="rowheader" style={{ padding: '14px 16px 14px 24px', minWidth: 0 }}>
-                  <div style={{ fontWeight: 600, overflowWrap: 'anywhere' }}>{s.name}</div><div className="adm-sub">{s.email}</div>
+                  <button type="button" title="Xem bài đã nộp" onClick={() => setUser(s.id)} style={{ all: 'unset', cursor: 'pointer', fontWeight: 600, overflowWrap: 'anywhere', color: '#2F62C4' }}>{s.name}</button><div className="adm-sub">{s.email}</div>
                 </div>
                 <div role="cell" style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 3, alignItems: 'flex-start' }}>
                   <span style={chip(s.plan)}>{s.plan === 'pro' ? 'PRO' : s.plan === 'macro' ? 'MACRO' : 'Miễn phí'}</span>

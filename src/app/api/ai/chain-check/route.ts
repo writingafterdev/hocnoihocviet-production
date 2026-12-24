@@ -2,6 +2,7 @@ import { STEP_MAX } from '@/core/chain/limits';
 import { aiChainCheck, NOTE_TYPES, type NoteType, type PrevCheck } from '@/lib/ai/chain-coach';
 import { AiError } from '@/lib/ai/errors';
 import { coachRoute } from '@/lib/ai/http';
+import { keepSubmission } from '@/lib/db/submissions';
 import { challengeBox, logChallengeCheck, passBox, stopsBox, takeChallengeCheck } from '@/lib/db/challenge';
 
 /** The last check's steps and notes, when the browser sends them with "Kiểm tra lại"; anything malformed is ignored. */
@@ -26,12 +27,16 @@ export const POST = coachRoute('chain-check', async (r) => {
   const box = await challengeBox(r.userId, r.prompt.id, r.chain.start, r.chain.end).catch(() => null);
   const free = !!box && !prev && (await takeChallengeCheck(r.userId).catch(() => false));
   const started = Date.now();
+  // Every check is kept as sent, with what the AI said (Quản trị → Học viên): a mạch ý that doesn't pass is saved nowhere else.
+  const sent = { sentence: r.chain.sentence || '', start: r.chain.start, end: r.chain.end, steps: r.chain.steps };
   let out;
   try { out = await aiChainCheck(r.userId, r.prompt, r.chain, prev, trusted, !free); }
   catch (e) {
     if (box) await logChallengeCheck(r.userId, box, { first: free, ms: Date.now() - started, types: [], passed: false, error: e instanceof AiError ? e.code : 'upstream' });
+    await keepSubmission(r.userId, 'chain', r.prompt.id, { ...sent, error: e instanceof AiError ? e.code : 'upstream' });
     throw e;
   }
+  await keepSubmission(r.userId, 'chain', r.prompt.id, { ...sent, notes: out.notes, good: out.good });
   // The box counts as done unless a note still stops it (a jump, a repeat or an overclaim); a hint about a trait or a detail is advice, not a block.
   const types = out.notes.map((n) => n.type);
   const passed = !!box && !stopsBox(types);
