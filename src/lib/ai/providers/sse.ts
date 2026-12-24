@@ -20,9 +20,9 @@ interface Chunk {
 
 /**
  * Collects the whole reply. `silentMs`: how long the model may write nothing at all, neither thinking nor answer (the gateway's own ": ping" lines
- * don't count), before the call is given up as stuck. `onStuck` closes the connection then.
+ * don't count), before the call is given up as stuck. `onStuck` closes the connection then. `onWriting` is told each time the model writes.
  */
-export async function readStream(body: ReadableStream<Uint8Array>, silentMs: number, onStuck: () => void = () => {}): Promise<StreamedReply> {
+export async function readStream(body: ReadableStream<Uint8Array>, silentMs: number, onStuck: () => void = () => {}, onWriting: () => void = () => {}): Promise<StreamedReply> {
   const reader = body.getReader();
   const dec = new TextDecoder();
   const out: StreamedReply = { text: '', usage: { input: 0, cached: 0, output: 0 } };
@@ -39,7 +39,7 @@ export async function readStream(body: ReadableStream<Uint8Array>, silentMs: num
     const c = j.choices?.[0];
     if (c?.finish_reason) out.finish = c.finish_reason;
     if (c?.delta?.content) out.text += c.delta.content;
-    if (c?.delta?.content || c?.delta?.reasoning_content || c?.delta?.reasoning) wrote = Date.now();
+    if (c?.delta?.content || c?.delta?.reasoning_content || c?.delta?.reasoning) { wrote = Date.now(); onWriting(); }
   };
   const STUCK = Symbol();
   try {

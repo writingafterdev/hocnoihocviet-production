@@ -88,7 +88,7 @@ const isTimeout = (err: unknown) => err instanceof Error && (err.name === 'Timeo
  * One call. The reply is streamed and collected here: asked for in one piece, nothing is sent until it is finished, and Cloudflare drops a request
  * that has had no bytes for two minutes (524 at 125 s: 10 of 16 combo calls on 24/12/2026, with the reply thrown away).
  */
-export async function callVilao(e: CloudflareEnv, { system, input, maxTokens, timeoutMs, model, track }: { system: string; input: string; maxTokens: number; timeoutMs: number; model: string; track?: { userId: string; kind: string; label?: string; ref?: string } }) {
+export async function callVilao(e: CloudflareEnv, { system, input, maxTokens, timeoutMs, model, track, onWriting }: { system: string; input: string; maxTokens: number; timeoutMs: number; model: string; onWriting?: () => void; track?: { userId: string; kind: string; label?: string; ref?: string } }) {
   const started = Date.now();
   // The combo is logged with the model Vilao picked: "deepsek/deepseek-v4.1-flash".
   let name = model;
@@ -114,7 +114,7 @@ export async function callVilao(e: CloudflareEnv, { system, input, maxTokens, ti
   let text = '', finish: string | undefined, answered: string | undefined, used = { input: 0, cached: 0, output: 0 };
   try {
     if (res.ok && res.body && (res.headers.get('content-type') || '').includes('event-stream')) {
-      const r = await readStream(res.body, SILENT_MS, () => cutOff.abort());
+      const r = await readStream(res.body, SILENT_MS, () => cutOff.abort(), onWriting);
       text = r.text; finish = r.finish; answered = r.model; used = r.usage;
     } else {
       // An error, or a gateway that ignored `stream`.
@@ -142,26 +142,35 @@ export async function callVilao(e: CloudflareEnv, { system, input, maxTokens, ti
   return { text: json || text, stop, input: used.input, output: used.output, model: name };
 }
 
-/** A weak essay can keep the model writing for over 2.5 minutes. Cutting it off there threw away a reply that was nearly done, and paid for it (23/12/2026). */
-const SLOW_MS = 120_000;
 /**
- * Two tries at most, the first to answer wins. The second starts at once when the first one fails, or beside it when it is still writing after `slowMs`
- * (two minutes for a long part of the grading); the first is never cut off, so a slow reply still counts. `call` runs one try.
+ * A grading often takes 110 to 140 s. The second try used to start beside it at 2 minutes, and the one that lost was still paid for (24/12/2026).
+ * A silent or broken call doesn't wait for this: it fails by itself (SILENT_MS) and the second try starts at once.
  */
-export function firstOfTwo<T>(call: (n: 0 | 1) => Promise<T>, slowMs = SLOW_MS): Promise<T> {
+const SLOW_MS = 180_000;
+/**
+ * Two tries at most, the first to answer wins. The second starts at once when the first one fails, or beside it when it is still not done after `slowMs`;
+ * the first is never cut off, so a slow reply still counts. With `writing`, a first try that has begun writing by then is left alone until `lateMs`:
+ * it is alive, only long. `call` runs one try.
+ */
+export function firstOfTwo<T>(call: (n: 0 | 1) => Promise<T>, slowMs = SLOW_MS, writing?: () => boolean, lateMs = slowMs): Promise<T> {
   return new Promise((done, fail) => {
     let started = 0, failed = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const go = () => {
       if (started > 1) return;
       call(started++ as 0 | 1).then((r) => { clearTimeout(timer); done(r); }, (err) => { failed++; if (started < 2) { clearTimeout(timer); go(); } else if (failed === 2) fail(err); });
     };
-    const timer = setTimeout(go, slowMs);
+    timer = setTimeout(() => { if (writing?.() && lateMs > slowMs) timer = setTimeout(go, lateMs - slowMs); else go(); }, slowMs);
     go();
   });
 }
 
-/** A small job normally answers in a few seconds; one still writing after this long gets the second model beside it. */
+/**
+ * A small job normally answers in a few seconds. One that has written nothing after SMALL_SLOW_MS gets the second model beside it; one that is writing
+ * gets it only at SMALL_LATE_MS (sooner when the job's own limit is short, so the second still has time to answer). The loser is paid for too.
+ */
 const SMALL_SLOW_MS = 20_000;
+const SMALL_LATE_MS = 60_000;
 /**
  * The small jobs (everything but grading) run on Vilao: two models, the first to answer wins (firstOfTwo). A reply with Chinese, Japanese or Korean in it counts
  * as failed. `timeoutMs` is the limit for both together. The first model used to be cut off at 60 s and only then the second one asked (seen live, 23/12/2026).
@@ -169,10 +178,11 @@ const SMALL_SLOW_MS = 20_000;
 export async function callVilaoChain(e: CloudflareEnv, grading: boolean, o: { system: string; input: string; maxTokens: number; timeoutMs: number; track?: { userId: string; kind: string; label?: string; ref?: string } }) {
   const order = vilaoModels(e, grading);
   const until = Date.now() + o.timeoutMs;
+  let writing = false;
   return firstOfTwo(async (n) => {
     if (n) console.log('ai_second_try', o.track?.kind || 'assist');
-    const r = await callVilao(e, { ...o, timeoutMs: Math.max(until - Date.now(), 1000), model: order[n] || order[0] });
+    const r = await callVilao(e, { ...o, timeoutMs: Math.max(until - Date.now(), 1000), model: order[n] || order[0], onWriting: n ? undefined : () => { writing = true; } });
     if (hasCjk(r.text)) throw new Error('vilao_cjk');
     return r;
-  }, grading ? SLOW_MS : SMALL_SLOW_MS);
+  }, grading ? SLOW_MS : SMALL_SLOW_MS, grading ? undefined : () => writing, grading ? SLOW_MS : Math.min(SMALL_LATE_MS, Math.round(o.timeoutMs * 0.6)));
 }
