@@ -6,6 +6,7 @@
 import { hasCjk } from '../cjk-check';
 import { VND_PER_USD } from '../config';
 import { recordCost, recordTrial } from './cost';
+import { readStream, StreamError } from './sse';
 
 export const VILAO_BASE = 'https://api.vilao.ai/v1';
 /** The owner's combo on Vilao (Combo gốc "deepsek": chim, then chib, then creq): one name, and Vilao itself goes on to the next model when one is down. */
@@ -79,6 +80,14 @@ export function closeJson(text: string): string | null {
   try { JSON.parse(fixed); return fixed; } catch { return null; }
 }
 
+/** How long the model may write nothing at all before the call counts as stuck. The combo can lose about 50 s on a model that is down before the next one starts. */
+const SILENT_MS = 75_000;
+const isTimeout = (err: unknown) => err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError');
+
+/**
+ * One call. The reply is streamed and collected here: asked for in one piece, nothing is sent until it is finished, and Cloudflare drops a request
+ * that has had no bytes for two minutes (524 at 125 s: 10 of 16 combo calls on 24/12/2026, with the reply thrown away).
+ */
 export async function callVilao(e: CloudflareEnv, { system, input, maxTokens, timeoutMs, model, track }: { system: string; input: string; maxTokens: number; timeoutMs: number; model: string; track?: { userId: string; kind: string; label?: string; ref?: string } }) {
   const started = Date.now();
   // The combo is logged with the model Vilao picked: "deepsek/deepseek-v4.1-flash".
@@ -90,24 +99,38 @@ export async function callVilao(e: CloudflareEnv, { system, input, maxTokens, ti
     // What Vilao charged goes on the money meter (ai_spend): a free account's grading is limited by it. A reply that came back (even one that was cut or unreadable) was paid for.
     if (ok || status === 'cut' || status === 'bad_json') await recordCost(e.DB, track.userId, track.kind, { usd, input: u.input || 0, cached: u.cached || 0, output: u.output || 0 });
   };
+  const cutOff = new AbortController();
+  // The same limit while waiting for the reply to begin.
+  const begun = setTimeout(() => cutOff.abort(), SILENT_MS);
   let res: Response;
   try {
     res = await fetch((e.VILAO_BASE_URL || VILAO_BASE).replace(/\/$/, '') + '/chat/completions', {
       method: 'POST',
       headers: { authorization: 'Bearer ' + e.VILAO_API_KEY, 'content-type': 'application/json' },
-      signal: AbortSignal.timeout(timeoutMs),
-      body: JSON.stringify({ model, max_tokens: Math.max(maxTokens, VILAO_MAX_TOKENS), messages: [{ role: 'system', content: system }, { role: 'user', content: input }] }),
+      signal: AbortSignal.any([AbortSignal.timeout(timeoutMs), cutOff.signal]),
+      body: JSON.stringify({ model, stream: true, stream_options: { include_usage: true }, max_tokens: Math.max(maxTokens, VILAO_MAX_TOKENS), messages: [{ role: 'system', content: system }, { role: 'user', content: input }] }),
     });
-  } catch (err) { await log(false, err instanceof Error && err.name === 'TimeoutError' ? 'timeout' : 'network'); throw err; }
-  let raw: unknown = {};
-  // Our own time limit can end while the reply is still being written: that is a timeout, not an empty reply.
-  try { raw = await res.json(); } catch (err) { if (err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError')) { await log(false, 'timeout'); throw new Error('vilao_timeout'); } }
-  const j = raw as { model?: string; choices?: { message?: { content?: string }; finish_reason?: string }[]; usage?: { prompt_tokens?: number; completion_tokens?: number; prompt_tokens_details?: { cached_tokens?: number } } };
-  const text = j.choices?.[0]?.message?.content || '';
-  if (model === VILAO_COMBO && j.model) name = model + '/' + j.model;
-  const used = { input: j.usage?.prompt_tokens || 0, cached: j.usage?.prompt_tokens_details?.cached_tokens || 0, output: j.usage?.completion_tokens || 0 };
+  } catch (err) { await log(false, isTimeout(err) ? 'timeout' : 'network'); throw err; } finally { clearTimeout(begun); }
+  let text = '', finish: string | undefined, answered: string | undefined, used = { input: 0, cached: 0, output: 0 };
+  try {
+    if (res.ok && res.body && (res.headers.get('content-type') || '').includes('event-stream')) {
+      const r = await readStream(res.body, SILENT_MS, () => cutOff.abort());
+      text = r.text; finish = r.finish; answered = r.model; used = r.usage;
+    } else {
+      // An error, or a gateway that ignored `stream`.
+      const j = (await res.json().catch((err) => { if (isTimeout(err)) throw err; return {}; })) as { model?: string; choices?: { message?: { content?: string }; finish_reason?: string }[]; usage?: { prompt_tokens?: number; completion_tokens?: number; prompt_tokens_details?: { cached_tokens?: number } } };
+      text = j.choices?.[0]?.message?.content || ''; finish = j.choices?.[0]?.finish_reason; answered = j.model;
+      used = { input: j.usage?.prompt_tokens || 0, cached: j.usage?.prompt_tokens_details?.cached_tokens || 0, output: j.usage?.completion_tokens || 0 };
+    }
+  } catch (err) {
+    // Our own time limit can end while the reply is still being written: that is a timeout, not an empty reply.
+    const why = err instanceof StreamError ? err.status : isTimeout(err) ? 'timeout' : 'dropped';
+    await log(false, why, err instanceof StreamError ? err.usage : {});
+    throw new Error('vilao_' + why);
+  }
+  if (model === VILAO_COMBO && answered) name = model + '/' + answered;
   console.log('ai_cost', 'vilao', name, 'in', used.input, 'cached', used.cached, 'out', used.output, (Date.now() - started) + 'ms', res.status);
-  const stop = j.choices?.[0]?.finish_reason === 'length' ? 'max_tokens' : 'end_turn';
+  const stop = finish === 'length' ? 'max_tokens' : 'end_turn';
   // A reply that ran out of tokens is cut in the middle of its JSON: that part would come back with no comments, so the next step answers instead.
   const cut = res.ok && !!text && stop === 'max_tokens';
   const json = res.ok && !!text && !cut ? closeJson(text) : text;
