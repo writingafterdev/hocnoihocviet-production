@@ -55,7 +55,9 @@ export async function getAuth(request: Request) {
   // The public origin. Prefer the Host header in case the runtime rewrote request.url.
   const url = new URL(request.url);
   const host = request.headers.get('x-forwarded-host') || request.headers.get('host') || url.host;
-  const local = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host);
+  // Dev server only: the addresses named in DEV_ORIGINS (a phone on the same Wi-Fi) count as local too.
+  const dev = process.env.NODE_ENV !== 'production' && (process.env.DEV_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean).includes(host.replace(/:\d+$/, ''));
+  const local = dev || /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host);
   // The live site is https only (Google's list of redirect addresses has no http ones); only a local address may be http.
   const proto = local ? (request.headers.get('x-forwarded-proto') || url.protocol.replace(':', '')) : 'https';
   const origin = proto + '://' + host;

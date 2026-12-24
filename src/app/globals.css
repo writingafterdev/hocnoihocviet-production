@@ -671,7 +671,7 @@ a:hover { color: #404040; }
   html[data-kb] .co-grid.drawer:not(.shut) .co-side { bottom: var(--kb); height: calc(var(--vvh) * .42); }
   html[data-kb] .co-grid.drawer section[aria-label='Dịch'] .h-32 { display: none; }
   html[data-kb] .co-grid.drawer:not(.shut) .co-side:focus-within { height: calc(var(--vvh) * .72); }
-  html[data-kb] .co-grid:is(.drawer:not(.shut), :has(.pv-sheet, .pv-card .co-fold[data-open], .ws-notes [data-on])) { padding-bottom: calc(var(--kb) + var(--vvh) * .42 + 24px) !important; }
+  html[data-kb] .co-grid:is(.drawer:not(.shut), :has(.pv-sheet, .pv-card .co-fold[data-open], .ws-notes [data-on])) { padding-bottom: calc(var(--kbh) + var(--vvh) * .42 + 24px) !important; }
 
   /* Chép sample: one column. */
   .gw-grid { display: flex !important; flex-direction: column; gap: 16px !important; overflow-y: auto; }
