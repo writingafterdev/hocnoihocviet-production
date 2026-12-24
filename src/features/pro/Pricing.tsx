@@ -85,13 +85,13 @@ export function Pricing() {
   }, [signedIn]);
   const adminPro = async () => {
     setBusy('admin'); setFailed('');
-    if (await grantPro()) { markProWelcome(); router.push('/home?stay=1'); return; }
+    if (await grantPro()) { markProWelcome(); router.push('/home'); return; }
     setBusy(null); setFailed('Chưa nâng cấp được. Thử lại nhé.');
   };
   const claim = async () => {
     setBusy('gift'); setFailed('');
     const r = await fetch('/api/pro/offer', { method: 'POST', credentials: 'same-origin' }).catch(() => null);
-    if (r && r.ok) { await refreshPro(); markProWelcome(); router.push('/home?stay=1'); return; }
+    if (r && r.ok) { await refreshPro(); markProWelcome(); router.push('/home'); return; }
     setBusy(null); setFailed('Chưa nhận được quà. Thử lại nhé.');
   };
 
@@ -105,7 +105,7 @@ export function Pricing() {
         if (off) return;
         const r = await fetch('/api/pro/order', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order: pay.order }) }).catch(() => null);
         const d = r && r.ok ? await r.json().catch(() => null) : null;
-        if (d?.status === 'paid') { setPaid(true); await refreshPro(); markProWelcome(); router.push('/home?stay=1'); return; }
+        if (d?.status === 'paid') { setPaid(true); await refreshPro(); markProWelcome(); router.push('/home'); return; }
       }
     })();
     return () => { off = true; };

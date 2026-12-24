@@ -1,4 +1,5 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
+import { closesAt, openAt } from '@/core/challenge/open';
 
 const db = async () => (await getCloudflareContext({ async: true })).env.DB;
 
@@ -15,5 +16,8 @@ export async function setSetting(key: string, value: string) {
 /** Whether AI is paused outside Thử thách for accounts that are free and did not buy the document (off until the admin turns it on). */
 export async function aiPaused() { return (await getSetting('ai_pause')) === '1'; }
 
-/** Whether Thử thách and the buyers' "Dùng thử cùng mình" are open (on unless the admin turned them off). Closed is closed for everyone, also those half way: only a gift already earned can still be opened. */
-export async function challengeOpen() { return (await getSetting('challenge_open')) !== '0'; }
+/** Whether Thử thách and the buyers' "Dùng thử cùng mình" are open (on unless the admin turned them off, or the time set for closing has passed). Closed is closed for everyone, also those half way: only a gift already earned can still be opened. */
+export async function challengeOpen() { return openAt(await getSetting('challenge_open'), Date.now()); }
+
+/** When it closes by itself, for the admin's page (null: no time set, or already closed). */
+export async function challengeCloses() { return closesAt(await getSetting('challenge_open'), Date.now()); }

@@ -1,20 +1,16 @@
 'use client';
 
-import { Skeleton } from '@/components/ui/skeleton/skeleton';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronRight } from 'lucide-react';
 import { RiShuffleLine } from '@remixicon/react';
-import { NavIcon, type NavIconName } from '@/components/brand/NavIcon';
 import { AppCredits } from '@/components/shell/AppCredits';
-import { findPrompt, PROMPTS, TOPIC_ILLUSTRATION, type Prompt } from '@/content/prompts';
-import { wordCount } from '@/features/task2/grading/scoring';
+import { PROMPTS, TOPIC_ILLUSTRATION, type Prompt } from '@/content/prompts';
 import { BandCard, gradesOf } from '../account/BandCard';
 import { task1Store } from '../task1/store';
 import { attemptStore, type Attempt } from '../attempts/store';
 import { attemptHref, startAttempt } from '../attempts/start';
 import { ModePickerModal } from '../library/ModePickerModal';
+import { Today } from './Today';
 import { cn } from '@/lib/utils';
 import { usePro } from '@/lib/pro/plan';
 import { ProBeam } from '@/components/ui/pro-beam';
@@ -29,38 +25,7 @@ const DAY = 86_400_000;
 const dayKey = (t: number) => { const d = new Date(t); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); };
 const shade = (n: number) => (n === 0 ? '#F0F0F0' : n === 1 ? '#D5E2F7' : n === 2 ? '#A9C3EC' : '#77A1DD');
 
-/** A column of the middle band: a muted heading and rows separated by hairlines, like the Cloudflare account home. */
-function Column({ title, children, tour }: { title: string; children: React.ReactNode; tour?: string }) {
-  return (
-    <section className="min-w-0" data-tour={tour}>
-      <div className="mb-3 flex h-6 items-center text-[13px] font-medium text-ink-soft">
-        {title}
-      </div>
-      <div className="flex flex-col">{children}</div>
-    </section>
-  );
-}
-
-function Row({ href, icon, children, tour }: { href: string; icon?: React.ReactNode; children: React.ReactNode; tour?: string }) {
-  return (
-    <Link href={href} data-tour={tour} className="flex min-h-12 items-center gap-3 border-t border-[#F0F0F0] py-2.5 first:border-t-0">
-      {icon && <span className="grid size-6 shrink-0 place-items-center">{icon}</span>}
-      <span className="min-w-0 flex-1 truncate text-[14.5px] text-ink">{children}</span>
-      <ChevronRight className="size-4 shrink-0 text-ink-soft/70" />
-    </Link>
-  );
-}
-
-const Empty = ({ children }: { children: React.ReactNode }) => <p className="m-0 py-3 text-[13.5px] leading-[1.5] text-ink-soft">{children}</p>;
-
-const PRACTICE: { label: string; href: string; icon: NavIconName }[] = [
-  { label: 'Phát triển ý', href: '/prove', icon: 'drill' },
-  { label: 'Luyện viết', href: '/writing', icon: 'write' },
-  { label: 'Chép sample', href: '/copy', icon: 'copy' },
-  { label: 'Từ vựng theo chủ đề', href: '/vocab', icon: 'vocab' },
-];
-
-/** App home, after the Cloudflare account home: a drawing and one line, a random prompt in place of the search bar, the essays in progress, the ways to practise beside the band chart, then the days they wrote. */
+/** App home, after the Cloudflare account home: a drawing and one line, a random prompt in place of the search bar, three things to do now (an essay, a mạch ý, some vocabulary), the band chart, then the days they wrote. */
 export function Dashboard() {
   const router = useRouter();
   const [prompt, setPrompt] = useState<Prompt | null>(null);
@@ -114,7 +79,6 @@ export function Dashboard() {
 
   const pro = usePro();
   const [welcome] = useState(proWelcomeActive);
-  const recent = (attempts || []).slice(0, 3);
   const grades = useMemo(() => (attempts && task1 ? gradesOf(attempts, task1) : null), [attempts, task1]);
 
   return (
@@ -153,47 +117,9 @@ export function Dashboard() {
             </div>
           </div>
 
-          {/* Writing in progress, as the same cards as the library and Bài đã viết. */}
-          <section aria-label="Bài đang viết" className="mt-12">
-            <div className="mb-3 flex h-6 items-center text-[13px] font-medium text-ink-soft">
-              <Link href="/attempts" className="inline-flex items-center gap-0.5 hover:text-ink">Bài đang viết<ChevronRight className="size-3.5" /></Link>
-            </div>
-            <div className="flex flex-col gap-2">
-              {attempts === null ? [0, 1].map((i) => (
-                <div key={i} aria-hidden className="flex items-center gap-3 rounded-xl bg-white p-2 pr-4 shadow-ring">
-                  <Skeleton shape="text" className="size-14 rounded-lg" />
-                  <span className="flex flex-1 flex-col gap-2"><Skeleton shape="text" className="h-3.5 w-3/4" /><Skeleton shape="text" className="h-3 w-1/3" /></span>
-                </div>))
-                : recent.length === 0 ? <Empty>Chưa có bài nào. Chọn một đề ở trên để bắt đầu.</Empty>
-                : recent.map((a) => {
-                  const p = findPrompt(a.promptId);
-                  if (!p) return null;
-                  const words = Object.values(a.essay.drafts || {}).reduce((n, t) => n + wordCount(t), 0);
-                  const band = a.essay.review?.scores.band;
-                  return (
-                    <Link key={a.id} href={'/write/' + a.id + (words ? '/essay' : '/chains')} className="pl-card flex items-center gap-3 rounded-xl bg-white p-2 pr-4 text-ink shadow-ring">
-                      <div className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-[#F5F5F5]">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={'/illustrations/' + TOPIC_ILLUSTRATION[p.topic] + '.svg'} alt="" className="size-11 object-contain mix-blend-multiply" />
-                      </div>
-                      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <p className="m-0 truncate text-[13.5px] font-medium">{p.text}</p>
-                        <p className="m-0 truncate text-xs text-ink-soft">{p.category} · {p.topic} · {words} từ</p>
-                      </div>
-                      {band != null ? <span className="shrink-0 text-lg font-semibold leading-none tracking-[-0.02em] text-blue-deep tabular-nums">{band.toFixed(1)}</span>
-                        : <span className="shrink-0 text-xs font-medium text-ink-soft">{words ? 'Chưa nộp' : 'Đang dựng mạch ý'}</span>}
-                    </Link>
-                  );
-                })}
-            </div>
-          </section>
+          <Today attempts={attempts} />
 
-          <div className="mt-12 grid grid-cols-1 gap-x-12 gap-y-10 md:grid-cols-2">
-            <Column title="Luyện tập" tour="practice">
-              {PRACTICE.map((p) => <Row key={p.href} href={p.href} tour={p.href === '/prove' ? 'prove' : undefined} icon={<NavIcon name={p.icon} />}>{p.label}</Row>)}
-            </Column>
-            <div className="flex min-w-0"><BandCard grades={grades} /></div>
-          </div>
+          <div className="mt-12 flex min-w-0"><BandCard grades={grades} /></div>
 
           {/* The heat map: the days the student wrote. */}
           <section aria-label="Hoạt động" className="mt-12 rounded-[18px] bg-black/[0.035] p-1.5">

@@ -2,7 +2,6 @@ import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { getSessionCookie } from 'better-auth/cookies';
 import { headers } from 'next/headers';
 import { isPaidPro, proOf } from '@/lib/pro/orders';
-import { challengeOpen } from '@/lib/db/settings';
 
 
 /**
@@ -21,22 +20,5 @@ export async function visitorCanReadDocs() {
     if (!s) return false;
     if (isPaidPro(await proOf(env.DB, s.userId))) return true;
     return !!(await env.DB.prepare('select 1 x from buyer where email = ?').bind((s.email || '').toLowerCase()).first().catch(() => null));
-  } catch { return false; }
-}
-
-/**
- * Whether the visitor has Thử thách, which is the app's default page for them (/home sends them on): every signed-in account
- * while it is open (closed, they land on their dashboard), the same as lib/challenge-access, checked from the session cookie like the checks above.
- */
-export async function visitorHasChallenge() {
-  const h = await headers();
-  const raw = getSessionCookie(h);
-  if (!raw) return false;
-  const token = decodeURIComponent(raw).split('.')[0];
-  try {
-    const { env } = await getCloudflareContext({ async: true });
-    const s = await env.DB.prepare('select u.email from session s join "user" u on u.id = s.userId where s.token = ? and s.expiresAt > ?')
-      .bind(token, new Date().toISOString()).first<{ email: string }>();
-    return !!s?.email && (await challengeOpen());
   } catch { return false; }
 }

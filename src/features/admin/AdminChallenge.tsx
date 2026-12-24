@@ -33,7 +33,7 @@ export function AdminChallenge() {
   const [switching, setSwitching] = useState(false);
   const setOpen = async (open: boolean) => {
     setSwitching(true);
-    try { const r = await fetch('/api/admin/challenge', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ open }) }); if (r.ok) setData((d) => (d ? ({ ...d, open } as ChallengeOverview) : d)); } finally { setSwitching(false); }
+    try { const r = await fetch('/api/admin/challenge', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ open }) }); if (r.ok) setData((d) => (d ? ({ ...d, open, closes: null } as ChallengeOverview) : d)); } finally { setSwitching(false); }
   };
   const [pausing, setPausing] = useState(false);
   const setPause = async (aiPause: boolean) => {
@@ -91,11 +91,12 @@ export function AdminChallenge() {
   ];
 
   const isOpen = (data as ChallengeOverview & { open?: boolean }).open !== false;
+  const closes = (data as ChallengeOverview & { closes?: string | null }).closes;
   const aiPause = !!(data as ChallengeOverview & { aiPause?: boolean }).aiPause;
   return (
     <>
       <div className="adm-card" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px 16px', padding: '16px 24px', borderRadius: 18 }}>
-        <h2 className="adm-h2" style={{ flexGrow: 1 }}>{isOpen ? 'Thử thách đang mở' : 'Thử thách đang đóng'}<div className="adm-sub" style={{ fontWeight: 400 }}>{isOpen ? 'Ai cũng vào được, kể cả người mua tài liệu.' : 'Đóng với tất cả mọi người, kể cả bạn đang làm dở và người mua tài liệu. Bài đã làm vẫn được giữ, mở lại là làm tiếp được. Ai đã được quà mà chưa nhận thì vẫn nhận được.'}</div></h2>
+        <h2 className="adm-h2" style={{ flexGrow: 1 }}>{isOpen ? 'Thử thách đang mở' + (closes ? ' tới ' + new Date(closes).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'numeric' }) : '') : 'Thử thách đang đóng'}<div className="adm-sub" style={{ fontWeight: 400 }}>{isOpen ? 'Ai cũng vào được, kể cả người mua tài liệu.' + (closes ? ' Tới giờ đó là tự đóng.' : '') : 'Đóng với tất cả mọi người, kể cả bạn đang làm dở và người mua tài liệu. Bài đã làm vẫn được giữ, mở lại là làm tiếp được. Ai đã được quà mà chưa nhận thì vẫn nhận được.'}</div></h2>
         <button type="button" className="adm-btn" disabled={switching} onClick={() => setOpen(!isOpen)}>{isOpen ? 'Đóng thử thách' : 'Mở thử thách'}</button>
       </div>
       <div className="adm-card" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px 16px', padding: '16px 24px', borderRadius: 18 }}>

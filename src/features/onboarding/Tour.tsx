@@ -17,8 +17,8 @@ export function Tour() {
   const { hard } = useOnboarding();
   const stops = useMemo<Stop[]>(() => [
     { target: 'practice', text: hard.some((h) => ['idea', 'dev', 'write'].includes(h))
-      ? 'Mình thấy bạn hay vướng ở khâu ý, nên thử Phát triển ý trước nha: tập chứng minh từng ý, từng bước một. Luyện viết, Chép sample và Từ vựng cũng ở đây :)'
-      : 'Luyện viết, Phát triển ý, Chép sample và Từ vựng đều nằm ở đây. Bạn thấy hợp chỗ nào thì bắt đầu từ chỗ đó nha :)' },
+      ? 'Mình thấy bạn hay vướng ở khâu ý, nên bấm Chứng minh câu này trước nha: tập chứng minh từng ý, từng bước một. Bài viết với từ vựng để ôn cũng ở đây :)'
+      : 'Lần nào vào đây cũng có sẵn một bài viết, một mạch ý với vài cụm từ vựng cho bạn. Thích cái nào thì bấm cái đó là vào làm luôn nha :)' },
     { target: 'nav:/tai-lieu', text: 'Kho tài liệu của hocnoihocviet ở đây nha (cả của missbacxiu nữa).', menuText: 'Bấm vào đây là ra menu, kho tài liệu của hocnoihocviet nằm trong đó nha (cả của missbacxiu nữa).' },
     { target: 'avatar', text: 'Bài đã viết, những thứ cần nhớ và mục tiêu band ở Trang cá nhân. Hình đại diện hay mục tiêu, bạn đổi lúc nào cũng được nha.' },
   ], [hard]);
@@ -39,8 +39,11 @@ export function Tour() {
     tourTarget(name)?.el.scrollIntoView({ block: 'center' });
     measure();
     const t = window.setTimeout(measure, 450);
+    // The cards are still loading in: the outline follows their size.
+    const el = tourTarget(name)?.el, grown = new ResizeObserver(measure);
+    if (el) grown.observe(el);
     window.addEventListener('resize', measure); window.addEventListener('scroll', measure, true);
-    return () => { clearTimeout(t); window.removeEventListener('resize', measure); window.removeEventListener('scroll', measure, true); };
+    return () => { clearTimeout(t); grown.disconnect(); window.removeEventListener('resize', measure); window.removeEventListener('scroll', measure, true); };
   }, [stop]);
 
   if (!live) return null;

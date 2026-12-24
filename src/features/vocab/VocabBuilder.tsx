@@ -27,6 +27,7 @@ import { AI_ERROR_TEXT, aiErrorText, AiRequestError, postAi } from '../shared/ai
 import { SignedOutError } from '../attempts/store';
 import { topicsFor } from '@/lib/vocab-topics';
 import { vocabHref, type VocabSkillId } from '@/core/vocab/nav';
+import { takeVocab } from '@/core/vocab/handoff';
 import { GROUP_MAX, groupPhrases, VB_SKILLS, type VocabItem, type VocabSkill, type VocabTopic } from '@/core/vocab/data';
 import { Chip } from '@/components/ui/badges/chip';
 import { SkeletonText } from '@/components/ui/skeleton/skeleton';
@@ -387,6 +388,14 @@ export function VocabBuilder({ skillId, topicId }: { skillId: VocabSkillId | nul
       setMineLoaded(true);
     }, () => setMineLoaded(true));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Opened from Trang chủ with phrases to practise: they are ticked and their paragraph is written at once.
+  const [handed, setHanded] = useState<string[] | null>(null);
+  const start = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    const phrases = takeVocab(skillId, topicId);
+    if (phrases) { setSel((s) => ({ ...s, [skillId + ':' + topicId]: phrases })); setHanded(phrases); }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (handed) { setHanded(null); start.current?.(); } }, [handed]);
   const deleteMine = (id: string) => {
     setMine((m) => m.filter((x) => x.id !== id));
     fetch('/api/vocab/mine?id=' + encodeURIComponent(id), { method: 'DELETE', credentials: 'same-origin' }).then((r) => { if (r.status === 401) signedOut(); }, () => {});
@@ -522,6 +531,7 @@ export function VocabBuilder({ skillId, topicId }: { skillId: VocabSkillId | nul
     }
     await paragraph(groups, 0, null);
   };
+  start.current = go;
 
   if (making) return shell(<GuidedBone phases={['Đang đọc các cụm bạn chọn', 'Đang viết đoạn mẫu', 'Đang chia câu']} />);
 
