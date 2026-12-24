@@ -10,6 +10,7 @@ import { ModePickerModal } from './ModePickerModal';
 import { CATEGORIES_TASK1, CATEGORIES_TASK2, PROMPTS, TOPIC_ILLUSTRATION, TOPICS_TASK2, type Prompt, type Task } from '@/content/prompts';
 import { attemptHref, startAttempt } from '../attempts/start';
 import { RandomCard } from './RandomCard';
+import { Guide } from '@/features/guide/store';
 import { FilterFold } from '@/features/task2/essay/PhoneFold';
 import { SAMPLE_IDS } from '@/content/samples';
 import { formatExamDate } from '@/content/exam-dates';
@@ -102,9 +103,9 @@ export function Filter({ title, options, selected, onToggle, labels, icons }: { 
 }
 
 /** Prompt card: the picture, the tags and the prompt. The card itself is the button; no hover motion. */
-function PromptCard({ prompt, onWrite }: { prompt: Prompt; onWrite: () => void; label?: string }) {
+function PromptCard({ prompt, onWrite, tour }: { prompt: Prompt; onWrite: () => void; label?: string; tour?: string }) {
   return (
-    <button type="button" onClick={onWrite} className="pl-card" style={{ display: 'flex', alignItems: 'center', gap: 14, padding: 10, width: '100%', textAlign: 'left', font: 'inherit', color: '#171717', cursor: 'pointer', border: 'none', borderRadius: 12, background: '#fff', boxShadow: '0 0 0 1px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.05)' }}>
+    <button type="button" onClick={onWrite} data-tour={tour} className="pl-card" style={{ display: 'flex', alignItems: 'center', gap: 14, padding: 10, width: '100%', textAlign: 'left', font: 'inherit', color: '#171717', cursor: 'pointer', border: 'none', borderRadius: 12, background: '#fff', boxShadow: '0 0 0 1px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.05)' }}>
       <div style={{ width: 84, height: 84, borderRadius: 8, background: '#F5F5F5', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <img src={'/illustrations/' + TOPIC_ILLUSTRATION[prompt.topic] + '.svg'} alt="" style={{ width: 70, height: 70, objectFit: 'contain', mixBlendMode: 'multiply' }} />
       </div>
@@ -183,7 +184,7 @@ export function PromptLibrary({ mode = 'write' }: { mode?: 'write' | 'copy' }) {
                 <RandomCard label="Đề ngẫu nhiên" sub="Để mình chọn một đề cho bạn, theo bộ lọc đang chọn." onClick={randomize} disabled={!!reel} />
               </>
             )}
-            {filtered.slice(page * PAGE, (page + 1) * PAGE).map((p) => <PromptCard key={p.id} prompt={p} label={mode === 'copy' ? 'Chép sample' : 'Viết bài'} onWrite={() => pick(p)} />)}
+            {filtered.slice(page * PAGE, (page + 1) * PAGE).map((p, k) => <PromptCard key={p.id} prompt={p} tour={k === 0 ? 'library-card' : undefined} label={mode === 'copy' ? 'Chép sample' : 'Viết bài'} onWrite={() => pick(p)} />)}
             {filtered.length > PAGE && pager('mt-5')}
             {filtered.length === 0 && (
               <div style={{ borderRadius: 10, border: '1px dashed #E5E5E5', padding: '48px 24px', textAlign: 'center' }}>
@@ -194,6 +195,7 @@ export function PromptLibrary({ mode = 'write' }: { mode?: 'write' | 'copy' }) {
           </div>
         </div>
       </div>
+      <Guide id={mode === 'copy' ? 'samples' : 'library'} on={!reel} />
       {reel && <RandomReel target={reel.target} others={reel.others} onDone={() => { pick(reel.target); setReel(null); }} />}
       {modalPrompt && <ModePickerModal prompt={modalPrompt} onClose={() => setModalPrompt(null)} onStart={async (m) => router.push(await startAttempt(modalPrompt, m))} onResume={(a) => { clearFromHistory(a.id); router.push(attemptHref(a)); }} />}
     </div>

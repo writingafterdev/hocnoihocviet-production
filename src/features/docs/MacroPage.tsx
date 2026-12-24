@@ -241,7 +241,7 @@ export function MacroChart({ m }: { m: Macro }) {
       {m.maps.map((map, i) => <MapChart key={i} map={map} anchor={mapAnchor(m.code, i)} section={m.section} />)}
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', paddingTop: 16, borderTop: '1px solid rgba(0,0,0,0.08)' }}>
         {n > 0 && (
-          <div style={{ display: 'flex' }}><ProBeam><Link href={'/prove?m=' + m.code} style={{ height: 36, display: 'inline-flex', alignItems: 'center', gap: 8, padding: '0 14px', borderRadius: 8, background: BLUE, color: '#fff', fontSize: 14, fontWeight: 500, textDecoration: 'none' }}>
+          <div style={{ display: 'flex' }}><ProBeam><Link href={'/prove?m=' + m.code} data-tour="docs-practice" style={{ height: 36, display: 'inline-flex', alignItems: 'center', gap: 8, padding: '0 14px', borderRadius: 8, background: BLUE, color: '#fff', fontSize: 14, fontWeight: 500, textDecoration: 'none' }}>
             Luyện {m.code} · {n} mạch<Chevron color="#fff" />
           </Link></ProBeam></div>
         )}

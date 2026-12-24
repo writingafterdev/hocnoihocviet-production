@@ -8,6 +8,7 @@ import { MessageList } from './MessageList';
 import { markSeen } from './unread';
 import { useOutbox } from './outbox';
 import { merge, useLive, type Authors, type LiveEvent, type Msg } from './shared';
+import { Guide } from '@/features/guide/store';
 import './chat.css';
 
 type Ch = 'group' | 'dm';
@@ -82,9 +83,10 @@ export function Chat() {
   if (admin) return <AdminChat onBoard={() => router.push('/admin?tab=board')} />;
   return (
     <div className="ch">
+      <Guide id="chat" on={admin === false} />
       <aside className="ch-side" aria-label="Các kênh">
         {(['group', 'dm'] as const).map((c) => (
-          <button key={c} type="button" className="ch-chan" aria-pressed={ch === c} onClick={() => pick(c)}>
+          <button key={c} type="button" className="ch-chan" data-tour={'chat-' + c} aria-pressed={ch === c} onClick={() => pick(c)}>
             <span className="ch-chan-l">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={CH[c].icon} alt="" width={20} height={20} /><span>{CH[c].name}</span></span>
             {unread[c] > 0 && <span className="ch-count">{unread[c]}</span>}
           </button>

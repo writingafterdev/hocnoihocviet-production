@@ -138,7 +138,7 @@ export function StatementLibrary({ view, setView, done, onOpen, onRandom, times,
               {pages > 1 && pager('mb-1')}
               {!openMacro && <RandomCard label="Câu ngẫu nhiên" onClick={() => onRandom(pool)} />}
               {items.slice(page * PAGE, (page + 1) * PAGE).map((it, at) => {
-                if ('m' in it) return <MacroRow key={it.m.code} m={it.m} locked={!access.macro(it.m.code)} done={doneOf(it.m)} onOpen={() => setView({ ...view, macro: it.m.code, page: 0 })} />;
+                if ('m' in it) return <MacroRow key={it.m.code} m={it.m} tour={at === 0 ? 'statement-card' : undefined} locked={!access.macro(it.m.code)} done={doneOf(it.m)} onOpen={() => setView({ ...view, macro: it.m.code, page: 0 })} />;
                 const s = it.s;
                 const chip = kindChip(s), topic = topicOf(s), locked = lockedStatement(s);
                 return (
@@ -173,10 +173,10 @@ export function StatementLibrary({ view, setView, done, onOpen, onRandom, times,
 }
 
 /** One of missbacxiu's macros: its code, how many chains, its title, and how many of them the student has done. */
-function MacroRow({ m, done, onOpen, locked }: { m: MacroGroup; done: number; onOpen: () => void; locked: boolean }) {
+function MacroRow({ m, done, onOpen, locked, tour }: { m: MacroGroup; done: number; onOpen: () => void; locked: boolean; tour?: string }) {
   const total = chainsOfMacro(m.code).length;
   return (
-    <Card as={locked ? 'div' : 'button'} aria-label={locked ? 'Đang khoá' : undefined} onClick={locked ? undefined : onOpen} className="pl-card" style={{ display: 'flex', alignItems: 'center', gap: 14, padding: 10, width: '100%', textAlign: 'left', font: 'inherit', color: '#171717', cursor: locked ? 'default' : 'pointer', border: 'none', borderRadius: 12, background: '#fff', boxShadow: '0 0 0 1px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.05)' }}>
+    <Card as={locked ? 'div' : 'button'} data-tour={locked ? undefined : tour} aria-label={locked ? 'Đang khoá' : undefined} onClick={locked ? undefined : onOpen} className="pl-card" style={{ display: 'flex', alignItems: 'center', gap: 14, padding: 10, width: '100%', textAlign: 'left', font: 'inherit', color: '#171717', cursor: locked ? 'default' : 'pointer', border: 'none', borderRadius: 12, background: '#fff', boxShadow: '0 0 0 1px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.05)' }}>
       <div style={{ width: 84, height: 84, borderRadius: 8, background: '#F5F5F5', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: locked ? 0.55 : 1 }}>
         <img src={'/illustrations/' + SECTION_ART[m.section] + '.svg'} alt="" style={{ width: 70, height: 70, objectFit: 'contain', mixBlendMode: 'multiply' }} />
       </div>
@@ -195,7 +195,7 @@ function MacroRow({ m, done, onOpen, locked }: { m: MacroGroup; done: number; on
 }
 
 /** A card that is a button while open and a plain box when locked (a locked one may hold the Pro link, and a link can't sit inside a button). */
-function Card({ as, children, ...rest }: { as: 'button' | 'div' } & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'type'>) {
+function Card({ as, children, ...rest }: { as: 'button' | 'div'; 'data-tour'?: string } & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'type'>) {
   return as === 'button' ? <button type="button" {...rest}>{children}</button> : <div {...(rest as unknown as React.HTMLAttributes<HTMLDivElement>)}>{children}</div>;
 }
 

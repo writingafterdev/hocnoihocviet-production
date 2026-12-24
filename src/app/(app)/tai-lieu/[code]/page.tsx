@@ -5,6 +5,7 @@ import { MACRO_DOC_CSS, MacroChart } from '@/features/docs/MacroPage';
 import { MacroNav } from '@/features/docs/MacroNav';
 import { FlowFocus } from '@/features/docs/FlowFocus';
 import { ViToggle } from '@/features/docs/ViToggle';
+import { Guide } from '@/features/guide/store';
 import { ProLock } from '@/features/pro/ProLock';
 import { visitorCanReadDocs } from '@/lib/pro/server';
 
@@ -26,6 +27,7 @@ export default async function Page({ params }: { params: Promise<{ code: string 
     <div className="md-page" style={{ maxWidth: 1320, margin: '0 auto', fontFamily: 'var(--font-sans)', color: '#171717' }}>
       <style>{MACRO_DOC_CSS}</style>
       <FlowFocus />
+      <Guide id="docs" on={open} />
       {/* The app's page header (as HistoryHeader), with "Hiện tiếng Việt" on the right. */}
       <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '16px 24px', paddingBottom: 24, marginBottom: 24, borderBottom: '1px solid rgba(0,0,0,0.1)' }}>
         <div style={{ width: 96, height: 96, borderRadius: 12, background: '#FFF6DE', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>

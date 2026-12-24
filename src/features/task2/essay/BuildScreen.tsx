@@ -22,6 +22,7 @@ import { PhoneFold } from './PhoneFold';
 import { LimitCard } from '../../pro/LimitCard';
 import { aiErrorText, postAi } from '../../shared/ai/request';
 import { ENDS } from '@/features/task2/chain-coach/ends';
+import { Guide } from '@/features/guide/store';
 
 export interface BuildProps {
   prompt: Prompt;
@@ -311,7 +312,8 @@ function BodyCard({ prompt, chain, num, canDelete, onChange, onDelete, onFlip, m
         </>
       ) : (
         <>
-          <div style={{ padding: part ? 0 : '18px 26px 12px 26px' }}>
+          {single && !part && <Guide id="chains" on={!joint} vars={{ start: better ? 'Cách hiện tại' : ENDS[kind].start, end: better ? 'Cách tốt hơn' : ENDS[kind].end }} />}
+          <div data-tour={single && !part ? 'chain-card' : undefined} style={{ padding: part ? 0 : '18px 26px 12px 26px' }}>
             {single && !part && rebutChips && <div style={{ margin: '0 0 12px' }}>{rebutChips}</div>}
             {joint ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>

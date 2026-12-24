@@ -22,6 +22,7 @@ import { checkedSteps, noteKey, place, useCoach } from '@/features/task2/chain-c
 import { DrillParagraph, type ParagraphDraft } from './DrillParagraph';
 import { kindChip } from './kind';
 import { useDrillAccess } from './access';
+import { Guide } from '@/features/guide/store';
 import { EMPTY_VIEW, StatementLibrary, type LibraryView } from './StatementLibrary';
 import { useStepHelp } from './StepHelp';
 import { primaryBtn } from '@/features/task2/chain-coach/ui';
@@ -249,6 +250,10 @@ export function ProveDrill() {
   return (
     <div style={{ height: '100%', background: '#fff', display: 'flex', flexDirection: 'column' }}>
       <WorkspaceHeader />
+      <Guide id="statements" on={!deck} />
+      <Guide id="drill" on={!!deck && !!s && landed && !rolling && !para && !finished} />
+      <Guide id="drill-note" on={showNotes && !chat && !para && !coach.checking} delay={1000} />
+      <Guide id="drill-done" on={challenge && clean && !para && !coach.checking} delay={1600} />
       <div className={deck ? 'ws-shell' : undefined} style={{ flex: 1, minHeight: 0, width: '100%', maxWidth: 1560, margin: '0 auto', padding: '24px 32px 24px', display: 'flex', flexDirection: 'column' }}>
         {!deck ? <StatementLibrary view={view} setView={setView} done={done} onOpen={open} onRandom={choose} times={times} onMacro={startRun} />
           : finished && run ? <RunDone code={run} total={deck.length} onNext={startRun} onReread={runChart ? () => router.push('/tai-lieu/' + runChart.code) : undefined} onLibrary={() => backToPick(false)} />
@@ -265,7 +270,7 @@ export function ProveDrill() {
           <div className="tb-right tb-stack" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <button type="button" className="cl-btn" onClick={toggleSound} aria-pressed={sound} aria-label={sound ? 'Tắt âm thanh' : 'Bật âm thanh'} title={sound ? 'Tắt âm thanh' : 'Bật âm thanh'} style={{ ...toolbarBtn(false), width: 36, padding: 0, color: sound ? CL.ink7 : CL.ink4 }}>{sound ? <Volume2 size={16} strokeWidth={1.75} /> : <VolumeX size={16} strokeWidth={1.75} />}</button>
             <button type="button" className="cl-btn" onClick={() => setChat(!chat)} aria-pressed={chat} style={toolbarBtn(chat)}>Dịch</button>
-            {(challenge ? clean : checked) && <button type="button" className="cl-btn cl-primary" onClick={challenge ? finishChallenge : next} disabled={rolling} style={primaryBtn}>{challenge ? 'Hoàn thành' : run ? (lastOfRun ? 'Hoàn thành' : <><span className="ph-only">Tiếp</span><span className="ph-hide">Mạch tiếp theo</span></>) : 'Câu tiếp'}{!challenge && <ClIcon name="right" size={13} />}</button>}
+            {(challenge ? clean : checked) && <button type="button" data-tour="chain-done" className="cl-btn cl-primary" onClick={challenge ? finishChallenge : next} disabled={rolling} style={primaryBtn}>{challenge ? 'Hoàn thành' : run ? (lastOfRun ? 'Hoàn thành' : <><span className="ph-only">Tiếp</span><span className="ph-hide">Mạch tiếp theo</span></>) : 'Câu tiếp'}{!challenge && <ClIcon name="right" size={13} />}</button>}
           </div>
         </div>
 
@@ -318,7 +323,7 @@ export function ProveDrill() {
                           <ProBeam><button type="button" className="cl-btn cl-primary" onClick={() => setPara('guided')} style={primaryBtn}>Viết có hướng dẫn</button></ProBeam>
                         </>}
                         {!checked
-                          ? <span style={{ marginLeft: 'auto' }}><ProBeam><button type="button" className="cl-btn cl-primary" onClick={check} disabled={!coach.filled || coach.checking || chainOut} style={{ ...primaryBtn, opacity: coach.filled && !coach.checking && !chainOut ? 1 : 0.35 }}>{coach.checking ? 'Đang kiểm tra…' : 'Kiểm tra'}</button></ProBeam></span>
+                          ? <span style={{ marginLeft: 'auto' }}><ProBeam><button type="button" data-tour="chain-check" className="cl-btn cl-primary" onClick={check} disabled={!coach.filled || coach.checking || chainOut} style={{ ...primaryBtn, opacity: coach.filled && !coach.checking && !chainOut ? 1 : 0.35 }}>{coach.checking ? 'Đang kiểm tra…' : 'Kiểm tra'}</button></ProBeam></span>
                           : !clean && <button type="button" className="cl-btn" onClick={check} disabled={coach.fresh || coach.checking || !coach.filled} style={{ ...toolbarBtn(false), color: CL.ink, opacity: coach.fresh || coach.checking ? 0.4 : 1 }}>{coach.checking ? 'Đang kiểm tra…' : 'Kiểm tra lại'}</button>}
                       </div>
                     )}
@@ -338,7 +343,7 @@ export function ProveDrill() {
                     <button type="button" className="cl-btn ws-sheet-x" onClick={() => setActive(null)} aria-label="Đóng nhận xét"><span aria-hidden="true" />Xong</button>
                     {liveNotes.length > 0 && <ClLabel>{liveNotes.length} nhận xét</ClLabel>}
                     {liveNotes.map((n, k) => {
-                      return <NoteCard key={noteKey(n)} note={n} k={k} on={active === k} faded={false} onPick={() => setActive(active === k ? null : k)} delay={noteDelay(k)} />;
+                      return <NoteCard key={noteKey(n)} tour={k === 0 ? 'chain-note' : undefined} note={n} k={k} on={active === k} faded={false} onPick={() => setActive(active === k ? null : k)} delay={noteDelay(k)} />;
                     })}
                   </div>
                 )}

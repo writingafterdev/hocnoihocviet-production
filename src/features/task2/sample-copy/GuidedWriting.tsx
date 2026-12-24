@@ -9,6 +9,7 @@ import { GW_MARK_STYLE, GW_SAMPLES, GW_VOCAB_STYLE, moveChip, stepChip, type Gui
 import { hint, hintLetters, mask, norm, partial, wordStates, words as splitWords } from '@/core/essay/matching';
 import { phraseColor, PhrasePicker, phraseRanges } from '@/features/task2/sample-copy/PhrasePicker';
 import { trackOnce } from '@/lib/track';
+import { Guide } from '@/features/guide/store';
 
 const vStyle = (seg: Segment, k: number) => (seg.vocabStyle && seg.vocabStyle[k]) || GW_VOCAB_STYLE;
 
@@ -281,14 +282,15 @@ export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel =
                   <ProBeam always><button type="button" className="cl-btn cl-primary" onClick={onNext} style={{ ...primaryBtn, height: 40, padding: '0 20px', fontSize: 15 }}>{nextLabel || 'Tiếp'}</button></ProBeam>
                 </section>
               )}
-              <section style={{ ...card, padding: '22px 24px' }}>
+              <Guide id="copy" />
+              <section data-tour="copy-vi" style={{ ...card, padding: '22px 24px' }}>
                 <div style={{ marginBottom: 12 }}><SegChips seg={seg} hidden /></div>
                 <p style={{ margin: 0, fontFamily: CL.sans, fontSize: 19, fontWeight: 600, lineHeight: 1.5, color: CL.ink, textWrap: 'pretty' }}>{seg.vi}</p>
               </section>
 
               <section className={shake ? 't-shake' : undefined} style={{ ...card, padding: '22px 24px' }}>
                 <div style={{ height: 4, borderRadius: 999, background: CL.ink1, overflow: 'hidden', marginBottom: 14 }}><div style={{ width: (words.length ? nOk / words.length * 100 : 0) + '%', height: '100%', background: CL.mint, transition: 'width .2s' }} /></div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                <div data-tour="copy-words" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                   {words.map((w, i) => {
                     const st = states[i] || { s: null, n: 0 };
                     const peeked = showAll || peek.includes(i);
@@ -304,7 +306,7 @@ export function GuidedWriting({ sample = GW_SAMPLES.charity, onBack, backLabel =
                     );
                   })}
                 </div>
-                <textarea ref={taRef} className="cl-ta cl-field" value={typed} onChange={(e) => setTyped(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } }} placeholder="Gõ câu tiếng Anh của bạn ở đây…" aria-label="Câu tiếng Anh của bạn" rows={3} style={{ display: 'block', width: '100%', marginTop: 16, minHeight: 96, resize: 'none', borderRadius: 12, border: '1px solid ' + CL.ink2, outline: 'none', background: 'transparent', fontFamily: CL.serif, fontSize: 15.5, lineHeight: 1.7, color: CL.ink8, padding: '12px 16px', fieldSizing: 'content' } as React.CSSProperties} />
+                <textarea ref={taRef} data-tour="copy-box" className="cl-ta cl-field" value={typed} onChange={(e) => setTyped(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } }} placeholder="Gõ câu tiếng Anh của bạn ở đây…" aria-label="Câu tiếng Anh của bạn" rows={3} style={{ display: 'block', width: '100%', marginTop: 16, minHeight: 96, resize: 'none', borderRadius: 12, border: '1px solid ' + CL.ink2, outline: 'none', background: 'transparent', fontFamily: CL.serif, fontSize: 15.5, lineHeight: 1.7, color: CL.ink8, padding: '12px 16px', fieldSizing: 'content' } as React.CSSProperties} />
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
                   {cur > 0 && <button type="button" className="cl-btn" onClick={() => setLook(cur - 1)} style={ghostBtn}><ClIcon name="left" size={14} />Câu trước</button>}
                   <button type="button" className="cl-btn cl-link" onClick={() => setShowAll(!showAll)} style={{ fontFamily: CL.sans, fontSize: 12, fontWeight: 600, color: CL.ink5, padding: '6px 4px' }}>{showAll ? 'Ẩn đáp án' : 'Hiện đáp án'}</button>

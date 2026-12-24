@@ -69,5 +69,5 @@
 .t-card-hover { transition: box-shadow var(--duration-fast) var(--ease-smooth-out); }
 
 @media (prefers-reduced-motion: reduce) {
-  .t-modal-back, .t-modal, .t-modal-back.is-closing, .t-shake, .t-reveal, .t-tabs-slide, .t-card-hover { animation: none !important; transition: none !important; transform: none !important; }
+  .t-modal-back, .t-modal, .t-modal-back.is-closing, .t-shake, .t-reveal, .t-tabs-slide, .t-card-hover, .guide-move { animation: none !important; transition: none !important; transform: none !important; }
 }

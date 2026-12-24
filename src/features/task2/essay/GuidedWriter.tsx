@@ -182,7 +182,7 @@ export function GuidedWriter({ sections, essay, setEssay, plan, error, loading, 
           </div>
         ))}
 
-        <div className="co-unfold" key={at} style={{ borderRadius: 12, border: '1px solid #DCE7F7', background: '#F7F9FD', padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div data-tour="guided-frame" className="co-unfold" key={at} style={{ borderRadius: 12, border: '1px solid #DCE7F7', background: '#F7F9FD', padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
           {detail ? (
             <>
               <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -228,7 +228,7 @@ export function GuidedWriter({ sections, essay, setEssay, plan, error, loading, 
           )}
         </div>
 
-        <textarea ref={ta} className="co-ta" value={typed} onChange={(e) => setTyped(e.target.value)} aria-label="Câu của bạn" placeholder={detail ? 'Gõ câu tiếng Anh của bạn…' : 'Viết cả câu bằng lời của bạn…'}
+        <textarea ref={ta} data-tour="guided-box" className="co-ta" value={typed} onChange={(e) => setTyped(e.target.value)} aria-label="Câu của bạn" placeholder={detail ? 'Gõ câu tiếng Anh của bạn…' : 'Viết cả câu bằng lời của bạn…'}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); next(); } }}
           style={{ flexShrink: 0, minHeight: 84, resize: 'none', border: '1px solid #77A1DD', borderRadius: 12, boxShadow: '0 0 0 3px #EEF3FC', outline: 'none', padding: '12px 14px', fontFamily: CL.serif, fontSize: 15, lineHeight: 1.6, color: CL.ink, background: '#fff', fieldSizing: 'content' } as React.CSSProperties} />
       </div>

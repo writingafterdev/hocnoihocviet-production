@@ -12,6 +12,7 @@ import { heroBtn, KAO, Tile } from './ChallengeBits';
 import { MACROS } from '@/content/macros';
 import { challengeProgress, type RunState } from '@/core/challenge/progress';
 import { TrialHome } from './TrialHome';
+import { Guide } from '@/features/guide/store';
 import './challenge.css';
 
 /** The run as /api/challenge sends it. */
@@ -114,7 +115,7 @@ export function ChallengeHome() {
   const current = (() => {
     const boxBtn = openedNext
       ? <Link className="cl-btn cl-primary" href={'/prove?s=' + encodeURIComponent(openedNext.id) + '&c=1'} style={heroBtn}>Làm hộp đã mở</Link>
-      : <button type="button" className="cl-btn cl-primary" onClick={() => nextClosed && flip(nextClosed.id)} style={heroBtn}>Mở một hộp</button>;
+      : <button type="button" className="cl-btn cl-primary" data-tour="challenge-next" onClick={() => nextClosed && flip(nextClosed.id)} style={heroBtn}>Mở một hộp</button>;
     switch (P.step) {
       case 1: return { n: 1, text: P.firstDone === 0 ? 'Mở 4 hộp bạn thích' : 'Mở thêm ' + left + ' hộp nữa', kao: KAO.box1, btn: <ProBeam>{boxBtn}</ProBeam> };
       case 2: return { n: 2, text: 'Chép một bài mẫu', kao: KAO.copy, btn: <ProBeam><Link className="cl-btn cl-primary" href="/challenge/copy" style={heroBtn}>Chép sample</Link></ProBeam> };
@@ -148,6 +149,9 @@ export function ChallengeHome() {
 
   return shell(
     <>
+      <Guide id="challenge" />
+      <Guide id="challenge-go" on={!!active} delay={900} />
+      <Guide id="challenge-next" on={P.step === 1 && P.firstDone === 1 && !active && !landing} />
       <ChallengeTrack P={P} go={go} />
       <div className="ch-hero" style={{ border: '1px solid rgba(0,0,0,.1)', borderRadius: 16, padding: '24px 28px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 24, minHeight: 102 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
@@ -157,7 +161,7 @@ export function ChallengeHome() {
         {hero.btn}
       </div>
       <div className="ch-tiles" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 12 }}>
-        {deck.map((s, i) => <Tile key={s.id} i={i} s={s} mode={tileMode(i)} open={opened.includes(s.id)} onFlip={() => flip(s.id)} />)}
+        {deck.map((s, i) => <Tile key={s.id} i={i} s={s} mode={tileMode(i)} open={opened.includes(s.id)} onFlip={() => flip(s.id)} tour={!active && s.id === nextClosed?.id} />)}
       </div>
     </>,
   );

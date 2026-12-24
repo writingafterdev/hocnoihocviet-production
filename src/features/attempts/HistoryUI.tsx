@@ -40,7 +40,7 @@ const EASE = 'cubic-bezier(.22,1,.36,1)';
 export function HistoryCard({ img, chips, title, meta, right, open, onToggle, children }: { img: string | ReactNode; chips: ReactNode; title: ReactNode; meta: ReactNode; right?: ReactNode; open: boolean; onToggle: () => void; children: ReactNode }) {
   return (
     <div style={{ borderRadius: 12, background: '#fff', overflow: 'hidden', boxShadow: '0 0 0 1px ' + (open ? '#DCE7F7' : 'rgba(0,0,0,0.1)') + ', 0 1px 2px rgba(0,0,0,0.05)', transition: 'box-shadow .3s ease' }}>
-      <button type="button" className="hs-head" onClick={onToggle} aria-expanded={open} style={{ all: 'unset', boxSizing: 'border-box', width: '100%', display: 'flex', alignItems: 'center', gap: 16, padding: '10px 20px 10px 10px', cursor: 'pointer', fontFamily: 'var(--font-sans)', color: '#171717' }}>
+      <button type="button" data-tour="history-card" className="hs-head" onClick={onToggle} aria-expanded={open} style={{ all: 'unset', boxSizing: 'border-box', width: '100%', display: 'flex', alignItems: 'center', gap: 16, padding: '10px 20px 10px 10px', cursor: 'pointer', fontFamily: 'var(--font-sans)', color: '#171717' }}>
         <span className="hs-img" style={{ width: 120, height: 96, flexShrink: 0, borderRadius: 8, background: '#F5F5F5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {typeof img === 'string' ? <img src={'/illustrations/' + img + '.svg'} alt="" style={{ width: 84, height: 84, objectFit: 'contain', mixBlendMode: 'multiply' }} /> : img}

@@ -24,6 +24,7 @@ import { isPhone } from '@/lib/phone';
 import { ScanText } from '@/components/ui/scan-text';
 import { ThinkingLoader } from '@/components/ui/thinking-loader';
 import { ProBeam } from '@/components/ui/pro-beam';
+import { Guide } from '@/features/guide/store';
 
 const SECTIONS = [{ id: 'para', label: 'Đoạn văn', guide: '', placeholder: '' }];
 const card: React.CSSProperties = { minHeight: 0, borderRadius: 12, border: '1px solid ' + CL.border, background: '#fff', overflow: 'hidden', display: 'flex', flexDirection: 'column' };
@@ -96,6 +97,7 @@ export function DrillParagraph({ s, prompt, steps, guided: startGuided, onBack, 
 
   return (
     <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+      {challenge && <Guide id="challenge-write" on={!guidedOn && !review && !reviewing} />}
       <div className="tb-row pv-bar" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, minHeight: 42, paddingBottom: 12 }}>
         <div className="tb-left" style={{ display: 'flex', alignItems: 'center' }}>
           <button type="button" className="cl-btn pv-back" aria-label={challenge ? 'Thử thách' : 'Về mạch ý'} onClick={onBack} style={toolbarBtn(false)}><ClIcon name="left" size={15} /><span className="ph-hide">{challenge ? 'Thử thách' : 'Về mạch ý'}</span></button>
@@ -161,7 +163,7 @@ export function DrillParagraph({ s, prompt, steps, guided: startGuided, onBack, 
                   ? <p style={{ margin: 0, whiteSpace: 'pre-wrap', fontFamily: CL.serif, fontSize: 15, lineHeight: 1.75, color: CL.ink8 }}><ScanText text={shownText} /></p>
                   : review
                   ? round.text('para', 'Đoạn văn', 240)
-                  : <textarea className="co-ta" autoFocus value={text} readOnly={reviewing} onChange={(e) => { const v = e.target.value; setEssay((x) => ({ ...x, drafts: { para: v } })); }} aria-label="Đoạn văn"
+                  : <textarea data-tour="paragraph-box" className="co-ta" autoFocus value={text} readOnly={reviewing} onChange={(e) => { const v = e.target.value; setEssay((x) => ({ ...x, drafts: { para: v } })); }} aria-label="Đoạn văn"
                     placeholder="Câu chủ đề, rồi đi theo mạch ý, lần lượt từng bước."
                     style={{ display: 'block', width: '100%', minHeight: 240, resize: 'none', border: 'none', outline: 'none', background: 'transparent', padding: 0, fontFamily: CL.serif, fontSize: 15, lineHeight: 1.75, color: CL.ink8, fieldSizing: 'content' } as React.CSSProperties} />}
               </div>

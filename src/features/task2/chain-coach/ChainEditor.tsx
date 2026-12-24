@@ -220,7 +220,7 @@ export function ChainEditor(p: ChainEditorProps) {
     <ol ref={listRef} style={{ position: 'relative', listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column' }}>
       <li style={{ display: 'flex', gap: 18 }}>
         <Rail first center={CENTER.end} jump={jumpAt(-1)} dot={plainDot(CL.green)} ok={green} />
-        <div className={tinted(-1).trim()} style={{ flex: 1, minWidth: 0, padding: '6px 10px 10px', borderRadius: 10, ...tint(-1), display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+        <div data-tour={notes.length && notes[0].step === -1 ? 'chain-mark' : undefined} className={tinted(-1).trim()} style={{ flex: 1, minWidth: 0, padding: '6px 10px 10px', borderRadius: 10, ...tint(-1), display: 'flex', alignItems: 'flex-start', gap: 8 }}>
           <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><ClLabel color={CL.greenText}>{p.startLabel}</ClLabel>{p.startTag}</span>
             {p.startNode ?? <span style={{ fontFamily: CL.sans, fontSize: 15, fontWeight: 500, lineHeight: 1.5, color: CL.greenText }}>{reading ? <ScanText text={p.start} offset={0} total={readTotal} /> : p.start}</span>}
@@ -232,9 +232,9 @@ export function ChainEditor(p: ChainEditorProps) {
 
       {p.steps.map((s, i) => (
         <Fragment key={i}>
-        <li className={'cl-node' + (entering.current.has(i) ? ' co-enter' : '')} style={{ display: 'flex', gap: 18, minHeight: 46 }}>
+        <li data-tour={i === 0 ? 'chain-step' : undefined} className={'cl-node' + (entering.current.has(i) ? ' co-enter' : '')} style={{ display: 'flex', gap: 18, minHeight: 46 }}>
           <Rail center={CENTER.step} jump={jumpAt(i)} dot={plainDot(s.trim() ? CL.ink3 : CL.ink2)} track={!!s.trim()} ok={green} />
-          <div className={'co-content' + tinted(i)} style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'flex-start', gap: 8, padding: '6px 10px', margin: '2px 0', borderRadius: 10, ...tint(i), transition: 'background-color .3s' }}>
+          <div data-tour={notes.length && notes[0].step === i ? 'chain-mark' : undefined} className={'co-content' + tinted(i)} style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'flex-start', gap: 8, padding: '6px 10px', margin: '2px 0', borderRadius: 10, ...tint(i), transition: 'background-color .3s' }}>
             {reading && s.trim() ? (
               <span style={{ flex: 1, minWidth: 0, minHeight: 24, whiteSpace: 'pre-wrap', fontFamily: CL.serif, fontSize: 15, lineHeight: 1.55, color: CL.ink8 }}>
                 {reading ? <ScanText text={s.trim()} offset={readAt[i + 1]} total={readTotal} /> : <ScanText text={s.trim()} />}

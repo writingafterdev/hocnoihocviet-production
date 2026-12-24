@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { CL } from '@/core/chain/constants';
 import { CRITERIA } from '@/core/essay/criteria';
 import { Skeleton } from '@/components/ui/skeleton/skeleton';
@@ -19,8 +20,19 @@ export function CommentBone() {
   );
 }
 
+/** While the AI reads a whole essay: how long it takes, so the student doesn't close the page. */
+export function WaitNote() {
+  return (
+    <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 12, borderRadius: 12, border: '1px solid #DCE7F7', background: '#F7F9FD', padding: '14px 16px', fontFamily: CL.sans, fontSize: 13, lineHeight: 1.5, color: '#404040' }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/illustrations/worker-having-a-coffee-break.svg" alt="" style={{ width: 56, height: 56, flexShrink: 0, objectFit: 'contain', mixBlendMode: 'multiply' }} />
+      <span>AI đọc cả bài nên thường mất 2–3 phút. Bạn để trang này mở rồi đi uống miếng nước nha.</span>
+    </div>
+  );
+}
+
 /** The feedback panel while the essay is being graded and the scores haven't arrived: the layout, in grey, with a running timer. */
-export function ReviewBone({ phases = GRADING_PHASES }: { phases?: string[] }) {
+export function ReviewBone({ phases = GRADING_PHASES, note }: { phases?: string[]; /** Under the timer. */ note?: ReactNode }) {
   return (
     <>
       <section aria-hidden="true" style={{ flexShrink: 0, borderRadius: 12, border: '1px solid ' + CL.border, background: '#fff', overflow: 'hidden' }}>
@@ -38,6 +50,7 @@ export function ReviewBone({ phases = GRADING_PHASES }: { phases?: string[] }) {
         </div>
       </section>
       <span style={{ alignSelf: 'flex-start' }}><ThinkingLoader phases={phases} interval={2600} timer /></span>
+      {note}
       <CommentBone /><CommentBone /><CommentBone />
     </>
   );

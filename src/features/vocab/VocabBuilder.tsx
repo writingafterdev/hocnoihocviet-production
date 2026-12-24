@@ -33,6 +33,7 @@ import { SkeletonText } from '@/components/ui/skeleton/skeleton';
 import { ProBeam } from '@/components/ui/pro-beam';
 import { HCard } from '@/components/ui/h-card';
 import { track } from '@/lib/track';
+import { Guide } from '@/features/guide/store';
 
 const VB = {
   head: 'var(--ink-50)', border: 'var(--ink-200)', line: 'var(--ink-100)', strong: 'var(--ink-300)',
@@ -94,8 +95,9 @@ function TopicGrid({ skill, saved, practiced, onOpen }: { skill: VocabSkill; sav
         </div>
       </div>
       <div style={{ paddingTop: 24, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 420px), 1fr))', gap: 12 }}>
+        <Guide id="vocab" />
         <div style={{ gridColumn: '1 / -1' }}>{card('saved', 'Từ đã lưu', saved + ' cụm')}</div>
-        {topics.map((t) => { const p = practiced(t); return card(t.id, t.general ? 'Chung' : t.vi, t.items.length + ' cụm' + (p ? ' · đã luyện ' + p : '')); })}
+        {topics.map((t, k) => { const p = practiced(t), one = card(t.id, t.general ? 'Chung' : t.vi, t.items.length + ' cụm' + (p ? ' · đã luyện ' + p : '')); return k === 0 ? <div key={t.id} data-tour="vocab-card">{one}</div> : one; })}
       </div>
     </main>
   );
@@ -272,9 +274,9 @@ function CheckBox({ on, label, onClick }: { on: boolean; label: string; onClick:
 }
 
 /** One phrase in the list: the phrase, its meaning, its word type and whether it has been practised. Click to see it in full. */
-function PhraseRow({ item, selected, focused, practiced, onSelect, onFocus }: { item: VocabItem; selected: boolean; focused: boolean; practiced: number; onSelect: () => void; onFocus: () => void }) {
+function PhraseRow({ item, tour, selected, focused, practiced, onSelect, onFocus }: { item: VocabItem; tour?: string; selected: boolean; focused: boolean; practiced: number; onSelect: () => void; onFocus: () => void }) {
   return (
-    <li className="vb-row" onClick={onFocus} aria-current={focused || undefined} style={{ display: 'grid', gridTemplateColumns: '28px minmax(0,1fr) auto', alignItems: 'center', gap: 12, padding: '12px 12px 12px 10px', borderRadius: 12, cursor: 'pointer', background: focused ? '#FAFAFA' : 'transparent', transition: 'background-color .2s' }}>
+    <li className="vb-row" data-tour={tour} onClick={onFocus} aria-current={focused || undefined} style={{ display: 'grid', gridTemplateColumns: '28px minmax(0,1fr) auto', alignItems: 'center', gap: 12, padding: '12px 12px 12px 10px', borderRadius: 12, cursor: 'pointer', background: focused ? '#FAFAFA' : 'transparent', transition: 'background-color .2s' }}>
       <span onClick={(e) => e.stopPropagation()}><CheckBox on={selected} label={'Chọn ' + item.en} onClick={onSelect} /></span>
       <span style={{ minWidth: 0 }}>
         <span style={{ display: 'block', fontFamily: 'var(--font-sans)', fontSize: 17, fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.35, color: VB.ink, overflowWrap: 'anywhere' }}>{item.en}</span>
@@ -551,12 +553,13 @@ export function VocabBuilder({ skillId, topicId }: { skillId: VocabSkillId | nul
       <span style={{ fontSize: 13, color: n > MAX_TICK ? '#B33A1A' : VB.ink3 }}>{n ? <><b style={{ color: VB.ink, fontWeight: 600 }}>{label.split(' · ')[0]}</b>{label.includes(' · ') ? ' · ' + label.split(' · ')[1] : ''}</> : label}</span>
       {n > 0 && !isSaved && <button type="button" className="cl-btn cl-link" onClick={() => saveBuiltin(picked)} style={{ fontSize: 12, fontWeight: 600, color: '#2F62C4', textDecoration: 'underline', textUnderlineOffset: 3 }}>Lưu {n} cụm</button>}
       {n > 0 && <button type="button" className="cl-btn cl-link" onClick={() => setSel((s) => ({ ...s, [key]: [] }))} style={{ fontSize: 12, fontWeight: 600, color: VB.ink3, textDecoration: 'underline', textUnderlineOffset: 3 }}>Bỏ chọn</button>}
-      <ProBeam className="ml-auto"><button type="button" className="cl-btn cl-primary" disabled={!rows.length || making} onClick={() => go()} style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 8, height: 38, borderRadius: 10, color: '#fff', padding: '0 16px', fontFamily: VB.sans, fontSize: 12.5, fontWeight: 700, opacity: !rows.length || making ? 0.5 : 1 }}>{making ? 'Đang tạo đoạn…' : 'Ôn ' + Math.min(n || Math.min(4, rows.length), MAX_TICK) + ' cụm →'}</button></ProBeam>
+      <ProBeam className="ml-auto"><button type="button" data-tour="vocab-go" className="cl-btn cl-primary" disabled={!rows.length || making} onClick={() => go()} style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 8, height: 38, borderRadius: 10, color: '#fff', padding: '0 16px', fontFamily: VB.sans, fontSize: 12.5, fontWeight: 700, opacity: !rows.length || making ? 0.5 : 1 }}>{making ? 'Đang tạo đoạn…' : 'Ôn ' + Math.min(n || Math.min(4, rows.length), MAX_TICK) + ' cụm →'}</button></ProBeam>
     </div>
   );
 
   return shell(
     <div style={{ maxWidth: 1560, margin: '0 auto', padding: '24px 32px 24px', fontFamily: VB.sans, color: VB.ink }}>
+      <Guide id="vocab-topic" on={!isSaved && !making} />
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, marginBottom: 18 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
           <div style={{ width: 88, height: 88, borderRadius: 14, background: skill.pillar, display: 'grid', placeItems: 'center', flexShrink: 0 }}>
@@ -579,7 +582,7 @@ export function VocabBuilder({ skillId, topicId }: { skillId: VocabSkillId | nul
             </div>
             {rows.length ? (
               <ul key={key} className="vb-list" style={{ listStyle: 'none', margin: 0, padding: 6, display: 'flex', flexDirection: 'column' }}>
-                {rows.map(({ it, t: tp }) => <PhraseRow key={tp.id + it.en} item={it} selected={picked.includes(it.en)} focused={focused === it} practiced={count[it.en] || 0} onSelect={() => toggle(it.en)} onFocus={() => { setFocus((f) => ({ ...f, [key]: it.en })); setSheet(true); }} />)}
+                {rows.map(({ it, t: tp }, k) => <PhraseRow key={tp.id + it.en} item={it} tour={k < 3 ? 'vocab-row' : undefined} selected={picked.includes(it.en)} focused={focused === it} practiced={count[it.en] || 0} onSelect={() => toggle(it.en)} onFocus={() => { setFocus((f) => ({ ...f, [key]: it.en })); setSheet(true); }} />)}
               </ul>
             ) : (
               <div style={{ padding: '40px 24px 48px', fontSize: 14, color: VB.ink3 }}>Chủ đề này chưa có cụm nào.</div>

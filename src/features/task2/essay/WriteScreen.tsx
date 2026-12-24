@@ -27,7 +27,7 @@ import { MiniChain } from './MiniChain';
 import { ScanText, wordCount as scanWords } from '@/components/ui/scan-text';
 import { ThinkingLoader } from '@/components/ui/thinking-loader';
 import { ProBeam } from '@/components/ui/pro-beam';
-import { CommentBone, ReviewBone } from './write/bones';
+import { CommentBone, ReviewBone, WaitNote } from './write/bones';
 import { Versions, type Version } from './write/Versions';
 import { Compare } from './write/Compare';
 import { ChangeCard, ChangedText } from './write/Changes';
@@ -47,6 +47,7 @@ import { PhoneFold } from './PhoneFold';
 import { fixKey, useFixRound } from './write/useFixRound';
 import { MAX_ROUNDS, MIN_ESSAY_WORDS } from '@/lib/ai/config';
 import { track, trackOnce } from '@/lib/track';
+import { Guide } from '@/features/guide/store';
 
 export interface WriteProps {
   prompt: Prompt;
@@ -667,6 +668,9 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
 
   return (
     <div className="ws-shell" style={shell}>
+      {/* Tự viết: before the first essay. Viết có hướng dẫn: its own two tips first, and the rest of the workflow while the first essay is being graded. */}
+      <Guide id="write" on={!guidedOn} auto={!review && (free ? !sending : sending)} start={sending ? 2 : 0} last={review || sending ? 'Hiểu rồi' : 'Viết thoai'} />
+      <Guide id="guided" on={guidedOn && !!gPlan} />
       <div className="ws-bar" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, minHeight: 42, paddingBottom: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px 18px' }}>
           {toolbarLeft}
@@ -748,9 +752,10 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
           <>
             <SidePanel on={(!!review || sending) && !chat} grow={3}>
               <div className="cl-scroll" style={{ height: '100%', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 14, padding: '2px 2px 4px' }}>
-          {sending && !scores && <ReviewBone />}
+          {sending && !scores && <ReviewBone note={<WaitNote />} />}
           {panel && scores && <ScoreCard panel={panel} scores={scores} prevScores={essay.prevScores} tab={tab} onTab={(id) => { setTab(id); setActive(null); }} retry={retry} retrying={retrying} pro={pro} onBetter={whole || (essay.better?.rounds || 0) >= NOTE_ROUNDS ? undefined : askNotes} making={making} top={whole ? essay.better?.top || [] : undefined} onRescore={rescoreFinal} busy={sending} listed={!sending && changes.length > 0} personal={personalExamples(essay.drafts)} />}
           {sending && panel?.cascade && !panel.loading?.length && <span style={{ alignSelf: 'flex-start' }}><ThinkingLoader size="sm" phases={polishing ? ['Đang xem từ vựng', 'Đang xem ngữ pháp', 'Đang viết lại từng câu cho hay hơn'] : making ? ['Đang đọc đề và bài của bạn', 'Đang tìm chỗ cần sửa', 'Đang viết nhận xét'] : ['Đang đọc lại cả bài', 'Đang chấm lại điểm']} timer /></span>}
+          {sending && panel?.cascade && !panel.loading?.length && <WaitNote />}
           {panel?.partial && !sending && (
             <div style={{ borderRadius: 12, background: CL.mintSoft, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 12, fontFamily: CL.sans, fontSize: 13, lineHeight: 1.5, color: CL.ink7 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>

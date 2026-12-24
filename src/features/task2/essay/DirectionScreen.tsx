@@ -14,6 +14,7 @@ import { Skeleton } from '@/components/ui/skeleton/skeleton';
 import { Chip } from '@/components/ui/badges/chip';
 import { directionQuestion, MOVE, routeNames, waysOf, wordingOf, type Direction, type DirectionWording, type RouteId, type WayId } from '@/core/essay/direction';
 import { KIND_ASK, kindOfShape } from '@/core/essay/model';
+import { Guide } from '@/features/guide/store';
 
 /** The wording is the same for every student: kept for the session once loaded. */
 const cache = new Map<string, DirectionWording>();
@@ -41,7 +42,7 @@ function Card({ name, route, on, way, wording, onPick }: { name: string; route: 
   const words = wording ? wordingOf(wording, { route, way: cur.id }) : null;
   const bone = <Skeleton shape="text" style={{ display: 'block', width: '85%', height: 11, marginTop: 4 }} />;
   return (
-    <div style={{ borderRadius: 12, background: on ? '#F7F9FD' : '#fff', boxShadow: '0 0 0 ' + (on ? '1.5px #2F62C4' : '1px ' + CL.border), display: 'flex', flexDirection: 'column', transition: 'box-shadow .15s, background-color .15s' }}>
+    <div data-tour={route === 'left' ? 'direction' : undefined} style={{ borderRadius: 12, background: on ? '#F7F9FD' : '#fff', boxShadow: '0 0 0 ' + (on ? '1.5px #2F62C4' : '1px ' + CL.border), display: 'flex', flexDirection: 'column', transition: 'box-shadow .15s, background-color .15s' }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, padding: '12px 12px 0 16px' }}>
         <button type="button" className="cl-btn" onClick={() => onPick(cur.id)} aria-pressed={on}
           style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 10, minHeight: 30, border: 'none', background: 'none', padding: 0, cursor: 'pointer', textAlign: 'left' }}>
@@ -116,19 +117,20 @@ export function DirectionScreen({ prompt, direction, setDirection, willRebuild, 
   const routes: RouteId[] = ['left', 'right', 'balanced'];
 
   const cards = (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
+    <div data-tour="directions" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
       {routes.map((r) => <Card key={r} name={names[r]} route={r} on={direction?.route === r} way={ways[r]} wording={wording} onPick={(w) => pick(r, w)} />)}
     </div>
   );
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', width: '100%', maxWidth: 1560, margin: '0 auto', padding: '24px 32px 24px' }}>
+      <Guide id="direction" vars={{ second: names.right, third: names.balanced }} />
       <div className="tb-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, minHeight: 42, paddingBottom: 12 }}>
         {toolbarLeft}
         <div className="tb-right tb-split" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {ready && willRebuild(direction!) && <span className="tb-note" style={{ fontFamily: CL.sans, fontSize: 12, color: CL.ink5, marginRight: 4 }}>Mạch ý đã dựng sẽ được dựng lại theo hướng mới.</span>}
           <button type="button" className="cl-btn" onClick={() => setChat(!chat)} aria-pressed={chat} style={toolbarBtn(chat)}>Dịch</button>
-          <button type="button" className="cl-btn cl-primary" disabled={!ready} onClick={() => ready && onNext(direction!, wording!)}
+          <button type="button" data-tour="direction-next" className="cl-btn cl-primary" disabled={!ready} onClick={() => ready && onNext(direction!, wording!)}
             title={direction ? '' : 'Chọn một hướng bài để dựng mạch ý.'} style={{ ...primaryBtn, opacity: ready ? 1 : 0.4 }}>Dựng mạch ý<ClIcon name="right" size={13} /></button>
         </div>
       </div>

@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useLeft } from '../pro/allowance';
 import { LIMIT_CARD, ProLink, ringStyle } from '../pro/LimitCard';
 import { X } from 'lucide-react';
+import { Guide } from '@/features/guide/store';
 import { ProBeam } from '@/components/ui/pro-beam';
 import type { Prompt } from '@/content/prompts';
 import { attemptStore, modeOf, type Attempt, type WritingMode } from '../attempts/store';
@@ -64,9 +65,9 @@ const SketchGuided = (
 function ModeOption({ selected, onClick, title, sketch, pro, note }: { selected: boolean; onClick: () => void; title: string; sketch: ReactNode; pro?: boolean; note?: ReactNode }) {
   const card = (
     <button type="button" role="radio" aria-checked={selected} onClick={onClick}
-      style={{ cursor: 'pointer', textAlign: 'left', font: 'inherit', borderRadius: 10, border: 'none', boxShadow: selected ? '0 0 0 2px #171717' : '0 0 0 1px #E5E5E5', outline: pro && selected ? '2px solid #171717' : 'none', outlineOffset: 2, background: '#fff', padding: 16, display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0 }}>
+      style={{ cursor: 'pointer', textAlign: 'left', font: 'inherit', color: '#171717', borderRadius: 10, border: 'none', boxShadow: selected ? '0 0 0 2px #171717' : '0 0 0 1px #E5E5E5', outline: pro && selected ? '2px solid #171717' : 'none', outlineOffset: 2, background: '#fff', padding: 16, display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0 }}>
       {sketch}
-      <span style={{ fontFamily: 'var(--font-sans)', fontSize: 15, fontWeight: 600, color: '#171717' }}>{title}</span>
+      <span style={{ fontFamily: 'var(--font-sans)', fontSize: 15, fontWeight: 600 }}>{title}</span>
       {note && <span style={{ marginTop: -8, fontFamily: 'var(--font-sans)', fontSize: 12.5, color: '#737373' }}>{note}</span>}
     </button>
   );
@@ -85,7 +86,7 @@ const ago = (t: number) => {
 export function ModePickerModal({ prompt, onClose, onStart, onResume }: { prompt: Prompt; onClose: () => void; onStart: (mode: WritingMode) => void; onResume: (attempt: Attempt) => void }) {
   const [last, setLast] = useState<Attempt | null>(null);
   useEffect(() => { attemptStore.listForPrompt(prompt.id).then((list) => setLast(list.find((a) => !a.essay.review) || null)).catch(() => {}); }, [prompt.id]);
-  return <ModePickerDialog text={prompt.text} capGuided onClose={onClose} onStart={onStart} last={last ? { mode: modeOf(last), updatedAt: last.updatedAt, resume: () => onResume(last) } : null} />;
+  return <><Guide id="mode" /><ModePickerDialog text={prompt.text} capGuided onClose={onClose} onStart={onStart} last={last ? { mode: modeOf(last), updatedAt: last.updatedAt, resume: () => onResume(last) } : null} /></>;
 }
 
 /** The popup itself, shared by Task 1 and Task 2: the prompt, the two modes (each with its sketch), start, and resume when there is an attempt in progress. */
@@ -114,7 +115,7 @@ export function ModePickerDialog({ text, last, onClose, onStart, sketches, capGu
           <button type="button" onClick={close} aria-label="Đóng" style={{ cursor: 'pointer', width: 28, height: 28, borderRadius: 999, border: '1px solid #E5E5E5', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#6E6B64', flexShrink: 0, padding: 0 }}><X size={14} strokeWidth={2.5} /></button>
         </div>
         <p id="mode-title" style={{ fontFamily: 'var(--font-sans)', fontSize: 15, fontWeight: 600, color: '#171717', margin: '0 0 14px' }}>Chọn chế độ làm bài</p>
-        <div role="radiogroup" aria-labelledby="mode-title" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14, marginBottom: 22 }}>
+        <div role="radiogroup" data-tour="modes" aria-labelledby="mode-title" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14, marginBottom: 22 }}>
           <ModeOption selected={mode === 'free'} onClick={() => setMode('free')} title={MODE_LABEL.free} sketch={sketches?.free || SketchFree} />
           {guidedOut ? (
             <div style={{ ...ringStyle, display: 'flex' }}>

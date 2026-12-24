@@ -11,6 +11,7 @@ import { UpgradeButton, UserMenu } from './UserMenu';
 import { UsageRing } from '@/features/pro/UsageRing';
 import { attemptIdOf, useFromHistory } from '@/features/attempts/origin';
 import { useChatDot } from '@/features/chat/unread';
+import { HelpButton } from '@/features/guide/HelpButton';
 
 /** One page in the menu. `match`: the paths that count as being on it. */
 interface Item { label: string; href: string; match: string[]; icon: NavIconName; soon?: boolean }
@@ -209,6 +210,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
           <UpgradeButton />
           <UsageRing />
+          <HelpButton />
           <UserMenu />
         </div>
       </header>

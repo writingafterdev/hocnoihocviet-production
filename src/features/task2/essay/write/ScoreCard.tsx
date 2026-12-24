@@ -176,6 +176,7 @@ export function ScoreCard({ panel, scores, prevScores, tab, onTab, retry, retryi
       {panel.failed && panel.failed.length > 0 && (
         <p style={{ margin: 0, padding: '0 18px 14px', fontFamily: CL.sans, fontSize: 12, color: CL.redText }}>Chưa tải được nhận xét của {panel.failed.map((id) => CRIT_SHORT[id]).join(', ')}. <button type="button" className="cl-btn" onClick={retry} disabled={retrying} style={{ textDecoration: 'underline', color: CL.ink, fontSize: 12 }}>{retrying ? 'Đang tải…' : 'Thử lại'}</button></p>
       )}
+      {panel.source === 'ai' && !busy && <p style={{ margin: 0, padding: '10px 18px 12px', borderTop: '1px solid ' + CL.ink1, fontFamily: CL.sans, fontSize: 12.5, lineHeight: 1.5, color: '#5C5C5C' }}>AI cũng có lúc chấm sai, đừng tin điểm 100% nha.</p>}
     </section>
   );
 }

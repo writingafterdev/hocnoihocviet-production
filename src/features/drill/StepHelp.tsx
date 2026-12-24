@@ -221,7 +221,7 @@ export function useStepHelp(promptId: string, base: Omit<ChainIn, 'steps'>, step
       return (
         <span style={{ display: 'flex' }}>
           {/* One longer button: "Gợi ý" and what is left of its uses, so it is as present as the start and end points. */}
-          <ProBeam><button type="button" className="cl-btn" onClick={() => askVocab(i)} style={{ ...miniBtn, boxShadow: 'none', background: '#EEF3FC', color: '#2F62C4', padding: '0 16px', gap: 10 }}>
+          <ProBeam><button type="button" data-tour="chain-hint" className="cl-btn" onClick={() => askVocab(i)} style={{ ...miniBtn, boxShadow: 'none', background: '#EEF3FC', color: '#2F62C4', padding: '0 16px', gap: 10 }}>
             Gợi ý{left != null && <span style={{ fontWeight: 400, opacity: 0.85 }}>còn {left} lượt cho câu này</span>}
           </button></ProBeam>
         </span>

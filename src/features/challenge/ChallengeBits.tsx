@@ -13,7 +13,7 @@ export const KAO: Record<string, string> = { box1: '(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧
 
 export const heroBtn = { ...primaryBtn, height: 52, padding: '0 30px', borderRadius: 10, fontSize: 17, fontWeight: 800 } as const;
 
-export function Tile({ i, s, mode, open, onFlip }: { i: number; s: Statement; mode: 'done' | 'closed' | 'locked'; open: boolean; onFlip: () => void }) {
+export function Tile({ i, s, mode, open, onFlip, tour }: { i: number; s: Statement; mode: 'done' | 'closed' | 'locked'; open: boolean; onFlip: () => void; /** The box the guide points at. */ tour?: boolean }) {
   const [bg, ink] = PALETTE[i];
   const ends = ENDS[s.kind];
   const kind = ends.start + ' → ' + ends.end;
@@ -28,7 +28,7 @@ export function Tile({ i, s, mode, open, onFlip }: { i: number; s: Statement; mo
     );
   }
   return (
-    <div className={'ch-fl' + (open && mode === 'closed' ? ' on' : '') + (mode === 'locked' ? ' locked' : '')}>
+    <div data-tour={tour ? 'challenge-box' : undefined} className={'ch-fl' + (open && mode === 'closed' ? ' on' : '') + (mode === 'locked' ? ' locked' : '')}>
       <div className="ch-fi">
         <button type="button" className="ch-ff" style={{ background: bg, color: ink }} disabled={mode === 'locked'} onClick={onFlip} aria-label={'Lật hộp ' + (i + 1)}>?</button>
         <div className="ch-fb" style={{ background: '#fff', border: '2px solid ' + bg, padding: '12px 14px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}>
@@ -37,7 +37,7 @@ export function Tile({ i, s, mode, open, onFlip }: { i: number; s: Statement; mo
             <div style={{ fontSize: 12, fontWeight: 700, color: '#737373' }}>{kind}</div>
             <div style={{ fontSize: 14, fontWeight: 800, lineHeight: 1.3, marginTop: 4 }}>{s.start} → {s.end}</div>
           </div>
-          <Link className="cl-btn cl-primary" href={'/prove?s=' + encodeURIComponent(s.id) + '&c=1'} style={{ ...primaryBtn, width: '100%', height: 36, borderRadius: 9, fontSize: 13, fontWeight: 800 }}>Làm hộp này</Link>
+          <Link className="cl-btn cl-primary" href={'/prove?s=' + encodeURIComponent(s.id) + '&c=1'} data-tour="challenge-go" style={{ ...primaryBtn, width: '100%', height: 36, borderRadius: 9, fontSize: 13, fontWeight: 800 }}>Làm hộp này</Link>
           </>}
         </div>
       </div>
