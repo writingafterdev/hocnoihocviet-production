@@ -60,6 +60,11 @@
 .ld-try-stick { position: sticky; top: 0; height: 100vh; box-sizing: border-box; padding: 92px 0 20px; pointer-events: none; }
 .ld-try-stick > * { pointer-events: auto; }
 .ld-try-pin .ld-frame-in { height: min(640px, calc(100vh - 92px - 20px - 64px - 54px - 16px)); }
+/* A demo's columns; one column on a phone (below). .ld-wide is only on a wide screen. */
+.ld-g { flex: 1; min-height: 0; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.ld-g-idea[data-side] { grid-template-columns: minmax(0, 1fr) 380px; }
+.ld-g-loop { grid-template-columns: 250px minmax(0, 1fr) 340px; }
+.ld-g-copy { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
 .ld-card { border-radius: 12px; border: 1px solid rgba(0,0,0,.1); background: #fff; }
 .ld-cap { font-size: 12px; font-weight: 500; color: #737373; }
 .ld-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; border-radius: 10px; background: #fff; color: #404040; border: 1px solid #ebebeb; box-shadow: 0 1px 2px rgba(0,0,0,.06); font-size: 14px; font-weight: 500; padding: 0 12px; white-space: nowrap; }
@@ -88,13 +93,6 @@
 .ld-small-ill { position: absolute; right: 20px; top: 20px; width: 92px; height: 92px; object-fit: contain; }
 .ld-pill { font-size: 15px; padding: 9px 14px; border-radius: 10px; }
 
-/* ── Testimonials ── */
-.ld-rev { padding: 88px 0; overflow: hidden; }
-.ld-marq { margin-top: 48px; position: relative; -webkit-mask-image: linear-gradient(90deg, transparent, #000 120px, #000 calc(100% - 120px), transparent); mask-image: linear-gradient(90deg, transparent, #000 120px, #000 calc(100% - 120px), transparent); }
-.ld-track { display: flex; gap: 16px; width: max-content; animation: ld-slide 48s linear infinite; }
-@keyframes ld-slide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-.ld-quote { margin: 0; width: 380px; height: 260px; box-sizing: border-box; padding: 28px; background: #fff; border: 1px solid #E2E6ED; border-radius: 0; display: flex; flex-direction: column; justify-content: space-between; }
-
 /* ── Upcoming ── */
 .ld-soon-sec { padding: 88px 32px 80px; }
 .ld-soon { margin-top: 40px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
@@ -110,7 +108,7 @@
 .ld-foot a { color: var(--ld-soft); }
 .ld-foot a:hover { color: var(--ld-ink); }
 
-@media (prefers-reduced-motion: reduce) { .ld-tile, .ld-track, .ld-wave i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ld-tile, .ld-wave i { animation: none; } }
 
 /* ── Phones and small tablets ── */
 @media (max-width: 1000px) {
@@ -127,18 +125,23 @@
   .ld-bento-sec, .ld-soon-sec { padding: 64px 16px 48px; }
   .ld-try-pin { height: auto; padding: 0 12px; margin-top: 0; }
   .ld-try-stick { position: static; height: auto; padding: 0; }
-  .ld-tray { height: auto; padding: 18px 12px 20px; }
+  .ld-tray { height: auto; padding: 18px 8px 12px; }
   .ld-tiles { display: none; }
-  .ld-try-pin .ld-frame-in { height: 640px; }
-  .ld-frame { overflow-x: auto; }
-  .ld-frame-in { min-width: 1100px; }
+  /* The demos, one part under the other and as tall as they need: the page scrolls, nothing inside does. */
+  .ld-steps { padding: 0 6px; box-sizing: border-box; }
+  .ld-bezel { margin-top: 14px; padding: 5px; }
+  .ld-try-pin .ld-frame-in { height: auto; padding: 12px 10px; }
+  .ld-g, .ld-g[data-side] { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .ld-scroll { overflow: visible !important; }
+  .ld-wide { display: none !important; }
+  .ld-pad { padding: 16px !important; }
+  .ld-acts { flex-wrap: wrap; padding: 12px 16px !important; }
+  .ld-acts > b { flex-basis: 100%; }
   .ld-steps { max-width: none; }
   .ld-step { font-size: 14px; }
   .ld-bento { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
   .ld-bento > * { grid-column: auto !important; grid-row: auto !important; min-height: 200px; }
   .ld-bento-wide { flex-direction: column; align-items: flex-start !important; padding: 24px 26px !important; }
-  .ld-rev { padding: 64px 0; }
-  .ld-quote { width: 300px; }
   .ld-soon { grid-template-columns: minmax(0, 1fr); }
   .ld-soon > * { grid-column: auto !important; }
   .ld-soon-ill { display: none; }
@@ -148,4 +151,10 @@
   .ld-panel-ill { display: none; }
   .ld-circle { display: none; }
   .ld-foot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* The narrowest phones. */
+@media (max-width: 360px) {
+  .ld-step { font-size: 13px; white-space: nowrap; }
+  .ld-score { gap: 4px; font-size: 12px; }
+  .ld-score b { padding: 2px 6px; }
 }

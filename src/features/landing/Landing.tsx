@@ -172,37 +172,6 @@ function Bento() {
   );
 }
 
-const REVIEW_COLORS: [string, string][] = [['#2F62C4', '#EEF3FC'], ['#D2401B', '#FFF0EB'], ['#B07A00', '#FFF7E1'], ['#2D881A', '#EDF7EA'], ['#C2477A', '#FFF0F5'], ['#2F62C4', '#EEF3FC']];
-// Placeholders until the real student quotes come in.
-const REVIEWS = REVIEW_COLORS.map(([color, soft], i) => ({ color, soft, ini: '?', quote: '[Lời nhận xét thật của học viên ' + (i + 1) + ': điều bạn ấy thấy khác đi khi viết]', name: '[Tên học viên]', meta: '[Trường · band trước → sau]' }));
-
-function Testimonials() {
-  return (
-    <section className="ld-sec ld-rev" id="reviews">
-      <div style={{ maxWidth: 1240, margin: '0 auto', padding: '0 32px', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 24, flexWrap: 'wrap' }}>
-        <h2 className="ld-h2" style={{ maxWidth: 640 }}>Mọi người nói gì về chúng mình.....</h2>
-        <span className="ld-hand" style={{ fontSize: 28, transform: 'rotate(-4deg)' }}>dựa trên câu chuyện có thật....</span>
-      </div>
-      <div className="ld-marq">
-        <div className="ld-track">
-          {[...REVIEWS, ...REVIEWS].map((c, i) => (
-            <figure key={i} className="ld-quote" aria-hidden={i >= REVIEWS.length || undefined}>
-              <div>
-                <svg width="28" height="22" viewBox="0 0 28 22" aria-hidden="true"><path d="M0 22V12C0 5 4 1 11 0l1 4C8 5 6 8 6 11h5v11H0Zm16 0V12c0-7 4-11 11-12l1 4c-4 1-6 4-6 7h5v11H16Z" fill={c.color} /></svg>
-                <blockquote style={{ margin: '14px 0 0', fontSize: 17, lineHeight: 1.55 }}>{c.quote}</blockquote>
-              </div>
-              <figcaption style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <span style={{ width: 40, height: 40, borderRadius: '50%', background: c.soft, color: c.color, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 15, fontWeight: 700 }}>{c.ini}</span>
-                <span style={{ display: 'flex', flexDirection: 'column' }}><b style={{ fontSize: 15, fontWeight: 600 }}>{c.name}</b><span style={{ fontSize: 14, color: '#5B6170' }}>{c.meta}</span></span>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 const WAVE = [14, 26, 20, 32, 18, 28, 12, 24, 30, 16, 22, 14];
 
 function Upcoming() {
@@ -295,7 +264,6 @@ export function Landing() {
       <Hero />
       <TryIt />
       <Bento />
-      <Testimonials />
       <Upcoming />
       <End />
     </main>

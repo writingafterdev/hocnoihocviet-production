@@ -68,12 +68,25 @@ export function AdminChallenge() {
   const LC = 'minmax(240px,2fr) minmax(260px,2.4fr) 110px 130px 190px';
   const funnel = [
     { label: 'Đăng ký', value: t.joined, text: fmt(t.joined), color: 'rgba(47,98,196,.2)' },
-    { label: 'Mở hộp đầu tiên', value: t.opened, text: fmt(t.opened) + ' · ' + pct(t.opened), color: 'rgba(47,98,196,.2)' },
+    { label: 'Xong hộp đầu tiên', value: t.opened, text: fmt(t.opened) + ' · ' + pct(t.opened), color: 'rgba(47,98,196,.2)' },
     { label: 'Xong 4 mạch ý', value: t.half, text: fmt(t.half) + ' · ' + pct(t.half), color: 'rgba(45,136,26,.2)' },
     { label: 'Xong Chép sample', value: t.copied, text: fmt(t.copied) + ' · ' + pct(t.copied), color: 'rgba(45,136,26,.2)' },
     { label: 'Xong 8 mạch ý', value: t.all, text: fmt(t.all) + ' · ' + pct(t.all), color: 'rgba(45,136,26,.2)' },
     { label: 'Xong viết đoạn', value: t.paragraphs, text: fmt(t.paragraphs) + ' · ' + pct(t.paragraphs), color: 'rgba(242,176,30,.28)' },
     { label: 'Nộp link Threads', value: t.threads, text: fmt(t.threads) + ' · ' + pct(t.threads), color: 'rgba(232,112,154,.25)' },
+  ];
+
+  const b = data.buyers;
+  const ofJoined = (n: number) => fmt(n) + ' · ' + (b.joined ? Math.round((100 * n) / b.joined) : 0) + '%';
+  const buyerBars = [
+    { label: 'Trong danh sách mua', value: b.listed, color: 'rgba(163,163,163,.25)' },
+    { label: 'Đã tạo tài khoản', value: b.accounts, color: 'rgba(47,98,196,.2)' },
+    { label: 'Đã vào thử thách', value: b.joined, color: 'rgba(47,98,196,.2)' },
+    { label: 'Xong hộp đầu tiên', value: b.box, text: ofJoined(b.box), color: 'rgba(45,136,26,.2)' },
+    { label: 'Xong Chép sample', value: b.copied, text: ofJoined(b.copied), color: 'rgba(45,136,26,.2)' },
+    { label: 'Xong viết đoạn', value: b.paragraphs, text: ofJoined(b.paragraphs), color: 'rgba(242,176,30,.28)' },
+    { label: 'Đã góp ý', value: b.feedback, text: ofJoined(b.feedback), color: 'rgba(232,112,154,.25)' },
+    { label: 'Đã mở quà', value: b.gifts, text: ofJoined(b.gifts), color: 'rgba(232,112,154,.25)' },
   ];
 
   const isOpen = (data as ChallengeOverview & { open?: boolean }).open !== false;
@@ -89,9 +102,10 @@ export function AdminChallenge() {
         <button type="button" className="adm-btn" disabled={pausing} onClick={() => setPause(!aiPause)}>{aiPause ? 'Cho AI chạy lại' : 'Cho AI nghỉ'}</button>
       </div>
       <div className="adm-row2">
-        <Panel label="Dùng thử cùng mình (người mua tài liệu)" value={fmt(data.trial.joined)} chip="đã vào">
-          <Tiles items={[{ label: 'Xong viết đoạn', value: fmt(data.trial.paragraphs), color: '#F2B01E' }, { label: 'Đã góp ý', value: fmt(data.trial.feedback), color: '#2F62C4' }, { label: 'Đã mở quà', value: fmt(data.trial.gifts), color: '#2D881A' }]} />
-        </Panel>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
+          <TabBars tabs={[{ key: 'buyers', label: 'Người mua tài liệu', items: buyerBars }]} />
+          <p className="adm-sub" style={{ margin: 0, padding: '0 6px' }}>Phần trăm tính trên số bạn đã vào thử thách. {fmt(b.joined - b.box)} trên {fmt(b.joined)} bạn đã vào mà chưa làm xong hộp đầu. Từ 22/12, {fmt(b.checked)} bạn đã bấm Kiểm tra ít nhất một lần, trong đó {fmt(b.stuck)} bạn vẫn chưa xong. Web chưa ghi lại lúc bạn ấy chỉ mở hộp ra xem.</p>
+        </div>
         <div className="adm-card" style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: '16px 24px', borderRadius: 18, maxHeight: 360, overflow: 'auto' }}>
           <h2 className="adm-h2">Góp ý của người mua</h2>
           {data.feedback.length === 0 && <div className="adm-sub">Chưa có góp ý nào.</div>}
@@ -114,7 +128,7 @@ export function AdminChallenge() {
       </div>
       <div className="adm-row3">
         <Panel label="Đăng ký tham gia" value={fmt(t.joined)} chip={today ? `+${today} hôm nay` : undefined}>
-          <Tiles items={[{ label: 'Đã mở hộp đầu tiên', value: fmt(t.opened), color: '#2F62C4' }, { label: 'Xong 4/8', value: fmt(t.half), color: '#2D881A' }]} />
+          <Tiles items={[{ label: 'Xong hộp đầu tiên', value: fmt(t.opened), color: '#2F62C4' }, { label: 'Xong 4/8', value: fmt(t.half), color: '#2D881A' }]} />
         </Panel>
         <Panel label="Hoàn thành" value={fmt(t.all)} chip="xong 8/8">
           <Tiles items={[{ label: 'Xong viết đoạn', value: fmt(t.paragraphs), color: '#F2B01E' }, { label: 'Đã nộp link Threads', value: fmt(t.threads), color: '#E8709A' }, { label: 'Đã duyệt', value: fmt(t.approved), color: '#2D881A' }]} />

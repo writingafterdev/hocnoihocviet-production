@@ -111,14 +111,14 @@ function Idea() {
   };
 
   return (
-    <div style={{ flex: 1, minHeight: 0, display: 'grid', gap: 16, gridTemplateColumns: checked ? 'minmax(0,1fr) 380px' : 'minmax(0,1fr)' }}>
+    <div className="ld-g ld-g-idea" data-side={checked || undefined}>
       <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <section className="ld-card" style={{ padding: '20px 34px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <section className="ld-card ld-pad" style={{ padding: '20px 34px', display: 'flex', flexDirection: 'column', gap: 12 }}>
           <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}><span className="ld-cap">Chứng minh câu này</span><span style={{ borderRadius: 5, padding: '4px 8px', background: '#FFF0EB', color: '#B33A1A', fontSize: 12, fontWeight: 500 }}>Nguyên nhân</span></span>
           <p style={{ margin: 0, fontSize: 21, lineHeight: 1.5 }}><span style={{ color: '#2D6E1E' }}>Living in poverty</span> leads to <span style={{ color: '#B33A1A' }}>weaker social security</span>.</p>
         </section>
         <section className="ld-card" style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-          <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '20px 32px 16px 34px' }}>
+          <div className="ld-scroll ld-pad" style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '20px 32px 16px 34px' }}>
             <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column' }}>
               <li style={{ display: 'flex', gap: 18 }}>
                 <div style={{ position: 'relative', width: 17, flexShrink: 0 }}><span style={{ ...rail, top: 34, bottom: 0 }} /><span style={{ position: 'absolute', top: 25, left: 0, width: 17, height: 17, boxSizing: 'border-box', borderRadius: 999, border: '4px solid #fff', background: '#2D881A' }} /></div>
@@ -155,10 +155,10 @@ function Idea() {
               </li>
             </ol>
           </div>
-          <div style={{ borderTop: '1px solid #F0F0F0', background: '#FAFAFA', padding: '12px 22px', display: 'flex', alignItems: 'center', gap: 10, minHeight: 60, boxSizing: 'border-box' }}>
+          <div className="ld-acts" style={{ borderTop: '1px solid #F0F0F0', background: '#FAFAFA', padding: '12px 22px', display: 'flex', alignItems: 'center', gap: 10, minHeight: 60, boxSizing: 'border-box' }}>
             {checked ? (
               <>
-                <span style={{ fontSize: 13, fontWeight: 600 }}>Viết mạch ý này thành một đoạn văn</span>
+                <b style={{ fontSize: 13, fontWeight: 600 }}>Viết mạch ý này thành một đoạn văn</b>
                 <button type="button" className="ld-btn" style={{ marginLeft: 'auto' }}>Tự viết</button>
                 <span className="pro-fill"><button type="button" className="ld-pri">Viết có hướng dẫn</button></span>
               </>
@@ -171,7 +171,7 @@ function Idea() {
         </section>
       </div>
       {checked && (
-        <aside style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10, overflowY: 'auto', padding: 2 }}>
+        <aside className="ld-scroll" style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10, overflowY: 'auto', padding: 2 }}>
           <span className="ld-cap">{checked === 'jump' ? '1 nhận xét' : 'Không có nhận xét'}</span>
           {checked === 'jump' ? (
             <div style={{ padding: '12px 14px', borderRadius: 12, border: '1px solid #F0F0F0', background: '#fff', display: 'flex', flexDirection: 'column', gap: 7 }}>
@@ -197,10 +197,10 @@ function Idea() {
   );
 }
 
-/** A one-line textarea that grows with its text. */
+/** A textarea that grows with its text (measured after every render: a comment beside it makes it narrower). */
 function AutoText({ value, onChange, style, ...rest }: { value: string; onChange: (v: string) => void; style?: CSSProperties; className?: string; placeholder?: string; 'aria-label'?: string }) {
   const ref = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => { const el = ref.current; if (el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; } }, [value, rest.placeholder]);
+  useEffect(() => { const el = ref.current; if (el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + el.offsetHeight - el.clientHeight + 'px'; } });
   return <textarea ref={ref} rows={1} value={value} onChange={(e) => onChange(e.target.value)} style={style} {...rest} />;
 }
 
@@ -232,29 +232,29 @@ function Copy() {
       <div style={{ display: 'flex', gap: 6, marginBottom: 16 }}>
         <span style={{ flex: 1, height: 4, borderRadius: 999, background: '#77A1DD' }} /><span style={{ flex: 1, height: 4, borderRadius: 999, background: '#77A1DD' }} /><span style={{ flex: 1, height: 4, borderRadius: 999, background: 'linear-gradient(90deg, #77A1DD 50%, #F0F0F0 50%)' }} /><span style={{ flex: 1, height: 4, borderRadius: 999, background: '#F0F0F0' }} />
       </div>
-      <div style={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 20 }}>
-        <section className="ld-card" style={{ minHeight: 0, overflowY: 'auto', padding: '18px 22px' }}>
+      <div className="ld-g ld-g-copy">
+        <section className="ld-card ld-scroll ld-pad" style={{ minHeight: 0, overflowY: 'auto', padding: '18px 22px' }}>
           <div style={{ border: '1px solid #D4D4D4', padding: '12px 16px' }}><p style={{ margin: 0, fontSize: 13, fontWeight: 600, fontStyle: 'italic', lineHeight: 1.55, color: '#20252D' }}>{PROMPT}</p></div>
-          <div style={{ fontSize: 12, fontWeight: 500, margin: '22px 0 12px' }}>Bài mẫu</div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div className="ld-wide" style={{ fontSize: 12, fontWeight: 500, margin: '22px 0 12px' }}>Bài mẫu</div>
+          <div className="ld-wide" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>{tagFor('Ai cần nhất', 'Cha mẹ lần đầu chưa từng được dạy chăm trẻ')}<span style={{ fontSize: 15, lineHeight: 1.75, color: '#404040' }}>The case for compulsory training is strongest for first-time parents, many of whom have never been taught how to feed a baby safely or recognise early signs of illness.</span></div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>{tagFor('Họ được gì', 'Biết cách làm thay vì thử rồi sai trên con')}<span style={{ fontSize: 15, lineHeight: 1.75, color: '#404040' }}>A well-designed course gives them practical knowledge that they would otherwise gain only through trial and error, often at their baby&apos;s expense.</span></div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>{tagFor('Ai không cần', undefined, true)}<span style={{ borderRadius: 8, border: '1px dashed #B9CBEA', padding: '10px 12px', fontSize: 13, color: '#77A1DD' }}>Câu bạn đang chép</span></div>
           </div>
         </section>
-        <div style={{ minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 16, padding: 2 }}>
-          <section className="ld-card" style={{ padding: '20px 24px' }}>
+        <div className="ld-scroll" style={{ minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 16, padding: 2 }}>
+          <section className="ld-card ld-pad" style={{ padding: '20px 24px' }}>
             <span className="ld-tag" style={{ display: 'inline-block', marginBottom: 12 }}><b style={{ fontWeight: 600 }}>Ai không cần</b></span>
             <p style={{ margin: 0, fontSize: 19, fontWeight: 600, lineHeight: 1.5 }}>Tuy nhiên, áp dụng cho mọi cha mẹ là bỏ qua bác sĩ nhi, giáo viên mầm non và những cha mẹ có kinh nghiệm, những người phần lớn sẽ được dạy điều họ đã biết.</p>
           </section>
-          <section className="ld-card" style={{ padding: '20px 24px' }}>
+          <section className="ld-card ld-pad" style={{ padding: '20px 24px' }}>
             {!done ? (
               <>
                 <div style={{ height: 4, borderRadius: 999, background: '#F0F0F0', overflow: 'hidden', marginBottom: 14 }}><div style={{ height: '100%', background: '#77A1DD', width: Math.round((good / words.length) * 100) + '%' }} /></div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{chips.map((c, i) => <span key={i} className="ld-chip-w" data-s={c.s}>{c.t}</span>)}</div>
-                <textarea rows={3} aria-label="Câu tiếng Anh của bạn" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Gõ câu tiếng Anh của bạn ở đây…" style={{ display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 16, minHeight: 96, resize: 'none', borderRadius: 12, border: '1px solid #E5E5E5', outline: 'none', fontSize: 15.5, lineHeight: 1.7, color: '#262626', padding: '12px 16px' }} />
+                <AutoText aria-label="Câu tiếng Anh của bạn" value={typed} onChange={setTyped} placeholder="Gõ câu tiếng Anh của bạn ở đây…" style={{ display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 16, minHeight: 96, resize: 'none', borderRadius: 12, border: '1px solid #E5E5E5', outline: 'none', fontSize: 15.5, lineHeight: 1.7, color: '#262626', padding: '12px 16px' }} />
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 12 }}>
-                  <button type="button" style={{ height: 36, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '0 12px', borderRadius: 8, border: '1px solid #E5E5E5', background: '#fff', fontSize: 14, fontWeight: 500, color: '#262626' }}>← Câu trước</button>
+                  <button type="button" style={{ height: 36, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '0 12px', borderRadius: 8, border: '1px solid #E5E5E5', background: '#fff', fontSize: 14, fontWeight: 500, color: '#262626' }} aria-label="Câu trước">←<span className="ld-wide">Câu trước</span></button>
                   <button type="button" onClick={() => setTyped(SAMPLE + ' ')} style={{ border: 'none', background: 'none', fontSize: 12, fontWeight: 600, color: '#737373', padding: '6px 4px' }}>Hiện đáp án</button>
                   <button type="button" className="ld-pri" disabled={!allGood} onClick={() => setDone(true)} style={{ marginLeft: 'auto', borderRadius: 8 }}>Câu tiếp</button>
                 </div>

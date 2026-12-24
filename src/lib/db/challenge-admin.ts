@@ -14,10 +14,25 @@ export interface ChallengeOverview {
   signups: { day: string; n: number }[];
   ai: { calls: number; tokensIn: number; tokensOut: number; usd: number; byKind: { kind: string; calls: number; usd: number }[]; byDay: { day: string; calls: number }[] };
   people: ChallengePerson[];
-  /** "Dùng thử cùng mình", the buyers' own run (kept out of the numbers above). */
-  trial: { joined: number; paragraphs: number; feedback: number; gifts: number };
+  /** People who bought the macro document (the `buyer` list) and how far each got; their own run is kept out of the numbers above. */
+  buyers: BuyerFunnel;
   /** What buyers wrote in the feedback step, newest first. */
   feedback: { id: string; /** When an admin last wrote to them after this, or null. */ repliedAt: number | null; name: string; email: string; rating: number; good: string; stuck: string; want: string; at: number }[];
+}
+
+/** How many buyers reached each step. `checked`: pressed Kiểm tra at least once; `stuck`: did, and still have no finished box (both only since 22/12/2026, when presses began to be saved). */
+export interface BuyerFunnel { listed: number; accounts: number; joined: number; checked: number; stuck: number; box: number; copied: number; paragraphs: number; feedback: number; gifts: number }
+
+const NO_BOX = `(r."passed" is null or r."passed" in ('', '[]'))`;
+async function buyerFunnel(DB: D1Database): Promise<BuyerFunnel> {
+  const none: BuyerFunnel = { listed: 0, accounts: 0, joined: 0, checked: 0, stuck: 0, box: 0, copied: 0, paragraphs: 0, feedback: 0, gifts: 0 };
+  const row = await DB.prepare(`select (select count(*) from "buyer") as "listed", count(*) as "accounts", count(r."userId") as "joined",
+      count(k."userId") as "checked", coalesce(sum(k."userId" is not null and ${NO_BOX}), 0) as "stuck",
+      coalesce(sum(r."userId" is not null and not ${NO_BOX}), 0) as "box", count(r."copyDoneAt") as "copied", count(r."paraDoneAt") as "paragraphs",
+      count(r."feedbackDoneAt") as "feedback", count(r."giftDays") as "gifts"
+    from "buyer" b join "user" u on lower(u."email") = b."email" left join "challenge_run" r on r."userId" = u."id"
+      left join (select distinct "userId" from "challenge_check") k on k."userId" = r."userId"`).first<BuyerFunnel>();
+  return row || none;
 }
 
 export async function challengeOverview(): Promise<ChallengeOverview> {
@@ -26,9 +41,9 @@ export async function challengeOverview(): Promise<ChallengeOverview> {
   await ensureCostTable(DB);
   const runs = (await DB.prepare('select r."userId" as id, u."name" as name, u."email" as email, r."startedAt", r."deck", r."copyDoneAt", r."paraDoneAt", r."threadsUrl", r."threadsStatus", r."threadsAt" from "challenge_run" r join "user" u on u."id" = r."userId" where r."trial" = 0 order by r."startedAt" desc')
     .all<{ id: string; name: string; email: string; startedAt: number; deck: string; copyDoneAt: number | null; paraDoneAt: number | null; threadsUrl: string | null; threadsStatus: 'wait' | 'ok' | 'bad' | null; threadsAt: number | null }>()).results;
-  const trial = (await DB.prepare('select count(*) as joined, coalesce(sum("paraDoneAt" is not null), 0) as paragraphs, coalesce(sum("feedbackDoneAt" is not null), 0) as feedback, coalesce(sum("giftDays" is not null), 0) as gifts from "challenge_run" where "trial" = 1').first<{ joined: number; paragraphs: number; feedback: number; gifts: number }>()) || { joined: 0, paragraphs: 0, feedback: 0, gifts: 0 };
+  const buyers = await buyerFunnel(DB);
   const feedback = (await DB.prepare('select f."userId" as id, (select max(m."at") from "chat_message" m where m."channel" = \'dm\' and m."threadId" = f."userId" and m."userId" != f."userId" and m."deletedAt" is null and m."at" > f."createdAt") as "repliedAt", u."name" as name, u."email" as email, f."rating", f."good", f."stuck", f."want", f."createdAt" as at from "trial_feedback" f join "user" u on u."id" = f."userId" order by f."createdAt" desc limit 200').all<{ id: string; repliedAt: number | null; name: string; email: string; rating: number; good: string; stuck: string; want: string; at: number }>().catch(() => ({ results: [] as never[] }))).results;
-  const empty: ChallengeOverview = { trial, feedback, generatedAt: Date.now(), totals: { joined: 0, opened: 0, half: 0, all: 0, copied: 0, paragraphs: 0, threads: 0, approved: 0, waiting: 0 }, signups: [], ai: { calls: 0, tokensIn: 0, tokensOut: 0, usd: 0, byKind: [], byDay: [] }, people: [] };
+  const empty: ChallengeOverview = { buyers, feedback, generatedAt: Date.now(), totals: { joined: 0, opened: 0, half: 0, all: 0, copied: 0, paragraphs: 0, threads: 0, approved: 0, waiting: 0 }, signups: [], ai: { calls: 0, tokensIn: 0, tokensOut: 0, usd: 0, byKind: [], byDay: [] }, people: [] };
   if (!runs.length) return empty;
   const ids = runs.map((r) => r.id), marks = ids.map(() => '?').join(',');
 
@@ -73,7 +88,7 @@ export async function challengeOverview(): Promise<ChallengeOverview> {
     const last = Math.max(r.startedAt, ...mine.map((a) => a.at), r.copyDoneAt || 0, r.paraDoneAt || 0);
     return { id: r.id, name: r.name, email: r.email, joinedAt: r.startedAt, boxes, copied: !!r.copyDoneAt, paragraph: !!r.paraDoneAt, lastActive: last, calls: callsOf.get(r.id) || 0, usd: usdOf.get(r.id) || 0, threads: r.threadsStatus, threadsUrl: r.threadsUrl, threadsAt: r.threadsAt };
   });
-  return { trial, feedback,
+  return { buyers, feedback,
     generatedAt: Date.now(), totals,
     signups: [...signups].map(([day, n]) => ({ day, n })).sort((a, b) => a.day.localeCompare(b.day)),
     ai: { ...ai, byKind: [...kinds].map(([kind, v]) => ({ kind, ...v })).sort((a, b) => b.calls - a.calls), byDay: [...days].map(([day, calls]) => ({ day, calls })).sort((a, b) => a.day.localeCompare(b.day)) },
