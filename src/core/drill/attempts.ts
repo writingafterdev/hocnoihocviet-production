@@ -2,7 +2,7 @@
 
 /** One mistake, as the history page shows it: where it was, the note's label, the student's words, how to fix it. */
 export interface DrillErr { where: string; label: string; quote: string; fix: string }
-export interface DrillAttempt { id: string; statementId: string; createdAt: number; errs: DrillErr[]; paragraph: string | null; paraErrs: DrillErr[] }
+export interface DrillAttempt { id: string; statementId: string; createdAt: number; /** The student's own steps between the two ends, as they passed. */ steps: string[]; errs: DrillErr[]; paragraph: string | null; paraErrs: DrillErr[] }
 
 const send = (method: string, body: unknown) => fetch('/api/drill/attempts', { method, credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 

@@ -5,11 +5,14 @@ import type { DrillAttempt, DrillErr } from '@/core/drill/attempts';
 const db = async () => (await getCloudflareContext({ async: true })).env.DB;
 const parse = <T,>(s: string | null, fallback: T): T => { try { return s ? (JSON.parse(s) as T) : fallback; } catch { return fallback; } };
 
+/** What a step skipped from the challenge's test tools is saved as: not the student's words, so never shown. */
+export const SKIPPED = '(bỏ qua)';
+
 /** The student's attempts, newest first (at most 500). */
 export async function listDrillAttempts(userId: string): Promise<DrillAttempt[]> {
-  const rows = (await (await db()).prepare('select "id", "statementId", "createdAt", "errs", "paragraph", "paraErrs" from "drill_attempt" where "userId" = ? order by "createdAt" desc limit 500').bind(userId)
-    .all<{ id: string; statementId: string; createdAt: number; errs: string; paragraph: string | null; paraErrs: string | null }>()).results;
-  return rows.map((r) => ({ id: r.id, statementId: r.statementId, createdAt: r.createdAt, errs: parse(r.errs, []), paragraph: r.paragraph, paraErrs: parse(r.paraErrs, []) }));
+  const rows = (await (await db()).prepare('select "id", "statementId", "createdAt", "steps", "errs", "paragraph", "paraErrs" from "drill_attempt" where "userId" = ? order by "createdAt" desc limit 500').bind(userId)
+    .all<{ id: string; statementId: string; createdAt: number; steps: string; errs: string; paragraph: string | null; paraErrs: string | null }>()).results;
+  return rows.map((r) => ({ id: r.id, statementId: r.statementId, createdAt: r.createdAt, steps: parse<string[]>(r.steps, []).filter((x) => x !== SKIPPED), errs: parse(r.errs, []), paragraph: r.paragraph, paraErrs: parse(r.paraErrs, []) }));
 }
 
 /** A new attempt; returns its id. */

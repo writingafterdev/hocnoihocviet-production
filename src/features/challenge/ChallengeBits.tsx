@@ -22,7 +22,10 @@ export function Tile({ i, s, mode, open, onFlip, tour }: { i: number; s: Stateme
       <div style={{ height: 150 }}>
         <div style={{ height: '100%', borderRadius: 12, border: '1px solid rgba(0,0,0,.1)', padding: 14, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', background: '#fff' }}>
           <span style={{ display: 'inline-flex', width: 26, height: 26, borderRadius: '50%', background: '#2D881A', alignItems: 'center', justifyContent: 'center' }}><Tick /></span>
-          <div style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.3 }}>{kind}</div>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6 }}>
+            <div style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.3 }}>{kind}</div>
+            <Link href={'/drills?s=' + encodeURIComponent(s.id)} aria-label={'Xem lại mạch ý hộp ' + (i + 1)} style={{ fontSize: 13, fontWeight: 700, color: '#2F62C4' }}>Xem lại</Link>
+          </div>
         </div>
       </div>
     );
@@ -64,7 +67,8 @@ export function ChainCard({ s, done }: { s: Statement; done: boolean }) {
           <div style={{ fontSize: 12, fontWeight: 700, color: '#737373' }}>{ends.start + ' → ' + ends.end}</div>
           <div style={{ fontSize: 14, fontWeight: 800, lineHeight: 1.3, marginTop: 4 }}>{s.start} → {s.end}</div>
         </div>
-        <Link className={'cl-btn' + (done ? '' : ' cl-primary')} href={'/prove?s=' + encodeURIComponent(s.id) + '&c=1'} style={done ? { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', height: 36, borderRadius: 9, fontSize: 13, fontWeight: 800, border: '1px solid rgba(0,0,0,.12)', background: '#fff', color: '#171717', fontFamily: 'var(--font-sans)' } : { ...primaryBtn, width: '100%', height: 36, borderRadius: 9, fontSize: 13, fontWeight: 800 }}>{done ? 'Mở lại' : 'Làm mạch ý'}</Link>
+        {/* Done: the mạch ý they built, in Lịch sử (the drill itself would open empty). */}
+        <Link className={'cl-btn' + (done ? '' : ' cl-primary')} href={done ? '/drills?s=' + encodeURIComponent(s.id) : '/prove?s=' + encodeURIComponent(s.id) + '&c=1'} style={done ? { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', height: 36, borderRadius: 9, fontSize: 13, fontWeight: 800, border: '1px solid rgba(0,0,0,.12)', background: '#fff', color: '#171717', fontFamily: 'var(--font-sans)' } : { ...primaryBtn, width: '100%', height: 36, borderRadius: 9, fontSize: 13, fontWeight: 800 }}>{done ? 'Xem lại' : 'Làm mạch ý'}</Link>
       </div>
     </div>
   );

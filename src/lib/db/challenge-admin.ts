@@ -20,18 +20,18 @@ export interface ChallengeOverview {
   feedback: { id: string; /** When an admin last wrote to them after this, or null. */ repliedAt: number | null; name: string; email: string; rating: number; good: string; stuck: string; want: string; at: number }[];
 }
 
-/** How many buyers reached each step. `checked`: pressed Kiểm tra at least once; `stuck`: did, and still have no finished box (both only since 22/12/2026, when presses began to be saved). */
-export interface BuyerFunnel { listed: number; accounts: number; joined: number; checked: number; stuck: number; box: number; copied: number; paragraphs: number; feedback: number; gifts: number }
+/** How many buyers reached each step. `checked`: pressed Kiểm tra on a box at least once (`freeChecks`, counted since before the first buyer joined; it needs at least one step typed). Among those with no finished box: `stuck` pressed Kiểm tra, `helped` only asked the AI for help on it. Typing alone is not recorded. */
+export interface BuyerFunnel { listed: number; accounts: number; joined: number; checked: number; stuck: number; helped: number; box: number; copied: number; paragraphs: number; feedback: number; gifts: number }
 
 const NO_BOX = `(r."passed" is null or r."passed" in ('', '[]'))`;
 async function buyerFunnel(DB: D1Database): Promise<BuyerFunnel> {
-  const none: BuyerFunnel = { listed: 0, accounts: 0, joined: 0, checked: 0, stuck: 0, box: 0, copied: 0, paragraphs: 0, feedback: 0, gifts: 0 };
+  const none: BuyerFunnel = { listed: 0, accounts: 0, joined: 0, checked: 0, stuck: 0, helped: 0, box: 0, copied: 0, paragraphs: 0, feedback: 0, gifts: 0 };
   const row = await DB.prepare(`select (select count(*) from "buyer") as "listed", count(*) as "accounts", count(r."userId") as "joined",
-      count(k."userId") as "checked", coalesce(sum(k."userId" is not null and ${NO_BOX}), 0) as "stuck",
+      coalesce(sum(r."freeChecks" > 0), 0) as "checked", coalesce(sum(r."freeChecks" > 0 and ${NO_BOX}), 0) as "stuck",
+      coalesce(sum(r."freeChecks" = 0 and r."aiUses" > 0 and ${NO_BOX}), 0) as "helped",
       coalesce(sum(r."userId" is not null and not ${NO_BOX}), 0) as "box", count(r."copyDoneAt") as "copied", count(r."paraDoneAt") as "paragraphs",
       count(r."feedbackDoneAt") as "feedback", count(r."giftDays") as "gifts"
-    from "buyer" b join "user" u on lower(u."email") = b."email" left join "challenge_run" r on r."userId" = u."id"
-      left join (select distinct "userId" from "challenge_check") k on k."userId" = r."userId"`).first<BuyerFunnel>();
+    from "buyer" b join "user" u on lower(u."email") = b."email" left join "challenge_run" r on r."userId" = u."id"`).first<BuyerFunnel>();
   return row || none;
 }
 

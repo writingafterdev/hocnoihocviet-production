@@ -5,7 +5,7 @@ import { challengeProgress, GIFT_DEADLINE, giftReady, trialProgress, TRIAL_GIFT_
 import { plainSentence } from '@/content/statements';
 import { findDrillStatement } from '@/content/drill';
 import { IP_SHARE } from '@/lib/ai/quota';
-import { addDrillAttempt } from '@/lib/db/drill';
+import { addDrillAttempt, SKIPPED } from '@/lib/db/drill';
 
 const db = async () => (await getCloudflareContext({ async: true })).env.DB;
 
@@ -226,7 +226,7 @@ export async function skipStep(userId: string): Promise<boolean> {
   const left = run.deck.filter((x) => !doneNow.has(x));
   const half = P.step === 1 ? left.slice(0, 4 - P.firstDone) : P.step === 3 ? left : [];
   if (half.length) {
-    for (const id of half) { await addDrillAttempt(userId, id, ['(bỏ qua)'], []); await passBox(userId, id); }
+    for (const id of half) { await addDrillAttempt(userId, id, [SKIPPED], []); await passBox(userId, id); }
     return true;
   }
   if (P.step === 2) { await markCopyDone(userId); return true; }
@@ -241,7 +241,7 @@ export async function skipStep(userId: string): Promise<boolean> {
 async function skipTrialStep(userId: string, run: ChallengeRun): Promise<boolean> {
   const done = new Set(await doneBoxes(userId, run));
   const P = trialProgress(run, done);
-  if (P.step === 1) { const id = run.deck.find((x) => !done.has(x)); if (id) { await addDrillAttempt(userId, id, ['(bỏ qua)'], []); await passBox(userId, id); } return true; }
+  if (P.step === 1) { const id = run.deck.find((x) => !done.has(x)); if (id) { await addDrillAttempt(userId, id, [SKIPPED], []); await passBox(userId, id); } return true; }
   if (P.step === 2) { await markCopyDone(userId); return true; }
   if (P.step === 3) { const t = run.paragraph || '(bỏ qua)'; await (await db()).prepare('update "challenge_run" set "paraReviewed" = ? where "userId" = ?').bind(t, userId).run(); await saveParagraph(userId, t, true); return true; }
   if (P.step === 4) return markFeedbackDone(userId);

@@ -82,6 +82,7 @@ export function AdminChallenge() {
     { label: 'Trong danh sách mua', value: b.listed, color: 'rgba(163,163,163,.25)' },
     { label: 'Đã tạo tài khoản', value: b.accounts, color: 'rgba(47,98,196,.2)' },
     { label: 'Đã vào thử thách', value: b.joined, color: 'rgba(47,98,196,.2)' },
+    { label: 'Đã bấm Kiểm tra', value: b.checked, text: ofJoined(b.checked), color: 'rgba(47,98,196,.2)' },
     { label: 'Xong hộp đầu tiên', value: b.box, text: ofJoined(b.box), color: 'rgba(45,136,26,.2)' },
     { label: 'Xong Chép sample', value: b.copied, text: ofJoined(b.copied), color: 'rgba(45,136,26,.2)' },
     { label: 'Xong viết đoạn', value: b.paragraphs, text: ofJoined(b.paragraphs), color: 'rgba(242,176,30,.28)' },
@@ -104,7 +105,7 @@ export function AdminChallenge() {
       <div className="adm-row2">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
           <TabBars tabs={[{ key: 'buyers', label: 'Người mua tài liệu', items: buyerBars }]} />
-          <p className="adm-sub" style={{ margin: 0, padding: '0 6px' }}>Phần trăm tính trên số bạn đã vào thử thách. {fmt(b.joined - b.box)} trên {fmt(b.joined)} bạn đã vào mà chưa làm xong hộp đầu. Từ 22/12, {fmt(b.checked)} bạn đã bấm Kiểm tra ít nhất một lần, trong đó {fmt(b.stuck)} bạn vẫn chưa xong. Web chưa ghi lại lúc bạn ấy chỉ mở hộp ra xem.</p>
+          <p className="adm-sub" style={{ margin: 0, padding: '0 6px' }}>Phần trăm tính trên số bạn đã vào thử thách. Trong {fmt(b.joined - b.box)} bạn đã vào mà chưa xong hộp đầu: {fmt(b.stuck)} bạn đã gõ mạch ý và bấm Kiểm tra, {fmt(b.helped)} bạn mới dùng AI gợi ý, còn {fmt(b.joined - b.box - b.stuck - b.helped)} bạn chưa dùng cả hai. Web chưa ghi lại bạn nào chỉ gõ chữ mà chưa bấm Kiểm tra.</p>
         </div>
         <div className="adm-card" style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: '16px 24px', borderRadius: 18, maxHeight: 360, overflow: 'auto' }}>
           <h2 className="adm-h2">Góp ý của người mua</h2>
