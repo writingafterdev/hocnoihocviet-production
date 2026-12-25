@@ -2,7 +2,7 @@
 
 import { GOAL_BANDS } from '@/features/goal/bands';
 import { saveGoal, useGoal } from '@/features/goal/useGoal';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode, Fragment } from 'react';
 import type { Prompt } from '@/content/prompts';
 import { SignedOutError, type EssayState } from '../../attempts/store';
 import { refreshAllowance, useLeft } from '../../pro/allowance';
@@ -31,6 +31,7 @@ import { CommentBone, ReviewBone, WaitNote } from './write/bones';
 import { Versions, type Version } from './write/Versions';
 import { Compare } from './write/Compare';
 import { ChangeCard, ChangedText } from './write/Changes';
+import { PathBox, pathsOf } from './write/PathBox';
 import { changesOf } from '@/core/essay/changes';
 import { doneStyle, Marked, type Note } from './write/Marked';
 import { caretOf, LitArea, type CaretAt, type Lit } from './write/LitArea';
@@ -823,17 +824,32 @@ export function WriteScreen({ prompt, chains, setChains, essay, setEssay, toolba
             : !changes.length && (tabNotes.length || !panel.cascade) && <ClLabel>{tabNotes.length ? tabNotes.length + (wording ? ' câu để bạn viết lại' : ' nhận xét') : 'Không có nhận xét'}</ClLabel>)}
           <div className="ws-notes">
           <button type="button" className="cl-btn ws-sheet-x" onClick={() => { setActive(null); setChange(null); }} aria-label="Đóng nhận xét"><span aria-hidden="true" />Xong</button>
-          {!sending && changes.map((c) => <ChangeCard key={c.key} change={c} crit={tab === 'lg' ? 'lr' : tab} on={change === c.key} onPick={() => pickChange(c.key)} />)}
-          {panel && !panel.partial && tabNotes.map((note) => {
+          {!sending && (() => {
+            const paths = pathsOf(changes.flatMap((c) => c.notes.map((n) => ({ section: c.at?.section, path: n.path })))), shown = new Set<string>();
+            return changes.map((c) => {
+              const sec = c.at?.section || '', box = shown.has(sec) ? undefined : paths.get(sec);
+              if (box) shown.add(sec);
+              return <Fragment key={c.key}>{box && <PathBox className="co-path" {...box} />}<ChangeCard change={c} crit={tab === 'lg' ? 'lr' : tab} on={change === c.key} onPick={() => pickChange(c.key)} /></Fragment>;
+            });
+          })()}
+          {panel && !panel.partial && (() => {
+            // One mạch per paragraph, above its first comment. A step is ticked once its comment is fixed.
+            const paths = pathsOf(notes.map((n) => { const t = taskOf(n); return { section: n.item.sectionId, path: n.item.path, done: !!t && doneFix(t) }; })), shown = new Set<string>();
+            return tabNotes.map((note) => {
+            const sec = note.item.sectionId || '', box = shown.has(sec) || !note.item.path ? undefined : paths.get(sec);
+            if (box) shown.add(sec);
             const on = !!active && fixKey(active) === fixKey(note), t = taskOf(note), key = t?.item.key || '';
             return (
-              <NoteCard key={note.item.key + note.crit} note={note} on={on} onPick={() => setActive(on ? null : note)} reasonAt={on ? reasonAt : null}
+              <Fragment key={note.item.key + note.crit}>{box && <PathBox className="co-path" {...box} />}
+              <NoteCard note={note} on={on} onPick={() => setActive(on ? null : note)} reasonAt={on ? reasonAt : null}
                 onReason={(i) => { if (!on) { setActive(note); setReason({ note, i }); } else setReason(reasonAt === i ? null : { note, i }); }} task={t}
                 open={!!t && openFix === key && !editing} solved={!!t && doneFix(t)} editing={editing || (!!essay.fix?.free && !whole)} sending={sending} stale={stale && !whole}
                 edit={edits[key] || ''} setEdit={(v) => setEdit(key, v)} verdict={essay.fix?.checks?.[key]} checking={checkingFix === key} fixError={fixError}
                 onCheck={() => t && checkTask(t)} onHelp={t ? () => helpTask(t) : undefined} onOpenFix={() => openFixFor(note)} onCloseFix={() => { setOpenFix(null); setFixError(''); }} />
+              </Fragment>
             );
-          })}
+            });
+          })()}
           </div>
               </div>
             </SidePanel>

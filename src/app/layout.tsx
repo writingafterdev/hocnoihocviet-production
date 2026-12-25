@@ -10,6 +10,10 @@ import { Analytics } from '@/features/shared/Analytics';
 import { LoginOverlay } from '@/features/auth/LoginOverlay';
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://hocnoihocviet.com'),
+  // The picture a shared link shows (Threads, Zalo, Facebook).
+  openGraph: { siteName: 'Học Nói Học Viết', locale: 'vi_VN', type: 'website', images: [{ url: '/og.jpg', width: 1200, height: 630, alt: 'Học Nói Học Viết · Luyện viết IELTS bằng ý của chính bạn' }] },
+  twitter: { card: 'summary_large_image' },
   title: 'hocnoihocviet',
   description: 'Luyện viết IELTS Task 2 theo mạch lập luận, chép sample và học từ vựng theo chủ đề.',
   // The H being placed by a hand, from the "Học Nói Học Viết" wordmark: SVG for browsers that take it, PNG for the rest.

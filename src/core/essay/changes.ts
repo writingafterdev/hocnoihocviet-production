@@ -1,6 +1,7 @@
 /** What was changed in an essay, put back at its place in the text as it is now: the old words struck through and the new ones after them. Pure. */
+import type { NotePath } from '@/core/chain/types';
 
-export interface ChangeNote { label: string; text: string; before?: string; after?: string; why?: string }
+export interface ChangeNote { label: string; text: string; before?: string; after?: string; why?: string; path?: NotePath }
 export interface Change { key: string; /** The words before; '' for a sentence that was added. */ before: string; /** The words standing in the essay now; '' for a sentence that was taken out. */ after: string; notes: ChangeNote[]; /** Where `after` stands, missing for a sentence taken out. */ at?: { section: string; from: number; to: number } }
 
 /**

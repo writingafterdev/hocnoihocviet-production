@@ -3,11 +3,12 @@
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState } from 'react';
-import { X } from 'lucide-react';
+import { ExternalLink, Link2, X } from 'lucide-react';
 import { authClient, signIn, useSession } from '@/lib/auth-client';
 import { launched } from '@/lib/launch';
 import { AuthCard } from '@/components/auth/auth-card';
 import { track } from '@/lib/track';
+import { inApp } from '@/lib/inapp';
 import { onLoginRequest } from './login-store';
 
 /** Only same-site paths are allowed as the post-login destination. */
@@ -85,6 +86,32 @@ function Overlay() {
     if (r.error) { setBusy(false); setFailure(r.error.message || 'dev login failed'); } else { setBusy(false); setAsked(null); router.replace(next); router.refresh(); }
   };
 
+  /** Set when the page is open inside another app's browser, where Google sign-in does not work. `?inapp=Threads` shows it on the development machine. */
+  const [app, setApp] = useState<{ name: string; android: boolean } | null>(null);
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    const q = new URLSearchParams(location.search), preview = process.env.NODE_ENV !== 'production' ? q.get('inapp') : null;
+    const name = preview || inApp(navigator.userAgent);
+    if (name) setApp({ name, android: preview ? q.has('android') : /Android/.test(navigator.userAgent) });
+  }, []);
+  // The development copy is plain http, which these links do not take: it sends people to the live site.
+  const outside = () => (location.protocol === 'http:' ? 'https://hocnoihocviet.com' : location.origin) + '/?login=' + encodeURIComponent(next);
+  /** Android: Chrome's own link. iPhone: Safari's link, which Apple does not document, so "Chép link" stays under it. */
+  const leave = () => {
+    track('inapp_leave');
+    if (app?.android) { window.location.href = 'intent://' + outside().replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end'; return; }
+    window.location.href = 'x-safari-' + outside();
+  };
+  /** Threads on iPhone lets no link out to Safari (tried on a phone), so copying is the only button there. */
+  const copyOnly = app?.name === 'Threads' && !app.android;
+  const copy = () => {
+    track('inapp_copy');
+    const url = outside(), done = () => setCopied(true);
+    // Some in-app browsers have no clipboard permission: fall back to the old copy command.
+    const old = () => { const t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select(); if (document.execCommand('copy')) done(); t.remove(); };
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, old); else old();
+  };
+
   if (!mounted) return null;
   return (
     <div
@@ -95,7 +122,19 @@ function Overlay() {
     >
       <div ref={card} className="relative w-full max-w-[400px]" style={{ transform: shown ? 'none' : 'translateY(10px) scale(0.98)', transition: `transform ${FADE + 60}ms cubic-bezier(.22,1,.36,1)` }}>
         <button type="button" onClick={close} aria-label="Đóng" className="absolute right-3 top-3 z-10 grid size-8 cursor-pointer place-items-center rounded-lg border-0 bg-transparent text-ink-soft hover:bg-paper-2 hover:text-ink"><X size={18} /></button>
-        <AuthCard
+        {app ? (
+          <AuthCard
+            title={app.android ? 'Mở bằng Chrome' : 'Mở bằng Safari'}
+            lead={<p className="m-0 mt-2 text-[14.5px] leading-[1.6] text-text-secondary">Bạn đang mở trong {app.name}, mà Google không cho đăng nhập ở đây.</p>}
+            label={copyOnly ? (copied ? 'Đã chép link' : 'Chép link') : app.android ? 'Mở bằng Chrome' : 'Mở bằng Safari'}
+            icon={copyOnly ? <Link2 size={17} /> : <ExternalLink size={17} />}
+            onGoogle={copyOnly ? copy : leave}
+            art="/illustrations/person-typing-essay-on-laptop-digital-writing-or-blogging.svg"
+          >
+            {!copyOnly && <button type="button" onClick={copy} className="mt-2 inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] border-0 bg-transparent text-[14px] font-medium text-blue-deep"><Link2 size={16} />{copied ? 'Đã chép link' : 'Chép link'}</button>}
+            <p className={'m-0 text-[13.5px] leading-[1.6] text-text-tertiary ' + (copyOnly ? 'mt-3' : 'mt-2')}>{copyOnly ? 'Chép rồi dán vào Safari, hoặc bấm' : 'Nút không chạy thì bấm'} <b>⋯</b> ở góc trên rồi chọn <b>Mở trong trình duyệt</b>.</p>
+          </AuthCard>
+        ) : <AuthCard
           title="Đăng nhập"
           label={googling ? 'Đang mở Google…' : 'Tiếp tục với Google'}
           busy={googling}
@@ -110,7 +149,7 @@ function Overlay() {
           {failure && failure !== 'agree' && <p role="alert" className={alert}>Chưa mở được trang đăng nhập Google. Chi tiết: <code>{failure}</code></p>}
           {error && <p role="alert" className={alert}>{/not_open|not_allowed|unable_to_create_user/i.test(error) ? (launched() ? 'Tài khoản này chưa được mở quyền dùng thử. Hãy dùng email bạn đã đăng ký.' : 'Học Nói Học Viết mở cho mọi người lúc 20:00 ngày 20/12. Trước đó chỉ tài khoản đã có mới đăng nhập được nha.') : 'Chưa đăng nhập được. Thử lại nhé.'}</p>}
           {process.env.NODE_ENV !== 'production' && <button type="button" disabled={busy} onClick={devLogin} className="mt-3 h-10 w-full cursor-pointer rounded-[10px] border-0 bg-blue-soft text-sm font-semibold text-blue-deep">Đăng nhập thử (chỉ trên máy dev)</button>}
-        </AuthCard>
+        </AuthCard>}
       </div>
     </div>
   );

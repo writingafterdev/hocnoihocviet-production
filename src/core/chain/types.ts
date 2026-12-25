@@ -98,6 +98,9 @@ export interface Chain {
   role?: { id: string; tag: string; text: string; /** Added with "Thêm mạch ý": the student can retitle, switch and move it. */ extra?: boolean; /** What the box asks, in the prompt's words (benefit / drawback). */ ph?: string; /** The question in the first step, in the prompt's words. */ q?: string; /** Phản bác · Có cách tốt hơn: the first-step question (the cost of the way now) and the later ones (a way that avoids it). */ cq?: string; aq?: string; alt?: { id: string; tag: string; text: string } };
 }
 
+/** What a body paragraph has to show (`aim`) and the steps that get there; `at`: the steps (from 1) this comment is about. */
+export interface NotePath { aim: string; steps: string[]; at: number[] }
+
 /** One item of feedback in a review panel (chain review or essay review). */
 export interface ReviewItem {
   key: string;
@@ -128,6 +131,8 @@ export interface ReviewItem {
   hidden?: boolean;
   /** Words and grammar, once ideas and flow are fixed: the student writes the sentence again; `fix` is the polished one, shown only through "Gợi ý" (its meaning `vi` and the first letters). */
   copy?: boolean;
+  /** Essay feedback on ideas: the paragraph's mạch ý and where on it this comment sits. */
+  path?: NotePath;
   /** Essay feedback: the Vietnamese meaning of `fix` (shown with its first-letter hints). */
   vi?: string;
   /** Essay feedback on ideas or flow: guiding questions that lead to `fix`, from the same grading call. */

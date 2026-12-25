@@ -15,7 +15,12 @@ const valid = (path: string[]) => {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const path = (await params).path || [];
   const crumbs = vocabCrumbs('/vocab/' + path.join('/'));
-  return { title: [...crumbs].reverse().map((c) => c.label).join(' · ') + ' · hocnoihocviet' };
+  return {
+    title: [...crumbs].reverse().map((c) => c.label).join(' · ') + ' · hocnoihocviet',
+    description: path.length
+      ? `Từ vựng IELTS về ${crumbs[crumbs.length - 1].label}: học theo chủ đề rồi dùng ngay trong bài viết.`
+      : 'Từ vựng IELTS theo chủ đề cho Writing: học rồi dùng ngay trong bài viết.',
+  };
 }
 
 /** Từ vựng's pages: /vocab, /vocab/task2 (its topics), /vocab/task2/education (a topic). An unknown path goes back to Từ vựng. */

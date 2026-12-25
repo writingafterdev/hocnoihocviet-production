@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { findMacro } from '@/content/macros';
+import { findMacro, SECTION_LABEL } from '@/content/macros';
 import { MACRO_DOC_CSS, MacroChart } from '@/features/docs/MacroPage';
 import { MacroNav } from '@/features/docs/MacroNav';
 import { FlowFocus } from '@/features/docs/FlowFocus';
@@ -14,7 +14,8 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: Promise<{ code: string }> }): Promise<Metadata> {
   const m = findMacro((await params).code);
-  return { title: m ? `${m.code} · ${m.title} · Input · hocnoihocviet` : 'Input · hocnoihocviet' };
+  if (!m) return { title: 'Input · hocnoihocviet' };
+  return { title: `${m.code} · ${m.title} · Input · hocnoihocviet`, description: `${SECTION_LABEL[m.section]}: ${m.title}. Sơ đồ mạch ý cho IELTS Writing Task 2, từng bước có tiếng Anh và tiếng Việt.` };
 }
 
 /** Input, one macro of missbacxiu's per page (/tai-lieu/B1), with the list of all of them on the right. Drawn on the server. */

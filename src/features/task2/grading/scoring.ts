@@ -435,7 +435,7 @@ export async function requestRescore(spec: PromptSpec, sections: EssayReview['se
 /** Ends layer 5 after the system's last pass: its fixes are in the essay, so the layer is done without being read once more. */
 export function closeLayers(review: EssayReview, sections: EssayReview['sections'] & {}, drafts: Record<string, string>, fixed: { before: string; after: string }[]): EssayReview {
   const cas = review.cascade!;
-  const had = review.groups.flatMap((g) => g.items).map((it) => { const f = fixed.find((x) => x.before === it.quote); return { label: it.label || '', text: it.text.replace(/\*\*/g, ''), ...(f ? { before: f.before, after: f.after } : {}) }; }).filter((x) => x.text && x.after);
+  const had = review.groups.flatMap((g) => g.items).map((it) => { const f = fixed.find((x) => x.before === it.quote); return { label: it.label || '', text: it.text.replace(/\*\*/g, ''), ...(it.path ? { path: it.path } : {}), ...(f ? { before: f.before, after: f.after } : {}) }; }).filter((x) => x.text && x.after);
   const key = draftsKey(drafts);
   return {
     ...review, key, sections: gradedSections(sections as unknown as EssaySection[], drafts), groups: CRITERIA.map(([id, title]) => ({ id, title, items: [] })),
@@ -494,7 +494,7 @@ export async function requestLayers(spec: PromptSpec, sections: EssayReview['sec
   const changed = changedSentences(review.sections as { id: string; label?: string; text: string }[] | undefined, drafts);
   let layer = Math.min(Math.max(review.cascade?.layer || 1, 1), LAYER_COUNT);
   // The comments the student has just fixed are kept, round after round, to be read again and to explain the final essay.
-  const had = review.groups.filter((g) => ((LAYER_CRITS[layer] || []) as string[]).includes(g.id)).flatMap((g) => g.items).map((it) => { const f = fixed?.find((x) => x.before === it.quote) || changed.find((x) => x.after && it.quote && (x.before === it.quote || x.before.includes(it.quote))); return { label: it.label || '', text: it.text.replace(/\*\*/g, ''), ...(f && f.after && f.after !== f.before ? { before: f.before, after: f.after, ...('settled' in f && f.settled?.reply ? { why: f.settled.reply } : {}) } : {}) }; }).filter((x) => x.text);
+  const had = review.groups.filter((g) => ((LAYER_CRITS[layer] || []) as string[]).includes(g.id)).flatMap((g) => g.items).map((it) => { const f = fixed?.find((x) => x.before === it.quote) || changed.find((x) => x.after && it.quote && (x.before === it.quote || x.before.includes(it.quote))); return { label: it.label || '', text: it.text.replace(/\*\*/g, ''), ...(it.path ? { path: it.path } : {}), ...(f && f.after && f.after !== f.before ? { before: f.before, after: f.after, ...('settled' in f && f.settled?.reply ? { why: f.settled.reply } : {}) } : {}) }; }).filter((x) => x.text);
   if (had.length) notes[layer] = mergeNotes(notes[layer], had);
   const worked = layer <= 3 && had.length > 0;
   const reread = [...(review.cascade?.reread || [])];

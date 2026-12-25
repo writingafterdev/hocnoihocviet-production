@@ -99,7 +99,7 @@ export function ScoreCard({ panel, scores, prevScores, tab, onTab, retry, retryi
       )}
       {onBetter && !reached && (!busy || making) && (
               pro
-                ? <ProBeam><button type="button" className="cl-btn cl-primary" onClick={onBetter} disabled={busy} style={{ ...primaryBtn, margin: '0 18px 14px', width: 'calc(100% - 36px)', opacity: busy ? 0.45 : 1 }}>{making ? 'Đang đọc bài…' : 'Sửa bài cùng mình'}</button></ProBeam>
+                ? <ProBeam className="pro-block"><button type="button" className="cl-btn cl-primary" onClick={onBetter} disabled={busy} style={{ ...primaryBtn, margin: '0 18px 14px', width: 'calc(100% - 36px)', opacity: busy ? 0.45 : 1 }}>{making ? 'Đang đọc bài…' : 'Sửa bài cùng mình'}</button></ProBeam>
                 : <Link href="/pricing" className="cl-btn cl-primary" style={{ ...primaryBtn, margin: '0 18px 14px', width: 'calc(100% - 36px)', textAlign: 'center', justifyContent: 'center' }}>Sửa bài cùng mình · Pro</Link>
       )}
       {panel.rescore && panel.rescore.notes.length > 0 && (

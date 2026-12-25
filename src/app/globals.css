@@ -727,3 +727,8 @@ a:hover { color: #404040; }
   /* The colours behind a text box follow its size, or they would sit beside their words. */
   .co-lit { font-size: 16px !important; }
 }
+
+/* The paragraph's mạch above its comments; on a phone the list is a sheet showing one card, so it rides inside that card. */
+.co-path { margin-bottom: 12px; }
+.co-path-in { display: none; }
+@media (max-width: 700px) { .co-path-in { display: block; } }

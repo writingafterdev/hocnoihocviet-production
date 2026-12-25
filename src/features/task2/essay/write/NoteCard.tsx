@@ -8,6 +8,7 @@ import { DoneTick, FixBody, Folded } from '../InlineFix';
 import type { HelpOut } from '../fix-api';
 import type { Note } from './Marked';
 import { bring } from './bring';
+import { PathBox, StepNo } from './PathBox';
 import { CRIT_SHORT } from './ScoreCard';
 
 type Verdict = { solved: boolean; reply: string; ask: string };
@@ -47,7 +48,7 @@ export function NoteCard({ note, on, onPick, reasonAt, onReason, task: t, open, 
         onClick={onPick} onKeyDown={(e) => { if (e.key === 'Enter' && e.target === e.currentTarget) onPick(); }}
         style={{ flexShrink: 0, scrollMarginTop: 16, textAlign: 'left', cursor: 'pointer', padding: '14px 16px', display: 'flex', flexDirection: 'column', borderRadius: 12, border: '1px solid ' + (open ? '#2F62C4' : CL.ink1), background: on && !open ? CL.panel : '#fff', opacity: stale && !open ? 0.6 : 1, transition: 'background-color .2s, border-color .2s' }}>
         <span style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-          {folded ? <DoneTick /> : <span style={{ width: 3, flexShrink: 0, alignSelf: 'stretch', margin: '3px 0', borderRadius: 2, background: solved ? CL.green : st.line }} />}
+          {folded ? <DoneTick /> : note.item.path ? note.item.path.at.map((at) => <StepNo key={at} n={at} />) : <span style={{ width: 3, flexShrink: 0, alignSelf: 'stretch', margin: '3px 0', borderRadius: 2, background: solved ? CL.green : st.line }} />}
           <span className="co-note-label" style={{ fontFamily: CL.sans, fontSize: 14, fontWeight: 600, lineHeight: 1.4, textWrap: 'pretty', color: folded ? CL.greenText : CL.ink }}><span>{note.item.reasons && note.item.reasons.length > 1 ? note.item.where.split(' · Mạch')[0] : note.item.label || CRIT_SHORT[note.crit]}</span></span>
           <span style={{ marginLeft: 'auto', paddingLeft: 4, fontFamily: CL.sans, fontSize: 12, lineHeight: '20px', color: CL.ink5, textAlign: 'right', whiteSpace: 'nowrap' }}>{note.item.reasons && note.item.reasons.length > 1 ? note.item.reasons.length + ' lỗi ở câu này' : note.item.where.split(' · Mạch')[0]}</span>
         </span>
@@ -91,6 +92,7 @@ export function NoteCard({ note, on, onPick, reasonAt, onReason, task: t, open, 
               style={{ marginLeft: 'auto', height: 30, padding: '0 12px', borderRadius: 10, border: '1px solid rgba(0,0,0,.12)', background: '#fff', boxShadow: '0 1px 2px rgba(0,0,0,.05)', fontFamily: CL.sans, fontSize: 13, fontWeight: 500, color: CL.ink }}>{solved ? 'Xem lại' : 'Sửa'}</button>
           </span>
         ))}
+        {on && note.item.path && <span className="co-path-in"><PathBox alone path={note.item.path} open={new Set(note.item.path.at)} /></span>}
         </span></span></span>
       </div>
     )}</Folded>

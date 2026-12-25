@@ -26,6 +26,14 @@ export function toSample(raw: unknown, sections: { id: string; text: string }[])
 export function toNotes(raw: unknown, sections: { id: string; label: string; text: string }[]): { top: string[]; groups: ReviewGroup[] } | null {
   const o = raw as { notes?: unknown; top?: unknown } | null;
   if (!o || !Array.isArray(o.notes)) return null;
+  const given = (o as { paths?: unknown }).paths;
+  const paths = new Map((Array.isArray(given) ? (given as Record<string, unknown>[]) : []).map((p) => [str(p?.id), { aim: plain(p?.aim).replace(/\.$/, ''), steps: Array.isArray(p?.steps) ? p.steps.map(plain).filter(Boolean) : [] }]));
+  const pathOf = (id: string, step: unknown) => {
+    const p = paths.get(id);
+    if (!p?.aim || !p.steps.length) return {};
+    const at = (Array.isArray(step) ? step : [step]).map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= p.steps.length);
+    return at.length ? { path: { ...p, at } } : {};
+  };
   const found: { crit: string; sec: number; from: number; to: number; add: boolean; item: Omit<ReviewItem, 'key' | 'at'> }[] = [];
   for (const x of o.notes as Record<string, unknown>[]) {
     const old = str(x?.old), quote = old || str(x?.after), now = str(x?.new), why = plain(x?.why), how = plain(x?.how), add = !old;
@@ -34,7 +42,7 @@ export function toNotes(raw: unknown, sections: { id: string; label: string; tex
     if (sec < 0) continue;
     const from = sections[sec].text.indexOf(quote), to = from + quote.length;
     if (found.some((f) => f.sec === sec && (add || f.add ? f.add && add && f.to === to : from < f.to && f.from < to))) continue;
-    found.push({ crit: str(x?.crit) === 'cc' ? 'cc' : 'tr', sec, from, to, add, item: { where: sections[sec].label, sectionId: sections[sec].id, quote, label: plain(x?.label) || (add ? 'Thiếu một bước' : now ? 'Cần viết lại' : 'Câu thừa'), text: why, how: how || (now ? undefined : 'Bỏ câu này.'), hidden: true, ...(now ? { fix: now } : { cut: true }), ...(add ? { add: true } : {}) } });
+    found.push({ crit: str(x?.crit) === 'cc' ? 'cc' : 'tr', sec, from, to, add, item: { ...pathOf(sections[sec].id, x?.step), where: sections[sec].label, sectionId: sections[sec].id, quote, label: plain(x?.label) || (add ? 'Thiếu một bước' : now ? 'Cần viết lại' : 'Câu thừa'), text: why, how: how || (now ? undefined : 'Bỏ câu này.'), hidden: true, ...(now ? { fix: now } : { cut: true }), ...(add ? { add: true } : {}) } });
   }
   if (o.notes.length && !found.length) return null;
   found.sort((a, b) => a.sec - b.sec || a.to - b.to || Number(a.add) - Number(b.add));

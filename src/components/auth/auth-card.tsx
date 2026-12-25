@@ -14,6 +14,10 @@ export interface AuthCardProps {
   /** The button was pressed and Google is opening: disabled, with a spinner. */
   busy?: boolean;
   onGoogle: () => void;
+  /** Instead of the Google mark, when the button does something else. */
+  icon?: ReactNode;
+  /** A few words between the title and the button. */
+  lead?: ReactNode;
   /** A drawing standing above the title. */
   art?: string;
   /** Notices or dev-only buttons under the Google button. */
@@ -34,11 +38,12 @@ function GoogleMark() {
   );
 }
 
-export function AuthCard({ title, label, busy = false, onGoogle, art, children, footnote, className }: AuthCardProps) {
+export function AuthCard({ title, label, busy = false, onGoogle, art, children, footnote, className, icon, lead }: AuthCardProps) {
   const body = (
     <>
       {art && <img src={art} alt="" className="mb-3 size-24 object-contain" style={{ mixBlendMode: "multiply" }} />}
       <h1 className="text-title-2-medium text-text-primary">{title}</h1>
+      {lead}
       <button
         type="button"
         onClick={onGoogle}
@@ -52,7 +57,7 @@ export function AuthCard({ title, label, busy = false, onGoogle, art, children, 
           "hover:bg-background-primary-hover hover:border-border-button-hover active:bg-background-primary-active active:border-border-button-active",
         )}
       >
-        {busy ? <span aria-hidden="true" className="inline-block size-3.5 animate-spin rounded-full border-2 border-current border-r-transparent" /> : <GoogleMark />}
+        {busy ? <span aria-hidden="true" className="inline-block size-3.5 animate-spin rounded-full border-2 border-current border-r-transparent" /> : icon ?? <GoogleMark />}
         {label}
       </button>
       {children}

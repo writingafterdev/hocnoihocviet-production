@@ -2,7 +2,10 @@ import type { Metadata } from 'next';
 import { MACROS } from '@/content/macros';
 import { HCard } from '@/components/ui/h-card';
 
-export const metadata: Metadata = { title: 'Tài liệu · hocnoihocviet' };
+export const metadata: Metadata = {
+  title: 'Tài liệu · hocnoihocviet',
+  description: 'Sơ đồ nguyên nhân, tác động và giải pháp cho IELTS Writing Task 2, có cả tiếng Anh và tiếng Việt, lấy từ tài liệu của missbacxiu.',
+};
 
 /** Tài liệu opens on a landing with one card per set of documents (for now missbacxiu's macros, which open at A1; A is free, B and C are for Pro and the people who bought the document). */
 export default function Page() {

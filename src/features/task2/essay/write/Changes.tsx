@@ -2,6 +2,7 @@ import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { CL } from '@/core/chain/constants';
 import { pieces, type Change } from '@/core/essay/changes';
 import { CRITERION_STYLE } from '@/features/task2/grading/scoring';
+import { PathBox, StepNo } from './PathBox';
 
 const clone = { boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' } as const;
 const OLD: CSSProperties = { borderRadius: 3, padding: '1px 2px', background: CL.redSoft, color: CL.redText, textDecorationColor: CL.red, ...clone };
@@ -41,12 +42,14 @@ export function ChangeCard({ change, crit, on, onPick }: { change: Change; crit:
       {change.notes.map((n, i) => (
         <span key={i} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <span style={{ display: 'flex', alignItems: 'stretch', gap: 8 }}>
-            <span aria-hidden="true" style={{ width: 3, flexShrink: 0, margin: '3px 0', borderRadius: 2, background: CRITERION_STYLE[crit].line }} />
+            {n.path ? n.path.at.map((at) => <StepNo key={at} n={at} />) : <span aria-hidden="true" style={{ width: 3, flexShrink: 0, margin: '3px 0', borderRadius: 2, background: CRITERION_STYLE[crit].line }} />}
             <span style={{ fontFamily: CL.sans, fontSize: 14, fontWeight: 600, lineHeight: 1.4, textWrap: 'pretty', color: CL.ink }}>{n.label}</span>
           </span>
           {n.text && <span style={{ fontFamily: CL.sans, fontSize: 13.5, lineHeight: 1.6, color: CL.ink7 }}>{n.text.replace(/\*\*/g, '').replace(/\n*\s*GHI NHỚ:[\s\S]*$/, '')}</span>}
         </span>
       ))}
+      {/* Phone: the card is a sheet on its own, so the paragraph's mạch comes with it. */}
+      {on && change.notes[0]?.path && <span className="co-path-in"><PathBox alone path={change.notes[0].path} open={new Set(change.notes.flatMap((n) => n.path?.at || []))} /></span>}
       {!change.at && <span style={{ fontFamily: CL.serif, fontSize: 13.5, lineHeight: 1.7 }}><Wording change={change} /></span>}
     </div>
   );
