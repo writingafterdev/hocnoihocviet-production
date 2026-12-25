@@ -134,7 +134,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const history = usePopup(path);
   const historyOn = fromHistory || HISTORY.some((it) => on(path, it));
   const small = usePopup(path);
-  const chatDot = useChatDot(path.startsWith('/tro-chien'));
+  const chat = useChatDot(path.startsWith('/tro-chien'));
+  const chatDot = chat.dot;
+  // Kept while the line folds away.
+  const [lastNote, setLastNote] = useState(chat.note);
+  if (chat.note && chat.note.at !== lastNote?.at) setLastNote(chat.note);
 
   return (
     <div className="flex h-screen h-dvh flex-col overflow-hidden bg-white">
@@ -178,7 +182,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {/* Narrow screens: everything in one menu. */}
           <div ref={small.ref} className="relative lg:hidden">
             <button type="button" onClick={() => small.setOpen(!small.open)} aria-haspopup="true" aria-expanded={small.open} aria-label={small.open ? 'Đóng menu' : 'Mở menu'} data-tour="menu"
-              className="flex size-9 cursor-pointer items-center justify-center rounded-[10px] border-none bg-transparent p-0 text-ink">
+              className="relative flex size-9 cursor-pointer items-center justify-center rounded-[10px] border-none bg-transparent p-0 text-ink">
+              {chatDot && !small.open && <span className="absolute right-1 top-1 size-2 rounded-full bg-tomato" role="img" aria-label="Có tin mới" />}
               {/* Three lines that turn into a cross while the menu is open. */}
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                 <path d="M4 6h16" style={{ transformBox: 'view-box', transformOrigin: 'center', transition: 'transform var(--duration-fast) var(--ease-smooth-out), opacity var(--duration-fast)', transform: small.open ? 'rotate(45deg) translateY(6px)' : 'none' }} />
@@ -214,6 +219,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <UserMenu />
         </div>
       </header>
+      {/* A new message (group or private): one line under the header, until it is opened or closed. */}
+      <div className="co-fold shrink-0" data-open={chat.note ? true : undefined} role="status">
+        <div style={{ minHeight: 0, overflow: 'hidden' }}>
+          {lastNote && (
+            <div className="flex items-center gap-3 border-b border-[#DCE7F7] bg-[#EEF3FC] px-4 py-2 font-sans text-sm text-ink sm:px-6">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={lastNote.channel === 'group' ? '/icons/chat-group.png' : '/icons/chat-admin.png'} alt="" width={28} height={28} className="shrink-0" />
+              <Link href={lastNote.channel === 'dm' ? '/tro-chien?kenh=admin' : '/tro-chien'} tabIndex={chat.note ? 0 : -1} className="flex min-w-0 flex-1 items-center gap-2">
+                <span className="min-w-0 flex-1 truncate"><b className="font-semibold">{lastNote.from}{lastNote.channel === 'group' && ' · Nhóm Tổng'}</b>: {lastNote.text || 'đã gửi ảnh'}</span>
+                <span className="shrink-0 font-semibold text-[#2F62C4]">Xem</span>
+              </Link>
+              <button type="button" onClick={chat.close} tabIndex={chat.note ? 0 : -1} aria-label="Đóng thông báo" className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border-none bg-transparent p-0 text-[#737373]">✕</button>
+            </div>
+          )}
+        </div>
+      </div>
       <main className="relative min-h-0 min-w-0 flex-1 overflow-y-auto">{children}</main>
     </div>
   );

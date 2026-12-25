@@ -1,6 +1,6 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { AdminChat } from './AdminChat';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Composer } from './Composer';
@@ -30,6 +30,9 @@ export function Chat() {
   const [unread, setUnread] = useState<Record<Ch, number>>({ group: 0, dm: 0 });
   const [note, setNote] = useState('');
   const [replyTo, setReplyTo] = useState<Msg | null>(null);
+  // The "Admin vừa nhắn bạn" line opens straight on the private channel.
+  const want = useSearchParams().get('kenh');
+  useEffect(() => { if (want === 'admin') setCh('dm'); }, [want]);
   const chRef = useRef(ch); chRef.current = ch;
   const msgsRef = useRef(msgs); msgsRef.current = msgs;
 

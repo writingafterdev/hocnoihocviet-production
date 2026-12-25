@@ -121,8 +121,9 @@ export function ChatName({ a }: { a?: Author }) {
 /**
  * Keeps a page live. Opens the room on the chat worker (a signed pass from /api/chat/ticket) and hands every event to `onEvent`; reconnects by itself.
  * While the connection is down (or chat has no live connection yet) `poll` runs every few seconds instead, and once a half minute while it is up, as a safety net.
+ * `quiet`: only the connection, no timed `poll` (for a caller that has its own timer).
  */
-export function useLive(room: 'group' | 'dm' | 'admin' | 'staff', onEvent: (e: LiveEvent) => void, poll: () => void, enabled = true) {
+export function useLive(room: 'group' | 'dm' | 'admin' | 'staff', onEvent: (e: LiveEvent) => void, poll: () => void, enabled = true, quiet = false) {
   const ev = useRef(onEvent), pl = useRef(poll);
   ev.current = onEvent; pl.current = poll;
   const [live, setLive] = useState(false);
@@ -151,12 +152,12 @@ export function useLive(room: 'group' | 'dm' | 'admin' | 'staff', onEvent: (e: L
   }, [room, enabled]);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || quiet) return;
     const t = setInterval(() => { if (document.visibilityState === 'visible') pl.current(); }, live ? 30000 : 4000);
     const vis = () => { if (document.visibilityState === 'visible') pl.current(); };
     document.addEventListener('visibilitychange', vis);
     return () => { clearInterval(t); document.removeEventListener('visibilitychange', vis); };
-  }, [live, enabled]);
+  }, [live, enabled, quiet]);
 
   return live;
 }
