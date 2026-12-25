@@ -9,6 +9,8 @@ import { findPrompt } from '@/content/prompts';
 import { ProBeam } from '@/components/ui/pro-beam';
 import { ThinkingLoader } from '@/components/ui/thinking-loader';
 
+/** The width globals.css treats as a phone. */
+const PHONE = '(max-width: 700px)';
 const VOCAB_PHASES = ['Đang đọc bước này', 'Đang nghĩ câu hỏi', 'Đang chọn từ vựng'];
 const SCAN_PHASES = ['Đang đọc bước này', 'Đang tìm cách diễn đạt hay hơn', 'Đang chọn từ vựng'];
 
@@ -49,6 +51,26 @@ function PhraseRow({ p, used, save, state }: { p: Phrase; used?: boolean; save?:
           {state ? SAVE_LABEL[state] : 'Lưu'}
         </button>
       )}
+    </span>
+  );
+}
+
+/** The step's words in one row (swiped sideways), so they take no room from the question above. Tapping one shows its meaning and "Lưu". */
+function WordStrip({ phrases, saved, save }: { phrases: Phrase[]; saved: Record<string, SaveState>; save: (p: Phrase) => void }) {
+  const [on, setOn] = useState('');
+  const p = phrases.find((x) => x.en === on);
+  return (
+    <span style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
+      {p && <span className="co-unfold"><PhraseRow p={p} save={() => save(p)} state={saved[p.en]} /></span>}
+      <span style={{ display: 'flex', gap: 8, overflowX: 'auto', overscrollBehaviorX: 'contain', scrollbarWidth: 'none' }}>
+        {phrases.map((x) => (
+          // The mouse-down is held back so the box keeps its cursor and the keyboard stays up.
+          <button key={x.en} type="button" className="cl-btn" aria-pressed={on === x.en} onMouseDown={(e) => e.preventDefault()} onClick={() => setOn(on === x.en ? '' : x.en)}
+            style={{ flexShrink: 0, border: 0, borderRadius: 8, padding: '6px 10px', cursor: 'pointer', fontFamily: CL.sans, fontSize: 13.5, fontWeight: 500, color: '#2F62C4', background: on === x.en ? '#DCE7F7' : '#EEF3FC' }}>
+            {x.en}
+          </button>
+        ))}
+      </span>
     </span>
   );
 }
@@ -95,6 +117,23 @@ export function useStepHelp(promptId: string, base: Omit<ChainIn, 'steps'>, step
   const saveAll = async (list: Phrase[]) => { for (const p of list) { if (saved[p.en] !== 'saved') await savePhrase(p); } };
   const row = (p: Phrase, used?: boolean) => <PhraseRow key={p.en} p={p} used={used} save={() => savePhrase(p)} state={saved[p.en]} />;
   useEffect(() => { setVocab({}); setHidden({}); setScans({}); setOpened({}); setUses(0); setSampleOpen({}); }, [key]);
+  const [phone, setPhone] = useState(false);
+  useEffect(() => {
+    const m = window.matchMedia(PHONE);
+    const read = () => setPhone(m.matches);
+    read();
+    m.addEventListener('change', read);
+    return () => m.removeEventListener('change', read);
+  }, []);
+  // On a phone an open wording card is a sheet over the page: going back to typing a step closes it, so it covers neither the box nor "Gợi ý".
+  useEffect(() => {
+    const close = (e: FocusEvent) => {
+      const el = e.target;
+      if (el instanceof HTMLTextAreaElement && !el.closest('.pv-card, .pv-sheet') && window.matchMedia(PHONE).matches) setOpened((o) => (Object.values(o).some(Boolean) ? {} : o));
+    };
+    document.addEventListener('focusin', close);
+    return () => document.removeEventListener('focusin', close);
+  }, []);
   /** The whole chain goes to the AI with the step's index, so it sees the step between its neighbours and the end. */
   const chainAll = (): ChainIn => ({ ...base, steps: steps.map((x) => x.trim()) });
   /** The sample sentences given so far (behind "Xem câu mẫu"). */
@@ -102,7 +141,7 @@ export function useStepHelp(promptId: string, base: Omit<ChainIn, 'steps'>, step
   const isSample = (text: string) => samples().some((x) => sameSentence(text, x));
   /** Positions (1 = first middle step, empty steps skipped) whose step is an app sample retyped: Kiểm tra takes them as right. */
   const trustedSteps = (now: string[]) => now.map((x) => x.trim()).filter(Boolean).map((x, k) => (isSample(x) ? k + 1 : 0)).filter(Boolean);
-  /** The step's placeholder: the question from "Gợi ý" once asked, else the drill's question for the first step. */
+  /** The step's question: the one from "Gợi ý" once asked, else the drill's question for the first step. */
   const question = (i: number) => {
     const v = vocab[i];
     if (v && v.state === 'done' && v.data.question) return v.data.question;
@@ -230,6 +269,28 @@ export function useStepHelp(promptId: string, base: Omit<ChainIn, 'steps'>, step
     // While the AI works: a small chip whose label walks through what it is doing.
     if (v.state === 'loading') return <ThinkingLoader phases={VOCAB_PHASES} interval={1800} />;
     if (v.state === 'error') return <div style={card}><span style={{ ...label, color: CL.redText }}>{v.error}</span></div>;
+    // Phone: the idea (the guiding question) is the main thing and the words are a row under it, next to the keyboard.
+    if (phone) return (
+      <div className="co-unfold pv-sheet" style={card}>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <img src="/icons/idea.png" alt="" width={16} height={16} draggable={false} style={{ flexShrink: 0 }} />{/* eslint-disable-line @next/next/no-img-element */}
+          <span style={label}>Gợi ý ý tưởng</span>
+          {v.data.sample && !sampleOpen[i] && <button type="button" className="cl-btn" style={{ ...linkBtn, color: '#2F62C4' }} onMouseDown={(e) => e.preventDefault()} onClick={() => setSampleOpen((o) => ({ ...o, [i]: true }))}>Xem câu mẫu</button>}
+          <button type="button" className="cl-btn" style={{ ...linkBtn, marginLeft: v.data.sample && !sampleOpen[i] ? 6 : 'auto' }} onClick={() => setHidden((h) => ({ ...h, [i]: true }))}>Ẩn</button>
+        </span>
+        {v.data.question && <span style={{ fontFamily: CL.sans, fontSize: 16, fontWeight: 500, lineHeight: 1.5, color: CL.ink8 }}>{v.data.question}</span>}
+        {v.data.sample && sampleOpen[i] && (
+          <span className="co-unfold" style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+            <span style={label}>Câu mẫu · gõ lại bằng tay</span>
+            {/* Not selectable and not copyable: the student retypes it (a paste of it into the step is refused too). */}
+            <span onCopy={(e) => e.preventDefault()} style={{ fontFamily: CL.serif, fontSize: 15, lineHeight: 1.55, color: CL.ink8, userSelect: 'none', WebkitUserSelect: 'none' }}>{v.data.sample}</span>
+            {v.data.sampleVi && <span style={{ fontFamily: CL.sans, fontSize: 12.5, lineHeight: 1.5, color: CL.ink5 }}>{v.data.sampleVi}</span>}
+          </span>
+        )}
+        {v.data.phrases.length > 0 && <WordStrip phrases={v.data.phrases} saved={saved} save={savePhrase} />}
+      </div>
+    );
+    // Laptop: the words first, then the sample; the question is the box's placeholder.
     return (
       <div className="co-unfold pv-sheet" style={card}>
         <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -265,5 +326,8 @@ export function useStepHelp(promptId: string, base: Omit<ChainIn, 'steps'>, step
     return Object.values(vocab).some((v) => v.state === 'done' && !!v.data.sample && v.data.sample.toLowerCase().replace(/\s+/g, ' ').includes(t));
   };
 
-  return { belowStep, stepQuestion: question, onSubmitStep, isSamplePaste, trustedSteps };
+  // On a phone, while the card shows the question, the box keeps its own placeholder instead of saying it twice.
+  const placeholder = (i: number) => (phone && vocab[i]?.state === 'done' && !hidden[i] ? undefined : question(i));
+
+  return { belowStep, stepQuestion: placeholder, onSubmitStep, isSamplePaste, trustedSteps };
 }

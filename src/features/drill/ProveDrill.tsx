@@ -76,6 +76,14 @@ export function ProveDrill() {
   const [steps, setSteps] = useState<string[]>(['']);
   const [active, setActive] = useState<number | null>(null);
   const [chat, setChat] = useState(() => !isPhone());
+  // On a phone "Kiểm tra" sits in the top bar, where the keyboard and the "Gợi ý" card don't cover it.
+  const [phone, setPhone] = useState(false);
+  useEffect(() => {
+    const read = () => setPhone(isPhone());
+    read();
+    window.addEventListener('resize', read);
+    return () => window.removeEventListener('resize', read);
+  }, []);
   const closing = useSheet(chat);
   /** "Viết mạch ý này thành một đoạn văn": the paragraph screen, written alone or guided. */
   const [para, setPara] = useState<'free' | 'guided' | null>(null);
@@ -247,6 +255,11 @@ export function ProveDrill() {
   const runChart = run ? chartOf(run) : null;
   const chip = s ? kindChip(s) : null;
 
+  // Kiểm tra until the chain has been checked, then "Kiểm tra lại" while it isn't right yet. In the top bar on a phone, under the chain on a laptop.
+  const checkBtn = !checked
+    ? <ProBeam><button type="button" data-tour="chain-check" className="cl-btn cl-primary" onClick={check} disabled={!coach.filled || coach.checking || chainOut} style={{ ...primaryBtn, opacity: coach.filled && !coach.checking && !chainOut ? 1 : 0.35 }}>{coach.checking ? (phone ? 'Đang đọc…' : 'Đang kiểm tra…') : 'Kiểm tra'}</button></ProBeam>
+    : !clean && <button type="button" className="cl-btn" onClick={check} disabled={coach.fresh || coach.checking || !coach.filled} style={{ ...toolbarBtn(false), color: CL.ink, opacity: coach.fresh || coach.checking ? 0.4 : 1 }}>{coach.checking ? (phone ? 'Đang đọc…' : 'Đang kiểm tra…') : phone ? 'Kiểm lại' : 'Kiểm tra lại'}</button>;
+
   return (
     <div style={{ height: '100%', background: '#fff', display: 'flex', flexDirection: 'column' }}>
       <WorkspaceHeader />
@@ -270,6 +283,7 @@ export function ProveDrill() {
           <div className="tb-right tb-stack" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <button type="button" className="cl-btn" onClick={toggleSound} aria-pressed={sound} aria-label={sound ? 'Tắt âm thanh' : 'Bật âm thanh'} title={sound ? 'Tắt âm thanh' : 'Bật âm thanh'} style={{ ...toolbarBtn(false), width: 36, padding: 0, color: sound ? CL.ink7 : CL.ink4 }}>{sound ? <Volume2 size={16} strokeWidth={1.75} /> : <VolumeX size={16} strokeWidth={1.75} />}</button>
             <button type="button" className="cl-btn" onClick={() => setChat(!chat)} aria-pressed={chat} style={toolbarBtn(chat)}>Dịch</button>
+            {phone && !rolling && checkBtn}
             {(challenge ? clean : checked) && <button type="button" data-tour="chain-done" className="cl-btn cl-primary" onClick={challenge ? finishChallenge : next} disabled={rolling} style={primaryBtn}>{challenge ? 'Hoàn thành' : run ? (lastOfRun ? 'Hoàn thành' : <><span className="ph-only">Tiếp</span><span className="ph-hide">Mạch tiếp theo</span></>) : 'Câu tiếp'}{!challenge && <ClIcon name="right" size={13} />}</button>}
           </div>
         </div>
@@ -283,7 +297,7 @@ export function ProveDrill() {
                 {s && chip && prompt ? (
                   <>
                     {/* The statement: its own card, always the same height. */}
-                    <section key={'st' + s.id} className="relative px-[34px] py-[22px] max-[700px]:px-[18px] max-[700px]:py-[18px]" style={{ flexShrink: 0, boxSizing: 'border-box', overflow: 'hidden', borderRadius: 12, border: '1px solid ' + CL.border, background: '#fff', display: 'flex', flexDirection: 'column', gap: 12 }}>
+                    <section key={'st' + s.id} className="pv-state relative px-[34px] py-[22px] max-[700px]:px-[14px] max-[700px]:py-[11px]" style={{ flexShrink: 0, boxSizing: 'border-box', overflow: 'hidden', borderRadius: 12, border: '1px solid ' + CL.border, background: '#fff', display: 'flex', flexDirection: 'column', gap: 12 }}>
                       <span style={{ display: 'flex', alignItems: 'center', gap: 10, perspective: 400 }}>
                         <ClLabel>Chứng minh câu này</ClLabel>
                         <span key={s.id} className={landed ? 'co-flip' : ''} style={{ display: 'inline-block', borderRadius: 5, padding: '4px 8px', background: chip.bg, color: chip.fg, fontFamily: CL.sans, fontSize: 12, fontWeight: 500 }}>{chip.label}</span>
@@ -315,16 +329,14 @@ export function ProveDrill() {
                       {chainOut && <LimitCard kind="chain" style={{ marginTop: 12 }} />}
                     </div>
                     {/* The bottom of the chain: Kiểm tra where the student finishes writing; once checked, the paragraph comes next. */}
-                    {!rolling && (
+                    {!rolling && (!phone || (checked && !challenge)) && (
                       <div className="pv-foot" style={{ borderTop: '1px solid ' + CL.ink1, background: CL.panel, padding: '12px 22px', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                         {checked && !challenge && <>
                           <span style={{ marginRight: 'auto', fontFamily: CL.sans, fontSize: 14, fontWeight: 600, color: CL.ink }}>Viết mạch ý này thành một đoạn văn</span>
                           <button type="button" className="cl-btn" onClick={() => setPara('free')} style={toolbarBtn(false)}>Tự viết</button>
                           <ProBeam><button type="button" className="cl-btn cl-primary" onClick={() => setPara('guided')} style={primaryBtn}>Viết có hướng dẫn</button></ProBeam>
                         </>}
-                        {!checked
-                          ? <span style={{ marginLeft: 'auto' }}><ProBeam><button type="button" data-tour="chain-check" className="cl-btn cl-primary" onClick={check} disabled={!coach.filled || coach.checking || chainOut} style={{ ...primaryBtn, opacity: coach.filled && !coach.checking && !chainOut ? 1 : 0.35 }}>{coach.checking ? 'Đang kiểm tra…' : 'Kiểm tra'}</button></ProBeam></span>
-                          : !clean && <button type="button" className="cl-btn" onClick={check} disabled={coach.fresh || coach.checking || !coach.filled} style={{ ...toolbarBtn(false), color: CL.ink, opacity: coach.fresh || coach.checking ? 0.4 : 1 }}>{coach.checking ? 'Đang kiểm tra…' : 'Kiểm tra lại'}</button>}
+                        {!phone && (!checked ? <span style={{ marginLeft: 'auto' }}>{checkBtn}</span> : checkBtn)}
                       </div>
                     )}
                     </section>

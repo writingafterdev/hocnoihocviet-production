@@ -630,6 +630,9 @@ a:hover { color: #404040; }
   /* While a sheet is open the page behind it keeps its own room to scroll, so the student can still reach the box and type. */
   .co-grid:has(.pv-sheet, .pv-card .co-fold[data-open], .ws-notes [data-on]) { padding-bottom: 46dvh; }
   .pv-hint-li > :first-child { display: none; }
+  /* The statement takes less of a phone's height, so the steps and "Gợi ý" fit under it. */
+  .pv-state { gap: 6px !important; }
+  .pv-state p { font-size: 17px !important; line-height: 1.45 !important; }
   .pv-hint-li { padding-bottom: 0 !important; }
   .pv-sheet, .pv-card:has(.co-fold[data-open]) { position: fixed !important; left: 0; right: 0; bottom: 0; z-index: 60; max-height: 44dvh; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; margin: 0 !important; padding: 14px 16px 18px !important; background: #fff !important; border: 0 !important; border-radius: 16px 16px 0 0 !important; box-shadow: 0 -10px 36px rgba(20, 20, 19, .18); animation: co-sheet-in .38s cubic-bezier(.22,1,.36,1) both; }
   /* A part that is a dropdown on a phone, closed to start with. */
