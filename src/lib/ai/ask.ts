@@ -62,6 +62,9 @@ export function freeRoutes(e: CloudflareEnv, kind: AiKind, o: { system: string; 
   return routes;
 }
 
+/** Kiểm tra mạch ý and the guided plan write long answers: 90 s on Vilao cut some of them off (26/12/2026). */
+const SLOW_JOBS: AiKind[] = ['chain', 'guided'];
+
 async function askFree<T>(e: CloudflareEnv, userId: string, quota: { record: (u: { input: number; output: number }) => Promise<unknown> } | null, kind: AiKind, o: { task: string; input: string; schema?: Record<string, unknown>; grounded: boolean; effort: 'low' | 'medium' | 'high'; maxTokens: number; noLite?: boolean | 'last'; modelCapMs?: number; limitMs?: number }): Promise<T> {
   const system = systemText(o.task, o.schema, o.grounded);
   const routes = freeRoutes(e, kind, { system, input: o.input, maxTokens: o.maxTokens, effort: o.effort, noLite: o.noLite, modelCapMs: o.modelCapMs });
@@ -109,7 +112,7 @@ export async function ask<T = string>({ userId, kind, task, input, schema, effor
 
   const viaVilao = async (): Promise<T> => {
     if (!vilaoConfigured(e)) throw new AiError('not_configured');
-    const r = await callVilaoChain(e, grading, { system, input, maxTokens, timeoutMs: grading ? 290_000 : 90_000, track: { userId, kind, label } });
+    const r = await callVilaoChain(e, grading, { system, input, maxTokens, timeoutMs: grading ? 290_000 : SLOW_JOBS.includes(kind) ? 150_000 : 90_000, track: { userId, kind, label } });
     console.log('ai_call', kind, 'vilao', 'in=' + r.input, 'out=' + r.output, r.stop);
     await logKindUse(e, kind, 'vilao');
     await record(r);

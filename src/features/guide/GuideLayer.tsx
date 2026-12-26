@@ -117,7 +117,7 @@ export function GuideLayer() {
     <div id={LAYER} className={'pointer-events-none fixed inset-0 z-[70] font-sans t-modal-back' + (closing ? ' is-closing' : '')}>
       {step.kind === 'tip' ? <TipView key={run.offer.id} tip={step} vars={vars} at={tips.indexOf(step) + 1} total={tips.length} last={lastStep} onNext={next} onSkip={() => close()} onPlace={() => close(false)} />
         : step.kind === 'popup' ? <PopupView popup={step} alone={lastStep} onNext={next} onSkip={() => close()} />
-        : <Middle label="Cách viết và tự sửa một bài" wide><Carousel start={run.asked ? 0 : run.offer.start || 0} last={run.offer.last || 'Hiểu rồi'} onClose={() => (open(run.queue, true) ? undefined : close())} /></Middle>}
+        : <Middle label="Cách viết và tự sửa một bài" wide><Carousel task1={step.task1} start={run.asked ? 0 : run.offer.start || 0} last={run.offer.last || 'Hiểu rồi'} onClose={() => (open(run.queue, true) ? undefined : close())} /></Middle>}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { Fragment, useMemo, useRef, useState } from 'react';
 import { CL } from '@/core/chain/constants';
 import { moveAnchors, type Texts } from '@/core/essay/anchors';
 import type { CheckOut } from '@/core/essay/types';
@@ -9,6 +9,7 @@ import { applyEdits } from '../InlineFix';
 import { LitArea, caretOf, type CaretAt } from './LitArea';
 import { Marked, type Note } from './Marked';
 import { NoteCard } from './NoteCard';
+import { PathBox, pathsOf } from './PathBox';
 import { blankCut, closeTyping, litsOf, marksOf, newRound, viewRound, type Round } from './round';
 
 const keyOf = (n: Note) => n.item.key;
@@ -78,15 +79,20 @@ export function useRound({ texts, notes: given, tasks: all, round, update, shown
   );
 
   /** `where`: the paragraph's name on the card, for texts with more than one. */
-  const cards = (where?: (n: Note) => string) => notes.filter(shown).map((n) => {
+  // One mạch per paragraph, above its first comment (when the comments carry one). A step is ticked once its comment is fixed.
+  const cards = (where?: (n: Note) => string) => { const paths = pathsOf(notes.map((n) => ({ section: n.item.sectionId, path: n.item.path, done: done(keyOf(n)) }))), boxed = new Set<string>(); return notes.filter(shown).map((n) => {
     const key = keyOf(n), on = active === key, t = taskOf(key);
+    const sec = n.item.sectionId || '', box = boxed.has(sec) || !n.item.path ? undefined : paths.get(sec);
+    if (box) boxed.add(sec);
     return (
+      <Fragment key={key}>{box && <PathBox className="co-path" {...box} />}
       <NoteCard key={key} note={where ? { ...n, item: { ...n.item, where: where(n) } } : n} on={on} onPick={() => pick(on ? null : key)} reasonAt={null} onReason={() => {}} task={t}
         open={!!t && openFix === key} solved={!!t && done(key)} editing={false} sending={false} stale={false}
         edit={edit(key)} setEdit={(v) => update((x) => (x.solved.includes(key) ? x : { ...x, edits: { ...x.edits, [key]: v } }))} verdict={r.checks[key]} checking={checking === key} fixError={openFix === key ? error : ''}
         onCheck={() => t && check(t)} onHelp={t && help ? () => help(t, texts[t.item.sectionId!] || '') : undefined} onOpenFix={() => open(n)} onCloseFix={() => { setOpenFix(null); setError(''); }} />
+      </Fragment>
     );
-  });
+  }); };
 
   return { text, cards, close, typing, active, tasks, done, solvedN, checking: !!checking, /** The text as the student sees it now. */ typed };
 }

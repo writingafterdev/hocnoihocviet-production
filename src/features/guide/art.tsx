@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 /** The pictures of the writing carousel: small copies of the real screens. Beside each other on a laptop, stacked on a phone. */
 const CARD = 'box-border rounded-xl border border-solid border-[#E5E5E5] bg-white';
-const CRIT = { TR: ['#FADAD4', '#B33A1A'], CC: ['#DFE9FB', '#1E4FA8'], LR: ['#DDF2E3', '#276B3E'], GRA: ['#E6DFFA', '#4B3596'] } as const;
+const CRIT = { TA: ['#FADAD4', '#B33A1A'], TR: ['#FADAD4', '#B33A1A'], CC: ['#DFE9FB', '#1E4FA8'], LR: ['#DDF2E3', '#276B3E'], GRA: ['#E6DFFA', '#4B3596'] } as const;
 
 const Crit = ({ id, children }: { id: keyof typeof CRIT; children: ReactNode }) => (
   <span className="inline-flex h-[26px] shrink-0 items-center justify-center rounded-[7px] px-[9px] text-[13px] font-semibold" style={{ background: CRIT[id][0], color: CRIT[id][1] }}>{children}</span>
@@ -15,9 +15,9 @@ const Bar = ({ w, bg }: { w: number; bg: string }) => <span className="block h-1
 const Bad = ({ children }: { children: ReactNode }) => <span className="rounded bg-[#FDE9E4] px-[3px] py-px text-[#B33A1A] line-through">{children}</span>;
 const Good = ({ children }: { children: ReactNode }) => <span className="rounded bg-[#E3F4E0] px-[3px] py-px text-[#256F16]">{children}</span>;
 
-export function FourSteps() {
+const Steps = ({ words }: { words: number }) => {
   const steps: [string, ReactNode][] = [
-    ['Viết bài', <span key="0" className="text-[15px] font-semibold text-ink">271 từ</span>],
+    ['Viết bài', <span key="0" className="text-[15px] font-semibold text-ink">{words} từ</span>],
     ['AI chấm', <span key="1" className="text-[26px] font-bold text-[#2F62C4]">5.5</span>],
     ['Tự sửa', <span key="2" className="flex flex-col gap-[7px]"><Bar w={66} bg="#F3B5A6" /><Bar w={78} bg="#8FCB82" /><Bar w={54} bg="#8FCB82" /></span>],
     ['Chấm lại', <span key="3" className="text-[26px] font-bold text-[#2D881A]">6.5</span>],
@@ -35,7 +35,8 @@ export function FourSteps() {
       ))}
     </div>
   );
-}
+};
+export const FourSteps = () => <Steps words={271} />;
 
 export function WriteIt() {
   return (
@@ -104,6 +105,78 @@ export function NewScore() {
         <span className="flex basis-full gap-1.5 sm:ml-auto sm:basis-auto"><Crit id="TR">TR 7 ↑</Crit><Crit id="CC">CC 7 ↑</Crit><Crit id="LR">LR 6 ↑</Crit><Crit id="GRA">GRA 6 ↑</Crit></span>
       </div>
       <div className="mt-[18px] border-0 border-t border-solid border-[#EDEDED] pt-4 text-[14.5px] leading-[1.9]"><Bad>Nowadays, fast food is very popular in many country.</Bad> <Good>Fast food is now very popular in many countries.</Good></div>
+    </div>
+  );
+}
+
+/* The same six pictures for Task 1: a chart and a report in place of an essay. */
+export const FourStepsT1 = () => <Steps words={168} />;
+
+/** A small bar chart: three years, two items. */
+const MiniChart = () => (
+  <svg viewBox="0 0 120 80" className="h-[88px] w-full shrink-0 sm:h-[150px] sm:w-[170px]" aria-hidden="true">
+    <path d="M6 4v68h110" stroke="#D4D4D4" fill="none" />
+    {([[16, 40], [30, 54], [52, 30], [66, 46], [88, 16], [102, 36]] as const).map(([x, y], i) => <rect key={x} x={x} y={y} width="12" height={72 - y} rx="2" fill={i % 2 ? '#FF5C33' : '#2F62C4'} />)}
+  </svg>
+);
+
+export function WriteItT1() {
+  return (
+    <div className={CARD + ' flex w-full flex-col gap-3 p-4 sm:w-[600px] sm:flex-row sm:items-center sm:gap-5 sm:p-5'}>
+      <MiniChart />
+      <div className="min-w-0 flex-1">
+        <div className="mb-3 flex items-center gap-2.5"><span className="flex-1 text-[13px] text-[#737373]">Số từ: <b className="text-[#2D881A]">168</b> / 150</span><Btn blue>Nộp bài</Btn></div>
+        <div className="rounded-[10px] border border-solid border-[#E5E5E5] p-3 text-[14px] leading-[1.7] text-[#262626]">The chart show how many people used two types of transport. Overall, both of them was increase from 2000 to 2020.</div>
+      </div>
+    </div>
+  );
+}
+
+export function ScoresT1() {
+  const rows = [['TA', '6', 'Đúng số liệu, đủ điểm chính'], ['CC', '6', 'Câu và đoạn nối với nhau rõ'], ['LR', '5', 'Từ vựng'], ['GRA', '5', 'Ngữ pháp']] as const;
+  return (
+    <div className={CARD + ' flex w-full flex-col gap-5 p-5 sm:w-[540px] sm:flex-row sm:items-center sm:gap-10 sm:px-[30px] sm:py-[26px]'}>
+      <span className="text-[52px] font-bold leading-none tracking-[-.02em] text-[#2F62C4] sm:text-[76px]">5.5</span>
+      <span className="flex flex-col gap-3">
+        {rows.map(([id, v, what]) => <span key={id} className="flex items-center gap-3 text-[14.5px] text-ink"><span className="flex w-[66px] shrink-0"><Crit id={id}>{id} {v}</Crit></span>{what}</span>)}
+      </span>
+    </div>
+  );
+}
+
+export function FixIdeasT1() {
+  return (
+    <Pair title="Số năm 2020 chưa đúng biểu đồ" why="Cột năm 2020 chỉ tới 40%, viết 60% là người đọc hiểu sai mức tăng."
+      text={<><Wide>In 2000, 20% of people went by bus. </Wide><span className="rounded bg-[#FDDDD5] px-0.5 py-px">By 2020, this figure had risen to 60%.</span><Wide> Trains were less popular.</Wide></>}>
+      <div className="mt-2.5 rounded-[9px] border border-solid border-[#77A1DD] px-[11px] py-[9px] text-[13.5px] text-[#8A8A8A]">Gõ câu thay…</div>
+      <div className="mt-2.5 flex justify-between"><Btn>Gợi ý</Btn><Btn blue>Kiểm tra</Btn></div>
+    </Pair>
+  );
+}
+
+export function FixWordsT1() {
+  const words = ['B***', 'f******', 'r***', 'b******', '2000', 'a**', '2020.'];
+  return (
+    <Pair title="“was increase” sai dạng động từ" why="Sau “was” không dùng động từ nguyên mẫu được nha."
+      text={<><Wide>The chart show how many people used two types of transport. </Wide><Bad>Overall, both of them was increase from 2000 to 2020.</Bad></>}>
+      <div className="mt-3 rounded-[10px] bg-[#F7F9FD] p-3">
+        <div className="mb-[9px] text-sm font-semibold leading-normal text-ink">Nhìn chung, cả hai đều tăng từ 2000 đến 2020.</div>
+        <div className="flex flex-wrap gap-[5px]">{words.map((w, i) => <span key={i} className="rounded-[7px] border border-solid border-[#DCDCDC] bg-white px-2 py-1 text-[13.5px] text-[#737373]">{w}</span>)}</div>
+      </div>
+    </Pair>
+  );
+}
+
+export function NewScoreT1() {
+  return (
+    <div className={CARD + ' w-full p-[18px] sm:w-[560px] sm:p-6'}>
+      <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+        <span className="text-[34px] font-bold leading-none text-[#A3A3A3] sm:text-[40px]">5.5</span>
+        <svg width="26" height="14" viewBox="0 0 26 14" fill="none"><path d="M1 7h23M18.5 1.5 24 7l-5.5 5.5" stroke="#A3A3A3" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        <span className="text-[52px] font-bold leading-none tracking-[-.02em] text-[#2F62C4] sm:text-[64px]">6.5</span>
+        <span className="flex basis-full gap-1.5 sm:ml-auto sm:basis-auto"><Crit id="TA">TA 7 ↑</Crit><Crit id="CC">CC 7 ↑</Crit><Crit id="LR">LR 6 ↑</Crit><Crit id="GRA">GRA 6 ↑</Crit></span>
+      </div>
+      <div className="mt-[18px] border-0 border-t border-solid border-[#EDEDED] pt-4 text-[14.5px] leading-[1.9]"><Bad>Overall, both of them was increase from 2000 to 2020.</Bad> <Good>Overall, both figures rose between 2000 and 2020.</Good></div>
     </div>
   );
 }

@@ -11,7 +11,7 @@ export interface Popup {
   alone?: string;
 }
 /** The writing workflow, one slide at a time (Carousel.tsx). */
-export interface Slides { kind: 'slides' }
+export interface Slides { kind: 'slides'; task1?: boolean }
 export type Step = Tip | Popup | Slides;
 
 const tip = (target: string, text: string, phone?: { target?: string; text?: string }): Tip => ({ kind: 'tip', target, text, phoneTarget: phone?.target, phoneText: phone?.text });
@@ -24,6 +24,9 @@ export const GUIDES: Record<GuideId, Step[]> = {
   library: [tip('library-card', 'Thích đề nào thì bấm đề đó nha. Lười chọn thì có **Đề ngẫu nhiên** nè (¬‿¬)')],
   mode: [tip('modes', '**Tự viết**: bạn tự viết hết, rồi AI chấm.\n**Viết có hướng dẫn**: mình chỉ từng bước, từ chọn hướng bài tới viết từng câu. Chưa quen Task 2 thì chọn cái này nha.')],
   write: [{ kind: 'slides' }],
+  'task1-library': [tip('library-card', 'Đề mới thi nằm trên cùng nha. Bấm một đề là viết được liền, lười chọn thì có **Đề ngẫu nhiên** nè (¬‿¬)')],
+  'task1-write': [{ kind: 'slides', task1: true }],
+  'task1-chart': [tip('t1-chart', 'Nhìn biểu đồ mà hông chắc chỗ đó là bao nhiêu hả? **Bấm vô biểu đồ** là hiện số liền nè. Bấm lại lần nữa là tắt nha.')],
 
   direction: [
     { kind: 'popup', art: 'woman-brainstorming-and-choosing-ideas', title: 'Viết có hướng dẫn', steps: ['Chọn hướng bài: bạn phản đối, đồng ý hay cân bằng', 'Dựng mạch ý cho từng thân bài', 'Viết bài, mỗi lần một câu'], button: 'Bắt đầu' },

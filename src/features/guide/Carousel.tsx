@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/buttons/button';
 import { LinkButton } from '@/components/ui/buttons/link-button';
 import { usePro } from '@/lib/pro/plan';
-import { FixIdeas, FixWords, FourSteps, NewScore, Scores, WriteIt } from './art';
+import { FixIdeas, FixIdeasT1, FixWords, FixWordsT1, FourSteps, FourStepsT1, NewScore, NewScoreT1, Scores, ScoresT1, WriteIt, WriteItT1 } from './art';
 import { Words } from './Words';
 
 const SLIDES = [
@@ -16,12 +16,23 @@ const SLIDES = [
   { art: NewScore, title: 'Chấm lại xem điểm mới nè', text: 'Câu nào đã đổi, tiêu chí nào tăng, bạn thấy hết luôn. Chưa ưng điểm thì tự sửa tiếp tới khi nào đạt aim thì thoaiii' },
 ];
 
+/** Task 1: the same road, with a chart to read in place of an essay question. Nothing here is behind Pro yet. */
+const SLIDES_T1 = [
+  { ...SLIDES[0], art: FourStepsT1 },
+  { art: WriteItT1, title: 'Nhìn biểu đồ rồi viết', text: 'Bấm vào biểu đồ là xem được số của từng mốc nha. Đủ 150 từ là bấm **Nộp bài** được rồi.' },
+  { ...SLIDES[2], art: ScoresT1 },
+  { art: FixIdeasT1, title: SLIDES[3].title, text: 'Mình chỉ chỗ sai số, thiếu ý và nói vì sao. Còn viết lại là bạn tự viết, mình hông viết giùm đâu nha (¬‿¬) Bí quá thì bấm **Gợi ý**.' },
+  { ...SLIDES[4], art: FixWordsT1 },
+  { ...SLIDES[5], art: NewScoreT1 },
+];
+
 /** The writing workflow in six slides: next, back, a swipe, or the arrow keys. */
-export function Carousel({ start, last, onClose }: { start: number; last: string; onClose: () => void }) {
+export function Carousel({ task1, start, last, onClose }: { task1?: boolean; start: number; last: string; onClose: () => void }) {
+  const slides: { art: () => React.ReactNode; title: string; text: string; pro?: boolean }[] = task1 ? SLIDES_T1 : SLIDES;
   const [i, setI] = useState(start);
   const pro = usePro();
-  const end = i === SLIDES.length - 1;
-  const go = (d: number) => setI((n) => Math.max(0, Math.min(SLIDES.length - 1, n + d)));
+  const end = i === slides.length - 1;
+  const go = (d: number) => setI((n) => Math.max(0, Math.min(slides.length - 1, n + d)));
   const from = useRef<{ x: number; y: number } | null>(null);
   useEffect(() => {
     const key = (e: KeyboardEvent) => { if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1); };
@@ -39,7 +50,7 @@ export function Carousel({ start, last, onClose }: { start: number; last: string
           if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1);
         }}>
         <div className="guide-move flex items-stretch" style={{ transform: `translateX(${-100 * i}%)`, transition: 'transform .38s cubic-bezier(.22,1,.36,1)' }}>
-          {SLIDES.map((s, k) => (
+          {slides.map((s, k) => (
             <section key={s.title} aria-hidden={k !== i} inert={k !== i} className="box-border min-w-0 shrink-0 grow-0 basis-full">
               <div aria-hidden="true" className="flex h-[360px] items-center justify-center bg-[#EEF3FC] p-4 sm:h-[312px] sm:p-8"><s.art /></div>
               <div className="px-5 pt-[18px] sm:px-8 sm:pt-[22px]">
@@ -52,7 +63,7 @@ export function Carousel({ start, last, onClose }: { start: number; last: string
         </div>
       </div>
       <div className="flex items-center gap-3 px-5 pb-5 pt-4 sm:px-8 sm:pb-[26px]">
-        <span className="mr-auto text-sm tabular-nums text-[#737373]" aria-live="polite">{i + 1}/{SLIDES.length}</span>
+        <span className="mr-auto text-sm tabular-nums text-[#737373]" aria-live="polite">{i + 1}/{slides.length}</span>
         {!end && <LinkButton variant="secondary" onClick={onClose}>Bỏ qua</LinkButton>}
         {i > 0 && <Button variant="secondary" onClick={() => go(-1)}>Trước</Button>}
         <Button data-main onClick={() => (end ? onClose() : go(1))}>{end ? last : 'Tiếp'}</Button>

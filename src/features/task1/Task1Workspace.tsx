@@ -17,18 +17,20 @@ import { chooseOf } from '@/content/task1-choose';
 import { deriveChoose, EMPTY_CHOOSE, type ChooseState } from './choose';
 import { ChoosePanel, type ChooseStep } from './ChoosePanel';
 import { isLegacyWrite, type Task1Attempt, type Task1Review, type Task1Step } from './store';
+import type { Task1Regroup } from '@/core/task1/types';
 import { FreeColumn, FreeNotes, GuidedColumn, labelsOf, legacyBodyKeys, paragraphsOf, sectionsOf, SideColumn } from './Write';
-import { GradedEssay, GradedOutline, ReadingEssay, ReviewPanel } from './Review';
-import { ReviewBone } from '../task2/essay/write/bones';
+import { GradedEssay, GradedOutline, inTab, ReadingEssay, ReviewPanel, type Task1Tab } from './Review';
+import { typedOut } from '@/core/essay/matching';
+import { ReviewBone, WaitNote } from '../task2/essay/write/bones';
+import { RegroupCard, RegroupEssay } from './Regroup';
 import { useTask1Attempt } from './useTask1Attempt';
 import type { FixTask } from '../task2/essay/FixFlow';
 import { matchesFix } from '../task2/essay/InlineFix';
 import type { Note } from '../task2/essay/write/Marked';
 import { newRound } from '../task2/essay/write/round';
 import { roundHint, useRound } from '../task2/essay/write/useRound';
-import { addedKey } from '@/core/essay/anchors';
-import type { Task1Crit } from './store';
 import { track } from '@/lib/track';
+import { Guide } from '../guide/store';
 import { useFromHistory } from '../attempts/origin';
 import { guest } from '../guest/guest';
 
@@ -38,8 +40,15 @@ function writeBack(mode: 'guided' | 'free', essay: EssayState, ids: string[], pa
   if (mode === 'free') return { ...essay, drafts: { ...essay.drafts, free: paras.join('\n\n') } };
   const filled = ids.filter((id) => (essay.drafts[id] || '').trim());
   const drafts = { ...essay.drafts };
-  filled.forEach((id, i) => { if (paras[i] !== undefined) drafts[id] = paras[i]; });
+  // Writing the body again can change how many paragraphs there are: the last section takes what is left over.
+  filled.forEach((id, i) => { drafts[id] = i === filled.length - 1 ? paras.slice(i).join('\n\n') : paras[i] || ''; });
   return { ...essay, drafts };
+}
+/** Which paragraphs the grading read as body paragraphs (from 0). */
+function bodiesOf(review: Task1Review, count: number) {
+  const sk = review.skeleton && !Array.isArray(review.skeleton) ? review.skeleton : null;
+  const at = [...new Set((sk?.bodies || []).map((b) => b.section - 1))].filter((i) => i > 0 && i < count).sort((a, b) => a - b);
+  return at.length ? at : null;
 }
 const NUM = ['①', '②', '③', '④', '⑤'];
 const primary: React.CSSProperties = { height: 36, borderRadius: 10, border: 'none', color: '#fff', fontSize: 14, fontWeight: 500, padding: '0 14px', cursor: 'pointer' };
@@ -57,31 +66,34 @@ export function Task1Workspace({ attemptId }: { attemptId: string }) {
   const [gradeError, setGradeError] = useState('');
   /** The paragraphs being graded (Nộp bài, or Viết lại after Sửa bài): read in the middle while the feedback panel is grey. */
   const [reading, setReading] = useState<string[] | null>(null);
-  const [tab, setTab] = useState<Task1Crit>('ta');
+  const [tab, setTab] = useState<Task1Tab>('sum');
+  /** The comments are being written: what the waiting column says. */
+  const [asking, setAsking] = useState<'ideas' | 'words' | 'group' | null>(null);
   // A review saved before the feedback took Task 2's shape has no paragraphs: treat it as not graded.
   const graded = a?.review && Array.isArray(a.review.paragraphs) ? a.review : null;
   // Sửa bài, the way Luyện viết does it (useRound): each comment that quotes the report can be fixed; key = the comment's index, paragraph ids = "1", "2"…
   const { notes, tasks, graded0 } = useMemo(() => ({
     graded0: Object.fromEntries((graded?.paragraphs || []).map((t, i) => [String(i + 1), t])),
-    notes: (graded?.comments || []).map((c, k): Note => ({ n: k + 1, crit: c.crit === 'ta' ? 'tr' : c.crit, item: { key: String(k), where: '', text: c.text, sectionId: String(c.section), quote: c.quote || undefined, label: c.label || (c.crit === 'ta' ? 'Task Achievement' : undefined), how: c.how || undefined, fix: c.fix || undefined, vi: c.vi || undefined } })),
+    notes: (graded?.comments || []).map((c, k): Note => ({ n: k + 1, crit: c.crit === 'ta' ? 'tr' : c.crit, item: { key: String(k), where: '', text: c.text, sectionId: String(c.section), quote: c.quote || undefined, label: c.label || (c.crit === 'ta' ? 'Task Achievement' : undefined), path: c.path, copy: c.copy, how: c.how || undefined, fix: c.fix || undefined, vi: c.vi || undefined } })),
     tasks: (graded?.comments || []).map((c, k) => ({ c, k })).filter(({ c }) => c.quote && (graded!.paragraphs[c.section - 1] || '').includes(c.quote)).map(({ c, k }): FixTask => ({
-      item: { key: String(k), where: '', text: c.text, sectionId: String(c.section), quote: c.quote },
-      crit: c.crit, title: c.label || c.crit.toUpperCase(), how: c.how || undefined, ask: c.how ? [] : [c.text.replace(/\*\*/g, '')], ok: 'Đã sửa xong chỗ này.', model: c.fix || undefined, vi: c.vi || undefined,
+      item: { key: String(k), where: '', text: c.text, sectionId: String(c.section), quote: c.quote, ...(c.copy ? { copy: true, fix: c.fix, vi: c.vi } : {}) },
+      crit: c.crit, title: c.label || c.crit.toUpperCase(), how: c.how || undefined, ask: c.how || c.copy ? [] : [c.text.replace(/\*\*/g, '')], ok: 'Đã sửa xong chỗ này.', model: c.fix || undefined, vi: c.vi || undefined,
     })),
   }), [graded]);
   const fix = a?.fix || null;
   const round = useRound({
-    texts: fix?.texts || graded0, notes, tasks, round: fix, shown: (n) => graded?.comments[Number(n.item.key)]?.crit === tab,
+    texts: fix?.texts || graded0, notes, tasks, round: fix, shown: (n) => { const c = graded?.comments[Number(n.item.key)]; return !!c && inTab(tab, c.crit); },
     update: (fn, texts) => setA((x) => { if (!x) return x; const was = x.fix || { ...newRound(), before: [...(graded?.paragraphs || [])] }; return { ...x, updatedAt: Date.now(), fix: { ...was, ...fn(was), ...(texts ? { texts } : {}) } }; }),
     judge: async (t, before, after, typed) => {
       // Written along the hidden fix (the first-letter hints): solved at once, nothing to ask the AI.
-      if (matchesFix(t, typed)) return { solved: true, reply: 'Đã sửa đúng chỗ này.', ask: '' };
+      // A sentence to write again is done when typed as the hints show it; another wording is judged by the AI.
+      if (t.item.copy ? !!t.model && typedOut(t.model, typed) : matchesFix(t, typed)) return { solved: true, reply: 'Đã sửa đúng chỗ này.', ask: '' };
       // Vocabulary and grammar have one right fix: not matching it is not solved yet.
-      if ((t.crit === 'lr' || t.crit === 'gra') && t.model) return { solved: false, reply: 'Chưa khớp cách sửa. Bấm "Gợi ý chữ cái" để xem chữ cái đầu của từng từ.', ask: '' };
+      if (!t.item.copy && (t.crit === 'lr' || t.crit === 'gra') && t.model) return { solved: false, reply: 'Chưa khớp cách sửa. Bấm "Gợi ý chữ cái" để xem chữ cái đầu của từng từ.', ask: '' };
       try { return await postAi<{ solved: boolean; reply: string; ask: string }>('task1-fix', { promptId: a!.promptId, action: 'check', task: { crit: t.crit, label: t.title.slice(0, 100), text: t.item.text.slice(0, 800), how: (t.how || '').slice(0, 400), quote: t.item.quote!.slice(0, 600) }, before, after }); }
       catch (e) { if (e instanceof SignedOutError) toLogin(); throw e; }
     },
-    onOpen: (n) => { setGradeError(''); const c = graded?.comments[Number(n.item.key)]; if (c) setTab(c.crit); },
+    onOpen: (n) => { setGradeError(''); const c = graded?.comments[Number(n.item.key)]; if (c) setTab(c.crit === 'lr' || c.crit === 'gra' ? 'lg' : c.crit); },
   });
   // A comment about the chart lights its numbers there; bring the chart into view if the column has scrolled past it.
   const marked = round.active !== null ? graded?.comments[Number(round.active)]?.marks : undefined;
@@ -90,6 +102,10 @@ export function Task1Workspace({ attemptId }: { attemptId: string }) {
     if (firstMark) document.querySelector('[data-tour="part:' + firstMark.split('.')[0] + '"]')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, [firstMark, round.active]);
   const gradesLeft = useLeft('task1');
+  // Opened in the middle of Sửa bài (a reload): the tab that holds that step's comments, not Tổng kết where they are hidden.
+  const at = a?.review?.stage;
+  const stepTab: Task1Tab | null = at === 'words' ? 'lg' : at === 'group' ? 'cc' : at === 'ideas' ? (a!.review!.comments.some((c) => c.crit === 'ta') ? 'ta' : 'cc') : null;
+  useEffect(() => { if (stepTab) setTab(stepTab); }, [stepTab]);
 
   if (status !== 'ready' || !a) {
     return (
@@ -166,7 +182,11 @@ export function Task1Workspace({ attemptId }: { attemptId: string }) {
     const paras = paragraphsOf(mode, essay, sections);
     if (!paras.length) { setGradeError('Bài còn trống.'); return; }
     setGrading(true); setGradeError(''); setReading(paras);
-    try { const r = await postAi<{ review: Task1Review }>('task1-review', { promptId: prompt.id, paragraphs: paras }); round.close(); setTab('ta'); upd({ essay, review: r.review, fix: null }); refreshAllowance(); }
+    try {
+      const r = await postAi<{ review: Task1Review }>('task1-review', { promptId: prompt.id, paragraphs: paras });
+      round.close(); setTab('sum');
+      upd({ essay, review: { ...r.review, rounds: graded?.rounds || 0, sample: graded?.sample }, prevScores: typed && graded ? graded.scores : null, fix: null }); refreshAllowance();
+    }
     catch (e) { if (e instanceof SignedOutError) { toLogin(); return; } setGradeError(aiErrorText(e)); }
     setGrading(false); setReading(null);
   };
@@ -175,37 +195,59 @@ export function Task1Workspace({ attemptId }: { attemptId: string }) {
   /** The report as the student sees it now: the rewrites in place, and whatever they typed. */
   const paraIds = Object.keys(graded0), shownParas = paraIds.map((id) => (round.typed.texts[id] || '').trim());
   const touched = !!graded && shownParas.some((t, i) => t !== graded.paragraphs[i].trim());
-  /** "Chấm lại": the report as it reads now is re-scored against the last grading. */
-  const resubmitFix = async () => {
-    if (!graded || grading || !shownParas.some(Boolean)) return;
-    const edits = fix?.edits || {}, at = round.typed.at;
-    // A paragraph the student emptied is gone, and the ones after it move up.
-    const kept = paraIds.filter((_, i) => shownParas[i]), paras = shownParas.filter(Boolean);
-    round.close(); setGrading(true); setGradeError(''); setReading(paras);
+  const stage = graded ? graded.stage || (graded.comments.length ? 'ideas' : 'sum') : 'sum';
+  /** Sửa bài, as Task 2 does it: first the comments on content and flow, then the sentences to write again, then a new grading. */
+  const askNotes = async (kind: 'ideas' | 'words', rewritten?: string[]) => {
+    if (!graded || grading || !(rewritten || shownParas).some(Boolean)) return;
+    const paras = (rewritten || shownParas).filter(Boolean), essay = writeBack(mode, a.essay, sections.map((t) => t.id), rewritten || shownParas);
+    const short = graded.scores.ta < 8 || graded.scores.cc < 8;
+    round.close(); setGrading(true); setAsking(kind); setGradeError(''); setReading(paras);
     try {
-      const done = tasks.filter((t) => round.done(t.item.key) || (edits[t.item.key] || '').trim()).slice(0, 12)
-        .map((t) => ({ label: t.title, crit: t.crit, text: t.item.text.replace(/\*\*/g, '').slice(0, 600), solved: round.done(t.item.key) }));
-      const why = Object.fromEntries((['ta', 'cc', 'lr', 'gra'] as const).map((k) => [k, [graded.criteria?.[k]?.why, graded.criteria?.[k]?.gap].filter(Boolean).join(' ').replace(/\*\*/g, '')]));
-      const prev = { ta: graded.scores.ta, cc: graded.scores.cc, lr: graded.scores.lr, gra: graded.scores.gra };
-      const r = await postAi<{ scores: Task1Review['scores']; notes: { criterion: Task1Crit; text: string }[] }>('task1-fix', { promptId: prompt.id, action: 'rescore', prev, why, tasks: done, before: fix?.before || graded.paragraphs, after: paras });
-      // Comments that were fixed are done with; the rest stay with their words, wherever those are now.
-      const comments = graded.comments.flatMap((c, k) => {
-        const key = String(k), spot = at[addedKey(key)] || at[key];
-        if (!c.quote) return kept.includes(String(c.section)) ? [{ ...c, section: kept.indexOf(String(c.section)) + 1 }] : [];
-        return round.done(key) || (edits[key] || '').trim() || !spot || !kept.includes(spot.id) || !(round.typed.texts[spot.id] || '').includes(spot.quote) ? [] : [{ ...c, quote: spot.quote, section: kept.indexOf(spot.id) + 1 }];
-      });
-      // Khung bài follows the paragraphs too.
-      const sk = graded.skeleton, skeleton = Array.isArray(sk?.bodies) ? { ...sk, bodies: sk.bodies.filter((b) => kept.includes(String(b.section))).map((b) => ({ ...b, section: kept.indexOf(String(b.section)) + 1 })) } : null;
-      setTab('ta');
-      setA((x) => x && ({ ...x, updatedAt: Date.now(), essay: writeBack(mode, x.essay, sections.map((t) => t.id), shownParas), review: { ...graded, scores: r.scores, comments, paragraphs: paras, ...(skeleton ? { skeleton } : {}), rescore: { notes: r.notes } }, prevScores: graded.scores, fix: null }));
+      let next = kind === 'ideas' && !short ? 'words' as const : kind, sample = graded.sample || '';
+      let comments: Task1Review['comments'] = [];
+      if (next === 'ideas') {
+        const r = await postAi<{ comments: Task1Review['comments']; sample: string; regroup?: Task1Regroup }>('task1-fix', { promptId: prompt.id, action: 'better', paragraphs: paras, sample });
+        comments = r.comments; sample = r.sample;
+        if (r.regroup) {
+          setTab('cc'); upd({ essay, review: { ...graded, comments: [], paragraphs: paras, stage: 'group', regroup: { ...r.regroup, old: bodiesOf(graded, paras.length) || r.regroup.old }, sample }, fix: null });
+          setGrading(false); setAsking(null); setReading(null); return;
+        }
+        if (!comments.length) next = 'words';
+      }
+      if (next === 'words') comments = (await postAi<{ comments: Task1Review['comments'] }>('task1-fix', { promptId: prompt.id, action: 'words', paragraphs: paras, sample })).comments;
+      const rounds = (graded.rounds || 0) + (kind === 'ideas' ? 1 : 0);
+      // Nothing to write again: straight to the new grading.
+      if (next === 'words' && !comments.length) { setAsking(null); setReading(null); setGrading(false); await submit(rewritten || shownParas); return; }
+      setTab(next === 'words' ? 'lg' : comments.some((c) => c.crit === 'ta') ? 'ta' : 'cc');
+      upd({ essay, review: { ...graded, comments, paragraphs: paras, stage: next, rounds, sample, regroup: undefined }, fix: null });
     } catch (e) { if (e instanceof SignedOutError) { toLogin(); return; } setGradeError(aiErrorText(e)); }
-    setGrading(false); setReading(null);
+    setGrading(false); setAsking(null); setReading(null);
+  };
+  const regroup = graded && stage === 'group' ? graded.regroup : undefined;
+  const setRegroup = (patch: Partial<Task1Regroup>) => setA((x) => (x?.review?.regroup ? { ...x, review: { ...x.review, regroup: { ...x.review.regroup, ...patch } }, updatedAt: Date.now() } : x));
+  const ready = !!regroup && regroup.drafts.every((t) => t.trim().split(/\s+/).length >= 20);
+  /** The body paragraphs written again: checked against their plans, and once all pass, the sentence comments are asked on the new report. */
+  const checkRegroup = async () => {
+    if (!graded || !regroup || grading || !ready) return;
+    const written = regroup.drafts.map((t) => t.trim());
+    setGrading(true); setAsking('group'); setGradeError('');
+    try {
+      const r = await postAi<{ checks: { ok: boolean; reply: string }[] }>('task1-fix', { promptId: prompt.id, action: 'regroup', bodies: regroup.bodies, written });
+      setRegroup({ checks: r.checks }); setGrading(false); setAsking(null);
+      if (!r.checks.every((c) => c.ok)) return;
+      const next = graded.paragraphs.flatMap((t, i) => (i === regroup.old[0] ? written : regroup.old.includes(i) ? [] : [t]));
+      await askNotes('ideas', next);
+    } catch (e) { if (e instanceof SignedOutError) { toLogin(); return; } setGradeError(aiErrorText(e)); setGrading(false); setAsking(null); }
   };
   const saveLabel = save === 'failed' ? 'Chưa lưu được · thử lại' : unsaved ? 'Đang lưu…' : 'Đã lưu';
 
   return (
     <div style={{ height: '100%', background: '#fff', display: 'flex', flexDirection: 'column' }}>
       {/* Saving is silent; only a failed save shows, with a retry. */}
+      {/* Tự viết: the workflow in slides before the first report; while it is being read, from the grading slide. */}
+      <Guide id="task1-write" on={writing && free} auto={!graded} start={reading ? 2 : 0} last={graded || reading ? 'Hiểu rồi' : 'Viết thoai'} />
+      {/* After the slides: the charts can be clicked for their numbers. */}
+      <Guide id="task1-chart" on={writing && !reading} />
       <WorkspaceHeader status={save === 'failed' ? <button type="button" className="cl-btn" onClick={() => persist(a)} style={{ fontSize: 12, fontWeight: 500, color: CL.redText, background: 'none', border: 'none' }}>{saveLabel}</button> : undefined} />
       <div style={{ flex: 1, minHeight: 0, width: '100%', maxWidth: 1560, margin: '0 auto', boxSizing: 'border-box', padding: '18px 32px 22px', display: 'flex', flexDirection: 'column' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, minHeight: 42, paddingBottom: 12 }}>
@@ -228,18 +270,18 @@ export function Task1Workspace({ attemptId }: { attemptId: string }) {
             {gradeError && <span role="alert" style={{ fontSize: 12.5, color: CL.redText }}>{gradeError}</span>}
             {nextStep && <button type="button" className="cl-btn cl-primary" disabled={!nextStep.ok} onClick={nextStep.run} style={{ ...primary, cursor: nextStep.ok ? 'pointer' : 'default' }}>{nextStep.label}</button>}
             {writing && !a.review && (grading ? <span role="status" style={{ fontSize: 13, fontWeight: 500, color: CL.ink5 }}>Đang chấm bài…</span> : <><LeftNote kind="task1" /><ProBeam><button type="button" className="cl-btn cl-primary" onClick={() => submit()} disabled={gradesLeft === 0} style={{ ...primary, opacity: gradesLeft === 0 ? 0.45 : 1, cursor: gradesLeft === 0 ? 'default' : 'pointer' }}>Nộp bài</button></ProBeam></>)}
-            {writing && a.review && grading && <span role="status" style={{ fontSize: 13, fontWeight: 500, color: CL.ink5 }}>Đang chấm lại…</span>}
-            {writing && a.review && !grading && (tasks.length || touched ? <>
+            {writing && a.review && grading && <span role="status" style={{ fontSize: 13, fontWeight: 500, color: CL.ink5 }}>{asking === 'group' ? 'Đang kiểm tra…' : asking ? 'Đang đọc bài…' : 'Đang chấm lại…'}</span>}
+            {writing && a.review && !grading && (regroup ? <ProBeam><button type="button" className="cl-btn cl-primary" disabled={!ready} onClick={checkRegroup} style={{ ...primary, opacity: ready ? 1 : 0.45 }}>Kiểm tra</button></ProBeam> : stage !== 'sum' ? <>
               {tasks.length > 0 && <span style={{ fontSize: 12.5, color: CL.ink5, marginRight: 4 }}>Đã sửa <b style={{ color: CL.ink }}>{round.solvedN}</b> / {tasks.length}</span>}
-              {/* The Pro look (Pro accounts) only styles a live button: until something is changed it stays the plain blue, faded. */}
-              {(touched || round.solvedN > 0) && !round.checking ? <ProBeam><button type="button" className="cl-btn cl-primary" onClick={() => (tasks.length ? resubmitFix() : submit(shownParas))} style={primary}>Chấm lại</button></ProBeam>
-                : <button type="button" className="cl-btn cl-primary" disabled style={{ ...primary, opacity: 0.45 }}>Chấm lại</button>}
-            </> : <button type="button" className="cl-btn cl-primary" onClick={() => { round.close(); upd({ review: null, fix: null, prevScores: null }); }} style={primary}>Viết lại</button>)}
+              <ProBeam><button type="button" className="cl-btn cl-primary" disabled={!!round.checking || (stage === 'ideas' && !touched && !round.solvedN)} onClick={() => (stage === 'ideas' ? askNotes('words') : submit(shownParas))}
+                style={{ ...primary, opacity: round.checking || (stage === 'ideas' && !touched && !round.solvedN) ? 0.45 : 1 }}>{stage === 'ideas' ? 'Sửa từ và ngữ pháp' : 'Chấm lại'}</button></ProBeam>
+            </> : touched ? <ProBeam><button type="button" className="cl-btn cl-primary" onClick={() => submit(shownParas)} style={primary}>Chấm lại</button></ProBeam>
+              : <button type="button" className="cl-btn cl-primary" onClick={() => { round.close(); upd({ review: null, fix: null, prevScores: null }); }} style={primary}>Viết lại</button>)}
           </div>
         </div>
         {writing && !a.review && !grading && <LimitCard kind="task1" style={{ marginBottom: 12 }} />}
 
-        <main style={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: writing ? (a.review || reading ? '360px minmax(0, 1fr) 380px' : '360px minmax(0, 1fr) 330px') : 'minmax(0, 1fr) 520px', gap: 16 }}>
+        <main style={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: writing ? (a.review || reading ? 'minmax(360px, 1.2fr) minmax(0, 1fr) 340px' : 'minmax(360px, 1.2fr) minmax(0, 1fr) 300px') : 'minmax(0, 1fr) 520px', gap: 16 }}>
           <section style={{ minHeight: 0, overflowY: 'auto', borderRadius: 12, border: '1px solid ' + CL.border, background: '#fff', padding: writing ? '16px' : '18px 20px 24px', display: 'flex', flexDirection: 'column', gap: writing ? 16 : 28 }}>
             <div style={{ border: '1px solid ' + CL.ink3, padding: '10px 13px' }}><p style={{ margin: 0, fontSize: 12.5, fontWeight: 600, fontStyle: 'italic', lineHeight: 1.55, color: '#20252D' }}>{prompt.text}</p></div>
             <Charts prompt={prompt} act={act} compact={writing} />
@@ -250,11 +292,13 @@ export function Task1Workspace({ attemptId }: { attemptId: string }) {
           {chooseStep && set && d && <ChoosePanel prompt={prompt} set={set} d={d} st={st} update={updChoose} step={chooseStep} item={curItem} setItem={setItem} focus={focus} setFocus={setFocus} />}
           {chooseStep && !set && <aside style={{ borderRadius: 12, border: '1px solid ' + CL.border, padding: 18, fontSize: 13.5, color: CL.ink6 }}>Đề này chưa có câu hỏi cho phần hướng dẫn. Bạn có thể chọn Tự viết ở thư viện đề.</aside>}
           {writing && reading && <ReadingEssay paragraphs={reading} labels={labelsOf(mode, a.essay, sections, reading.length)} />}
-          {writing && graded && !reading && <GradedEssay count={paraIds.length} labels={labels} words={shownParas.join(' ').split(/\s+/).filter(Boolean).length} hint={tasks.length ? roundHint(round.typing, 'bài') : ''} text={(id, label) => round.text(id, label, 27)} />}
+          {writing && graded && !reading && regroup && <RegroupEssay paragraphs={graded.paragraphs} regroup={regroup} set={setRegroup} />}
+          {writing && graded && !reading && !regroup && <GradedEssay count={paraIds.length} labels={labels} words={shownParas.join(' ').split(/\s+/).filter(Boolean).length} hint={tasks.length ? roundHint(round.typing, 'bài') : ''} text={(id, label) => round.text(id, label, 27)} />}
           {writing && !graded && !reading && !free && <GuidedColumn prompt={prompt} request={planRequest} sections={sections} essay={a.essay} setEssay={setEssay} />}
           {writing && !graded && !reading && free && <FreeColumn essay={a.essay} setEssay={setEssay} />}
-          {writing && graded && !reading && <ReviewPanel review={graded} tab={tab} setTab={(t) => { setTab(t); round.close(); }} prev={a.prevScores || null} cards={round.cards((n) => labels[Number(n.item.sectionId) - 1] || 'Đoạn ' + n.item.sectionId)} />}
-          {writing && reading && <aside className="cl-scroll" style={{ minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 14, padding: '2px 2px 4px' }}><ReviewBone phases={graded ? ['Đang đọc bài đã sửa', 'Đang so với lần chấm trước', 'Đang chấm lại'] : ['Đang đọc bài', 'Đang đối chiếu số liệu', 'Đang chấm từng tiêu chí', 'Đang viết nhận xét']} /></aside>}
+          {writing && graded && !reading && <ReviewPanel review={graded} tab={tab} setTab={(t) => { setTab(t); round.close(); }} prev={a.prevScores || null} cards={regroup ? [<RegroupCard key="regroup" regroup={regroup} />] : round.cards((n) => labels[Number(n.item.sectionId) - 1] || 'Đoạn ' + n.item.sectionId)}
+            better={stage === 'sum' && (graded.rounds || 0) < 3 && graded.scores.band < 8 ? () => askNotes('ideas') : undefined} />}
+          {writing && reading && <aside className="cl-scroll" style={{ minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 14, padding: '2px 2px 4px' }}><ReviewBone note={asking === 'group' ? undefined : <WaitNote />} phases={asking === 'ideas' ? ['Đang đọc bài', 'Đang soi số liệu và đơn vị', 'Đang viết nhận xét'] : asking === 'group' ? ['Đang đọc các đoạn mới'] : asking === 'words' ? ['Đang xem từ vựng', 'Đang xem ngữ pháp'] : graded ? ['Đang đọc bài đã sửa', 'Đang so với lần chấm trước', 'Đang chấm lại'] : ['Đang đọc bài', 'Đang đối chiếu số liệu', 'Đang chấm từng tiêu chí', 'Đang viết nhận xét']} /></aside>}
           {writing && !graded && !reading && <SideColumn />}
         </main>
       </div>

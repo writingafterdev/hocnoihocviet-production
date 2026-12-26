@@ -71,4 +71,11 @@ export const task1Store = {
   async access() {
     try { const r = await fetch('/api/task1/access', { credentials: 'same-origin' }); return r.ok; } catch { return false; }
   },
+  /** True when Viết có hướng dẫn is open to this user (admins only, also after Task 1 opens). */
+  async guidedAccess() {
+    try {
+      const r = await fetch('/api/task1/access', { credentials: 'same-origin' });
+      return r.ok && !!((await r.json()) as { guided?: boolean }).guided;
+    } catch { return false; }
+  },
 };

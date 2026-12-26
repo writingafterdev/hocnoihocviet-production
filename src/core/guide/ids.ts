@@ -4,6 +4,8 @@ export const GUIDE_IDS = [
   'library', 'mode', 'write', 'direction', 'chains', 'guided',
   // Phát triển ý, also the boxes of Thử thách
   'statements', 'drill', 'drill-note', 'drill-done',
+  // Task 1
+  'task1-library', 'task1-write', 'task1-chart',
   // Thử thách
   'challenge', 'challenge-go', 'challenge-next', 'challenge-write', 'challenge-share',
   // The rest

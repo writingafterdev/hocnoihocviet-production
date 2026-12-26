@@ -6,6 +6,8 @@
  * images and the charts are redrawn in our own style. Line graphs, bar charts, pie charts, tables and mixed charts.
  */
 
+import { YOUPASS_PROMPTS } from './task1-youpass';
+
 export interface T1Item { id: string; name: string; color: string; initial: string }
 export interface T1Axis {
   /** What the axis is, in Vietnamese ("năm", "tháng", "môn"): used in feedback ("ở mọi năm"). */
@@ -33,6 +35,8 @@ export interface T1Part {
   tol: number;
   max?: number;
   step?: number;
+  /** Where a bar chart's axis starts (0 when missing). */
+  min?: number;
   items: T1Item[];
   axis: T1Axis;
   /** item id → one value per axis label; null = no figure (the item did not exist yet). */
@@ -67,7 +71,7 @@ const YP = 'YouPass';
 
 export const TASK1_PROMPTS: T1Prompt[] = [
   {
-    id: 't1-cinema', category: 'Line Graph', title: 'Going to the cinema', source: YP + ' · 24/02/2024',
+    id: 't1-cinema', category: 'Line Graph', title: 'Going to the cinema', source: YP + ' · 22/11/2026',
     text: 'The graph shows the percentage of people visiting the cinema once a month or more between 1984 to 2003 (4 age groups).' + END,
     parts: [{
       id: 'a', title: 'Visiting the cinema once a month or more (%)', kind: 'line', unit: '%', unitEn: '%', tol: 2, max: 60, step: 10,
@@ -117,7 +121,7 @@ export const TASK1_PROMPTS: T1Prompt[] = [
     }],
   },
   {
-    id: 't1-fruit-veg', category: 'Bar Chart', title: 'Five portions of fruit and vegetables a day, UK, 2001–2008', source: YP + ' · Collect',
+    id: 't1-fruit-veg', category: 'Bar Chart', title: 'Five portions of fruit and vegetables a day, UK, 2001–2008', source: YP + ' · 19/08/2026',
     text: 'The bar chart shows the percentage of people who ate five portions of fruits and vegetables per day in the UK from 2001 to 2008.' + END_Z,
     parts: [{
       id: 'a', title: 'People eating five portions a day, UK (%)', kind: 'bars', unit: '%', unitEn: '%', tol: 1.5, max: 40, step: 10,
@@ -127,7 +131,7 @@ export const TASK1_PROMPTS: T1Prompt[] = [
     }],
   },
   {
-    id: 't1-sports-males', category: 'Bar Chart', title: 'Young men watching or playing six sports', source: YP + ' · IELTS Insights Aug 26',
+    id: 't1-sports-males', category: 'Bar Chart', title: 'Young men watching or playing six sports', source: YP + ' · 19/06/2026',
     text: 'The graph shows the percentage of males aged 16-25 in a particular country who prefer watching sports to males who prefer participating in sports. Summarise the information by selecting and reporting the main features and make comparisons where relevant.',
     parts: [{
       id: 'a', title: 'Males aged 16-25 who prefer watching or participating (%)', kind: 'bars', unit: '%', unitEn: '%', tol: 2, max: 60, step: 10,
@@ -147,7 +151,7 @@ export const TASK1_PROMPTS: T1Prompt[] = [
     }],
   },
   {
-    id: 't1-car-sales', category: 'Pie Chart', title: 'New car sales in Australia, 1994–2013', source: YP + ' · Collect',
+    id: 't1-car-sales', category: 'Pie Chart', title: 'New car sales in Australia, 1994–2013', source: YP + ' · 05/12/2026',
     text: 'The pie charts show the sales of new cars in Australia in 1994, 2004, and 2013. Summarize the information by selecting and reporting the main points and make comparisons where relevant.',
     parts: [{
       id: 'a', title: 'New car sales in Australia in April (%) · total 42,900 (1994), 71,000 (2004), 85,000 (2013)', kind: 'pies', unit: '%', unitEn: '%', tol: 1, share: true,
@@ -157,7 +161,7 @@ export const TASK1_PROMPTS: T1Prompt[] = [
     }],
   },
   {
-    id: 't1-europe-spending', category: 'Pie Chart', title: 'Spending in a European country, 1958 and 2008', source: YP + ' · Collect',
+    id: 't1-europe-spending', category: 'Pie Chart', title: 'Spending in a European country, 1958 and 2008', source: YP + ' · 26/02/2026',
     text: 'The charts below show the proportion of people’s total spending in a particular European country was spent on different commodities and services in 1958 and in 2008.' + END,
     parts: [{
       id: 'a', title: 'Share of total spending (%)', kind: 'pies', unit: '%', unitEn: '%', tol: 1, share: true,
@@ -185,7 +189,7 @@ export const TASK1_PROMPTS: T1Prompt[] = [
     ],
   },
   {
-    id: 't1-waste-disposal', category: 'Bar Chart', title: 'Waste disposal in a European country, 2005–2008', source: YP + ' · Collect',
+    id: 't1-waste-disposal', category: 'Bar Chart', title: 'Waste disposal in a European country, 2005–2008', source: YP + ' · 21/04/2026',
     text: 'The chart below shows different methods of waste disposal in a European country from 2005 to 2008.' + END,
     parts: [{
       id: 'a', title: 'Waste disposal (million tonnes)', kind: 'bars', unit: ' triệu tấn', unitEn: ' million tonnes', tol: 3, max: 80, step: 10,
@@ -195,7 +199,7 @@ export const TASK1_PROMPTS: T1Prompt[] = [
     }],
   },
   {
-    id: 't1-living-alone', category: 'Bar Chart', title: 'People living alone in the US, 1850–2000', source: YP + ' · Collect',
+    id: 't1-living-alone', category: 'Bar Chart', title: 'People living alone in the US, 1850–2000', source: YP + ' · 25/08/2026',
     text: 'The bar chart below shows the percentage of people living alone in 5 different age groups in the US from 1850 to 2000.' + END,
     parts: [{
       id: 'a', title: 'People living alone in the US (%)', kind: 'bars', unit: '%', unitEn: '%', tol: 0.5, max: 20, step: 5,
@@ -233,7 +237,7 @@ export const TASK1_PROMPTS: T1Prompt[] = [
     ],
   },
   {
-    id: 't1-australia-marriage', category: 'Table', title: 'Marriages and age at marriage in Australia, 1960–2000', source: YP + ' · IELTS Insights Aug 26',
+    id: 't1-australia-marriage', category: 'Table', title: 'Marriages and age at marriage in Australia, 1960–2000', source: YP + ' · 15/07/2026',
     text: 'The table below gives information about the situation of marriage and age from 1960 to 2000 in Australia. Summarize the information by selecting and reporting the main features, and make comparisons where relevant.',
     parts: [
       {
@@ -261,7 +265,7 @@ export const TASK1_PROMPTS: T1Prompt[] = [
     }],
   },
   {
-    id: 't1-library-survey', category: 'Mixed Charts', title: 'University library users and their satisfaction', source: YP + ' · IELTS Insights Jul 26',
+    id: 't1-library-survey', category: 'Mixed Charts', title: 'University library users and their satisfaction', source: YP + ' · 13/03/2026',
     text: 'The chart and table below show the results of a survey of library users at a university.' + END,
     parts: [
       {
@@ -318,6 +322,130 @@ export const TASK1_PROMPTS: T1Prompt[] = [
       },
     ],
   },
+  /* Real exam questions taken from YouPass's exam reports (newest first). No guided question sets yet. */
+  {
+    id: 't1-water-cost', category: 'Table', title: 'Water costs in five Australian cities', source: YP + ' · 23/12/2026',
+    text: 'The table below shows the cost of water in 5 cities in Australia.' + ' Summarise the information by selecting and reporting the main features, and make comparisons where relevant.',
+    parts: [
+      {
+        id: 'a', title: 'Usage charge per kiloliter ($)', kind: 'table', unit: ' đô', unitEn: ' dollars', tol: 0.05,
+        axis: { name: 'mức dùng', ordered: false, prep: 'for', labels: ['Up to 125 KL', 'Over 125 KL'] },
+        items: [it('ade', 'Adelaide', C.blue), it('bri', 'Brisbane', C.tomato), it('mel', 'Melbourne', C.leaf), it('per', 'Perth', C.sun), it('syd', 'Sydney', C.navy)],
+        data: { ade: [0.42, 1], bri: [0.81, 0.84], mel: [0.78, 0.78], per: [0.42, 1.5], syd: [0.98, 0.98] },
+      },
+      {
+        id: 'b', title: 'Average bill per household ($)', kind: 'table', unit: ' đô', unitEn: ' dollars', tol: 5,
+        axis: { name: 'cột', ordered: false, prep: '', labels: ['Average bill'] },
+        items: [it('ade', 'Adelaide', C.blue), it('bri', 'Brisbane', C.tomato), it('mel', 'Melbourne', C.leaf), it('per', 'Perth', C.sun), it('syd', 'Sydney', C.navy)],
+        data: { ade: [312], bri: [310], mel: [253], per: [332], syd: [319] },
+      },
+    ],
+  },
+  {
+    id: 't1-household-size', category: 'Bar Chart', title: 'Household size in the UK, 1981 and 2001', source: YP + ' · 18/12/2026',
+    text: 'The chart below compares the number of people per household in the UK in 1981 and 2001.' + END_Z,
+    parts: [{
+      id: 'a', title: 'People per household in the UK (%)', kind: 'bars', unit: '%', unitEn: '%', tol: 1, max: 40, step: 10, share: true,
+      axis: { name: 'năm', ordered: true, prep: 'in', labels: ['1981', '2001'] },
+      items: [it('p1', '1-person', C.navy), it('p2', '2-person', C.blue), it('p3', '3-person', C.lblue), it('p4', '4-person', C.teal), it('p5', '5-person', C.sun), it('p6', '6-person', C.gray)],
+      data: { p1: [17, 26], p2: [31, 34], p3: [20, 17], p4: [18, 15], p5: [8, 6], p6: [6, 2] },
+    }],
+  },
+  {
+    id: 't1-silk', category: 'Table', title: 'Silk workers and factories, England and Wales, 1851–1901', source: YP + ' · 18/12/2026',
+    text: 'The table shows the number of employees and factories producing silk in England and Wales between 1851 and 1901. Summarise the information by selecting, reporting the main features, and make comparison where relevant.',
+    parts: [
+      {
+        id: 'a', title: 'Silk employees', kind: 'table', rowsAreAxis: true, unit: ' người', unitEn: ' employees', tol: 2000,
+        axis: { name: 'năm', ordered: true, prep: 'in', labels: ['1851', '1861', '1871', '1881', '1891', '1901'] },
+        items: [it('m', 'Male', C.blue), it('f', 'Female', C.tomato), it('t', 'Total employees', C.navy)],
+        data: { m: [53964, 41936, 38102, 25766, 28689, 13375], f: [76786, 67933, 53310, 32138, 30336, 25567], t: [130750, 109869, 91412, 57904, 59025, 38942] },
+      },
+      {
+        id: 'b', title: 'Silk factories', kind: 'table', rowsAreAxis: true, unit: ' nhà máy', unitEn: ' factories', tol: 20,
+        axis: { name: 'năm', ordered: true, prep: 'in', labels: ['1851', '1861', '1871', '1881', '1891', '1901'] },
+        items: [it('fac', 'Factories', C.leaf)],
+        data: { fac: [272, 761, 693, 702, 663, 623] },
+      },
+    ],
+  },
+  {
+    id: 't1-nz-population', category: 'Table', title: 'New Zealand’s population by age group, 2011–2012', source: YP + ' · 15/12/2026',
+    text: 'The table below shows information about the population of New Zealand from 2011 to 2012 by age group. Summarize the information and make comparisons where relevant.',
+    parts: [
+      {
+        id: 'a', title: 'Population of New Zealand', kind: 'table', rowsAreAxis: true, unit: ' người', unitEn: ' people', tol: 5000, total: 0,
+        axis: { name: 'nhóm tuổi', ordered: false, prep: 'for', labels: ['All ages', 'Under 15', '15-39', '40-64', '65+'] },
+        items: [it('y11', '2011', C.blue), it('y12', '2012', C.tomato)],
+        data: { y11: [4381269, 898160, 1577256, 1331907, 573946], y12: [4410284, 896364, 1574102, 1339898, 596903] },
+      },
+      {
+        id: 'b', title: 'Percentage of change (%)', kind: 'table', rowsAreAxis: true, unit: '%', unitEn: '%', tol: 0.1, derived: 'a',
+        axis: { name: 'nhóm tuổi', ordered: false, prep: 'for', labels: ['All ages', 'Under 15', '15-39', '40-64', '65+'] },
+        items: [it('chg', 'Percentage of change', C.leaf)],
+        data: { chg: [0.6, -0.2, -0.2, 0.6, 4] },
+      },
+    ],
+  },
+  {
+    id: 't1-women-managers', category: 'Table', title: 'Women in the workforce and in management', source: YP + ' · 13/12/2026',
+    text: 'The table below shows the proportion of the workforce who are women and the proportion of managers who are women in five different countries.' + END,
+    parts: [{
+      id: 'a', title: 'Women as a percentage (%)', kind: 'table', unit: '%', unitEn: '%', tol: 2,
+      axis: { name: 'cột', ordered: false, prep: 'in', labels: ['Labour force', 'Management'] },
+      items: [it('au', 'Australia', C.blue), it('eg', 'Egypt', C.sun), it('lk', 'Sri Lanka', C.leaf), it('jp', 'Japan', C.tomato), it('us', 'United States', C.navy)],
+      data: { au: [42, 43], eg: [20, 12], lk: [42, 9], jp: [48, 17], us: [46, 43] },
+    }],
+  },
+  {
+    id: 't1-water-use', category: 'Table', title: 'Water use in four countries', source: YP + ' · 05/12/2026',
+    text: 'The table below shows water use for different purposes in four countries. The use of water by four different countries (%) (no specific time period).' + END,
+    parts: [{
+      id: 'a', title: 'The use of water by four different countries (%)', kind: 'table', unit: '%', unitEn: '%', tol: 2, share: true,
+      axis: { name: 'mục đích', ordered: false, prep: 'for', labels: ['Domestic use', 'Industry', 'Agriculture'] },
+      items: [it('eg', 'Egypt', C.sun), it('sa', 'Saudi Arabia', C.leaf), it('nz', 'New Zealand', C.blue), it('ca', 'Canada', C.tomato)],
+      data: { eg: [8, 10, 82], sa: [6, 30, 64], nz: [10, 46, 44], ca: [20, 70, 10] },
+    }],
+  },
+  {
+    id: 't1-potatoes', category: 'Table', title: 'Potato consumption and production, 2006', source: YP + ' · 03/12/2026',
+    text: 'The tables below provide information about the consumption and production of potatoes in five parts of the world in 2006.' + END_Z,
+    parts: [
+      {
+        id: 'a', title: 'Consumption of potatoes (kg per person)', kind: 'table', unit: ' kg', unitEn: ' kilograms', tol: 2,
+        axis: { name: 'cột', ordered: false, prep: '', labels: ['kg per person'] },
+        items: [it('sca', 'South and Central America', C.blue), it('afr', 'Africa', C.sun), it('na', 'North America', C.navy), it('eur', 'Europe', C.tomato), it('asia', 'Asia', C.leaf)],
+        data: { sca: [23.6], afr: [14.1], na: [57.9], eur: [96.1], asia: [25.8] },
+      },
+      {
+        id: 'b', title: 'Production of potatoes (million tonnes)', kind: 'table', unit: ' triệu tấn', unitEn: ' million tonnes', tol: 2,
+        axis: { name: 'cột', ordered: false, prep: '', labels: ['million tonnes'] },
+        items: [it('sca', 'South and Central America', C.blue), it('afr', 'Africa', C.sun), it('na', 'North America', C.navy), it('eur', 'Europe', C.tomato), it('asia', 'Asia', C.leaf)],
+        data: { sca: [15.6], afr: [16.4], na: [24.7], eur: [126.3], asia: [131.2] },
+      },
+    ],
+  },
+  {
+    id: 't1-sports-region', category: 'Line Graph', title: 'People playing four sports, 1985–2005', source: YP + ' · 23/11/2026',
+    text: 'The graph shows the number of people taking part in 4 kinds of sports in a particular region between 1985 and 2005.' + END,
+    parts: [{
+      id: 'a', title: 'Number of people taking part in 4 kinds of sports', kind: 'line', unit: ' người', unitEn: ' people', tol: 5, max: 250, step: 50,
+      axis: { name: 'năm', ordered: true, prep: 'in', labels: ['1985', '1990', '1995', '2000', '2005'] },
+      items: [it('bas', 'Basketball', C.tomato), it('ten', 'Tennis', C.berry), it('bad', 'Badminton', C.teal), it('rug', 'Rugby', C.navy)],
+      data: { bas: [80, 78, 90, 90, 85], ten: [150, 175, 200, 210, 220], bad: [55, 45, 50, 50, 50], rug: [240, 210, 200, 150, 50] },
+    }],
+  },
+  {
+    id: 't1-au-workforce', category: 'Line Graph', title: 'Australia’s workforce in five industries, 1962–2012', source: YP + ' · 26/09/2026',
+    text: 'The graph below shows the percentage of the Australian workforce in five industries between 1962 and 2012.' + END,
+    parts: [{
+      id: 'a', title: 'Australian workforce in five industries (%)', kind: 'line', unit: '%', unitEn: '%', tol: 1, max: 80, step: 10,
+      axis: { name: 'năm', ordered: true, prep: 'in', labels: ['1962', '1972', '1982', '1992', '2002', '2012'] },
+      items: [it('ser', 'Services', C.tomato), it('man', 'Manufacturing', C.sun), it('agr', 'Agriculture', C.blue), it('con', 'Construction', C.navy), it('min', 'Mining', C.leaf)],
+      data: { ser: [53, 58, 65, 72, 76, 78], man: [27, 25, 22, 16, 13, 11], agr: [12, 10, 9, 8, 7, 4], con: [10, 10, 10, 10, 10, 10], min: [2, 3, 3, 3, 2, 2] },
+    }],
+  },
+  ...YOUPASS_PROMPTS,
 ];
 
 export const findTask1Prompt = (id: string) => TASK1_PROMPTS.find((p) => p.id === id) || null;

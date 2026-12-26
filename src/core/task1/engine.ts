@@ -51,14 +51,15 @@ export function cellsOf(pr: T1Prompt): Cell[] {
 }
 export function cellById(pr: T1Prompt, id: string): Cell { var s = id.split('.'), p = partById(pr, s[0]), x = itemOf(p, s[1]), ai = +s[2]; return { id: id, part: p.id, item: x.id, ai: ai, v: p.data[x.id][ai], name: x.name, col: p.axis.labels[ai], color: x.color, initial: x.initial }; }
 
-/** Numbers as people read them: 1064000 → "1,06 triệu", 79216 → "79.216", 8.6 → "8,6". */
+/** Numbers as the English prompt prints them: 1064000 → "1.06 million", 79216 → "79,216", 8.6 → "8.6". */
 export function fmt(v: number | null | undefined): string {
   if (v === null || v === undefined) return '—';
   var a = Math.abs(v);
-  if (a >= 1e6) return String(Math.round(v / 1e4) / 100).replace('.', ',') + ' triệu';
-  if (a >= 1e4) return String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  return String(Math.round(v * 100) / 100).replace('.', ',');
+  if (a >= 1e6) return String(Math.round(v / 1e4) / 100) + ' million';
+  return num(a >= 1e4 ? Math.round(v) : v);
 }
+/** The figure in full, with thousands commas: 1064000 → "1,064,000". */
+export function num(v: number): string { return v.toLocaleString('en-US', { maximumFractionDigits: 2 }); }
 export function uv(p: T1Part, v: number | null): string { return fmt(v) + p.unit; }
 function where(p, ai) { return p.axis.labels[ai] ? ' (' + p.axis.labels[ai] + ')' : ''; }
 function axisWord(p) { return p.axis.name || 'cột'; }
@@ -500,7 +501,10 @@ export function hintsOf(pr: T1Prompt): Hint[] {
         if (p.total !== undefined && tip === 'thấp nhất') return;
         if (hit.length === n || (hit.length === n - 1 && (n >= 4 || (n === 3 && !A.ordered)))) {
           var miss = cols.filter(function (i) { return hit.indexOf(i) < 0; });
-          out.push({ part: p.id, ids: ids(x.id), text: x.name + ' ' + tip + ' ở mọi ' + W + (miss.length ? ' trừ ' + A.labels[miss[0]] : '') + '. Bấm tên ' + x.name + ', chọn “' + tip + '”' + (miss.length ? ', rồi “trừ” và ' + A.labels[miss[0]] : ''), next: 'xem có mục nào luôn đứng ' + (tip === 'cao nhất' ? 'đầu' : 'cuối') + ' không', feat: { tip: tip, items: [x.name], label: x.name + ' ' + tip + (miss.length ? ' (trừ ' + A.labels[miss[0]] + ')' : '') } });
+          // Sharing first or last place is said in the feature: "luôn thấp nhất" would be wrong there.
+          var tie = hit.filter(function (i) { return p.items.some(function (o) { return o.id !== x.id && p.data[o.id][i] === p.data[x.id][i]; }); });
+          var tied = tie.map(function (i) { return A.labels[i] + ' bằng ' + p.items.filter(function (o) { return o.id !== x.id && p.data[o.id][i] === p.data[x.id][i]; }).map(function (o) { return o.name; }).join(', '); }).join('; ');
+          out.push({ part: p.id, ids: ids(x.id), text: x.name + ' ' + tip + ' ở mọi ' + W + (miss.length ? ' trừ ' + A.labels[miss[0]] : '') + '. Bấm tên ' + x.name + ', chọn “' + tip + '”' + (miss.length ? ', rồi “trừ” và ' + A.labels[miss[0]] : ''), next: 'xem có mục nào luôn đứng ' + (tip === 'cao nhất' ? 'đầu' : 'cuối') + ' không', feat: { tip: tip, items: [x.name], label: x.name + ' ' + tip + (miss.length ? ' (trừ ' + A.labels[miss[0]] + ')' : '') + (tied ? ' (' + tied + ')' : '') } });
         }
       });
     });

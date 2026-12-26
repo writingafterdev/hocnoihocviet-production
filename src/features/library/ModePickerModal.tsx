@@ -90,7 +90,7 @@ export function ModePickerModal({ prompt, onClose, onStart, onResume }: { prompt
 }
 
 /** The popup itself, shared by Task 1 and Task 2: the prompt, the two modes (each with its sketch), start, and resume when there is an attempt in progress. */
-export function ModePickerDialog({ text, last, onClose, onStart, sketches, capGuided }: { text: string; last: { mode: WritingMode; updatedAt: number; resume: () => void } | null; onClose: () => void; onStart: (mode: WritingMode) => void; sketches?: Partial<Record<WritingMode, ReactNode>>; capGuided?: boolean }) {
+export function ModePickerDialog({ text, last, onClose, onStart, sketches, capGuided, noGuided }: { text: string; last: { mode: WritingMode; updatedAt: number; resume: () => void } | null; onClose: () => void; onStart: (mode: WritingMode) => void; sketches?: Partial<Record<WritingMode, ReactNode>>; capGuided?: boolean; /** Only Tự viết is offered. */ noGuided?: boolean }) {
   const [mode, setMode] = useState<WritingMode>('free');
   // Task 2's Viết có hướng dẫn is capped for free accounts (1 a month); Task 1's isn't.
   const left = useLeft('guided');
@@ -101,7 +101,7 @@ export function ModePickerDialog({ text, last, onClose, onStart, sketches, capGu
   const [closing, setClosing] = useState(false);
   // Closing plays the quicker scale-down before the modal unmounts.
   const close = () => { if (closing) return; setClosing(true); setTimeout(onClose, 150); };
-  useEffect(() => { setMode(lastMode()); }, []);
+  useEffect(() => { setMode(noGuided ? 'free' : lastMode()); }, [noGuided]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
     window.addEventListener('keydown', onKey);
@@ -117,7 +117,7 @@ export function ModePickerDialog({ text, last, onClose, onStart, sketches, capGu
         <p id="mode-title" style={{ fontFamily: 'var(--font-sans)', fontSize: 15, fontWeight: 600, color: '#171717', margin: '0 0 14px' }}>Chọn chế độ làm bài</p>
         <div role="radiogroup" data-tour="modes" aria-labelledby="mode-title" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14, marginBottom: 22 }}>
           <ModeOption selected={mode === 'free'} onClick={() => setMode('free')} title={MODE_LABEL.free} sketch={sketches?.free || SketchFree} />
-          {guidedOut ? (
+          {noGuided ? null : guidedOut ? (
             <div style={{ ...ringStyle, display: 'flex' }}>
               <div style={{ flex: 1, background: '#fff', borderRadius: 10.5, padding: 16, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 8, fontFamily: 'var(--font-sans)' }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 600, color: '#171717' }}>{MODE_LABEL.guided}<span style={{ borderRadius: 6, padding: '2px 7px', fontSize: 10.5, fontWeight: 700, letterSpacing: '.04em', color: '#fff', background: 'linear-gradient(135deg,#2F62C4,#8B5CF6 55%,#FF5C33)' }}>PRO</span></span>

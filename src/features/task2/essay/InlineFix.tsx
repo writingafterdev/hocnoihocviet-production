@@ -165,7 +165,7 @@ export function FixBody({ task, edit, setEdit, solved, verdict, checking, error,
             </span>
           </span>
         )}
-        {level >= 1 && !onHelp && vi && <span className="co-unfold" style={{ fontFamily: CL.sans, fontSize: 13, lineHeight: 1.45, color: CL.ink7 }}>{vi}</span>}
+        {level >= 1 && !onHelp && !task.item.copy && vi && <span className="co-unfold" style={{ fontFamily: CL.sans, fontSize: 13, lineHeight: 1.45, color: CL.ink7 }}>{vi}</span>}
         {task.item.copy && level > 0 && !solved && <CopyHint target={model} vi={task.item.vi} typed={edit} onPeek={() => box.current?.focus({ preventScroll: true })} />}
         {level >= 2 && !onHelp && model && <>
           <span className="co-unfold" style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>

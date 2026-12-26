@@ -18,9 +18,9 @@ import { clearFromHistory } from '../attempts/origin';
 
 const PAGE = 20;
 /** The "Đề thi thật" filter: every reported exam question, or those reported in a given year. */
-const EXAM_OPTIONS = ['all', '2026', '2025', '2024', '2023'] as const;
-const EXAM_LABELS: Record<string, string> = { all: 'Tất cả đề thi thật' };
-const EXAM_ICONS: Record<string, string> = { all: '', '2026': '', '2025': '', '2024': '', '2023': '' };
+export const EXAM_OPTIONS = ['all', '2026', '2025', '2024', '2023'] as const;
+export const EXAM_LABELS: Record<string, string> = { all: 'Tất cả đề thi thật' };
+export const EXAM_ICONS: Record<string, string> = { all: '', '2026': '', '2025': '', '2024': '', '2023': '' };
 
 
 const ROLL_MS = 2200;
