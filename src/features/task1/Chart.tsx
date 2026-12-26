@@ -296,15 +296,25 @@ export function TableChart({ part: p, act, compact }: { part: T1Part; act: Chart
   );
 }
 
+/** Our wordmark, faint and tilted across a chart, so a shared screenshot says where it came from. Clicks pass through; a clicked number's box sits above it. */
+function Signature() {
+  return (
+    <span aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', pointerEvents: 'none' }}>
+      <img src="/assets/brand/wordmark.svg" alt="" draggable={false} style={{ width: '80%', maxWidth: 420, maxHeight: '80%', objectFit: 'contain', transform: 'rotate(-18deg)', filter: 'grayscale(1)', opacity: 0.035, mixBlendMode: 'multiply', userSelect: 'none' }} />
+    </span>
+  );
+}
+
 /** The prompt's charts, centred, with space between them: line, bar and pie charts and tables. */
 export function Charts({ prompt, act, compact }: { prompt: T1Prompt; act: ChartActions; compact?: boolean }) {
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: compact ? 24 : 44 }}>
       {/* A table already prints every number: only the drawn charts are clicked, and the guide rings those. */}
       {prompt.parts.map((p) => (
-        <div key={p.id} data-tour={p.kind === 'line' || p.kind === 'bars' || p.kind === 'pies' ? 't1-chart' : undefined} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: compact ? 10 : 16, width: compact ? '100%' : undefined }}>
+        <div key={p.id} data-tour={p.kind === 'line' || p.kind === 'bars' || p.kind === 'pies' ? 't1-chart' : undefined} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: compact ? 10 : 16, width: compact ? '100%' : undefined, position: 'relative' }}>
           <span className={prompt.parts.length > 1 && act.interactive ? 't1-link' : ''} onClick={() => prompt.parts.length > 1 && act.interactive && act.onGroup(p.id)} style={{ fontSize: compact ? 12.5 : 13.5, fontWeight: 600, color: CL.ink, textAlign: 'center' }}>{p.title}</span>
           {p.kind === 'line' ? <LineChart part={p} act={act} compact={compact} /> : p.kind === 'bars' ? <BarChart part={p} act={act} compact={compact} /> : p.kind === 'pies' ? <PieChart part={p} act={act} compact={compact} /> : p.kind === 'table' ? <TableChart part={p} act={act} compact={compact} /> : <span style={{ fontSize: 13, color: CL.ink5 }}>Dạng biểu đồ này sẽ có ở bước sau.</span>}
+          <Signature />
         </div>
       ))}
     </div>
